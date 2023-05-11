@@ -1,0 +1,401 @@
+<?php
+
+namespace app\modules\v1\modules\account\models;
+
+use app\components\DateManager;
+use app\components\StringManager;
+use Yii;
+
+/**
+ * This is the model class for table "user".
+ *
+ * @property string $id
+ * @property string|null $email
+ * @property string $role member-association-admin-enterprise
+ * @property string $authToken
+ * @property string $accessToken
+ * @property string|null $password
+ * @property string $createdAt
+ * @property string $updatedAt
+ * @property string|null $deletedAt
+ *
+ * @property Associations $association
+ * @property Personne $personne
+ */
+class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
+ {
+
+    //---- USER STATUS
+    const STATUS_DELETED = 0;
+    const STATUS_ACTIVE = 10;
+
+    //--- TYPE ACCOUNT
+
+    const TYPE_ACCOUNT_ASSOC = 'association';
+    const TYPE_ACCOUNT_PERSON = 'member';
+    const TYPE_ACCOUNT_ENTERPRISE = 'enterprise';
+    const TYPE_ACCOUNT_ADMIN = 'admin';
+
+    
+    const SCENARIO_CREATE = 'create';
+    const SCENARIO_UPDATE = 'update';
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'user';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['email', 'auth_key', 'password_hash', 'role'], 'required'],
+            [['email'], 'email'],
+            [['email','token'], 'unique'],
+            [['email','username',  'password_hash', 'password_reset_token'], 'string', 'max' => 255],
+            
+            [['phone'], 'string', 'max' => 45],
+            
+            [['created_at', 'updated_at', 'status', 'role'], 'integer'],
+            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
+            ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
+
+            ['status', 'default', 'value' => self::STATUS_ACTIVE],
+            
+            [['last_connect'], 'safe'],
+            
+            [['auth_key'], 'string', 'max' => 32],
+            
+            [['access_token', 'expires_at','token'], 'string', 'max' => 255],
+            [['access_token'], 'unique'],
+            
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'email' => 'Email',
+            'role' => 'Role',
+            'authToken' => 'Auth Token',
+            'accessToken' => 'Access Token',
+            'password' => 'Password',
+            'createdAt' => 'Created At',
+            'updatedAt' => 'Updated At',
+            'deletedAt' => 'Deleted At',
+        ];
+    }
+    public function scenarios()
+    {
+        $scenarios = parent::scenarios();
+        
+        $scenarios[self::SCENARIO_CREATE] = ['email', 'password_hash','role'];
+        
+        return $scenarios;
+    }
+    public function fields()
+    {
+        $fields = parent::fields();
+       
+        // remove fields that contain sensitive information
+        unset($fields['password_hash'], $fields['status'],$fields['updated_at'], $fields['password_reset_token']);
+        
+        return $fields;
+    }
+
+    /**
+     * Finds an identity by the given ID.
+     *
+     * @param string|int $id the ID to be looked for
+     * @return IdentityInterface|null the identity object that matches the given ID.
+     */
+    public static function findIdentity($id)
+    {
+        return static::findOne($id);
+    }
+
+    /**
+     * Finds an identity by the given token.
+     *
+     * @param string $token the token to be looked for
+     * @return IdentityInterface|null the identity object that matches the given token.
+     */
+    /*public static function findIdentityByAccessToken($token, $type = null)
+    {
+        $user = static::findOne([
+            'access_token' => $token
+        ]);
+        
+        if ($user ) 
+        {
+            if ($user->expires_at < time()) 
+            {
+                return false;
+            }
+        
+            $user->updateLastConnect();
+            return $user;
+        }
+        
+        return null;
+    }*/
+    static function findIdentityByAccessToken($token, $type = null)
+    {
+        $accessToken = AccessToken::findOne([
+            'token' => $token,
+            'status'=>User::STATUS_ACTIVE
+        ]);
+
+        if ($accessToken )
+        {
+            if ($accessToken->expires_at < time())
+            {
+                // refresh accessToken if Target Argent it is the same
+                return false;
+            }
+
+            //$this->updateLastConnect();
+            $accessToken->updated_at=DateManager::dateNowDateTime();
+            $accessToken->save(false);
+            return $accessToken->user;
+        }
+
+        return false;
+    }
+
+     /**
+     * Finds user by username
+     *
+     * @param string $username
+     * @return static|null
+     */
+    public static function findByUsername($username)
+    {
+        return static::findOne(['username' => $username, 'status' => self::STATUS_ACTIVE]);
+    }
+    /**
+     * 
+     * @param type $email
+     * @return type
+     */
+    public static function findByEmail($email)
+    {
+        return static::findOne(['email' => $email, 'status' => self::STATUS_ACTIVE]);
+    }
+    /**
+     * 
+     * @param type $phone
+     * @return type
+     */
+    public static function findByPhone($phone)
+    {
+        return static::findOne(['phone' => $phone, 'status' => self::STATUS_ACTIVE]);
+    }
+    
+    /**
+     * Finds user by password reset token
+     *
+     * @param string $token password reset token
+     * @return static|null
+     */
+    public static function findByPasswordResetToken($token)
+    {
+        /*if (!static::isPasswordResetTokenValid($token)) {
+            return null;
+        }
+        */
+        return static::findOne([
+            'password_reset_token' => $token,
+            'status' => self::STATUS_ACTIVE,
+        ]);
+    }
+    /**
+     * @return int|string current user ID
+     */
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    /**
+     * @return string current user auth key
+     */
+    public function getAuthKey()
+    {
+        return $this->auth_key;
+    }
+
+    /**
+     * @param string $authKey
+     * @return bool if auth key is valid for current user
+     */
+    public function validateAuthKey($authKey)
+    {
+        return $this->getAuthKey() === $authKey;
+    }
+ 
+    /**
+     * 
+     */
+    public function createAccesstoken()
+    {
+        $this->access_token = md5(uniqid());
+        $this->expires_at = time() + \Yii::$app->params['accessTokenDeadlines'];        
+    }
+    
+    /**
+     * 
+     * @return int|false
+     */
+    public function unsetAccesstoken()
+    {
+        $this->access_token = NULL;
+        $this->expires_at = NULL;
+        
+        return $this->save(false) ;
+    }
+
+    /**
+     *
+     * @author hugues cédric ngbwahugues@gmail.com
+     * @copyright Mendolearn Ltd
+     * @version v1.0.0
+     */
+    public function updateLastConnect()
+    {
+        $this->last_connect = DateManager::dateNowDateTime();
+        $this->expires_at = time() + \Yii::$app->params['accessTokenDeadlines'];    
+        $this->save(false);
+    }
+
+    
+    /**
+     * Generates "remember me" authentication key
+     */
+    public function generateAuthKey()
+    {
+        $this->auth_key = Yii::$app->security->generateRandomString();
+    }
+    public function refreshAuthKey()
+    {
+        return Yii::$app->security->generateRandomString();
+    }
+
+    /**
+     * Generates new password reset token
+     */
+    public function generatePasswordResetToken()
+    {
+        $this->password_reset_token = Yii::$app->security->generateRandomString() . '_' . time();
+    }
+
+    /**
+     * Removes password reset token
+     */
+    public function removePasswordResetToken()
+    {
+        $this->password_reset_token = null;
+    }
+    
+
+    /**
+     * Validates password
+     *
+     * @param string $password password to validate
+     * @return bool if password provided is valid for current user
+     */
+    public function validatePassword($password)
+    {
+        return Yii::$app->getSecurity()->validatePassword($password, $this->password_hash);
+    }
+    
+    /**
+     * 
+     * @param type $email
+     * @return type
+     */
+    public function validateEmail($email)
+    {
+        return $this->email===$email;
+    }
+
+    
+    
+    /**
+     * Generates password hash from password and sets it to the model
+     *
+     * @param string $password
+     */
+    public function setPassword($password)
+    {
+        $this->password_hash = Yii::$app->getSecurity()->generatePasswordHash($password);
+    }
+    /**
+     * 
+     * @param type $email
+     */
+    public function setEmail($email)
+    {
+        $this->email = $email;
+    }
+    /**
+     * 
+     * @param type $username
+     */
+    public function setUsername($username)
+    {
+        $this->username = StringManager::lowercaseString($username);
+    }
+    /**
+     * 
+     * @param type $phone
+     */
+    public function setPhone($phone)
+    {
+        $this->phone = $phone;
+    }
+
+    /**
+     * @param $logo
+     */
+    public function setLogo($logo)
+    {
+        $this->logo = $logo;
+    }
+
+    /**
+     * @param $lang
+     */
+    public function setLangue($lang)
+    {
+        Yii::$app->language=$lang;
+    }
+
+    /**
+     * Gets query for [[Associations]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAssociation()
+    {
+        return $this->hasOne(Associations::class, ['userId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Personnes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPersonne()
+    {
+        return $this->hasOne(Personne::class, ['userId' => 'id']);
+    }
+}

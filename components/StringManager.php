@@ -1,0 +1,71 @@
+<?php
+
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+namespace app\components;
+use yii;
+use yii\helpers\StringHelper;
+
+class StringManager {
+    //put your code here
+
+    public static function moveExtensionFile($file_name){
+    // J'explose dans un tableau à chaque fois que je rencontre un point
+        $file_array = explode ('.',$file_name);
+    // Je récupère l'indice dans le tableau de l'extension "jpg", soit le dernier élément
+        $extension = count ($file_array) - 1;
+    // Je découpe en enlevant l'extension cad (la taille de "jpg" + la taille du point d'où le -1)
+        $New = substr ($file_name,0,strlen($file_name) -strlen ($file_array[$extension])-1);
+    // J'affiche
+        return $New;
+    }
+    /**
+     * 
+     * @param type $string
+     * @return type
+     */
+    public static function lowercaseString($string) {
+        return strtolower($string);
+    }
+
+    /**
+     *
+     * @param $string
+     * @return string Mettre la première lettre de la chaine en Majuscule
+     */
+    public static function ucwordsString($string) {
+        return ucwords($string);
+    }
+    /**
+     * Capitalize string
+     * @param type $string
+     * @return type
+     */
+    public static  function uppercaseString($string) {
+        return strtoupper($string);
+    }
+    public static  function ucfirst($string) {
+        return ucfirst($string);
+    }
+    /**
+     * Explode string 
+     * @param type $delimite
+     * @param type $string
+     */
+    public static function ExplodeString($delimite,$string) {
+        return explode($delimite, $string);
+    }
+
+    /**
+     * @version  v1.0.0
+     * @return string un token est composé de plusieurs timestamp
+     */
+    public static function setToken(){
+       // return md5(uniqid()).DateManager::getTimestamp();
+        return DateManager::getTimestamp();
+    }
+}

@@ -1,0 +1,26 @@
+<?php
+
+return [
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/account' =>'v1/account/user'],
+        'except' => ['delete', 'create', 'update', ],
+        'extraPatterns' => [
+            'OPTIONS,POST association/signup' => 'signup-association' ,
+            'OPTIONS,POST member/signup' => 'signup-member' ,
+            'OPTIONS,POST login' => 'login',
+            'OPTIONS,POST,GET logout' => 'logout',
+            'OPTIONS,POST forgot/password' => 'forgot-password',
+            'OPTIONS,POST reset/email' => 'reset-email',
+            'OPTIONS,POST reset/password' => 'reset-password',
+            'OPTIONS,POST reset/username' => 'reset-username',
+            'OPTIONS,POST reset/phone' => 'reset-phone',
+            'OPTIONS,POST update/image' => 'update-image',
+            'OPTIONS,GET delete/image' => 'delete-image',
+            'OPTIONS,POST reset/password/forgot' => 'reset-password-forgot',
+            'OPTIONS,GET access/refresh/token' => 'refresh-token',
+
+            //...
+        ],
+    ]
+];

@@ -1,0 +1,237 @@
+<?php
+namespace app\modules\v1\modules\account\models;
+
+use app\components\VerifyEmail;
+use app\modules\v1\modules\rbac\models\AuthAssignment;
+use yii\base\Model;
+use Yii;
+use yii\base\Security;
+use yii\web\ServerErrorHttpException;
+
+use app\modules\v1\modules\account\models\User;
+use app\modules\v1\modules\account\models\LoginForm;
+use app\modules\v1\modules\location\models\District;
+use app\modules\v1\modules\actors\models\Actor;
+use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\institutions\models\Institution;
+use app\modules\v1\modules\personne\models\Personne;
+use app\modules\v1\modules\schoolParams\models\Category;
+
+/**
+ * Signup form
+ */
+class SignupForm extends \app\modules\v1\base\BaseModel
+{
+    //---- USER STATUS
+    const STATUS_DELETED = 0;
+    const STATUS_ACTIVE = 10;
+
+    //--- TYPE ACCOUNT
+
+    const TYPE_ACCOUNT_ASSOC = 'association';
+    const TYPE_ACCOUNT_PERSON = 'member';
+    const TYPE_ACCOUNT_ENTERPRISE = 'enterprise';
+    const TYPE_ACCOUNT_ADMIN = 'admin';
+    
+    //--- TYPE SCENARIO
+    const SCENARIO_SIGNUP_MEMBER = 'member';
+    const SCENARIO_SIGNUP_ASSOCIATION = 'association';
+    const SCENARIO_SIGNUP_ADMIN = 'admin';
+
+    const UNKNOW_ERROR = 'The operation failed for an unknown reason.';
+    
+    public $name;
+    public $districtId;
+    
+    public $first_name;
+    public $birth_day;
+    public $gender;
+    
+    public $email;
+    public $phone1;
+    public $password;
+    public $role;
+    public $status;
+    
+    private $_user = null;
+    private $_userProfile = null;
+
+    /**
+     * @inheritdoc
+     */
+    public function rules()
+    {
+        return [
+            [['email', 'password', 'name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
+            [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
+            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
+            ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
+            [['email','name','first_name','birth_day'], 'string', 'max' => 255],
+            //['email', 'emailExist', 'message' => "This email address doesn't exist."],
+            ['email', 'trim'],
+            ['email', 'email'],
+            ['gender', 'string', 'max' => 1],
+            ['phone1', 'string', 'max' => 45],
+           // ['sex', 'in', 'range' => [Personne::SEX_ACTOR_FEMALE, Personne::SEX_ACTOR_MALE]],
+            
+            ['email', 'unique', 'targetClass' => 'app\modules\v1\modules\account\models\User', 'message' => 'This email address has already been taken.'],
+    
+            ['password', 'string', 'min' => 6, 'message' => 'Passwor must contant minimum six char .'],
+        ];
+    }
+
+    public function scenarios()
+    {
+        $scenarios = parent::scenarios();
+        
+        $scenarios += [
+            self::SCENARIO_SIGNUP_MEMBER => ['email','phone1', 'password', 'name', 'first_name', 'birth_day', 'gender'],
+            self::SCENARIO_SIGNUP_ASSOCIATION => ['email','phone1','password', 'name', 'districtId']
+        ];
+        
+        return $scenarios;
+    }
+
+    /**
+     * @param $attribute Vérification si l'adresse Email renseignée existe belle et bien avant de l'enregistrer
+     */
+    public function emailExist($attribute){
+        // Initialize library class
+        $mail = new VerifyEmail();
+        //Set the timeout value on stream
+            $mail->setStreamTimeoutWait(3);
+        //Set debug output mode
+            $mail->Debug= FALSE;
+            $mail->Debugoutput= 'html';
+
+        //Set email address for SMTP request
+            $mail->setEmailFrom(Yii::$app->params['noreplyEmail']['username']);
+        //Check if email is valid and exist
+        if(!$mail->check($this->email)){
+            $this->addError($attribute, 'This email address doesn\'t exist.');
+        }
+    }
+
+        /**
+     * Signs user up.
+     *
+     * @return User|null the saved model or null if saving fails
+     */
+    public function signup()
+    {
+        $this->setUserProfile();
+        
+        //validation du formulaire d'inscription
+        if (!$this->validate())
+        {
+                return $this;
+        }
+        
+        
+        //Formulaire d'inscription validé ...
+
+        //création du model user et enregistrement des infos globales de l'utilsateur en cour de création.
+        $this->createUser();
+        
+        //utilisateur créé et enregistré avec succès
+       
+        //création et enregistrement d'un profile pour l'utilisateur en cours de création.
+        $this->createUserProfile();
+        
+         //profile créé et enregistré avec succès
+        
+        //notification de l'utilsateur par un email de bienvenu.
+         if(! $this->sendWelcomeMail())
+        {
+            // echec d'envoie dde l'email de bienvenu.
+            //$this->serverError("Impossible d\'envoyer un email à l\'adresse :$this->email");      
+            
+            $this->addError('email', Yii::t('app','email invalide ou pas de connexion internet.'));
+            // On peut supprimer l'utilisateur qui vient d'être créé
+            return $this;
+        }
+        
+        //logger l'utilisateur
+         
+        $this->login();
+        
+        return ['user'=>$this->_user, 'profil'=>$this->_userProfile];
+    }
+    
+    protected function setUserProfile()
+    {
+        switch ($this->role)
+        {
+            case User::TYPE_ACCOUNT_ASSOC :        $this->_userProfile = new Associations();   
+                                            $this->scenario = self::SCENARIO_SIGNUP_ASSOCIATION;
+                                            break;
+            case User::TYPE_ACCOUNT_PERSON :   $this->_userProfile  = new Personne();
+                                            $this->scenario = self::SCENARIO_SIGNUP_MEMBER;
+                                            break;
+            default :  // groupe invalide
+        }
+    }
+
+    protected function createUser()
+    {
+        $this->_user = new User(['scenario' => User::SCENARIO_CREATE]);
+        $this->_user->attributes = $this->attributes;
+        $this->_user->setPassword($this->password);
+        $this->_user->generateAuthKey();
+        $this->_user->createAccesstoken();
+        
+        //enregistrement du model user
+        if ($this->_user->save(false))
+        {
+            // affectation du rôle de l'utilisateur
+            AuthAssignment::assignAuth($this->_user->id);
+            return true;
+        }
+        throw new ServerErrorHttpException(Yii::t('app', self::UNKNOW_ERROR));
+    }
+    
+    protected function createUserProfile()
+    {
+        $this->_userProfile->attributes = $this->attributes;
+        $this->_userProfile->id = $this->_user->id;
+        if($this->_userProfile->save(false))
+        {
+            return true;
+        }        
+        $this->_user->delete();        
+        throw new ServerErrorHttpException(Yii::t('app', self::UNKNOW_ERROR));;  
+    }
+
+    protected function sendWelcomeMail()
+    {
+        if ($this->_user == NULL)
+            return false;
+        
+        $model = new ContactForm();
+        $from = 'noreplyEmail' ;
+        $viewName = 'welcome';
+        
+        $model->name = Yii::$app->params['senderName'];
+        $model->email = Yii::$app->params[$from]['username'];
+        $model->subject = Yii::t('app', 'Welcome to {appId}.', ['appId' => Yii::$app->id]);
+        $model->body = '...';
+        
+        $password = Yii::$app->params[$from]['pass']; 
+        
+        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
+        
+        return $model->contactUsers1($this->_user, $viewName);
+    }
+    
+    protected function login()
+    {
+        if ($this->_user == null)
+            return false;
+         
+        $loginForm = new LoginForm();
+        $loginForm->setUser($this->_user);
+        
+        return $loginForm->login(false);              
+    }
+    
+}
