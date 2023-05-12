@@ -7,7 +7,7 @@
 namespace app\components;
 
 use Yii;
-use app\modules\v2\modules\account\models\ContactForm;
+use app\modules\v1\modules\account\models\ContactForm;
 
 class SwiftMailer
 {

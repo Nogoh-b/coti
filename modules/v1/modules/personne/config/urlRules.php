@@ -3,8 +3,8 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/persons' =>'v1/personne'],
-        //'except' => ['delete', 'create', 'update', ],
+        'controller' => ['v1/persons' =>'v1/personne/default'],
+        'except' => ['delete', 'create','index'],
         'extraPatterns' => [
 
             //...

@@ -67,10 +67,10 @@ class Region extends \app\modules\v1\base\ActiveRecord
 
         return $fields + [
                 'name' => function () {
-                    return Yii::t('region',$this->name) ;
+                    return $this->name ;
                 },
                 'description' => function () {
-                    return Yii::t('region',$this->description) ;
+                    return $this->description ;
                 }
             ];
 

@@ -67,10 +67,10 @@ class Division extends \app\modules\v1\base\ActiveRecord
 
         return $fields + [
                 'name' => function () {
-                    return Yii::t('division',$this->name) ;
+                    return $this->name ;
                 },
                 'description' => function () {
-                    return Yii::t('division',$this->description) ;
+                    return $this->description ;
                 }
             ];
 

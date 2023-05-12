@@ -3,6 +3,10 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\modules\v1\modules\account\models\User;
+use app\modules\v1\modules\admin\models\Documents;
+use app\modules\v1\modules\location\models\District;
+use app\modules\v1\modules\personne\models\Personne;
 use Yii;
 
 /**
@@ -26,10 +30,11 @@ use Yii;
  *
  * @property AssociationDocuments[] $associationDocuments
  * @property AssociationMembers[] $associationMembers
- * @property Districts $district
+ * @property District $district
  * @property Documents[] $documents
  * @property User $id0
  * @property Personne[] $members
+ * @property Tontines[] $tontines 
  */
 class Associations extends \yii\db\ActiveRecord
 {
@@ -48,16 +53,54 @@ class Associations extends \yii\db\ActiveRecord
     {
         return [
             [['id', 'districtId', 'name'], 'required'],
-            [['id', 'districtId'], 'integer'],
-            [['description', 'status'], 'string'],
+            [['id', 'districtId','status'], 'integer'],
+            [['description'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['name', 'code', 'phone1', 'phone2', 'logo'], 'string', 'max' => 255],
             [['id'], 'unique'],
-            [['districtId'], 'exist', 'skipOnError' => true, 'targetClass' => Districts::class, 'targetAttribute' => ['districtId' => 'id']],
+            [['districtId'], 'exist', 'skipOnError' => true, 'targetClass' => District::class, 'targetAttribute' => ['districtId' => 'id']],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        unset(
+            $fields['districtId'],
+            $fields['parent_id']
+        );
+        return $fields +[
+            'localisation'=>function ($model) {
+                return $model->district ;
+            },
+            'tontines'=>function ($model) {
+                return $model->tontines ;
+            },
+            'count_member'=>function ($model) {
+                return (integer)$model->getMembers()->count() ;
+            },
+            'montant_total'=>function ($model) {
+                return 0 ;
+            },
+            'montant_total_momo'=>function ($model) {
+                return 0 ;
+            },
+            'montant_total_om'=>function ($model) {
+                return 0 ;
+            },
+        ];
+    }
+    public function extraFields()
+    {
+        return [
+            'documents',
+            'members-validate',
+            'members-pending',
+            'members-eject',
+            'members',
+            'tontines'
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -107,7 +150,7 @@ class Associations extends \yii\db\ActiveRecord
      */
     public function getDistrict()
     {
-        return $this->hasOne(Districts::class, ['id' => 'districtId']);
+        return $this->hasOne(District::class, ['id' => 'districtId']);
     }
 
     /**
@@ -135,9 +178,43 @@ class Associations extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
+    public function getMembersValidate()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
+                                                        ['associationId' => 'id'],
+                                                        function($query) {
+                                                            $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
+                                                        })->orderBy('name, first_name DESC');
+    }
+    public function getMembersPending()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
+                                                        ['associationId' => 'id'],
+                                                        function($query) {
+                                                            $query->andOnCondition(['status' =>AssociationMembers::STATUS_PENDING]);
+                                                        })->orderBy('name, first_name DESC');
+    }
+    public function getMembersEject()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
+                                                        ['associationId' => 'id'],
+                                                        function($query) {
+                                                            $query->andOnCondition(['status' =>AssociationMembers::STATUS_EJECT]);
+                                                        })->orderBy('name, first_name DESC');
+    }
     public function getMembers()
     {
-        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members', ['associationId' => 'id']);
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',['associationId' => 'id'])->orderBy('name, first_name DESC');
+    }
+    
+    /**
+     * Gets query for [[Tontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTontines()
+    {
+        return $this->hasMany(Tontines::class, ['associationId' => 'id']);
     }
 
     public function beforeSave($insert)

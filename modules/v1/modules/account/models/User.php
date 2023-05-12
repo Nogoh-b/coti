@@ -56,7 +56,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
             [['email', 'auth_key', 'password_hash', 'role'], 'required'],
             [['email'], 'email'],
             [['email','token'], 'unique'],
-            [['email','username',  'password_hash', 'password_reset_token'], 'string', 'max' => 255],
+            [['email', 'password_hash', 'password_reset_token'], 'string', 'max' => 255],
             
             [['phone'], 'string', 'max' => 45],
             
@@ -171,16 +171,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
         return false;
     }
 
-     /**
-     * Finds user by username
-     *
-     * @param string $username
-     * @return static|null
-     */
-    public static function findByUsername($username)
-    {
-        return static::findOne(['username' => $username, 'status' => self::STATUS_ACTIVE]);
-    }
+    
     /**
      * 
      * @param type $email
@@ -345,14 +336,6 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     public function setEmail($email)
     {
         $this->email = $email;
-    }
-    /**
-     * 
-     * @param type $username
-     */
-    public function setUsername($username)
-    {
-        $this->username = StringManager::lowercaseString($username);
     }
     /**
      * 

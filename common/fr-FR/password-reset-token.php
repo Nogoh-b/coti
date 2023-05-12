@@ -5,8 +5,8 @@ use yii\helpers\Html;
 /* @var $user common\models\User */
 
 $token = isset($user) ? $user->password_reset_token :'xxx';
-$username = isset($user) ? $user->username : 'cher utilisateur' ;
-$resetLink = 'https://mendolearn.com/auth/reset_password?token='. $token;
+$username = 'cher partenaire' ;
+$resetLink = 'https://coti.mendo.cm/auth/reset_password?token='. $token;
 ?>
 <div class="password-reset">
     <p> <?= 'Salut '. $username. ' !' ?></p>

@@ -17,8 +17,6 @@ use yii\base\InvalidConfigException;
  * - `id` : l'identifiant du modèle;
  * - `ressource` : contient le nom de la ressource sollicitée;
  * - `tag` : contient un paramètre facultatif qui sera envoyé au modèle.
- * 
- * @author Youchaou Njoya <youchaoun@gmail.com>
  */
 class GetAction extends \app\modules\v1\base\BaseAction
 {

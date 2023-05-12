@@ -2,19 +2,82 @@
 
 namespace app\modules\v1\modules\association\controllers;
 
-use yii\rest\Controller;
+use app\modules\v1\base\BaseActiveController;
+use app\modules\v1\base\ParamAuth;
+use yii\filters\AccessControl;
 
 /**
  * Default controller for the `association` module
  */
-class DefaultController extends Controller
-{
-    /**
-     * Renders the index view for the module
-     * @return string
-     */
-    public function actionIndex()
-    {
-        return 'association v1';
-    }
+class DefaultController extends BaseActiveController
+{   /**
+    * @var string the model classe name. 
+    */
+   public $modelClass = 'app\modules\v1\modules\association\models\Associations';
+   
+/**
+* 
+* @return array hcg
+*
+*/
+   public function behaviors()
+   {
+       $behaviors = parent::behaviors();
+       
+       $behaviors['authenticator'] = [
+           'class' => ParamAuth::className(),
+           'optional' => [
+               
+           ]
+       ];
+       
+       $behaviors['access'] = [
+           'class' => AccessControl::className(),
+           'rules' => [
+               [
+                   'actions' => [
+                    'get'
+                   ],
+                       'allow' => true,
+                       'roles' => ['@'],
+               ],
+               [
+                   'actions' => [
+                   ],
+                       'allow' => true,
+                       'roles' => ['@'],
+               ],
+               [
+                   'actions' => [
+                   ],
+                   'allow' => true,
+                   'roles' => ['?'],
+               ]
+                   
+           ],
+       ];
+
+               
+       return $behaviors;
+   }
+   
+   public function actions()
+   {
+       $actions = parent::actions();
+       
+       $actions += [
+           'update-member' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\UpdateMemberAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'get' => [
+               'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+       ];
+
+       return $actions;
+   }
 }

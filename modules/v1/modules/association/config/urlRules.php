@@ -3,9 +3,31 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations' =>'v1/association'],
-        //'except' => ['delete', 'create', 'update', ],
+        'controller' => ['v1/associations' =>'v1/association/default'],
+        'except' => ['index', 'create','delete'],
         'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get'
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/member' =>'v1/association/member'],
+        'except' => ['index','delete'],
+        'extraPatterns' => [
+            'OPTIONS,POST update' => 'update-member' ,
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine' =>'v1/association/tontine'],
+        'except' => ['index','delete'],
+        'extraPatterns' => [
+            'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,POST buy' => 'payer' ,
+            'OPTIONS,GET {id}/<ressource>' => 'get'
 
             //...
         ],

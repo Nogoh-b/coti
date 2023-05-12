@@ -3,6 +3,10 @@
 namespace app\modules\v1\modules\personne\models;
 
 use app\components\DateManager;
+use app\modules\v1\modules\association\models\AssociationMembers;
+use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v1\modules\association\models\Tontines;
 use Yii;
 
 /**
@@ -23,7 +27,7 @@ use Yii;
  * @property AssociationMembers[] $associationMembers
  * @property Associations[] $associations
  * @property User $id0
- * @property PayerTontine[] $payerTontines
+ * @property PayerTontine[] $cotisations
  * @property Tontines[] $tontines
  */
 class Personne extends \yii\db\ActiveRecord
@@ -42,6 +46,7 @@ class Personne extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
+            [['id','first_name', 'name', 'gender', 'residence', 'phone1'], 'required'],
             [['id'], 'integer'],
             [['birth_day', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['first_name', 'name', 'gender', 'residence', 'phone1', 'phone2'], 'string', 'max' => 255],
@@ -49,7 +54,33 @@ class Personne extends \yii\db\ActiveRecord
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        unset(
+            $fields['phone1']
+        );
+        return $fields +[
+            'associations'=>function ($model) {
+                return $model->associations ;
+            },
+            'tontines'=>function ($model) {
+                return $model->tontines ;
+            },
+            'count_transaction'=>function ($model) {
+                return  (integer)$model->cotisations->count() ;
+            },
+            'montant_total'=>function ($model) {
+                return 0 ;
+            },
+            'montant_total_momo'=>function ($model) {
+                return 0 ;
+            },
+            'montant_total_om'=>function ($model) {
+                return 0 ;
+            },
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -101,12 +132,15 @@ class Personne extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[PayerTontines]].
+     * Gets query for [[Cotisations]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getPayerTontines()
+    public function getCotisations($tontineId=null)
     {
+        if($tontineId != null){
+            return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId])->orderBy('createdAt, amount DECS');
+        }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id']);
     }
 

@@ -2,6 +2,8 @@
 
 namespace app\modules\v1\modules\association\models;
 
+use app\components\DateManager;
+use app\modules\v1\modules\personne\models\Personne;
 use Yii;
 
 /**
@@ -9,7 +11,9 @@ use Yii;
  *
  * @property int $memberId
  * @property int $associationId
- * @property string $status 0= pedding 1= validate 2= refuse
+ * @property string $status 0= pedding
+ 1= validate
+ 2= refuse
  * @property string|null $dateValidation
  * @property string $createdAt
  * @property string|null $updatedAt
@@ -20,6 +24,9 @@ use Yii;
  */
 class AssociationMembers extends \yii\db\ActiveRecord
 {
+    const STATUS_PENDING=0;
+    const STATUS_VALIDATE=1;
+    const STATUS_EJECT=2;
     /**
      * {@inheritdoc}
      */
@@ -34,7 +41,7 @@ class AssociationMembers extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'associationId', 'createdAt'], 'required'],
+            [['memberId', 'associationId'], 'required'],
             [['memberId', 'associationId'], 'integer'],
             [['status'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
@@ -78,5 +85,30 @@ class AssociationMembers extends \yii\db\ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+    static function getModel($member, $association){
+        return self::findOne(['associationId'=>$association, 'memberId'=>$member]) ;
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            
+            if($this->status == self::STATUS_PENDING){
+                $this->status = self::STATUS_VALIDATE ;
+                $this->dateValidation = DateManager::dateNowDateTime();
+
+            }elseif($this->status == self::STATUS_VALIDATE){
+                $this->status = self::STATUS_EJECT ;
+            }elseif($this->status == self::STATUS_EJECT){
+                $this->status = self::STATUS_VALIDATE ;
+                $this->dateValidation = DateManager::dateNowDateTime();
+            }
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

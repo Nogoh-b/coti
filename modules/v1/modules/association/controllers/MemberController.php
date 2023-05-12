@@ -1,0 +1,80 @@
+<?php
+
+namespace app\modules\v1\modules\association\controllers;
+
+use \app\modules\v1\base\ParamAuth;
+use app\modules\v1\base\BaseActiveController;
+use yii\filters\AccessControl;
+
+
+class MemberController extends BaseActiveController
+{
+    /**
+     * @var string the model classe name. 
+     */
+    public $modelClass = 'app\modules\v1\modules\association\models\AssociationMembers';
+    
+/**
+ * 
+ * @return array hcg
+ *
+ */
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+        
+        $behaviors['authenticator'] = [
+            'class' => ParamAuth::className(),
+            'optional' => [
+                
+            ]
+        ];
+        
+        $behaviors['access'] = [
+            'class' => AccessControl::className(),
+            'rules' => [
+                [
+                    'actions' => [
+                        'update-member'
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                    ],
+                    'allow' => true,
+                    'roles' => ['?'],
+                ]
+                    
+            ],
+        ];
+
+                
+        return $behaviors;
+    }
+    
+    public function actions()
+    {
+        $actions = parent::actions();
+
+        // disable the "delete" and "create" actions
+        unset($actions['view'], $actions['index']);
+        
+        $actions += [
+            'update-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\UpdateMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+        ];
+
+        return $actions;
+    }
+}

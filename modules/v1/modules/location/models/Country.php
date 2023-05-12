@@ -68,10 +68,10 @@ class Country extends \app\modules\v1\base\ActiveRecord
 
         return $fields + [
                 'name' => function () {
-                    return Yii::t('country',$this->name) ;
+                    return $this->name ;
                 },
                 'code' => function () {
-                    return Yii::t('country',$this->code) ;
+                    return $this->code ;
                 }
             ];
 

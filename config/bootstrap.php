@@ -125,3 +125,8 @@ Yii::setAlias('@v1_0_2_key', 'v1.0.2');
 Yii::setAlias('@v1_0_2_val', 'v1_0_2');
 Yii::setAlias('@now_version_key', 'v2');
 Yii::setAlias('@now_version_val', 'v2');
+
+// URL FROM MENDO CASH FOR PAYEMENT
+
+Yii::setAlias('@payementOM', 'https://api.cash.dev.mendolearn.com/payment/makeOMPayment');
+Yii::setAlias('@payementMOMO', 'https://api.cash.dev.mendolearn.com/payment/makeMOMOPayment');

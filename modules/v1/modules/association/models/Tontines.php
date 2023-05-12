@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\association\models;
 
+use app\components\DateManager;
 use Yii;
 
 /**
@@ -20,6 +21,7 @@ use Yii;
  * @property string $updatedAt
  * @property string|null $deletedAt
  *
+ * @property Associations $association
  * @property Personne[] $members
  * @property PayerTontine[] $payerTontines
  */
@@ -39,13 +41,41 @@ class Tontines extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['associationId', 'createdAt', 'updatedAt'], 'required'],
+            [['associationId','linkCodeCash', 'name', 'totalAmount'], 'required'],
             [['associationId', 'status'], 'integer'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description', 'totalAmount'], 'string', 'max' => 255],
+            [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        unset(
+            $fields['associationId'],
+            $fields['tontineId']
+        );
+        return $fields +[
+            'association'=>function ($model) {
+                return $model->association ;
+            },
+            'count_transaction'=>function ($model) {
+                return $model->payerTontines->count() ;
+            },
+            'count_member'=>function ($model) {
+                return $model->members->count() ;
+            },
+            'montant_total'=>function ($model) {
+                return 0 ;
+            },
+            'montant_total_momo'=>function ($model) {
+                return 0 ;
+            },
+            'montant_total_om'=>function ($model) {
+                return 0 ;
+            },
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -68,6 +98,16 @@ class Tontines extends \yii\db\ActiveRecord
     }
 
     /**
+     * Gets query for [[Association]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAssociation()
+    {
+        return $this->hasOne(Associations::class, ['id' => 'associationId']);
+    }
+
+    /**
      * Gets query for [[Members]].
      *
      * @return \yii\db\ActiveQuery
@@ -86,4 +126,22 @@ class Tontines extends \yii\db\ActiveRecord
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id']);
     }
+
+    static function findById($id){
+        return self::findOne(['id'=>$id]);
+    }
+    
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
+    
 }
