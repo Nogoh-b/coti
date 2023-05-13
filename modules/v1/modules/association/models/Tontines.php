@@ -135,8 +135,7 @@ class Tontines extends \yii\db\ActiveRecord
     public function getTotalTransactAmount(){
         $totalAmount = 0 ;
         $models = $this->getPayerTontines()->all();
-        foreach ($models as $value)
-        {
+        foreach ($models as $value){
             $totalAmount = $totalAmount + $value->amount;
         }
         return $totalAmount;
