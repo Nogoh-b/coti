@@ -1,0 +1,71 @@
+
+
+class PersonneController extends BaseActiveController
+{   /**
+    * @var string the model classe name. 
+    */
+   public $modelClass = 'app\modules\v1\modules\personne\models\Personne';
+   
+/**
+* 
+* @return array hcg
+*
+*/
+   public function behaviors()
+   {
+       $behaviors = parent::behaviors();
+       
+       $behaviors['authenticator'] = [
+           'class' => ParamAuth::className(),
+           'optional' => [
+               
+           ]
+       ];
+       
+       $behaviors['access'] = [
+           'class' => AccessControl::className(),
+           'rules' => [
+               [
+                   'actions' => [
+                    'get',
+                    'update',
+                    'view'
+                   ],
+                       'allow' => true,
+                       'roles' => ['@'],
+               ],
+               [
+                   'actions' => [
+                   ],
+                       'allow' => true,
+                       'roles' => ['@'],
+               ],
+               [
+                   'actions' => [
+                   ],
+                   'allow' => true,
+                   'roles' => ['?'],
+               ]
+                   
+           ],
+       ];
+
+               
+       return $behaviors;
+   }
+   
+   public function actions()
+   {
+       $actions = parent::actions();
+       
+       $actions += [
+           'get' => [
+               'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+       ];
+
+       return $actions;
+   }
+}

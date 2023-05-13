@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\modules\v1\modules\personne\models\Personne;
 use Yii;
 
 /**
@@ -60,19 +61,19 @@ class Tontines extends \yii\db\ActiveRecord
                 return $model->association ;
             },
             'count_transaction'=>function ($model) {
-                return $model->payerTontines->count() ;
+                return $model->getPayerTontines()->count() ;
             },
             'count_member'=>function ($model) {
-                return $model->members->count() ;
+                return $model->getMembers()->count() ;
             },
             'montant_total'=>function ($model) {
-                return 0 ;
+                return $model->getTotalTransactAmount() ;
             },
             'montant_total_momo'=>function ($model) {
-                return 0 ;
+                return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO) ;
             },
             'montant_total_om'=>function ($model) {
-                return 0 ;
+                return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
         ];
     }
@@ -104,7 +105,8 @@ class Tontines extends \yii\db\ActiveRecord
      */
     public function getAssociation()
     {
-        return $this->hasOne(Associations::class, ['id' => 'associationId']);
+        $model = $this->hasOne(Associations::class, ['id' => 'associationId'])->one();
+        return ['id'=>$model->id,'name'=>$model->name];
     }
 
     /**
@@ -130,7 +132,26 @@ class Tontines extends \yii\db\ActiveRecord
     static function findById($id){
         return self::findOne(['id'=>$id]);
     }
-    
+    public function getTotalTransactAmount(){
+        $totalAmount = 0 ;
+        $models = $this->getPayerTontines()->all();
+        foreach ($models as $value){
+            $totalAmount = $totalAmount + $value->amount;
+        }
+        return $totalAmount;
+    }
+    public function getTotalTransactAmountProvider($provider){
+        $totalAmount = 0 ;
+        $models = $this->getPayerTontines()->all();
+        foreach ($models as $value)
+        {
+            if($value->provider == $provider){
+                 $totalAmount = $totalAmount + $value->amount;
+            }
+        }
+        return $totalAmount;
+    }
+
     public function beforeSave($insert)
     {
         // 

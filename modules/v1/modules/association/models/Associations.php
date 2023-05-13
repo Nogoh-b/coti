@@ -138,9 +138,24 @@ class Associations extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getAssociationMembers()
+    public function getMembers()
     {
         return $this->hasMany(AssociationMembers::class, ['associationId' => 'id']);
+    }
+
+    public function getMembersValidate($status=1)
+    {
+        return $this->hasMany(AssociationMembers::class, ['associationId' => 'id'])->where(['status'=>$status]);
+    }
+
+    public function getMembersPending($status=0)
+    {
+        return $this->hasMany(AssociationMembers::class, ['associationId' => 'id'])->where(['status'=>$status]);
+    }
+    
+    public function getMembersEject($status=2)
+    {
+        return $this->hasMany(AssociationMembers::class, ['associationId' => 'id'])->where(['status'=>$status]);
     }
 
     /**
@@ -177,7 +192,7 @@ class Associations extends \yii\db\ActiveRecord
      * Gets query for [[Members]].
      *
      * @return \yii\db\ActiveQuery
-     */
+    
     public function getMembersValidate()
     {
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
@@ -202,11 +217,11 @@ class Associations extends \yii\db\ActiveRecord
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_EJECT]);
                                                         })->orderBy('name, first_name DESC');
     }
-    public function getMembers()
+    public function getMembers0()
     {
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',['associationId' => 'id'])->orderBy('name, first_name DESC');
     }
-    
+     */
     /**
      * Gets query for [[Tontines]].
      *

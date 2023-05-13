@@ -86,7 +86,7 @@ class District extends \app\modules\v1\base\ActiveRecord
         return $this->hasOne(Division::className(), ['id' => 'division_id']);
     }
     public function getName(){
-       return  StringManager::ucfirst($this->name).', '.StringManager::ucfirst($this->division->region->name).', '.StringManager::ucfirst($this->division->region->country->name);
+       return  StringManager::ucfirst($this->name).', '.StringManager::ucfirst($this->division->region->name);
     }
     /**
      * {@inheritdoc}
