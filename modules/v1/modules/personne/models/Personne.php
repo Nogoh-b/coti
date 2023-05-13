@@ -67,17 +67,17 @@ class Personne extends \yii\db\ActiveRecord
             'tontines'=>function ($model) {
                 return $model->tontines ;
             },
-            /*'count_transaction'=>function ($model) {
-                return  $model->payerTontine ;
-            },*/
+            'count_transaction'=>function ($model) {
+                return  $model->getPayerTontine()->count() ;
+            },
             'montant_total'=>function ($model) {
-                return 0 ;
+                return $model->getTotalTransactAmount() ;
             },
             'montant_total_momo'=>function ($model) {
-                return 0 ;
+                return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO) ;
             },
             'montant_total_om'=>function ($model) {
-                return 0 ;
+                return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
         ];
     }
@@ -153,7 +153,25 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Tontines::class, ['id' => 'tontineId'])->viaTable('payer_tontine', ['memberId' => 'id']);
     }
-    
+    public function getTotalTransactAmount(){
+        $totalAmount = 0 ;
+        $models = $this->getPayerTontines()->all();
+        foreach ($models as $value){
+            $totalAmount = $totalAmount + $value->amount;
+        }
+        return $totalAmount;
+    }
+    public function getTotalTransactAmountProvider($provider){
+        $totalAmount = 0 ;
+        $models = $this->getPayerTontines()->all();
+        foreach ($models as $value)
+        {
+            if($value->provider == $provider){
+                 $totalAmount = $totalAmount + $value->amount;
+            }
+        }
+        return $totalAmount;
+    }
     public function beforeSave($insert)
     {
         // 

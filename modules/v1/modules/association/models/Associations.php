@@ -231,7 +231,7 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Tontines::class, ['associationId' => 'id']);
     }
-
+    
     public function beforeSave($insert)
     {
         // 
