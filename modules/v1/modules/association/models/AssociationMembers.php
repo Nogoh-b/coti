@@ -50,7 +50,26 @@ class AssociationMembers extends \yii\db\ActiveRecord
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        unset(
+            $fields['associationId'],
+            $fields['memberId'],
+            $fields['status'],
+        );
+        return $fields +[
+            'member'=>function ($model) {
+                return $model->member ;
+            },
+            'association'=>function ($model) {
+                return $model->association ;
+            },
+            'status'=>function ($model) {
+                return $model->getStatus();
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -66,7 +85,26 @@ class AssociationMembers extends \yii\db\ActiveRecord
             'deletedAt' => 'Deleted At',
         ];
     }
-
+    public function getStatus(){
+        switch ($this->status) {
+            case self::STATUS_PENDING:
+                # code...
+                return 'Pending';
+                break;
+            case self::STATUS_VALIDATE:
+                # code...
+                return 'Validate';
+                break;
+            case self::STATUS_EJECT:
+                # code...
+                return 'Eject';
+                break;
+            
+            default:
+                # code...
+                break;
+        }
+    } 
     /**
      * Gets query for [[Association]].
      *
@@ -89,6 +127,7 @@ class AssociationMembers extends \yii\db\ActiveRecord
     static function getModel($member, $association){
         return self::findOne(['associationId'=>$association, 'memberId'=>$member]) ;
     }
+
     public function beforeSave($insert)
     {
         // 

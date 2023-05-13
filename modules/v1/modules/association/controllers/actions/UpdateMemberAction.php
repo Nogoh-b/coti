@@ -10,7 +10,7 @@ class UpdateMemberAction extends \app\modules\v1\base\BaseAction
     public function run()
     {
         $memberId = Yii::$app->request->getBodyParam('memberId');
-        $associationId = Yii::$app->request->getBodyParam('associationId');
+        $associationId = Yii::$app->user->id;
             if ($model=AssociationMembers::getModel($memberId,$associationId)){
                return  $model->save();
             }

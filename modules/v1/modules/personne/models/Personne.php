@@ -27,7 +27,7 @@ use Yii;
  * @property AssociationMembers[] $associationMembers
  * @property Associations[] $associations
  * @property User $id0
- * @property PayerTontine[] $cotisations
+ * @property PayerTontine[] $payerTontine
  * @property Tontines[] $tontines
  */
 class Personne extends \yii\db\ActiveRecord
@@ -67,9 +67,9 @@ class Personne extends \yii\db\ActiveRecord
             'tontines'=>function ($model) {
                 return $model->tontines ;
             },
-            'count_transaction'=>function ($model) {
-                return  (integer)$model->cotisations->count() ;
-            },
+            /*'count_transaction'=>function ($model) {
+                return  $model->payerTontine ;
+            },*/
             'montant_total'=>function ($model) {
                 return 0 ;
             },
@@ -136,7 +136,7 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getCotisations($tontineId=null)
+    public function getPayerTontine($tontineId=null)
     {
         if($tontineId != null){
             return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId])->orderBy('createdAt, amount DECS');

@@ -381,4 +381,16 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     {
         return $this->hasOne(Personne::class, ['userId' => 'id']);
     }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->created_at = DateManager::dateNowDateTime();
+        
+        }else{
+            $this->updated_at = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
 }

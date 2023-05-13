@@ -60,7 +60,16 @@ class TontineController extends BaseActiveController
                 
         return $behaviors;
     }
-    
+    public function beforeAction($action) {
+        if(!parent::beforeAction($action)){
+            return FALSE;
+        }
+        if($action->id=='create'){
+            $createdBy= \Yii::$app->user->id;
+            \Yii::$app->request->setBodyParams(['associationId'=>$createdBy]+ \Yii::$app->request->bodyParams);
+        }
+        return true;
+    }
     public function actions()
     {
         $actions = parent::actions();
