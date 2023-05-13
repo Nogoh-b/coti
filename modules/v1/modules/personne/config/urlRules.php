@@ -7,8 +7,6 @@ return [
         'except' => ['delete', 'create','index'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get'
-
-            //...
         ],
     ]
 ];
