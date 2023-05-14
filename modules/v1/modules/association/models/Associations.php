@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\components\StringManager;
 use app\modules\v1\modules\account\models\User;
 use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\modules\location\models\District;
@@ -244,6 +245,7 @@ class Associations extends \yii\db\ActiveRecord
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
             $this->status = 0;
+            $this->code = StringManager::setToken();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
         }

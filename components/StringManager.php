@@ -68,4 +68,8 @@ class StringManager {
        // return md5(uniqid()).DateManager::getTimestamp();
         return DateManager::getTimestamp();
     }
+    public function randomTokenInteger($length){
+        $number= "0123456789";
+        return substr(str_shuffle(str_repeat($number, $length)), 0, $length);
+    }
 }

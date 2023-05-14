@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\association\controllers;
 use \app\modules\v1\base\ParamAuth;
 use app\modules\v1\base\BaseActiveController;
 use yii\filters\AccessControl;
+use app\modules\v1\modules\association\models\Associations;
 
 
 class MemberController extends BaseActiveController
@@ -65,7 +66,12 @@ class MemberController extends BaseActiveController
         }
         if($action->id=='create'){
             $createdBy= \Yii::$app->user->id;
-            \Yii::$app->request->setBodyParams(['memberId'=>$createdBy]+ \Yii::$app->request->bodyParams);
+           $model= Associations::findOne(['code'=>\Yii::$app->request->bodyParams['code']]) ;
+
+           if($model != null){
+                 \Yii::$app->request->setBodyParams(['memberId'=>$createdBy,'associationId'=>$model->id]);
+           }
+           return FALSE;
         }
         return true;
     }
