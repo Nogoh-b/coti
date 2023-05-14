@@ -63,7 +63,7 @@ class Associations extends \yii\db\ActiveRecord
         ];
     }
     public function fields() {
-
+        $stats = $this->getStats();
         $fields=parent::fields();
         unset(
             $fields['districtId'],
@@ -79,14 +79,14 @@ class Associations extends \yii\db\ActiveRecord
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
             },
-            'montant_total'=>function ($model) {
-                return 0 ;
+            'montant_total'=>function ($stats) {
+                return $stats['global'] ;
             },
-            'montant_total_momo'=>function ($model) {
-                return 0 ;
+            'montant_total_momo'=>function ($stats) {
+                return $stats['MOMO'] ;
             },
-            'montant_total_om'=>function ($model) {
-                return 0 ;
+            'montant_total_om'=>function ($stats) {
+                return $stats['OM'] ;
             },
         ];
     }
@@ -231,7 +231,20 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Tontines::class, ['associationId' => 'id']);
     }
-    
+
+    public  function getStats(){
+        $totalGlobal = 0 ;
+        $totalMOMOGlobal = 0 ;
+        $totalOMGlobal = 0 ;
+        $tontines =  $this->getTontines()->all();
+
+        foreach ($tontines as $value) {
+            $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
+            $totalGlobal = $totalGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
+            $totalGlobal = $totalGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
+        }
+        return ['global'=>$totalGlobal,'OM'=>$totalOMGlobal,'MOMO'=>$totalMOMOGlobal];
+    }
     public function beforeSave($insert)
     {
         // 
