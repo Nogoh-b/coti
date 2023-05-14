@@ -7,8 +7,8 @@ $location = require __DIR__ . '/../modules/location/config/urlRules.php';
 $account = require __DIR__ . '/../modules/account/config/urlRules.php';
 $rbac = require __DIR__ . '/../modules/rbac/config/urlRules.php';
 $assoc = require __DIR__ . '/../modules/association/config/urlRules.php';
-$person = require __DIR__ . '/../modules/personne/config/urlRules.php';
 $admin = require __DIR__ . '/../modules/admin/config/urlRules.php';
+$member = require __DIR__ . '/../modules/member/config/urlRules.php';
 
 $urlRules =[
     [
@@ -29,6 +29,6 @@ return ArrayHelper::merge(
     $location,
     $rbac,
     $assoc,
-    $person,
     $admin,
+    $member
 );

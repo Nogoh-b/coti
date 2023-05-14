@@ -4,7 +4,7 @@ namespace app\modules\v1\modules\association\models;
 
 use app\components\StringManager;
 use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\modules\personne\models\Personne;
+use app\modules\v1\modules\member\models\Personne;
 use linslin\yii2\curl;
 use Yii;
 
@@ -108,7 +108,8 @@ class PayerTontine extends ActiveRecord
      */
     public function getMember()
     {
-        return $this->hasOne(Personne::class, ['id' => 'memberId']);
+        $datas= $this->hasOne(Personne::class, ['id' => 'memberId'])->one();
+        return ['id'=>$datas->id,'name'=>$datas->name .' '. $datas->first_name ];
     }
 
     /**

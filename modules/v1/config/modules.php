@@ -16,10 +16,10 @@ return [
     'association' => [
         'class' => 'app\modules\v1\modules\association\Module',
     ],
-    'person' => [
-        'class' => 'app\modules\v1\modules\personne\Module',
-    ],
     'admin' => [
         'class' => 'app\modules\v1\modules\admin\Module',
+    ],
+    'member' => [
+        'class' => 'app\modules\v1\modules\member\Module',
     ],
 ];
