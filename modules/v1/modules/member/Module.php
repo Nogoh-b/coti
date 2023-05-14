@@ -1,16 +1,16 @@
 <?php
 
-namespace app\modules\v1\modules\personne;
+namespace app\modules\v1\modules\member;
 
 /**
- * person module definition class
+ * member module definition class
  */
 class Module extends \yii\base\Module
 {
     /**
      * {@inheritdoc}
      */
-    public $controllerNamespace = 'app\modules\v1\modules\personne\controllers';
+    public $controllerNamespace = 'app\modules\v1\modules\member\controllers';
 
     /**
      * {@inheritdoc}
