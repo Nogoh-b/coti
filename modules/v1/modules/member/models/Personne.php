@@ -63,7 +63,7 @@ class Personne extends \yii\db\ActiveRecord
         );
         return $fields +[
             'associations'=>function ($model) {
-                return $model->associations ;
+                return $model->getAssociationsName() ;
             },
             'tontines'=>function ($model) {
                 return $model->tontines ;
@@ -120,6 +120,15 @@ class Personne extends \yii\db\ActiveRecord
     public function getAssociations()
     {
         return $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_members', ['memberId' => 'id']);
+    }
+    public function getAssociationsName()
+    {
+        $datas= $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_members', ['memberId' => 'id'])->all();
+        $results = [] ;
+        foreach ($datas as $value) {
+            $results[] = (object) ['id'=>$value->id,'name'=>$value->name,'members'=>$value->getMembers()->count()];
+        }
+        return $results ;
     }
 
     /**

@@ -14,7 +14,7 @@ use app\modules\v1\modules\location\models\District;
 use app\modules\v1\modules\actors\models\Actor;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\institutions\models\Institution;
-use app\modules\v1\modules\personne\models\Personne;
+use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\schoolParams\models\Category;
 
 /**

@@ -6,7 +6,7 @@ use app\components\DateManager;
 use app\modules\v1\modules\account\models\User;
 use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\modules\location\models\District;
-use app\modules\v1\modules\personne\models\Personne;
+use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
 /**
@@ -63,7 +63,6 @@ class Associations extends \yii\db\ActiveRecord
         ];
     }
     public function fields() {
-        $stats = $this->getStats();
         $fields=parent::fields();
         unset(
             $fields['districtId'],
@@ -79,14 +78,8 @@ class Associations extends \yii\db\ActiveRecord
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
             },
-            'montant_total'=>function ($stats) {
-                return $stats['global'] ;
-            },
-            'montant_total_momo'=>function ($stats) {
-                return $stats['MOMO'] ;
-            },
-            'montant_total_om'=>function ($stats) {
-                return $stats['OM'] ;
+            'statPayment'=>function ($model) {
+                return $model->getStats();
             },
         ];
     }
@@ -240,10 +233,10 @@ class Associations extends \yii\db\ActiveRecord
 
         foreach ($tontines as $value) {
             $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
-            $totalGlobal = $totalGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
-            $totalGlobal = $totalGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
+            $totalMOMOGlobal = $totalMOMOGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
+            $totalOMGlobal = $totalOMGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
         }
-        return ['global'=>$totalGlobal,'OM'=>$totalOMGlobal,'MOMO'=>$totalMOMOGlobal];
+        return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
     }
     public function beforeSave($insert)
     {

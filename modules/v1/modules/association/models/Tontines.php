@@ -58,7 +58,7 @@ class Tontines extends \yii\db\ActiveRecord
         );
         return $fields +[
             'association'=>function ($model) {
-                return $model->association ;
+                return $model->association;
             },
             'count_transaction'=>function ($model) {
                 return $model->getPayerTontines()->count() ;
