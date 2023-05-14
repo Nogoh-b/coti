@@ -32,13 +32,14 @@ class PayerTontine extends ActiveRecord
 {
     const COMMISSION_1000_2000 = 100 ;
     const COMMISSION_PLUS_2000 = 3.5;
+    const INTERVAL_MIN_PAYMENT = 2000;
 
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
     const SCENARIO_BUY_TONTINE= 'buy_tontine';
 
     const PAYMENT_STATUS_PENDING = "PENDING";
-    const PAYMENT_STATUS_SUCCESS = "SUCCESSFUL";
+    const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
     /**
      * {@inheritdoc}
      */
@@ -53,13 +54,15 @@ class PayerTontine extends ActiveRecord
     public function rules()
     {
         return [
-            //[['tontineId','paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required'],
+            [['tontineId','paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required'],
             [['tontineId','number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
             [['tontineId', 'memberId', 'amount', 'commission'], 'integer'],
             [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
+            [['payTokenProvider', 'paymentCode'], 'unique'],
             [['provider'], 'string', 'max' => 100],            
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
+            ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
@@ -125,7 +128,7 @@ class PayerTontine extends ActiveRecord
 
     public function calculCommission(){
         
-        if($this->amount <= 2000){
+        if($this->amount <= self::INTERVAL_MIN_PAYMENT){
             $this->commission = self::COMMISSION_1000_2000;
         }else{
             $this->commission = ($this->amount*self::COMMISSION_PLUS_2000)/100 ;
@@ -147,6 +150,23 @@ class PayerTontine extends ActiveRecord
         }else{
             return false;
         }
+       /*
+        $urlCashPayer = Yii::getAlias('@payementOM');
+        $curl = new curl\Curl;
+        $params = [
+            'subscriberMsisdn' => '696390481',
+            'amount' => '1'
+        ];
+        
+       return $curl->setRequestBody(json_encode($params))->setHeaders([
+            
+            'Content-Type' => 'application/json',
+            //'Content-Length' => strlen(json_encode($params)),
+            "Accept: application/json"
+            ])->post($urlCashPayer.'/5c455759-8daf-48d1-8202-4793a9a6826a');
+
+
+            */
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
 
@@ -161,7 +181,7 @@ class PayerTontine extends ActiveRecord
                 'Content-Type' => 'application/json',
                 ])->post($urlCashPayer.'/'.$tontineModel->linkCodeCash);
                 
-            if( $response== true && $response->paymentStatus == self::PAYMENT_STATUS_SUCCESS){
+           // if( $response== true && $response->paymentStatus == self::PAYMENT_STATUS_SUCCESS){
                 // Save this payment in PayerTontine model 
                 $model = new self();
                 $model->tontineId = $this->tontineId;
@@ -173,18 +193,31 @@ class PayerTontine extends ActiveRecord
                 $model->provider = $response->provider;
 
                 if($model->save()){
-                    return true ;
+                    return $model ;
                 }else{
                     //Save this data in other relation 
-                    return true ;
+                    return false ;
                 }
-            }
+           // }
         }
     
         return "This Tontine dones't exist"; 
         
     }
 
+    static function  updateStatus($tokenProviderPaymment,$member,$tontine){
+
+        $model = sef::findOne(
+            [
+                'memberId'=>$member,
+                'tontineId'=>$tontine,
+                'payTokenProvider'=>$tokenProviderPaymment
+            ]
+        );
+        $model->status = self::PAYMENT_STATUS_SUCCESS ;
+        
+        return $model->save();
+    }
 
     public function beforeSave($insert)
     {

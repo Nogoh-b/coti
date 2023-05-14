@@ -36,13 +36,14 @@ class TontineController extends BaseActiveController
                 [
                     'actions' => [
                         'get',
-                        'payer'
+                        'payer',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
                 ],
                 [
                     'actions' => [
+                        'check-status-payment'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -83,13 +84,18 @@ class TontineController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
+            'get' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
             'payer' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\PayerTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
-            'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+            'check-status-payment' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

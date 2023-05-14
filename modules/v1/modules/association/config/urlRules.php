@@ -27,7 +27,8 @@ return [
         'extraPatterns' => [
             'OPTIONS,POST validate' => 'validate' ,
             'OPTIONS,POST buy' => 'payer' ,
-            'OPTIONS,GET {id}/<ressource>' => 'get'
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,POST check/status/payment' => 'check-status-payment'
 
             //...
         ],
