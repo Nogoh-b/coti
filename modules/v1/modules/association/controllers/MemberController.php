@@ -70,8 +70,10 @@ class MemberController extends BaseActiveController
 
            if($model != null){
                  \Yii::$app->request->setBodyParams(['memberId'=>$createdBy,'associationId'=>$model->id]);
+           }else{
+            return FALSE;
            }
-           return FALSE;
+           
         }
         return true;
     }

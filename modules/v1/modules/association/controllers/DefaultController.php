@@ -64,7 +64,8 @@ class DefaultController extends BaseActiveController
    public function actions()
    {
        $actions = parent::actions();
-       
+       $actions['view']['class'] = 'app\modules\v1\modules\association\controllers\actions\ViewAction';
+
        $actions += [
            'update-member' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\UpdateMemberAction',

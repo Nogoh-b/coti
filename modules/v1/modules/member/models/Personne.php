@@ -119,11 +119,20 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getAssociations()
     {
-        return $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_members', ['memberId' => 'id']);
+        return $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_members', ['memberId' => 'id'],
+                                                                                                                                    function($query) {
+                                                                                                                                        $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
+                                                                                                                                    });
     }
     public function getAssociationsName()
     {
-        $datas= $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_members', ['memberId' => 'id'])->all();
+        $datas= $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable(
+                                                                                            'association_members', 
+                                                                                            ['memberId' => 'id',
+                                                                                            function($query) {
+                                                                                                $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
+                                                                                            }
+                                                                                        ])->all();
         $results = [] ;
         foreach ($datas as $value) {
             $results[] = (object) ['id'=>$value->id,'name'=>$value->name,'members'=>$value->getMembers()->count()];
