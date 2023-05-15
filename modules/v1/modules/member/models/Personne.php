@@ -158,9 +158,9 @@ class Personne extends \yii\db\ActiveRecord
     public function getPayerTontines($tontineId=null)
     {
         if($tontineId != null){
-            return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId])->orderBy('createdAt, amount ');
+            return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt, amount ');
         }
-        return $this->hasMany(PayerTontine::class, ['memberId' => 'id']);
+        return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS]);
     }
 
     /**

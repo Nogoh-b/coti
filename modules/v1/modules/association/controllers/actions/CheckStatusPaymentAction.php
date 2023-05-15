@@ -9,8 +9,13 @@ use linslin\yii2\curl;
 //use Curl\Curl;
 class CheckStatusPaymentAction extends \app\modules\v1\base\BaseAction
 {
-    public function run()
+    public function run($paymentCode)
     {
-        return true;
+         $modelPayment =  PayerTontine::findOne(['paymentCode'=>$paymentCode]);
+        if($modelPayment != null){
+            return $modelPayment->checkStatusPayment($paymentCode);
+        }else{
+            return $this->notFound("This Token or code cash doesn't exist");
+        }
     }
 }

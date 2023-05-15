@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\association\models;
 use app\components\StringManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
+use app\components\DateManager;
 use linslin\yii2\curl;
 use Yii;
 
@@ -37,6 +38,7 @@ class PayerTontine extends ActiveRecord
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
     const SCENARIO_BUY_TONTINE= 'buy_tontine';
+    const SCENARIO_CREATE= 'create';
 
     const PAYMENT_STATUS_PENDING = "PENDING";
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
@@ -54,7 +56,7 @@ class PayerTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId','paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required'],
+            [['tontineId','paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId','number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
             [['tontineId', 'memberId', 'amount', 'commission'], 'integer'],
             [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
@@ -63,7 +65,7 @@ class PayerTontine extends ActiveRecord
             [['provider'], 'string', 'max' => 100],            
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_SUCCESS]],
-            [['tontineId', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId']],
+            [['tontineId','payTokenProvider','memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId','payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
         ];
@@ -137,6 +139,25 @@ class PayerTontine extends ActiveRecord
         return $this->commission;
     }
 
+    public function checkStatusPayment($codePaymenCash){
+        
+        $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        $curl = new curl\Curl();
+
+        $params = [
+            'id' => (string)$codePaymenCash,
+        ];
+        
+       $data= $curl->get($urlCashPayer.'/'.$codePaymenCash);
+        
+        $requestStatusPayment= json_decode($data, true);
+        if($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS){
+            // the payment is done
+            return $this->updateStatus();
+        }
+        return $requestStatusPayment['data'] ['paymentStatus'] ;
+    }
+
     public function buyTontine(){
         $commission = $this->calculCommission();
         $amountTotal  = $this->amount + $commission;
@@ -150,78 +171,59 @@ class PayerTontine extends ActiveRecord
         }else{
             return false;
         }
-       /*
-        $urlCashPayer = Yii::getAlias('@payementOM');
-        $curl = new curl\Curl;
-        $params = [
-            'subscriberMsisdn' => '696390481',
-            'amount' => '1'
-        ];
-        
-       return $curl->setRequestBody(json_encode($params))->setHeaders([
-            
-            'Content-Type' => 'application/json',
-            //'Content-Length' => strlen(json_encode($params)),
-            "Accept: application/json"
-            ])->post($urlCashPayer.'/5c455759-8daf-48d1-8202-4793a9a6826a');
 
-
-            */
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
 
         $params = [
-            'subscriberMsisdn' => $this->number,
-            'amount' => $amountTotal
+            'subscriberMsisdn' => (string)$this->number,
+            'amount' => (string)$amountTotal
         ];
         $tontineModel=Tontines::findById($this->tontineId);
-        if( $tontineModel != null){
-            $response = $curl->setRequestBody(json_encode($params))->setHeaders([
-                'Accept: */*',    
-                'Content-Type' => 'application/json',
-                ])->post($urlCashPayer.'/'.$tontineModel->linkCodeCash);
-                
-           // if( $response== true && $response->paymentStatus == self::PAYMENT_STATUS_SUCCESS){
-                // Save this payment in PayerTontine model 
-                $model = new self();
-                $model->tontineId = $this->tontineId;
-                $model->memberId = Yii::$app->user->id;
-                $model->amount = $this->amount;
-                $model->commission = $commission;
-                $model->number = $this->number;
-                $model->payTokenProvider = $response->payToken;
-                $model->provider = $response->provider;
 
-                if($model->save()){
-                    return $model ;
-                }else{
-                    //Save this data in other relation 
-                    return false ;
-                }
-           // }
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',    
+            'Content-Type' => 'application/json',
+        ])->post($urlCashPayer.'/'.$tontineModel->linkCodeCash);
+            $requestPayment= json_decode($data, true);
+
+        if(!isset($requestPayment['data']['payToken'])){
+            return  $requestPayment;
         }
-    
-        return "This Tontine dones't exist"; 
+
+        $model = new self();
+        $model->tontineId = $this->tontineId;
+        $model->memberId = Yii::$app->user->id;
+        $model->amount = $this->amount;
+        $model->commission = $commission;
+        $model->number = $this->number;
+        $model->payTokenProvider = $requestPayment['data']['payToken'] ;
+        $model->provider = $this->provider;
+        $model->status = $requestPayment['data']['paymentStatus'] ;
+        $model->paymentCode = $requestPayment['data']['id'] ;
         
+        if($model->validate() and $model->save() ){
+            return $model ;
+        }else{
+            return $model->errors ;
+        }
     }
 
-    static function  updateStatus($tokenProviderPaymment,$member,$tontine){
+    public function  updateStatus(){
 
-        $model = sef::findOne(
-            [
-                'memberId'=>$member,
-                'tontineId'=>$tontine,
-                'payTokenProvider'=>$tokenProviderPaymment
-            ]
-        );
-        $model->status = self::PAYMENT_STATUS_SUCCESS ;
+        $this->status = self::PAYMENT_STATUS_SUCCESS ;
         
-        return $model->save();
+        return $this->save() ? true : $model->errors;
     }
 
     public function beforeSave($insert)
     {
-        $this->paymentCode = StringManager::setToken();
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
         return true;
     }
 }
