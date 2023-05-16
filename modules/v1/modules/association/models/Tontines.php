@@ -126,7 +126,7 @@ class Tontines extends \yii\db\ActiveRecord
      */
     public function getPayerTontines()
     {
-        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id']);
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy("createdAt DESC");
     }
 
     static function findById($id){

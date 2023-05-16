@@ -36,7 +36,8 @@ class MemberController extends BaseActiveController
             'rules' => [
                 [
                     'actions' => [
-                        'update-member'
+                        'update-member',
+                        'create'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
