@@ -32,6 +32,7 @@ return  [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,GET districts' => 'districts',
+            'OPTIONS,GET search/districts' => 'search-districts',
             'OPTIONS,GET map' => 'map',
         ],
     ]

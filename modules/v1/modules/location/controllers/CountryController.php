@@ -39,7 +39,7 @@ class CountryController extends \app\modules\v1\base\BaseActiveController
         
         $behaviors['authenticator'] = [
             'class' => ParamAuth::className(),
-            'optional' => ['index', 'view','get','districts']
+            'optional' => ['index', 'view','get','districts','search-districts']
         ];
         
         $behaviors['access'] = [
@@ -57,7 +57,7 @@ class CountryController extends \app\modules\v1\base\BaseActiveController
                         'roles' => [AuthItem::RULE_ADMIN],
                 ],
                 [
-                    'actions' => ['index', 'view','get','districts'],
+                    'actions' => ['index', 'view','get','districts','search-districts'],
                     'allow' => true,
                     'roles' => ['?', '@'],
                 ]
@@ -79,6 +79,10 @@ class CountryController extends \app\modules\v1\base\BaseActiveController
             ],
             'districts' => [
                 'class' => 'app\modules\v1\modules\location\controllers\actions\country\DistrictAction',
+                'modelClass' => $this->modelClass
+            ],
+            'search-districts' => [
+                'class' => 'app\modules\v1\modules\location\controllers\actions\country\SearchDistrictAction',
                 'modelClass' => $this->modelClass
             ],
             'map' => [

@@ -28,6 +28,10 @@ use Yii;
  */
 class Tontines extends \yii\db\ActiveRecord
 {
+
+    
+    const STATUS_PENDING=0;
+    const STATUS_VALIDATE=1;
     /**
      * {@inheritdoc}
      */
@@ -42,10 +46,11 @@ class Tontines extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['associationId','linkCodeCash', 'name', 'totalAmount'], 'required'],
-            [['associationId', 'status'], 'integer'],
+            [['associationId','name','description','totalAmount'], 'required'],
+            [['associationId', 'status', 'totalAmount'], 'integer'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['linkCodeCash', 'name', 'code', 'description', 'totalAmount'], 'string', 'max' => 255],
+            [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
+            [['linkCodeCash'], 'unique'],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
         ];
     }

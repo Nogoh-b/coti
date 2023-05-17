@@ -43,6 +43,8 @@ class DefaultController extends BaseActiveController
                ],
                [
                    'actions' => [
+                    'validate',
+                    'update'
                    ],
                        'allow' => true,
                        'roles' => ['@'],
@@ -67,13 +69,13 @@ class DefaultController extends BaseActiveController
        $actions['view']['class'] = 'app\modules\v1\modules\association\controllers\actions\ViewAction';
 
        $actions += [
-           'update-member' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\UpdateMemberAction',
+           'get' => [
+               'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
-           'get' => [
-               'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+           'validate' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateAssociationAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

@@ -39,6 +39,10 @@ use Yii;
  */
 class Associations extends \yii\db\ActiveRecord
 {
+
+    
+    const STATUS_PENDING=0;
+    const STATUS_VALIDATE=1;
     /**
      * {@inheritdoc}
      */

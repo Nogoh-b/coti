@@ -38,7 +38,7 @@ class TontineController extends BaseActiveController
                         'get',
                         'payer',
                         'create',
-
+                        'validate'
                     ],
                         'allow' => true,
                         'roles' => ['@'],

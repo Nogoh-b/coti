@@ -122,7 +122,7 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_members', ['memberId' => 'id'],
                                                                                                                                     function($query) {
-                                                                                                                                        $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
+                                                                                                                                        $query->andOnCondition(['status' =>1]);
                                                                                                                                     });
     }
     public function getAssociationsName()
