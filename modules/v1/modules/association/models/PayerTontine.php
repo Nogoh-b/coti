@@ -75,9 +75,13 @@ class PayerTontine extends ActiveRecord
         $fields=parent::fields();
         unset(
             $fields['memberId'],
+            $fields['amount'],
             $fields['tontineId']
         );
         return $fields +[
+            'amount'=>function ($model) {
+                return (integer)$model->amount ;
+            },
             'member'=>function ($model) {
                 return $model->member ;
             },

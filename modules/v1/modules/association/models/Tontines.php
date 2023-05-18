@@ -59,9 +59,13 @@ class Tontines extends \yii\db\ActiveRecord
         $fields=parent::fields();
         unset(
             $fields['associationId'],
+            $fields['totalAmount'],
             $fields['tontineId']
         );
         return $fields +[
+            'totalAmount'=>function ($model) {
+                return (integer)$model->totalAmount;
+            },
             'association'=>function ($model) {
                 return $model->association;
             },
