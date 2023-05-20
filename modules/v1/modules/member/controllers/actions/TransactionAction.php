@@ -10,7 +10,7 @@ class TransactionAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
-        $datas= PayerTontine::find()->where(['memberId'=>Yii::$app->user->id,'tontineId'=>$id]) ;
+        $datas= PayerTontine::find()->where(['memberId'=>Yii::$app->user->id,'tontineId'=>$id ,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS]) ;
         return $this->PrepareDataProvider($datas);
     }
 }
