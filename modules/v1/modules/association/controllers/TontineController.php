@@ -46,7 +46,8 @@ class TontineController extends BaseActiveController
                 [
                     'actions' => [
                         'check-status-payment',
-                        'update'
+                        'update',
+                        'view'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
