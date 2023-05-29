@@ -117,7 +117,7 @@ class TontineController extends BaseActiveController
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'transaction-limit' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\getTransactionLimiteAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionLimiteAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

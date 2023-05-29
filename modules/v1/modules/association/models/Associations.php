@@ -185,13 +185,8 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasOne(User::class, ['id' => 'id']);
     }
-
-    /**
-     * Gets query for [[Members]].
-     *
-     * @return \yii\db\ActiveQuery
     
-    public function getMembersValidate()
+    public function getMembersAll()
     {
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
                                                         ['associationId' => 'id'],
@@ -199,6 +194,11 @@ class Associations extends \yii\db\ActiveRecord
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
                                                         })->orderBy('name, first_name DESC');
     }
+    /**
+     * Gets query for [[Members]].
+     *
+     * @return \yii\db\ActiveQuery
+    
     public function getMembersPending()
     {
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',

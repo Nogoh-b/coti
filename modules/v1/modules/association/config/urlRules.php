@@ -8,6 +8,7 @@ return [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,GET members/get' => 'members' ,
             //...
         ],
     ],
