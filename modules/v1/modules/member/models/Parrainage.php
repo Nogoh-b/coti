@@ -82,7 +82,9 @@ class Parrainage extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Personne::class, ['id' => 'memberParrainId']);
     }
-
+    static function ifFiol($parain, $fiol){
+        return self::findOne(['memberParrainId'=>$parain,'memberFiolId'=>$fiol]) != NULL ? true : false ;
+    }
     public function beforeSave($insert)
     {
         // 

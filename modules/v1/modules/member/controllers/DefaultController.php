@@ -40,7 +40,8 @@ class DefaultController extends BaseActiveController
                   [
                       'actions' => [
                        'get',
-                       'transaction-tontine'
+                       'transaction-tontine',
+                       'transaction-fiol-tontine',
                       ],
                           'allow' => true,
                           'roles' => ['@'],
@@ -77,6 +78,11 @@ class DefaultController extends BaseActiveController
            ],
            'transaction-tontine' => [
                'class' => 'app\modules\v1\modules\member\controllers\actions\TransactionAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'transaction-fiol-tontine' => [
+               'class' => 'app\modules\v1\modules\member\controllers\actions\TransactionFiolAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

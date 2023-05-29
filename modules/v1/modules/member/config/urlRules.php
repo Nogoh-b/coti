@@ -7,7 +7,8 @@ return [
        // 'except' => ['index', 'create','delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
-            'OPTIONS,GET transaction/tontine/{id}' => 'transaction-tontine'
+            'OPTIONS,GET transaction/tontine/{id}' => 'transaction-tontine',
+            'OPTIONS,GET transaction/fiol/tontine/{id}' => 'transaction-fiol-tontine'
             //...
         ],
     ],
