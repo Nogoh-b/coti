@@ -11,13 +11,16 @@ class ValidateAssociationAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
+        if(Yii::$app->user->id !=1){
+            return $this->forbidden();
+        }
         
-            if ($model=Associations::findOne(['id'=>$id])){
-               
-                $model->status = 1 ;
-                $model->dateValidation = DateManager::dateNowDateTime();
-               return  $model->save();
-            }
+        if ($model=Associations::findOne(['id'=>$id])){
+            
+            $model->status = 1 ;
+            $model->dateValidation = DateManager::dateNowDateTime();
+            return  $model->save();
+        }
         return $this->notFound("This object  not found ");
     }
 }

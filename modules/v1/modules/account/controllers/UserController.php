@@ -65,9 +65,10 @@ class UserController extends BaseActiveController
                         'update-image',
                         'delete-image',
                         'refresh-token',
+                        'signup-member-fiol'
                     ],
                         'allow' => true,
-                        'roles' => [AuthItem::RULE_USER],
+                        'roles' => ["@"],
                 ],
                 [
                     'actions' => [
@@ -127,6 +128,11 @@ class UserController extends BaseActiveController
             ],
             'signup-association' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupAssociationAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'signup-member-fiol' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupMemberFiolAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

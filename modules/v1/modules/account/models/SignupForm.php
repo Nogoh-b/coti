@@ -16,6 +16,8 @@ use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\institutions\models\Institution;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\schoolParams\models\Category;
+use app\components\StringManager;
+use app\modules\v1\modules\member\models\Parrainage;
 
 /**
  * Signup form
@@ -37,8 +39,10 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     const SCENARIO_SIGNUP_MEMBER = 'member';
     const SCENARIO_SIGNUP_ASSOCIATION = 'association';
     const SCENARIO_SIGNUP_ADMIN = 'admin';
+    const SCENARIO_SIGNUP_MEMBER_PARRAIN ="parrain";
 
     const UNKNOW_ERROR = 'The operation failed for an unknown reason.';
+    const PASSWORD_DEFAULT_ADRESS = 'mendocoti';
     
     public $name;
     public $districtId;
@@ -52,6 +56,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     public $password;
     public $role;
     public $status;
+    public $fiol;
     
     private $_user = null;
     private $_userProfile = null;
@@ -63,10 +68,12 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     {
         return [
             [['email', 'password', 'name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
+            [['name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER_PARRAIN],
             [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
             [['email','name','first_name','birth_day'], 'string', 'max' => 255],
+            ['fiol', 'in', 'range' => [0,1]],
             //['email', 'emailExist', 'message' => "This email address doesn't exist."],
             ['email', 'trim'],
             ['email', 'email'],
@@ -86,6 +93,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         
         $scenarios += [
             self::SCENARIO_SIGNUP_MEMBER => ['email','phone1', 'password', 'name', 'first_name', 'birth_day', 'gender'],
+            self::SCENARIO_SIGNUP_MEMBER_PARRAIN => ['phone1', 'name', 'first_name', 'birth_day', 'gender'],
             self::SCENARIO_SIGNUP_ASSOCIATION => ['email','phone1','password', 'name', 'districtId']
         ];
         
@@ -119,7 +127,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
      */
     public function signup()
     {
-        $this->setUserProfile();
+        
+            $this->setUserProfile();
         
         //validation du formulaire d'inscription
         if (!$this->validate())
@@ -139,9 +148,11 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         $this->createUserProfile();
         
          //profile créé et enregistré avec succès
-        
+        if($this->_user->fiol){
+            return $this->_userProfile ;
+        }
         //notification de l'utilsateur par un email de bienvenu.
-         if(! $this->sendWelcomeMail())
+        if(! $this->sendWelcomeMail())
         {
             // echec d'envoie dde l'email de bienvenu.
             //$this->serverError("Impossible d\'envoyer un email à l\'adresse :$this->email");      
@@ -157,6 +168,33 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         
         return ['user'=>$this->_user, 'profil'=>$this->_userProfile];
     }
+    public function signupFiolParrain()
+    {
+        $this->setUserProfileFiol();
+
+        
+        //validation du formulaire d'inscription
+        if (!$this->validate())
+        {
+                return $this;
+        }
+        
+        
+        //Formulaire d'inscription validé ...
+
+        //création du model user et enregistrement des infos globales de l'utilsateur en cour de création.
+        $this->createUserFiol();
+        
+        //utilisateur créé et enregistré avec succès
+       
+        //création et enregistrement d'un profile pour l'utilisateur en cours de création.
+        $this->createUserProfileFiol();
+        
+         //profile créé et enregistré avec succès
+            return $this->_userProfile ;
+        
+        return $this->_userProfile;
+    }
     
     protected function setUserProfile()
     {
@@ -171,12 +209,20 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             default :  // groupe invalide
         }
     }
+    protected function setUserProfileFiol()
+    {  
+        
+        $this->_userProfile  = new Personne();
+        $this->scenario = self::SCENARIO_SIGNUP_MEMBER_PARRAIN;
+    }
 
     protected function createUser()
     {
         $this->_user = new User(['scenario' => User::SCENARIO_CREATE]);
         $this->_user->attributes = $this->attributes;
+        
         $this->_user->setPassword($this->password);
+        
         $this->_user->generateAuthKey();
         $this->_user->createAccesstoken();
         
@@ -196,12 +242,49 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         $this->_userProfile->id = $this->_user->id;
         if($this->_userProfile->save(false))
         {
+            
             return true;
         }        
         $this->_user->delete();        
         throw new ServerErrorHttpException(Yii::t('app', self::UNKNOW_ERROR));;  
     }
-
+    protected function createUserFiol()
+    {
+        $this->_user = new User(['scenario' => User::SCENARIO_CREATE]);
+        $this->_user->attributes = $this->attributes;
+     
+        $this->_user->setPassword(self::PASSWORD_DEFAULT_ADRESS);
+        $this->_user->email = "coti-".StringManager::setToken()."@mendo.cm";
+       
+        $this->_user->generateAuthKey();
+        $this->_user->createAccesstoken();
+        
+        //enregistrement du model user
+        if ($this->_user->save(false))
+        {
+            // affectation du rôle de l'utilisateur
+            AuthAssignment::assignAuth($this->_user->id);
+            return true;
+        }
+        throw new ServerErrorHttpException(Yii::t('app', self::UNKNOW_ERROR));
+    }
+    
+    protected function createUserProfileFiol()
+    {
+        $this->_userProfile->attributes = $this->attributes;
+        $this->_userProfile->id = $this->_user->id;
+        if($this->_userProfile->save(false))
+        {
+            // create parainage
+            $parrain = new Parrainage();
+            $parrain->memberFiolId = $this->_user->id;
+            $parrain->memberParrainId = \Yii::$app->user->id;
+            $parrain->save(false) ;
+            return true;
+        }        
+        $this->_user->delete();        
+        throw new ServerErrorHttpException(Yii::t('app', self::UNKNOW_ERROR));;  
+    }
     protected function sendWelcomeMail()
     {
         if ($this->_user == NULL)

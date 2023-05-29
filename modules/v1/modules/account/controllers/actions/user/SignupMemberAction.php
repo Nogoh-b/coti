@@ -20,6 +20,7 @@ class SignupMemberAction extends \app\modules\v1\base\BaseAction
         $signupForm = new SignupForm(['scenario'=>SignupForm::SCENARIO_SIGNUP_MEMBER]);
         $signupForm->attributes =  \Yii::$app->request->post();
         $signupForm->role = SignupForm::TYPE_ACCOUNT_PERSON;
+        $signupForm->fiol = 0;
         return $signupForm->signup();
     }
     

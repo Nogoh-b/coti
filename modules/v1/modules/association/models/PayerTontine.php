@@ -63,6 +63,7 @@ class PayerTontine extends ActiveRecord
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['provider'], 'string', 'max' => 100],            
+            [['amount'], 'integer', 'max' => 1000000],            
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId','payTokenProvider','memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId','payTokenProvider']],
@@ -155,6 +156,7 @@ class PayerTontine extends ActiveRecord
        $data= $curl->get($urlCashPayer.'/'.$codePaymenCash);
         
         $requestStatusPayment= json_decode($data, true);
+        //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS){
             // the payment is done
             return $this->updateStatus();

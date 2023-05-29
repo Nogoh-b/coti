@@ -8,6 +8,7 @@ return [
         'extraPatterns' => [
             'OPTIONS,POST association/signup' => 'signup-association' ,
             'OPTIONS,POST member/signup' => 'signup-member' ,
+            'OPTIONS,POST member/fiol/signup' => 'signup-member-fiol' ,
             'OPTIONS,POST login' => 'login',
             'OPTIONS,POST,GET logout' => 'logout',
             'OPTIONS,POST forgot/password' => 'forgot-password',

@@ -12,7 +12,7 @@ class UpdateMemberAction extends \app\modules\v1\base\BaseAction
         $memberId = Yii::$app->request->getBodyParam('memberId');
         $associationId = Yii::$app->user->id;
             if ($model=AssociationMembers::getModel($memberId,$associationId)){
-               return  $model->save();
+               return  $model->save(false);
             }
         return $this->notFound("This combinaison not found ");
     }

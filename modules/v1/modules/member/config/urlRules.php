@@ -10,5 +10,13 @@ return [
             'OPTIONS,GET transaction/tontine/{id}' => 'transaction-tontine'
             //...
         ],
-    ]
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/member/parrains' =>'v1/member/parrain'],
+       'except' => ['index','delete'],
+        'extraPatterns' => [
+            //...
+        ],
+    ],
 ];

@@ -18,6 +18,7 @@ use Yii;
  * @property string $createdAt
  * @property string $updatedAt
  * @property string|null $deletedAt
+ * @property boolean $fiol
  *
  * @property Associations $association
  * @property Personne $personne
@@ -39,6 +40,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     
     const SCENARIO_CREATE = 'create';
     const SCENARIO_UPDATE = 'update';
+    const PASSWORD_DEFAULT_ADRESS = 'mendocoti';
     /**
      * {@inheritdoc}
      */
@@ -63,6 +65,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
             [['created_at', 'updated_at', 'status', 'role'], 'integer'],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
+            ['fiol', 'in', 'range' => [true,false]],
 
             ['status', 'default', 'value' => self::STATUS_ACTIVE],
             
@@ -97,7 +100,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     {
         $scenarios = parent::scenarios();
         
-        $scenarios[self::SCENARIO_CREATE] = ['email', 'password_hash','role'];
+        $scenarios[self::SCENARIO_CREATE] = ['email', 'password_hash','role','fiol'];
         
         return $scenarios;
     }

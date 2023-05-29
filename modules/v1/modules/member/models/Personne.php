@@ -28,6 +28,10 @@ use Yii;
  * @property AssociationMembers[] $associationMembers
  * @property Associations[] $associations
  * @property User $id0
+ * @property Personne[] $Fiols
+ * @property Personne[] $Parrain
+ * @property Parrainage $parrainage
+ * @property Parrainage[] $parrainages
  * @property PayerTontine[] $payerTontine
  * @property Tontines[] $tontines
  */
@@ -147,6 +151,48 @@ class Personne extends \yii\db\ActiveRecord
     public function getId0()
     {
         return $this->hasOne(User::class, ['id' => 'id']);
+    }
+    /**
+     * Gets query for [[MemberFiols]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getFiols()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberFiolId'])->viaTable('parrainage', ['memberParrainId' => 'id'], function($query) {
+                                                                                                                        $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE]);
+                                                                                                                    });
+    }
+
+     /**
+     * Gets query for [[MemberParrains]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getParrain()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
+                                                                                        $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE]);
+                                                                                    })->limit(1);
+    }
+    /**
+     * Gets query for [[Parrainage]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getParrainage()
+    {
+        return $this->hasOne(Parrainage::class, ['memberFiolId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Parrainages]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getParrainages()
+    {
+        return $this->hasMany(Parrainage::class, ['memberParrainId' => 'id']);
     }
 
     /**
