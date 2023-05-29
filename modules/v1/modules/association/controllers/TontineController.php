@@ -49,7 +49,8 @@ class TontineController extends BaseActiveController
                         'check-status-payment',
                         'check-status-payment-all',
                         'update',
-                        'view'
+                        'view',
+                        'transaction-limit'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -112,6 +113,11 @@ class TontineController extends BaseActiveController
             ],
             'check-status-payment-all' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAllAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'transaction-limit' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\getTransactionLimiteAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

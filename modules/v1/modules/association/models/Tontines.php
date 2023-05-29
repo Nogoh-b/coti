@@ -135,7 +135,21 @@ class Tontines extends \yii\db\ActiveRecord
      */
     public function getPayerTontines()
     {
-        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy("createdAt DESC");
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    
+    public function PayerTontinesLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
+                                                                                    ])
+                                                                                    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                    ->orderBy("createdAt DESC");
     }
 
     static function findById($id){

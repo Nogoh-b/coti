@@ -32,6 +32,7 @@ return [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST check/status/payment' => 'check-status-payment',
             'OPTIONS,POST check/status/payment/all' => 'check-status-payment-all',
+            'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
 
             //...
         ],
