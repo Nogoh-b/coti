@@ -164,7 +164,7 @@ class PayerTontine extends ActiveRecord
         return $requestStatusPayment['data'] ['paymentStatus'] ;
     }
 
-    public function buyTontine(){
+    public function buyTontine($fiolId=false){
         $commission = $this->calculCommission();
         $amountTotal  = $this->amount + $commission;
         if($this->provider== self::PROVIDER_OM){
@@ -199,7 +199,11 @@ class PayerTontine extends ActiveRecord
 
         $model = new self();
         $model->tontineId = $this->tontineId;
-        $model->memberId = Yii::$app->user->id;
+        if(!$fiolId){
+            $model->memberId = Yii::$app->user->id;
+        }else{
+            $model->memberId = $fiolId;
+        }
         $model->amount = $this->amount;
         $model->commission = $commission;
         $model->number = $this->number;

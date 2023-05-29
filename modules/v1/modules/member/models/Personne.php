@@ -73,6 +73,10 @@ class Personne extends \yii\db\ActiveRecord
             'tontines'=>function ($model) {
                 return $model->tontines ;
             },
+            'is_fiol'=>function ($model) {
+                return $model->parrain ;
+            },
+
             'count_transaction'=>function ($model) {
                 return  $model->getPayerTontines()->count() ;
             },

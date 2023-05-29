@@ -37,6 +37,7 @@ class TontineController extends BaseActiveController
                     'actions' => [
                         'get',
                         'payer',
+                        'payer-fiol',
                         'create',
                         'validate'
                     ],
@@ -96,6 +97,11 @@ class TontineController extends BaseActiveController
             ],
             'payer' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\PayerTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'payer-fiol' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\PayerTontineFiolAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
