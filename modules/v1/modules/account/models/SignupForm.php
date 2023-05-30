@@ -67,7 +67,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     public function rules()
     {
         return [
-            [['email', 'password', 'name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
+            [['email', 'password', 'name', 'first_name', 'birth_day', 'gender','phone1'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
             [['name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER_PARRAIN],
             [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
