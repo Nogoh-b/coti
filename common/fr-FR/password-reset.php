@@ -3,9 +3,9 @@ use yii\helpers\Html;
 
 /* @var $this yii\web\View */
 /* @var $user common\models\User */
-$WelcomeLink = 'https://mendolearn.com/';
+$WelcomeLink = 'https://coti.mendo.cm/';
 
-$username = isset($user) ? $user->getFullname() : 'cher utilisateur' ;
+$username = 'cher utilisateur' ;
 ?>
 <div class="password-reset">
     <p> <b><?= 'Salut '. $username ?> </b>  !</p>
