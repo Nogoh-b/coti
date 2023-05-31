@@ -159,17 +159,28 @@ class Tontines extends \yii\db\ActiveRecord
         $totalAmount = 0 ;
         $models = $this->getPayerTontines()->all();
         foreach ($models as $value){
-            $totalAmount = $totalAmount + $value->amount;
+            if($value->memberId == Yii::$app->user->id){
+                    $totalAmount = $totalAmount + $value->amount;
+            }elseif(Yii::$app->user->identity->role != 'member'){
+                    $totalAmount = $totalAmount + $value->amount;
+            }
         }
         return $totalAmount;
     }
+
     public function getTotalTransactAmountProvider($provider){
         $totalAmount = 0 ;
         $models = $this->getPayerTontines()->all();
         foreach ($models as $value)
         {
-            if($value->provider == $provider){
-                 $totalAmount = $totalAmount + $value->amount;
+            if($value->memberId == Yii::$app->user->id){
+                if($value->provider == $provider){
+                    $totalAmount = $totalAmount + $value->amount;
+                }
+            }elseif(Yii::$app->user->identity->role != 'member'){
+                if($value->provider == $provider){
+                    $totalAmount = $totalAmount + $value->amount;
+                }
             }
         }
         return $totalAmount;
