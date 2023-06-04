@@ -50,7 +50,8 @@ class TontineController extends BaseActiveController
                         'check-status-payment-all',
                         'update',
                         'view',
-                        'transaction-limit'
+                        'transaction-limit',
+                        'member-with-data'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -118,6 +119,11 @@ class TontineController extends BaseActiveController
             ],
             'transaction-limit' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionLimiteAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'member-with-data' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\MemberWithDataAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

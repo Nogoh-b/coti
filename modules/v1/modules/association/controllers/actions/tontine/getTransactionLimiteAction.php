@@ -12,7 +12,7 @@ class GetTransactionLimiteAction extends \app\modules\v1\base\BaseAction
     {
         $model= $this->modelClass::find()->orWhere(['id'=>$id])->one();
         if($model == null){
-            throw new NotFoundHttpException(Yii::t('app', "This Association doesn't exist  ". $id));
+            throw new NotFoundHttpException(Yii::t('app', "This Projects doesn't exist  ". $id));
         }
         return $model->PayerTontinesLimitDate($date_start_recent, $date_end_recent)->all();
     }

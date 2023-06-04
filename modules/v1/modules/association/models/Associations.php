@@ -33,7 +33,7 @@ use Yii;
  * @property AssociationMembers[] $associationMembers
  * @property District $district
  * @property Documents[] $documents
- * @property User $id0
+ * @property User $user
  * @property Personne[] $members
  * @property Tontines[] $tontines 
  */
@@ -74,6 +74,10 @@ class Associations extends \yii\db\ActiveRecord
             $fields['parent_id']
         );
         return $fields +[
+            
+            'mail'=>function ($model) {
+                return $model->user->email ;
+            },
             'localisation'=>function ($model) {
                 return $model->district ;
             },
@@ -177,11 +181,11 @@ class Associations extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[Id0]].
+     * Gets query for [[User]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getId0()
+    public function getUser()
     {
         return $this->hasOne(User::class, ['id' => 'id']);
     }
@@ -192,7 +196,7 @@ class Associations extends \yii\db\ActiveRecord
                                                         ['associationId' => 'id'],
                                                         function($query) {
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
-                                                        })->orderBy('name, first_name DESC');
+                                                        })->orderBy('name, first_name');
     }
     /**
      * Gets query for [[Members]].

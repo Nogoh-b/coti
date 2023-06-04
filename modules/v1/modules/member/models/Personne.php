@@ -27,7 +27,7 @@ use Yii;
  *
  * @property AssociationMembers[] $associationMembers
  * @property Associations[] $associations
- * @property User $id0
+ * @property User $user
  * @property Personne[] $Fiols
  * @property Personne[] $Parrain
  * @property Parrainage $parrainage
@@ -66,6 +66,10 @@ class Personne extends \yii\db\ActiveRecord
             $fields['phone1']
         );
         return $fields +[
+            
+            'mail'=>function ($model) {
+                return $model->user->email ;
+            },
             'associations'=>function ($model) {
                 //return $model->getAssociationsName() ;
                 return null;
@@ -152,7 +156,7 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getId0()
+    public function getUser()
     {
         return $this->hasOne(User::class, ['id' => 'id']);
     }
