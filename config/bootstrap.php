@@ -127,6 +127,12 @@ Yii::setAlias('@now_version_key', 'v2');
 Yii::setAlias('@now_version_val', 'v2');
 
 // URL FROM MENDO CASH FOR PAYEMENT
+/*
 Yii::setAlias('@payementOM', 'https://api.cash.dev.mendolearn.com/payment/makeOMPayment');
 Yii::setAlias('@payementMOMO', 'https://api.cash.dev.mendolearn.com/payment/makeMOMOPayment');
 Yii::setAlias('@checkStatutpayment', 'https://api.cash.dev.mendolearn.com/payment/check-status');
+*/
+
+Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payment/makeOMPayment');
+Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payment/makeMOMOPayment');
+Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');

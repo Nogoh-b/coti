@@ -154,7 +154,7 @@ class PayerTontine extends ActiveRecord
         ];
         
        $data= $curl->get($urlCashPayer.'/'.$codePaymenCash);
-        
+        //return $urlCashPayer.'/'.$codePaymenCash;
         $requestStatusPayment= json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS){

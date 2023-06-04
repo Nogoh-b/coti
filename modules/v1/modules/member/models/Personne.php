@@ -179,9 +179,11 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getParrain()
     {
-        return $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
+        $data = $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
                                                                                         $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE]);
-                                                                                    })->limit(1);
+                                                                                    })->limit(1)->one();
+        
+        return ['id'=>$data->id, 'fullName'=>$data->first_name."".$data->name] ;                                                                               
     }
     /**
      * Gets query for [[Parrainage]].
@@ -223,7 +225,9 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getTontines()
     {
-        return $this->hasMany(Tontines::class, ['id' => 'tontineId'])->viaTable('payer_tontine', ['memberId' => 'id']);
+        return $this->hasMany(Tontines::class, ['id' => 'tontineId'])->viaTable('payer_tontine', ['memberId' => 'id'], function($query) {
+                                                                                    $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
+                                                                                });
     }
     public function getTotalTransactAmount(){
         $totalAmount = 0 ;
