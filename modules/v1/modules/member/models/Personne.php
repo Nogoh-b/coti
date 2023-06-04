@@ -62,9 +62,7 @@ class Personne extends \yii\db\ActiveRecord
     public function fields() {
 
         $fields=parent::fields();
-        unset(
-            $fields['phone1']
-        );
+        
         return $fields +[
             
             'mail'=>function ($model) {
@@ -182,8 +180,10 @@ class Personne extends \yii\db\ActiveRecord
         $data = $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
                                                                                         $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE]);
                                                                                     })->limit(1)->one();
-        
-        return ['id'=>$data->id, 'fullName'=>$data->first_name."".$data->name] ;                                                                               
+        if($data !== NUll){
+            return ['id'=>$data->id, 'fullName'=>$data->first_name."".$data->name] ; 
+        }
+        return null ;                                                                            
     }
     /**
      * Gets query for [[Parrainage]].
