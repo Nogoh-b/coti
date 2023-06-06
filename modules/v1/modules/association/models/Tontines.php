@@ -48,7 +48,7 @@ class Tontines extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['associationId','name','description','totalAmount'], 'required'],
+            [['associationId','name','description','totalAmount','categoryId'], 'required'],
             [['associationId', 'status',  'categoryId','totalAmount'], 'integer'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
