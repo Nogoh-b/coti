@@ -2,19 +2,84 @@
 
 namespace app\modules\v1\modules\admin\controllers;
 
-use yii\rest\Controller;
+
+use \app\modules\v1\base\ParamAuth;
+use app\modules\v1\modules\rbac\models\AuthItem;
+use yii\filters\AccessControl;
+use app\modules\v1\base\BaseActiveController;
 
 /**
  * Default controller for the `admin` module
  */
-class DefaultController extends Controller
+class DefaultController extends BaseActiveController
 {
     /**
-     * Renders the index view for the module
-     * @return string
+     * @var string the model classe name. 
      */
-    public function actionIndex()
+    public $modelClass = 'app\modules\v1\modules\admin\models\Documents';
+    
+/**
+ * 
+ * @return array hcg
+ *
+ */
+    public function behaviors()
     {
-        return 'Admin v1' ;
+        $behaviors = parent::behaviors();
+        
+        $behaviors['authenticator'] = [
+            'class' => ParamAuth::className(),
+            'optional' => [
+                
+            ]
+        ];
+        
+        $behaviors['access'] = [
+            'class' => AccessControl::className(),
+            'rules' => [
+                [
+                    'actions' => [
+                        'get',
+                        'create',
+                        'update',
+                        'index',
+                        'view'
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                       
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                    ],
+                    'allow' => true,
+                    'roles' => ['?'],
+                ]
+                    
+            ],
+        ];
+
+                
+        return $behaviors;
+    }
+
+    public function actions()
+    {
+        $actions = parent::actions();
+
+        $actions += [
+            'get' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass
+            ],
+        ];
+
+        return $actions;
     }
 }

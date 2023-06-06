@@ -4,6 +4,8 @@ namespace app\modules\v1\modules\admin\models;
 
 use Yii;
 
+use app\components\DateManager;
+
 /**
  * This is the model class for table "documents".
  *
@@ -34,7 +36,7 @@ class Documents extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['createdAt', 'updatedAt'], 'required'],
+            [['name', 'code'], 'required'],
             [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['description', 'name', 'code'], 'string', 'max' => 255],
         ];
@@ -74,5 +76,18 @@ class Documents extends \yii\db\ActiveRecord
     public function getAssociations()
     {
         return $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_documents', ['documentId' => 'id']);
+    }
+
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+
+        }
+
+        return true;
     }
 }
