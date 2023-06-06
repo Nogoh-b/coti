@@ -11,6 +11,7 @@ use Yii;
  *
  * @property int $id
  * @property int $associationId
+ * @property int|null $categoryId 
  * @property string|null $linkCodeCash
  * @property string|null $name
  * @property string|null $code
@@ -25,6 +26,7 @@ use Yii;
  * @property Associations $association
  * @property Personne[] $members
  * @property PayerTontine[] $payerTontines
+ * @property Category $category
  */
 class Tontines extends \yii\db\ActiveRecord
 {
@@ -47,11 +49,12 @@ class Tontines extends \yii\db\ActiveRecord
     {
         return [
             [['associationId','name','description','totalAmount'], 'required'],
-            [['associationId', 'status', 'totalAmount'], 'integer'],
+            [['associationId', 'status',  'categoryId','totalAmount'], 'integer'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
+            [['categoryId'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['categoryId' => 'id']], 
         ];
     }
     public function fields() {
@@ -65,6 +68,9 @@ class Tontines extends \yii\db\ActiveRecord
         return $fields +[
             'totalAmount'=>function ($model) {
                 return (integer)$model->totalAmount;
+            },
+            'categorie'=>function ($model) {
+                return $model->category;
             },
             'association'=>function ($model) {
                 return $model->association;
@@ -117,7 +123,16 @@ class Tontines extends \yii\db\ActiveRecord
         $model = $this->hasOne(Associations::class, ['id' => 'associationId'])->one();
         return ['id'=>$model->id,'name'=>$model->name];
     }
+    /**
+    * Gets query for [[Category]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
 
+    public function getCategory()
+    { 
+        return $this->hasOne(Category::class, ['id' => 'categoryId']);
+    }
     /**
      * Gets query for [[Members]].
      *

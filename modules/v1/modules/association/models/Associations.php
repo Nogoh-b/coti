@@ -36,6 +36,7 @@ use Yii;
  * @property User $user
  * @property Personne[] $members
  * @property Tontines[] $tontines 
+ * @property Category[] $categories
  */
 class Associations extends \yii\db\ActiveRecord
 {
@@ -134,7 +135,15 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(AssociationDocuments::class, ['associationId' => 'id']);
     }
-
+    /**
+     * Gets query for [[Categories]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCategories()
+    {
+        return $this->hasMany(Category::class, ['associationId' => 'id']);
+    }
     /**
      * Gets query for [[AssociationMembers]].
      *

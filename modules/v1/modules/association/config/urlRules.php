@@ -38,5 +38,15 @@ return [
 
             //...
         ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/categories' =>'v1/association/category'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
     ]
 ];
