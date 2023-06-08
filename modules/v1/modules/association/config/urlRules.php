@@ -48,5 +48,15 @@ return [
 
             //...
         ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/documents' =>'v1/association/document'],
+        'except' => ['view','index'],
+        'extraPatterns' => [
+            'OPTIONS,POST desable/{id}' => 'desable',
+
+            //...
+        ],
     ]
 ];

@@ -41,7 +41,16 @@ class Documents extends \yii\db\ActiveRecord
             [['description', 'name', 'code'], 'string', 'max' => 255],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        unset(
+            $fields['deletedAt'],
+            $fields['updatedAt']
+        );
+        return $fields +[
+        ];
+    }
     /**
      * {@inheritdoc}
      */

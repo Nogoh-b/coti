@@ -46,7 +46,8 @@ class DefaultController extends BaseActiveController
                     'validate',
                     'update',
                     'view',
-                    'members'
+                    'members',
+                    'get'
                    ],
                        'allow' => true,
                        'roles' => ['@'],

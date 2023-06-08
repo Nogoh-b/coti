@@ -1,12 +1,20 @@
 <?php
-Yii::setAlias('@UrlApplication', 'https://api.mendolearn.com');
-Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/api.mendolearn.com/');
-Yii::setAlias('@NameApplication','www.mendolearn.com');
+/*
+Yii::setAlias('@UrlApplication', 'https://cotiapi.mendo.cm');
+Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/cotiapi.mendo.cm/');
+Yii::setAlias('@NameApplication','coti.mendo.cm');
 
-Yii::setAlias('@password-reset-url','https://mendolearn.com/reset-password');
+Yii::setAlias('@password-reset-url','https://coti.mendo.cm/reset-password');
+*/
+
+Yii::setAlias('@UrlApplication', 'http://localhost:8888/Mendo-coti-api-php');
+Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/Mendo-coti-api-php/');
+Yii::setAlias('@NameApplication','coti.mendo.cm');
+
+Yii::setAlias('@password-reset-url','https://coti.mendo.cm/reset-password');
 //Front-end urlsPathFiles
-Yii::setAlias('@Home','https://mendolearn.com');
-Yii::setAlias('@HomeURL','https://www.mendolearn.com');
+Yii::setAlias('@Home','https://coti.mendo.cm');
+Yii::setAlias('@HomeURL','https://coti.mendo.cm');
 Yii::setAlias('@ResetPasswordURL','@HomeURL');
 Yii::setAlias('@CancelResetPasswordURL','@HomeURL');
 Yii::setAlias('@AccountActivatedURL','@HomeURL');
@@ -27,12 +35,8 @@ Yii::setAlias('@PathLogo', 'logos/');
 // GESTION DES CHEMIN DES FICHIERS
 
 // sous dossier du type de fichiers des documents
-Yii::setAlias('@PathDocsImage', 'docs/images/');
-Yii::setAlias('@PathDocsDocs', 'docs/docs/');
-
-Yii::setAlias('@PathImageFormulas','formulas/');
-
-Yii::setAlias('@PathImageFigures','figures/');
+Yii::setAlias('@PathDocsEnterprise', 'docs/enterprise');
+Yii::setAlias('@PathDocsPerson', 'docs/person');
 
 
 Yii::setAlias('@DefaultLogoParticulier','logo_default.jpg'); // Type Admin user global access or  management account
@@ -136,3 +140,6 @@ Yii::setAlias('@checkStatutpayment', 'https://api.cash.dev.mendolearn.com/paymen
 Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payment/makeOMPayment');
 Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payment/makeMOMOPayment');
 Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');
+
+
+

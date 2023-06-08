@@ -3,6 +3,9 @@
 namespace app\modules\v1\modules\association\models;
 
 use Yii;
+use app\components\DateManager;
+use app\modules\v1\modules\admin\models\Documents;
+use app\modules\v1\components\Filemanager;
 
 /**
  * This is the model class for table "association_documents".
@@ -10,6 +13,8 @@ use Yii;
  * @property int $documentId
  * @property int $associationId
  * @property string $file
+ * @property string|null $file_type
+ * @property int|null $file_size
  * @property string $status
  * @property string $createdAt
  * @property string $updatedAt
@@ -34,17 +39,39 @@ class AssociationDocuments extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['documentId', 'associationId', 'file', 'createdAt', 'updatedAt'], 'required'],
-            [['documentId', 'associationId'], 'integer'],
-            [['status'], 'string'],
+            [['documentId', 'associationId'], 'required'],
+            [['documentId', 'associationId', 'file_size'], 'integer'],
+            [['status'], 'integer','max' => 1],
             [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['file'], 'string', 'max' => 255],
+            [['file_type'], 'string', 'max' => 20],
             [['documentId', 'associationId'], 'unique', 'targetAttribute' => ['documentId', 'associationId']],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['documentId'], 'exist', 'skipOnError' => true, 'targetClass' => Documents::class, 'targetAttribute' => ['documentId' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        unset(
+            $fields['documentId'],
+            $fields['associationId'],
+            $fields['updatedAt'],
+            $fields['deletedAt'],
+            $fields['status'],
+        );
+        return $fields +[
+            'document'=>function ($model) {
+                return $model->document ;
+            },
+            'enterprise'=>function ($model) {
+                return $model->association ;
+            },
+            'status'=>function ($model) {
+                return $model->status ? true : false ;
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -68,7 +95,8 @@ class AssociationDocuments extends \yii\db\ActiveRecord
      */
     public function getAssociation()
     {
-        return $this->hasOne(Associations::class, ['id' => 'associationId']);
+        $data = $this->hasOne(Associations::class, ['id' => 'associationId'])->one();
+        return ["id"=>$data->id, "name"=>$data->name] ;
     }
 
     /**
@@ -80,4 +108,35 @@ class AssociationDocuments extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Documents::class, ['id' => 'documentId']);
     }
+
+
+    
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            if($data=Filemanager::UploadSimpleFile(
+                Yii::getAlias('@PathFiles'),
+                Yii::getAlias('@PathDocsEnterprise'),
+                Yii::getAlias('@PathLogo'),
+                'file',
+                DateManager::nameFile()
+            )){
+                    $this->file = $data['name'];
+                    $this->file_type = $data['file_type'];
+                    $this->file_size = $data['file_size'];
+                    $this->createdAt = DateManager::dateNowDateTime();
+
+                    return true;
+            }else{
+                return false ;
+            }
+            
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
+    
 }
