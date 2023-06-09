@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\member\models;
 
 use app\components\DateManager;
+use app\components\StringManager;
 use app\modules\v1\modules\association\models\AssociationMembers;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\association\models\PayerTontine;
@@ -54,7 +55,7 @@ class Personne extends \yii\db\ActiveRecord
             [['id','first_name', 'name', 'gender', 'residence', 'phone1'], 'required'],
             [['id'], 'integer'],
             [['birth_day', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['first_name', 'name', 'gender', 'residence', 'phone1', 'phone2'], 'string', 'max' => 255],
+            [['first_name', 'name', 'gender','code', 'residence', 'phone1', 'phone2'], 'string', 'max' => 255],
             [['id'], 'unique'],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
         ];
@@ -253,6 +254,7 @@ class Personne extends \yii\db\ActiveRecord
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
+            $this->code = StringManager::setToken();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
 

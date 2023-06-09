@@ -48,6 +48,7 @@ class DefaultController extends BaseActiveController
                   ],
                   [
                       'actions' => [
+                        'set-code'
                       ],
                           'allow' => true,
                           'roles' => ['@'],
@@ -69,6 +70,7 @@ class DefaultController extends BaseActiveController
       
     public function actions(){
        $actions = parent::actions();
+       $actions['view']['class'] = 'app\modules\v1\modules\member\controllers\actions\ViewAction';
        
        $actions += [
            'get' => [
@@ -83,6 +85,11 @@ class DefaultController extends BaseActiveController
            ],
            'transaction-fiol-tontine' => [
                'class' => 'app\modules\v1\modules\member\controllers\actions\TransactionFiolAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'set-code' => [
+               'class' => 'app\modules\v1\modules\member\controllers\actions\SetCodeAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

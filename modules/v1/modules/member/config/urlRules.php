@@ -8,7 +8,8 @@ return [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,GET transaction/tontine/{id}' => 'transaction-tontine',
-            'OPTIONS,GET transaction/fiol/tontine/{id}' => 'transaction-fiol-tontine'
+            'OPTIONS,GET transaction/fiol/tontine/{id}' => 'transaction-fiol-tontine',
+            'OPTIONS,GET set/code' => 'set-code'
             //...
         ],
     ],

@@ -8,14 +8,14 @@ use linslin\yii2\curl;
 //use Curl\Curl;
 class PayerTontineAction extends \app\modules\v1\base\BaseAction
 {
-    public function run()
+    public function run($externPay=false)
     {
           
         $model = new PayerTontine(['scenario'=>PayerTontine::SCENARIO_BUY_TONTINE]);
         $model->attributes =  \Yii::$app->request->post();
 
         if($model->validate()){
-            return $model->buyTontine();
+            return $model->buyTontine(false,$externPay);
         } 
         return $model->errors;
     }

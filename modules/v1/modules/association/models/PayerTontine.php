@@ -12,8 +12,9 @@ use Yii;
 /**
  * This is the model class for table "payer_tontine".
  *
- * @property int $tontineId
+ * @property int $tontineId externPayId
  * @property int $memberId
+ * @property int $externPayId
  * @property int $amount
  * @property int $commission
  * @property string $payTokenProvider
@@ -27,6 +28,7 @@ use Yii;
  * @property string|null $deletedAt
  *
  * @property Personne $member
+ * @property Personne $parent
  * @property Tontines $tontine
  */
 class PayerTontine extends ActiveRecord
@@ -58,7 +60,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId','paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId','number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId', 'memberId', 'amount', 'commission'], 'integer'],
+            [['tontineId', 'memberId','externPayId', 'amount', 'commission'], 'integer'],
             [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
             [['payTokenProvider', 'paymentCode'], 'unique'],
@@ -68,6 +70,7 @@ class PayerTontine extends ActiveRecord
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId','payTokenProvider','memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId','payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
         ];
     }
@@ -76,6 +79,7 @@ class PayerTontine extends ActiveRecord
         $fields=parent::fields();
         unset(
             $fields['memberId'],
+            $fields['externPayId'],
             $fields['amount'],
             $fields['tontineId']
         );
@@ -85,6 +89,9 @@ class PayerTontine extends ActiveRecord
             },
             'member'=>function ($model) {
                 return $model->member ;
+            },
+            'externPay'=>function ($model) {
+                return $model->externPayId != NULL ? $model->parent : null  ;
             },
             'tontine'=>function ($model) {
                 return $model->tontine ;
@@ -119,6 +126,16 @@ class PayerTontine extends ActiveRecord
     public function getMember()
     {
         $datas= $this->hasOne(Personne::class, ['id' => 'memberId'])->one();
+        return ['id'=>$datas->id,'name'=>$datas->name .' '. $datas->first_name ];
+    }
+    /**
+     * Gets query for [[Member]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getParent()
+    {
+        $datas= $this->hasOne(Personne::class, ['id' => 'externPayId'])->one();
         return ['id'=>$datas->id,'name'=>$datas->name .' '. $datas->first_name ];
     }
 
@@ -164,9 +181,9 @@ class PayerTontine extends ActiveRecord
         return $requestStatusPayment['data'] ['paymentStatus'] ;
     }
 
-    public function buyTontine($fiolId=false){
+    public function buyTontine($fiolId=false,$externPay=false){
         $commission = $this->calculCommission();
-        $amountTotal  = $this->amount + $commission;
+        $amountTotal  = $this->amount ;
         if($this->provider== self::PROVIDER_OM){
 
             $urlCashPayer = Yii::getAlias('@payementOM');
@@ -200,9 +217,16 @@ class PayerTontine extends ActiveRecord
         $model = new self();
         $model->tontineId = $this->tontineId;
         if(!$fiolId){
-            $model->memberId = Yii::$app->user->id;
+            if($externPay){
+                $model->externPayId = Yii::$app->user->id;
+                $model->memberId = $this->memberId;
+            }else{
+                $model->memberId = Yii::$app->user->id;
+                $model->externPayId = NULL;
+            }
         }else{
             $model->memberId = $fiolId;
+            $model->externPayId = Yii::$app->user->id;
         }
         $model->amount = $this->amount;
         $model->commission = $commission;
