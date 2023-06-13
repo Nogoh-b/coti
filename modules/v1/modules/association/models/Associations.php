@@ -63,7 +63,10 @@ class Associations extends \yii\db\ActiveRecord
             [['description'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['name', 'code', 'phone1', 'phone2', 'logo'], 'string', 'max' => 255],
+            [[ 'phone1', 'phone2'], 'string', 'max' => 50],
             [['id'], 'unique'],
+            [['phone2'], 'unique'],
+            [['phone1'], 'unique'],
             [['districtId'], 'exist', 'skipOnError' => true, 'targetClass' => District::class, 'targetAttribute' => ['districtId' => 'id']],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
         ];

@@ -55,8 +55,11 @@ class Personne extends \yii\db\ActiveRecord
             [['id','first_name', 'name', 'gender', 'residence', 'phone1'], 'required'],
             [['id'], 'integer'],
             [['birth_day', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['first_name', 'name', 'gender','code', 'residence', 'phone1', 'phone2'], 'string', 'max' => 255],
+            [['first_name', 'name', 'gender','code', 'residence'], 'string', 'max' => 255],
+            [[ 'phone1', 'phone2'], 'string', 'max' => 50],
             [['id'], 'unique'],
+            [['phone1'], 'unique'],
+            [['phone2'], 'unique'],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
         ];
     }

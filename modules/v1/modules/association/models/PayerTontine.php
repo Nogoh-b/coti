@@ -200,7 +200,7 @@ class PayerTontine extends ActiveRecord
 
         $params = [
             'subscriberMsisdn' => (string)$this->number,
-            'amount' => (string)$amountTotal
+            'amount' => (string)($amountTotal + $commission)
         ];
         $tontineModel=Tontines::findById($this->tontineId);
 
