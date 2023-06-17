@@ -140,7 +140,7 @@ Yii::setAlias('@checkStatutpaymentOM', 'https://apicash.mendo.cm/payment/om/chec
 */
 // dev version
 
-Yii::setAlias('@git add .payementOM', 'https://apicashdev.mendo.cm/payments/om/makeOMPayment');
+Yii::setAlias('@payementOM', 'https://apicashdev.mendo.cm/payments/om/makeOMPayment');
 Yii::setAlias('@payementMOMO', 'https://apicashdev.mendo.cm/payments/momo/makeMOMOPayment');
 //Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');
 Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicashdev.mendo.cm/payments/momo/check-status');
