@@ -130,16 +130,19 @@ Yii::setAlias('@v1_0_2_val', 'v1_0_2');
 Yii::setAlias('@now_version_key', 'v2');
 Yii::setAlias('@now_version_val', 'v2');
 
-// URL FROM MENDO CASH FOR PAYEMENT
-/*
-Yii::setAlias('@payementOM', 'https://api.cash.dev.mendolearn.com/payment/makeOMPayment');
-Yii::setAlias('@payementMOMO', 'https://api.cash.dev.mendolearn.com/payment/makeMOMOPayment');
-Yii::setAlias('@checkStatutpayment', 'https://api.cash.dev.mendolearn.com/payment/check-status');
+
+// production
+
+/*Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payment/om/makeOMPayment');
+Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payment/momo/makeMOMOPayment');
+Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicash.mendo.cm/payment/momo/check-status');
+Yii::setAlias('@checkStatutpaymentOM', 'https://apicash.mendo.cm/payment/om/check-status');
 */
+// dev version
 
-Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payment/makeOMPayment');
-Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payment/makeMOMOPayment');
-Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');
-
-
+Yii::setAlias('@git add .payementOM', 'https://apicashdev.mendo.cm/payments/om/makeOMPayment');
+Yii::setAlias('@payementMOMO', 'https://apicashdev.mendo.cm/payments/momo/makeMOMOPayment');
+//Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');
+Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicashdev.mendo.cm/payments/momo/check-status');
+Yii::setAlias('@checkStatutpaymentOM', 'https://apicashdev.mendo.cm/payments/om/check-status');
 

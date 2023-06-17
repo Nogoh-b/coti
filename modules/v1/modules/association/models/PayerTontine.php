@@ -161,16 +161,26 @@ class PayerTontine extends ActiveRecord
         return $this->commission;
     }
 
-    public function checkStatusPayment($codePaymenCash){
+    public function checkStatusPayment($codePaymenCash,$provider=null){
         
-        $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        if($this->provider== self::PROVIDER_OM){
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentOM');
+
+        }elseif($this->provider== self::PROVIDER_MOMO){
+            
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentMOMO');
+        }else{
+            return false;
+        }
+       // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
         $curl = new curl\Curl();
 
         $params = [
             'id' => (string)$codePaymenCash,
         ];
         
-       $data= $curl->get($urlCashPayer.'/'.$codePaymenCash);
+       $data= $curl->get($urlCashPayerStatus.'/'.$codePaymenCash);
         //return $urlCashPayer.'/'.$codePaymenCash;
         $requestStatusPayment= json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
@@ -209,7 +219,6 @@ class PayerTontine extends ActiveRecord
             'Content-Type' => 'application/json',
         ])->post($urlCashPayer.'/'.$tontineModel->linkCodeCash);
             $requestPayment= json_decode($data, true);
-
         if(!isset($requestPayment['data']['payToken'])){
             return  $requestPayment;
         }

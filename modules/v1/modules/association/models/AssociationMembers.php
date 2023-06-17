@@ -139,12 +139,12 @@ class AssociationMembers extends \yii\db\ActiveRecord
                 $this->status = self::STATUS_VALIDATE ;
                 $this->dateValidation = DateManager::dateNowDateTime();
 
-            }elseif($this->status == self::STATUS_VALIDATE){
+            }/*elseif($this->status == self::STATUS_VALIDATE){
                 $this->status = self::STATUS_EJECT ;
             }elseif($this->status == self::STATUS_EJECT){
                 $this->status = self::STATUS_VALIDATE ;
                 $this->dateValidation = DateManager::dateNowDateTime();
-            }
+            }*/
             $this->updatedAt = DateManager::dateNowDateTime();
         }
 
