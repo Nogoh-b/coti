@@ -6,6 +6,7 @@ use \app\modules\v1\base\ParamAuth;
 use app\modules\v1\base\BaseActiveController;
 use yii\filters\AccessControl;
 use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\member\models\Parrainage;
 
 
 class MemberController extends BaseActiveController
@@ -70,7 +71,17 @@ class MemberController extends BaseActiveController
            $model= Associations::findOne(['code'=>\Yii::$app->request->bodyParams['code']]) ;
 
            if($model != null){
-                 \Yii::$app->request->setBodyParams(['memberId'=>$createdBy,'associationId'=>$model->id]);
+                if(isset(\Yii::$app->request->bodyParams['memberId']) ){
+                    if(Parrainage::ifFiol($createdBy,\Yii::$app->request->bodyParams['memberId'])){
+                         \Yii::$app->request->setBodyParams(['memberId'=>\Yii::$app->request->bodyParams['memberId'],'associationId'=>$model->id]);
+
+                    }else{
+                        return false;
+                    }
+                }else{
+                    \Yii::$app->request->setBodyParams(['memberId'=>$createdBy,'associationId'=>$model->id]);
+
+                }
            }else{
             return FALSE;
            }

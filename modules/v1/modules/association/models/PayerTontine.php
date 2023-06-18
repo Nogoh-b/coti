@@ -187,8 +187,11 @@ class PayerTontine extends ActiveRecord
         if($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS){
             // the payment is done
             return $this->updateStatus();
+        }else{
+            $this->status = $requestStatusPayment['data'] ['paymentStatus'] ;
+            return $this->save() ? $this->status : $this->errors ;
         }
-        return $requestStatusPayment['data'] ['paymentStatus'] ;
+        
     }
 
     public function buyTontine($fiolId=false,$externPay=false){
@@ -218,6 +221,7 @@ class PayerTontine extends ActiveRecord
             'Accept: */*',    
             'Content-Type' => 'application/json',
         ])->post($urlCashPayer.'/'.$tontineModel->linkCodeCash);
+
             $requestPayment= json_decode($data, true);
         if(!isset($requestPayment['data']['payToken'])){
             return  $requestPayment;
@@ -246,6 +250,7 @@ class PayerTontine extends ActiveRecord
         $model->paymentCode = $requestPayment['data']['id'] ;
         
         if($model->validate() and $model->save() ){
+            
             return $model ;
         }else{
             return $model->errors ;
