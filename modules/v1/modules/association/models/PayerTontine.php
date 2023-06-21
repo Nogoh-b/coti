@@ -189,7 +189,7 @@ class PayerTontine extends ActiveRecord
             return $this->updateStatus();
         }else{
             $this->status = $requestStatusPayment['data'] ['paymentStatus'] ;
-            return $this->save() ? $this->status : $this->errors ;
+            return $this->save(false) ? $this->status : $model->errors;
         }
         
     }

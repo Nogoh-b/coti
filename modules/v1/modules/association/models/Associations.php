@@ -82,6 +82,9 @@ class Associations extends \yii\db\ActiveRecord
             'mail'=>function ($model) {
                 return $model->user->email ;
             },
+            'type'=>function ($model) {
+                return $model->user->role ;
+            },
             'localisation'=>function ($model) {
                 return $model->district ;
             },
@@ -208,7 +211,7 @@ class Associations extends \yii\db\ActiveRecord
                                                         ['associationId' => 'id'],
                                                         function($query) {
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
-                                                        })->orderBy('name, first_name');
+                                                        })->orderBy('name DECS');
     }
     /**
      * Gets query for [[Members]].
