@@ -34,6 +34,8 @@ class Tontines extends \yii\db\ActiveRecord
     
     const STATUS_PENDING=0;
     const STATUS_VALIDATE=1;
+    const STATUS_VISIBILITY_NO=0;
+    const STATUS_VISIBILITY_YES=1;
     /**
      * {@inheritdoc}
      */
@@ -53,6 +55,7 @@ class Tontines extends \yii\db\ActiveRecord
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
+            ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['categoryId'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['categoryId' => 'id']], 
         ];
@@ -63,6 +66,7 @@ class Tontines extends \yii\db\ActiveRecord
         unset(
             $fields['associationId'],
             $fields['totalAmount'],
+            $fields['visibility'],
             $fields['tontineId']
         );
         return $fields +[
@@ -89,6 +93,9 @@ class Tontines extends \yii\db\ActiveRecord
             },
             'montant_total_om'=>function ($model) {
                 return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
+            },
+            'visibility_montant_global'=>function ($model) {
+                return $model->visibility ? $model->getTotalTransactAmountProjet() : false ;
             },
         ];
     }
@@ -200,6 +207,7 @@ class Tontines extends \yii\db\ActiveRecord
     }
     public function getTotalTransactAmount(){
         $totalAmount = 0 ;
+        
         $models = $this->getPayerTontines()->all();
         foreach ($models as $value){
             if($value->memberId == Yii::$app->user->id){
@@ -207,6 +215,15 @@ class Tontines extends \yii\db\ActiveRecord
             }elseif(Yii::$app->user->identity->role != 'member'){
                     $totalAmount = $totalAmount + $value->amount;
             }
+        }
+        return $totalAmount;
+    }
+    public function getTotalTransactAmountProjet(){
+        $totalAmount = 0 ;
+        
+        $models = $this->getPayerTontines()->all();
+        foreach ($models as $value){
+            $totalAmount = $totalAmount + $value->amount;
         }
         return $totalAmount;
     }

@@ -35,6 +35,7 @@ return [
             'OPTIONS,POST check/status/payment/all' => 'check-status-payment-all',
             'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
             'OPTIONS,GET member/with/data/{id}' => 'member-with-data',
+            'OPTIONS,POST update/visibility/{id}' => 'update-visibility',
 
             //...
         ],

@@ -51,7 +51,8 @@ class TontineController extends BaseActiveController
                         'update',
                         'view',
                         'transaction-limit',
-                        'member-with-data'
+                        'member-with-data',
+                        'update-visibility'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -124,6 +125,11 @@ class TontineController extends BaseActiveController
             ],
             'member-with-data' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\MemberWithDataAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'update-visibility' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateVisibilityAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

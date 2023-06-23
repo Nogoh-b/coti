@@ -43,6 +43,7 @@ class PayerTontine extends ActiveRecord
     const SCENARIO_CREATE= 'create';
 
     const PAYMENT_STATUS_PENDING = "PENDING";
+    const PAYMENT_STATUS_EXPIRED = "EXPIRED";
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
     /**
      * {@inheritdoc}
@@ -67,7 +68,7 @@ class PayerTontine extends ActiveRecord
             [['provider'], 'string', 'max' => 100],            
             [['amount'], 'integer', 'max' => 1000000],            
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
-            ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_SUCCESS]],
+            ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId','payTokenProvider','memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId','payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
@@ -189,7 +190,7 @@ class PayerTontine extends ActiveRecord
             return $this->updateStatus();
         }else{
             $this->status = $requestStatusPayment['data'] ['paymentStatus'] ;
-            return $this->save(false) ? $this->status : $model->errors;
+            return $this->save() ? $this->status : $model->errors;
         }
         
     }
