@@ -25,16 +25,19 @@ use Yii;
  * @property string $createdAt
  * @property string|null $updatedAt
  * @property string|null $deletedAt
- *
- * @property AssociationMembers[] $associationMembers
+ * 
+ * * @property AssociationMembers[] $associationMembers
  * @property Associations[] $associations
- * @property User $user
- * @property Personne[] $Fiols
- * @property Personne[] $Parrain
+ * @property DocumentEpargne[] $documentEpargnes
+ * @property Documents[] $documents
+ * @property EpargneMember $epargneMember
+ * @property User $id0
+ * @property Personne[] $memberFiols
+ * @property Personne[] $memberParrains
  * @property Parrainage $parrainage
  * @property Parrainage[] $parrainages
- * @property PayerTontine[] $payerTontine
- * @property Tontines[] $tontines
+ * @property PayerEpargne[] $payerEpargnes
+ * @property PayerTontine[] $payerTontines
  */
 class Personne extends \yii\db\ActiveRecord
 {
@@ -115,6 +118,36 @@ class Personne extends \yii\db\ActiveRecord
             'updatedAt' => 'Updated At',
             'deletedAt' => 'Deleted At',
         ];
+    }
+
+    /**
+     * Gets query for [[DocumentEpargnes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDocumentEpargnes()
+    {
+        return $this->hasMany(DocumentEpargne::class, ['memberId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Documents]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDocuments()
+    {
+        return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_epargne', ['memberId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[EpargneMember]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getEpargneMember()
+    {
+        return $this->hasOne(EpargneMember::class, ['memberId' => 'id']);
     }
 
     /**
@@ -221,7 +254,15 @@ class Personne extends \yii\db\ActiveRecord
         }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS]);
     }
-
+        /**
+     * Gets query for [[PayerEpargnes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerEpargnes()
+    {
+        return $this->hasMany(PayerEpargne::class, ['memberId' => 'id']);
+    }
     /**
      * Gets query for [[Tontines]].
      *

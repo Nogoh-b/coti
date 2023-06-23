@@ -22,4 +22,7 @@ return [
     'member' => [
         'class' => 'app\modules\v1\modules\member\Module',
     ],
+    'epargne' => [
+        'class' => 'app\modules\v1\modules\epargne\Module',
+    ],
 ];
