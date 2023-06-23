@@ -4,21 +4,23 @@ namespace app\modules\v1\modules\admin\models;
 
 use Yii;
 
-use app\components\DateManager;
-
 /**
  * This is the model class for table "documents".
  *
  * @property int $id
  * @property string|null $description
- * @property string|null $name
- * @property string|null $code
+ * @property string $name
+ * @property string $code
  * @property string $createdAt
- * @property string $updatedAt
+ * @property string|null $updatedAt
  * @property string|null $deletedAt
  *
  * @property AssociationDocuments[] $associationDocuments
  * @property Associations[] $associations
+ * @property CategoryDocument[] $categoryDocuments
+ * @property DocumentCategoryDocument[] $documentCategoryDocuments
+ * @property DocumentEpargne[] $documentEpargnes
+ * @property Personne[] $members
  */
 class Documents extends \yii\db\ActiveRecord
 {
@@ -36,21 +38,12 @@ class Documents extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'code'], 'required'],
+            [['name', 'code', 'createdAt'], 'required'],
             [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['description', 'name', 'code'], 'string', 'max' => 255],
         ];
     }
-    public function fields() {
 
-        $fields=parent::fields();
-        unset(
-            $fields['deletedAt'],
-            $fields['updatedAt']
-        );
-        return $fields +[
-        ];
-    }
     /**
      * {@inheritdoc}
      */
@@ -87,6 +80,45 @@ class Documents extends \yii\db\ActiveRecord
         return $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_documents', ['documentId' => 'id']);
     }
 
+    /**
+     * Gets query for [[CategoryDocuments]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCategoryDocuments()
+    {
+        return $this->hasMany(CategoryDocument::class, ['id' => 'categoryDocumentId'])->viaTable('document_category_document', ['documentId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[DocumentCategoryDocuments]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDocumentCategoryDocuments()
+    {
+        return $this->hasMany(DocumentCategoryDocument::class, ['documentId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[DocumentEpargnes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDocumentEpargnes()
+    {
+        return $this->hasMany(DocumentEpargne::class, ['documentId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Members]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMembers()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('document_epargne', ['documentId' => 'id']);
+    }
     public function beforeSave($insert)
     {
         // 
@@ -99,4 +131,5 @@ class Documents extends \yii\db\ActiveRecord
 
         return true;
     }
+
 }
