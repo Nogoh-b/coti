@@ -17,6 +17,8 @@ return [
         'except' => ['view','index'],
         'extraPatterns' => [
             'OPTIONS,POST desable/{id}' => 'desable',
+            'OPTIONS,POST send' => 'send',
+            'OPTIONS,GET get/type' => 'get-type',
 
             //...
         ],

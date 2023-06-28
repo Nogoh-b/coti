@@ -119,6 +119,10 @@ class Documents extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('document_epargne', ['documentId' => 'id']);
     }
+    
+    static function findById($id){
+        return self::findOne(['id'=>$id]);
+    }
     public function beforeSave($insert)
     {
         // 

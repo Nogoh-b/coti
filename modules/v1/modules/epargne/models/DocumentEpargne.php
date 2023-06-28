@@ -39,12 +39,12 @@ class DocumentEpargne extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'documentId', 'file', 'file_type', 'file_size', 'createdAt'], 'required'],
+            [['memberId', 'documentId'], 'required'],
             [['memberId', 'documentId', 'file_size', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['file'], 'string', 'max' => 255],
             [['file_type'], 'string', 'max' => 10],
-            [['memberId', 'documentId'], 'unique', 'targetAttribute' => ['memberId', 'documentId']],
+            [['memberId', 'documentId'], 'unique', 'targetAttribute' => ['memberId', 'documentId'], 'message'=>"Cette Combinaison du membre et le document existe déjà"],
             [['documentId'], 'exist', 'skipOnError' => true, 'targetClass' => Documents::class, 'targetAttribute' => ['documentId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
         ];
@@ -90,16 +90,18 @@ class DocumentEpargne extends \yii\db\ActiveRecord
     {
         // 
         if($this->isNewRecord){
+            $document = Documents::findById($this->documentId);
             if($data=Filemanager::UploadSimpleFile(
                 Yii::getAlias('@PathFiles'),
-                Yii::getAlias('@PathDocsEnterprise'),
+                Yii::getAlias('@PathDocsPerson'),
                 Yii::getAlias('@PathLogo'),
                 'file',
-                DateManager::nameFile()
+                $document->code.'-'.DateManager::nameFile()
             )){
                     $this->file = $data['name'];
                     $this->file_type = $data['file_type'];
                     $this->file_size = $data['file_size'];
+                    
                     $this->createdAt = DateManager::dateNowDateTime();
 
                     return true;

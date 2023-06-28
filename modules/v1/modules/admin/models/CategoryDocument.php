@@ -10,6 +10,7 @@ use Yii;
  * @property int $id
  * @property string $name
  * @property string $code
+ * @property string $type
  * @property string $createdAt
  * @property string|null $updatedAt
  *
@@ -19,11 +20,15 @@ use Yii;
 class CategoryDocument extends \yii\db\ActiveRecord
 {
     const CATEGORY_DOCUMENT_ASSOCIATION = "association";
-    const CATEGORY_DOCUMENT_ENTERPRISE = "entreprise";
+    const CATEGORY_DOCUMENT_ENTERPRISE = "enterprise";
     const CATEGORY_DOCUMENT_EPARGNE = "epargne";
     const CATEGORY_DOCUMENT_COOPERATIVE = "cooperative";
-    const CATEGORY_DOCUMENT_ECOLE = "ecole";
-    const CATEGORY_DOCUMENT_INSTITUT = "institut";
+    const CATEGORY_DOCUMENT_MUTUELLE = "mutuelle";
+    const CATEGORY_DOCUMENT_ECOLE = "school";
+    const CATEGORY_DOCUMENT_COLLEGE = "higth-school";
+    const CATEGORY_DOCUMENT_INSTITUT = "higth-institut";
+    const CATEGORY_DOCUMENT_UNIVERSITE = "university";
+    const CATEGORY_DOCUMENT_MICROFINANCE = "finance";
     /**
      * {@inheritdoc}
      */
@@ -38,10 +43,11 @@ class CategoryDocument extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'code', 'createdAt'], 'required'],
+            [['name', 'code','type', 'createdAt'], 'required'],
             [['createdAt', 'updatedAt'], 'safe'],
-            [['name'], 'string', 'max' => 100],
+            [['name','type'], 'string', 'max' => 100],
             [['code'], 'string', 'max' => 20],
+            [['type'], 'unique'],
         ];
     }
 
@@ -76,8 +82,11 @@ class CategoryDocument extends \yii\db\ActiveRecord
      */
     public function getDocuments($category)
     {
-        return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_category_document', ['typeDocumentId' => 'id'],function($query) {
+        return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_category_document', ['categoryDocumentId' => 'id'],function($query)use($category) {
                                                                                                 $query->andOnCondition(['categoryDocumentId' =>$category]);
                                                                                             });
+    }
+    static function getByType($type){
+        return self::findOne(['type'=>$type]);  
     }
 }

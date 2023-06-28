@@ -37,7 +37,9 @@ class DocumentController extends BaseActiveController
                     'actions' => [
                         'create',
                         'delete',
-                        'desable'
+                        'desable',
+                        'send',
+                        'get-type'
                         
                     ],
                         'allow' => true,
@@ -86,6 +88,14 @@ class DocumentController extends BaseActiveController
 
             'desable' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\document\DesableAction',
+                'modelClass' => $this->modelClass
+            ],
+            'send' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\document\SendDocumentAction',
+                'modelClass' => $this->modelClass
+            ],
+            'get-type' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\document\GetTypeDocumentAction',
                 'modelClass' => $this->modelClass
             ],
         ];
