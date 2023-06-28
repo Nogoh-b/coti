@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\epargne\controllers;
 use \app\modules\v1\base\ParamAuth;
 use app\modules\v1\base\BaseActiveController;
 use yii\filters\AccessControl;
+use app\modules\v1\modules\epargne\models\DocumentEpargne;
 
 
 class DocumentController extends BaseActiveController
@@ -37,7 +38,6 @@ class DocumentController extends BaseActiveController
                     'actions' => [
                         'create',
                         'delete',
-                        'desable',
                         'send',
                         'get-type'
                         
@@ -47,7 +47,8 @@ class DocumentController extends BaseActiveController
                 ],
                 [
                     'actions' => [
-                        'update'
+                        'desable',
+                        'validate'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -96,6 +97,10 @@ class DocumentController extends BaseActiveController
             ],
             'get-type' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\document\GetTypeDocumentAction',
+                'modelClass' => $this->modelClass
+            ],
+            'validate' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\document\ValidateAction',
                 'modelClass' => $this->modelClass
             ],
         ];
