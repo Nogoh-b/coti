@@ -37,7 +37,8 @@ class EpargneController extends BaseActiveController
                     'actions' => [
                         'create',
                         'desable',
-                        'payer'
+                        'payer',
+                        'check-status-payment'
                         
                     ],
                         'allow' => true,
@@ -93,6 +94,10 @@ class EpargneController extends BaseActiveController
             ],
             'payer' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\epargne\PayerEpargneAction',
+                'modelClass' => $this->modelClass
+            ],
+            'check-status-payment' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\epargne\CheckStatusPaymentAction',
                 'modelClass' => $this->modelClass
             ],
         ];
