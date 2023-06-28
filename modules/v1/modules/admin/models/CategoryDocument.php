@@ -74,8 +74,10 @@ class CategoryDocument extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getDocuments()
+    public function getDocuments($category)
     {
-        return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_category_document', ['typeDocumentId' => 'id']);
+        return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_category_document', ['typeDocumentId' => 'id'],function($query) {
+                                                                                                $query->andOnCondition(['categoryDocumentId' =>$category]);
+                                                                                            });
     }
 }

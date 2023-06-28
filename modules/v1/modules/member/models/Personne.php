@@ -55,7 +55,7 @@ class Personne extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id','first_name', 'name', 'gender', 'residence', 'phone1'], 'required'],
+            [['id','first_name', 'name', 'gender', 'phone1'], 'required'],
             [['id'], 'integer'],
             [['birth_day', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['first_name', 'name', 'gender','code', 'residence'], 'string', 'max' => 255],
@@ -259,9 +259,15 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getPayerEpargnes()
+    public function getPayerEpargnes($date_start_recent,$date_end_recent)
     {
-        return $this->hasMany(PayerEpargne::class, ['memberId' => 'id']);
+        return $this->hasMany(PayerEpargne::class, ['memberId' => 'id'])->where(
+            [
+                'status'=>PayerEpargne::PAYMENT_STATUS_SUCCESS
+            ])
+            ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+            ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+            ->orderBy("createdAt DESC");;
     }
     /**
      * Gets query for [[Tontines]].

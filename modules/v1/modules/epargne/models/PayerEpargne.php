@@ -3,6 +3,9 @@
 namespace app\modules\v1\modules\epargne\models;
 
 use Yii;
+use app\components\DateManager;
+use linslin\yii2\curl;
+use app\modules\v1\modules\member\models\Personne;
 
 /**
  * This is the model class for table "payer_epargne".
@@ -15,7 +18,8 @@ use Yii;
  * @property string $provider OM, MOMO
  * @property string $paymentCode id du paiement cash
  * @property string $number
- * @property string|null $status 1= success 0= cancel
+ * @property string|null $status 1= success
+ 0= cancel
  * @property int $sendToBank
  * @property string|null $dateSendToBank
  * @property string $createdAt
@@ -26,6 +30,21 @@ use Yii;
  */
 class PayerEpargne extends \yii\db\ActiveRecord
 {
+    
+    const COMMISSION_1000_2000 = 100 ;
+    const COMMISSION_PLUS_2000 = 3.5;
+    const INTERVAL_MIN_PAYMENT = 2000;
+
+    const PROVIDER_OM = "OM";
+    const PROVIDER_MOMO = "MOMO";
+    const SCENARIO_BUY_EPARGNE= 'buy_epargne';
+    const SCENARIO_CREATE= 'create';
+
+    const PAYMENT_STATUS_PENDING = "PENDING";
+    const PAYMENT_STATUS_EXPIRED = "EXPIRED";
+    const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
+    const STATUS_PENDING=0;
+    const STATUS_VALIDATE=1;
     /**
      * {@inheritdoc}
      */
@@ -40,11 +59,16 @@ class PayerEpargne extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'amount', 'commission', 'payTokenProvider', 'provider', 'paymentCode', 'number', 'createdAt'], 'required'],
-            [['memberId', 'amount', 'commission', 'sendToBank'], 'integer'],
-            [['dateSendToBank', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['payTokenProvider', 'paymentCode', 'status'], 'string', 'max' => 255],
-            [['provider', 'number'], 'string', 'max' => 100],
+            [['paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
+            [['number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_EPARGNE],
+            [[ 'memberId','amount', 'commission'], 'integer'],
+            [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
+            [['payTokenProvider', 'paymentCode'], 'unique'],
+            [['provider'], 'string', 'max' => 100],            
+            [['amount'], 'integer', 'max' => 1000000],            
+            ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
+            ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
         ];
     }
@@ -80,5 +104,119 @@ class PayerEpargne extends \yii\db\ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+
+    
+    public function calculCommission(){
+        
+        if($this->amount <= self::INTERVAL_MIN_PAYMENT){
+            $this->commission = self::COMMISSION_1000_2000;
+        }else{
+            $this->commission = ($this->amount*self::COMMISSION_PLUS_2000)/100 ;
+        }
+
+        return $this->commission;
+    }
+
+    public function checkStatusPayment($codePaymenCash,$provider=null){
+        
+        if($this->provider== self::PROVIDER_OM){
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentOM');
+
+        }elseif($this->provider== self::PROVIDER_MOMO){
+            
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentMOMO');
+        }else{
+            return false;
+        }
+       // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        $curl = new curl\Curl();
+
+        $params = [
+            'id' => (string)$codePaymenCash,
+        ];
+        
+       $data= $curl->get($urlCashPayerStatus.'/'.$codePaymenCash);
+        //return $urlCashPayer.'/'.$codePaymenCash;
+        $requestStatusPayment= json_decode($data, true);
+        //return $requestStatusPayment['data']['paymentStatus'];
+        if($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS){
+            // the payment is done
+            return $this->updateStatus();
+        }else{
+            $this->status = $requestStatusPayment['data'] ['paymentStatus'] ;
+            return $this->save() ? $this->status : $model->errors;
+        }
+        
+    }
+
+    public function buyEpargne(){
+        $commission = $this->calculCommission();
+        $amountTotal  = $this->amount ;
+        if($this->provider== self::PROVIDER_OM){
+
+            $urlCashPayer = Yii::getAlias('@payementOM');
+
+        }elseif($this->provider== self::PROVIDER_MOMO){
+            
+            $urlCashPayer = Yii::getAlias('@payementMOMO');
+        }else{
+            return false;
+        }
+
+        // curl to Mendo-cash for buy service about this tontine
+        $curl = new curl\Curl();
+
+        $params = [
+            'subscriberMsisdn' => (string)$this->number,
+            'amount' => (string)($amountTotal + $commission)
+        ];
+        $linCodeCash=EpargneMember::getLinCodeCash(Yii::$app->user->id);
+
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',    
+            'Content-Type' => 'application/json',
+        ])->post($urlCashPayer.'/'.$linCodeCash);
+
+            $requestPayment= json_decode($data, true);
+        if(!isset($requestPayment['data']['payToken'])){
+            return  $requestPayment;
+        }
+
+        $model = new self();
+        $model->memberId = Yii::$app->user->id;
+        $model->amount = $this->amount;
+        $model->commission = $commission;
+        $model->number = $this->number;
+        $model->payTokenProvider = $requestPayment['data']['payToken'] ;
+        $model->provider = $this->provider;
+        $model->status = $requestPayment['data']['paymentStatus'] ;
+        $model->paymentCode = $requestPayment['data']['id'] ;
+        
+        if($model->validate() and $model->save() ){
+            
+            return $model ;
+        }else{
+            return $model->errors ;
+        }
+    }
+
+    public function  updateStatus(){
+
+        $this->status = self::PAYMENT_STATUS_SUCCESS ;
+        
+        return $this->save() ? true : $model->errors;
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

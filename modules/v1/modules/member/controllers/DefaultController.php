@@ -49,7 +49,8 @@ class DefaultController extends BaseActiveController
                   [
                       'actions' => [
                         'set-code',
-                        'view'
+                        'view',
+                        'stats'
                       ],
                           'allow' => true,
                           'roles' => ['@'],
@@ -91,6 +92,11 @@ class DefaultController extends BaseActiveController
            ],
            'set-code' => [
                'class' => 'app\modules\v1\modules\member\controllers\actions\SetCodeAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'stats' => [
+               'class' => 'app\modules\v1\modules\member\controllers\actions\StatsAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

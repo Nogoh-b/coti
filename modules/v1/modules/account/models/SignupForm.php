@@ -188,11 +188,13 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         //utilisateur créé et enregistré avec succès
        
         //création et enregistrement d'un profile pour l'utilisateur en cours de création.
-        $this->createUserProfileFiol();
+        $userFiol = $this->createUserProfileFiol();
+        
+        if(!$userFiol){
+            return $userFiol ;
+        }
         
          //profile créé et enregistré avec succès
-            return $this->_userProfile ;
-        
         return $this->_userProfile;
     }
     
@@ -270,10 +272,11 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     }
     
     protected function createUserProfileFiol()
+ 
     {
         $this->_userProfile->attributes = $this->attributes;
         $this->_userProfile->id = $this->_user->id;
-        if($this->_userProfile->save(false))
+        if($this->_userProfile->save())
         {
             // create parainage
             $parrain = new Parrainage();
@@ -281,6 +284,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             $parrain->memberParrainId = \Yii::$app->user->id;
             $parrain->save(false) ;
             return true;
+        }else{
+            return  $this->_userProfile->errors;
         }        
         $this->_user->delete();        
         throw new ServerErrorHttpException(Yii::t('app', self::UNKNOW_ERROR));;  

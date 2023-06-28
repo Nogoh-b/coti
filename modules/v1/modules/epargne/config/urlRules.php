@@ -10,5 +10,33 @@ return [
 
             //...
         ],
-    ]
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/documents' =>'v1/epargne/document'],
+        'except' => ['view','index'],
+        'extraPatterns' => [
+            'OPTIONS,POST desable/{id}' => 'desable',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/send' =>'v1/epargne/epargne'],
+        'except' => ['view','index','delete','update'],
+        'extraPatterns' => [
+            'OPTIONS,POST desable/{id}' => 'desable',
+            'OPTIONS,POST validate/{id}' => 'validate',
+            'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,POST buy' => 'payer' ,
+            'OPTIONS,POST check/status/payment' => 'check-status-payment',
+            'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
+            'OPTIONS,POST check/status/payment/all' => 'check-status-payment-all',
+
+            //...
+        ],
+    ],
+    
+        
 ];

@@ -3,6 +3,10 @@
 namespace app\modules\v1\modules\epargne\models;
 
 use Yii;
+use app\modules\v1\components\Filemanager;
+use app\components\DateManager;
+use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\admin\models\Documents;
 
 /**
  * This is the model class for table "document_epargne".
@@ -81,5 +85,32 @@ class DocumentEpargne extends \yii\db\ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            if($data=Filemanager::UploadSimpleFile(
+                Yii::getAlias('@PathFiles'),
+                Yii::getAlias('@PathDocsEnterprise'),
+                Yii::getAlias('@PathLogo'),
+                'file',
+                DateManager::nameFile()
+            )){
+                    $this->file = $data['name'];
+                    $this->file_type = $data['file_type'];
+                    $this->file_size = $data['file_size'];
+                    $this->createdAt = DateManager::dateNowDateTime();
+
+                    return true;
+            }else{
+                return false ;
+            }
+            
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }
