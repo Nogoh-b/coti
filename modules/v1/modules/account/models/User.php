@@ -4,6 +4,7 @@ namespace app\modules\v1\modules\account\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
+use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
 /**
@@ -372,7 +373,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
      */
     public function getAssociation()
     {
-        return $this->hasOne(Associations::class, ['userId' => 'id']);
+        return $this->hasOne(Associations::class, ['id' => 'id']);
     }
 
     /**
@@ -382,7 +383,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
      */
     public function getPersonne()
     {
-        return $this->hasOne(Personne::class, ['userId' => 'id']);
+        return $this->hasOne(Personne::class, ['id' => 'id']);
     }
     public function beforeSave($insert)
     {
