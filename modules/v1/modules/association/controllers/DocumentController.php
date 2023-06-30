@@ -84,7 +84,6 @@ class DocumentController extends BaseActiveController
        $actions['delete']['class'] = 'app\modules\v1\modules\association\controllers\actions\document\DeleteAction';
 
         $actions += [
-
             'desable' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\document\DesableAction',
                 'modelClass' => $this->modelClass
