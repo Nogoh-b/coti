@@ -10,6 +10,7 @@ return [
             'OPTIONS,GET transaction/tontine/{id}' => 'transaction-tontine',
             'OPTIONS,GET transaction/fiol/tontine/{id}' => 'transaction-fiol-tontine',
             'OPTIONS,GET stats/{id}' => 'stats',
+            'OPTIONS,GET epargne/transaction/limit/{id}' => 'epargne-transaction-limit',
             //'OPTIONS,GET set/code' => 'set-code'
             //...
         ],

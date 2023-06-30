@@ -8,6 +8,8 @@ use app\modules\v1\modules\association\models\AssociationMembers;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v1\modules\epargne\models\PayerEpargne;
+use app\modules\v1\modules\epargne\models\EpargneMember;
 use app\modules\v1\modules\account\models\User;
 use Yii;
 
@@ -69,7 +71,7 @@ class Personne extends \yii\db\ActiveRecord
     public function fields() {
 
         $fields=parent::fields();
-        
+        $amountEpargne = $this->getTotalTransactAmountProviderEpargne();
         return $fields +[
             
             'mail'=>function ($model) {
@@ -98,6 +100,18 @@ class Personne extends \yii\db\ActiveRecord
             'montant_total_om'=>function ($model) {
                 return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
+            'epargne'=>function ($model) use($amountEpargne){
+                return [
+                    'count_transaction'=>$model->getPayerEpargnes()->count(), 
+                    'montant_total'=>$amountEpargne['TOTAL'],
+                    'montant_total_momo'=>$amountEpargne['MOMO'],
+                    'montant_total_om'=>$amountEpargne['OM'],
+                    'montant_total_send_to_bank'=>0,
+                    'solde_disponible'=>0
+
+                ];
+            },
+
         ];
     }
     /**
@@ -250,25 +264,37 @@ class Personne extends \yii\db\ActiveRecord
     public function getPayerTontines($tontineId=null)
     {
         if($tontineId != null){
-            return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC ');
+            return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
         }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS]);
     }
-        /**
-     * Gets query for [[PayerEpargnes]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getPayerEpargnes($date_start_recent,$date_end_recent)
-    {
-        return $this->hasMany(PayerEpargne::class, ['memberId' => 'id'])->where(
-            [
-                'status'=>PayerEpargne::PAYMENT_STATUS_SUCCESS
-            ])
-            ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
-            ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
-            ->orderBy("createdAt DESC");;
-    }
+    /**
+ * Gets query for [[PayerEpargnes]].
+ *
+ * @return \yii\db\ActiveQuery
+ */
+public function getPayerEpargnes()
+{
+    return $this->hasMany(PayerEpargne::class, ['memberId' => 'id'])->where(
+        [
+            'status'=>PayerEpargne::PAYMENT_STATUS_SUCCESS
+        ]);
+}
+/**
+* Gets query for [[PayerEpargnes]].
+*
+* @return \yii\db\ActiveQuery
+*/
+public function PayerEpargneLimitDate($date_start_recent,$date_end_recent)
+{
+return $this->hasMany(PayerEpargne::class, ['memberId' => 'id'])->where(
+    [
+        'status'=>PayerEpargne::PAYMENT_STATUS_SUCCESS
+    ])
+    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+    ->orderBy("createdAt DESC");
+}
     /**
      * Gets query for [[Tontines]].
      *
@@ -280,6 +306,10 @@ class Personne extends \yii\db\ActiveRecord
                                                                                     $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
                                                                                 });
     }
+
+    /**
+     *   STATS PROJETS
+     */
     public function getTotalTransactAmount(){
         $totalAmount = 0 ;
         $models = $this->getPayerTontines()->all();
@@ -298,6 +328,36 @@ class Personne extends \yii\db\ActiveRecord
             }
         }
         return $totalAmount;
+    }
+
+
+    /**
+     *   STATS EPARGNE
+     */
+
+
+    public function getTotalTransactAmountEpargne(){
+        $totalAmount = 0 ;
+        $models = $this->getPayerEpargnes()->all();
+        foreach ($models as $value){
+            $totalAmount = $totalAmount + $value->amount;
+        }
+        return $totalAmount;
+    }
+
+    public function getTotalTransactAmountProviderEpargne(){
+        $totalAmountOM = 0 ;
+        $totalAmountMOMO = 0 ;
+        $models = $this->getPayerEpargnes()->all();
+        foreach ($models as $value)
+        {
+            if($value->provider == PayerEpargne::PROVIDER_OM){
+                $totalAmountOM = $totalAmount + $value->amount;
+            }elseif($value->provider == PayerEpargne::PROVIDER_MOMO){
+                $totalAmountMOMO = $totalAmount + $value->amount;
+            }
+        }
+        return ['OM'=>$totalAmountOM,'MOMO'=>$totalAmountMOMO,'TOTAL'=>$totalAmountOM+$totalAmountMOMO];
     }
     public function beforeSave($insert)
     {
