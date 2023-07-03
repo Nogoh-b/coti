@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\account\models;
 use app\components\DateManager;
 use app\components\StringManager;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\association\models\Associations;
 use Yii;
 
 /**

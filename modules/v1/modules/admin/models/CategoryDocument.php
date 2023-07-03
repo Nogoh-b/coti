@@ -15,6 +15,7 @@ use Yii;
  * @property string|null $updatedAt
  *
  * @property DocumentCategoryDocument[] $documentCategoryDocuments
+ * @property Associations[] $associations
  * @property Documents[] $documents
  */
 class CategoryDocument extends \yii\db\ActiveRecord
@@ -64,7 +65,15 @@ class CategoryDocument extends \yii\db\ActiveRecord
             'updatedAt' => 'Updated At',
         ];
     }
-
+    /**
+     * Gets query for [[Associations]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAssociations()
+    {
+        return $this->hasMany(Associations::class, ['catgoryDocumentId' => 'id']);
+    }
     /**
      * Gets query for [[DocumentCategoryDocuments]].
      *

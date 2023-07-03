@@ -4,6 +4,7 @@ namespace app\modules\v1\modules\association\models;
 
 use Yii;
 use app\components\DateManager;
+use app\components\StringManager;
 use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\components\Filemanager;
 
@@ -115,12 +116,13 @@ class AssociationDocuments extends \yii\db\ActiveRecord
     {
         // 
         if($this->isNewRecord){
+            $document = Documents::findById($this->documentId);
             if($data=Filemanager::UploadSimpleFile(
                 Yii::getAlias('@PathFiles'),
                 Yii::getAlias('@PathDocsEnterprise'),
                 Yii::getAlias('@PathLogo'),
                 'file',
-                DateManager::nameFile()
+                $document->code.'-'.Yii::$app->user->identity->association->name .'-'.StringManager::setToken()
             )){
                     $this->file = $data['name'];
                     $this->file_type = $data['file_type'];
@@ -129,7 +131,7 @@ class AssociationDocuments extends \yii\db\ActiveRecord
 
                     return true;
             }else{
-                return false ;
+                return true ;
             }
             
         }else{

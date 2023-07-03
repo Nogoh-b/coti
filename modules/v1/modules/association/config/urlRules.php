@@ -56,6 +56,8 @@ return [
         'except' => ['view','index'],
         'extraPatterns' => [
             'OPTIONS,POST desable/{id}' => 'desable',
+            'OPTIONS,POST validate/{id}' => 'validate',
+            'OPTIONS,GET get/type' => 'get-type',
 
             //...
         ],

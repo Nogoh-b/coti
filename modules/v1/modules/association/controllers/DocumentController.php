@@ -38,7 +38,8 @@ class DocumentController extends BaseActiveController
                     'actions' => [
                         'create',
                         'delete',
-                        'desable'
+                        'desable',
+                        'get-type'
                         
                     ],
                         'allow' => true,
@@ -86,6 +87,10 @@ class DocumentController extends BaseActiveController
         $actions += [
             'desable' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\document\DesableAction',
+                'modelClass' => $this->modelClass
+            ],
+            'get-type' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\document\GetTypeDocumentAction',
                 'modelClass' => $this->modelClass
             ],
         ];

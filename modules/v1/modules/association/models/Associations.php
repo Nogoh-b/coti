@@ -8,6 +8,7 @@ use app\modules\v1\modules\account\models\User;
 use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\modules\location\models\District;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\admin\models\CategoryDocument;
 use Yii;
 
 /**
@@ -21,6 +22,7 @@ use Yii;
  * @property string|null $phone1
  * @property string|null $phone2
  * @property string|null $logo
+ * @property int|null $catgoryDocumentId
  * @property string $status 0= pendding
  1= valide
  2= desactived
@@ -33,6 +35,7 @@ use Yii;
  * @property AssociationMembers[] $associationMembers
  * @property District $district
  * @property Documents[] $documents
+ * @property CategoryDocument $catgoryDocument
  * @property User $user
  * @property Personne[] $members
  * @property Tontines[] $tontines 
@@ -68,6 +71,7 @@ class Associations extends \yii\db\ActiveRecord
             [['phone2'], 'unique'],
             [['phone1'], 'unique'],
             [['districtId'], 'exist', 'skipOnError' => true, 'targetClass' => District::class, 'targetAttribute' => ['districtId' => 'id']],
+            [['catgoryDocumentId'], 'exist', 'skipOnError' => true, 'targetClass' => CategoryDocument::class, 'targetAttribute' => ['catgoryDocumentId' => 'id']],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
         ];
     }
@@ -149,6 +153,15 @@ class Associations extends \yii\db\ActiveRecord
     public function getCategories()
     {
         return $this->hasMany(Category::class, ['associationId' => 'id']);
+    }
+        /**
+     * Gets query for [[CatgoryDocument]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCatgoryDocument()
+    {
+        return $this->hasOne(CategoryDocument::class, ['id' => 'catgoryDocumentId']);
     }
     /**
      * Gets query for [[AssociationMembers]].

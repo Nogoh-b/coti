@@ -13,7 +13,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/admin/category/documents' =>'v1/admin/category-docuemnt'],
+        'controller' => ['v1/admin/category/documents' =>'v1/admin/category-document'],
         //'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -23,7 +23,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/admin/documents/categories' =>'v1/admin/docuemnt-category-docuemnt'],
+        'controller' => ['v1/admin/documents/categories' =>'v1/admin/document-category-docuemnt'],
         'except' => ['index','update'],
         'extraPatterns' => [
 
