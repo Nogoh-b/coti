@@ -51,7 +51,6 @@ class DefaultController extends BaseActiveController
                         'set-code',
                         'view',
                         'stats',
-                        'epargne-transaction-limit'
                       ],
                           'allow' => true,
                           'roles' => ['@'],
@@ -100,12 +99,7 @@ class DefaultController extends BaseActiveController
                'class' => 'app\modules\v1\modules\member\controllers\actions\StatsAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
-           ],
-           'epargne-transaction-limit' => [
-               'class' => 'app\modules\v1\modules\member\controllers\actions\epargne\GetTransactionLimiteAction',
-               'modelClass' => $this->modelClass,
-               'checkAccess' => [$this, 'checkAccess'],
-           ],
+           ]
        ];
 
        return $actions;

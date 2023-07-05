@@ -5,13 +5,13 @@ namespace app\modules\v1\modules\epargne\models;
 use Yii;
 use app\components\DateManager;
 use linslin\yii2\curl;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\epargne\models\ProjetEpargne;
 
 /**
  * This is the model class for table "payer_epargne".
  *
  * @property int $id
- * @property int $memberId
+ * @property int $projetId
  * @property int $amount
  * @property int $commission
  * @property string $payTokenProvider
@@ -26,7 +26,7 @@ use app\modules\v1\modules\member\models\Personne;
  * @property string|null $updatedAt
  * @property string|null $deletedAt
  *
- * @property Personne $member
+ * @property ProjetEpargne $projet
  */
 class PayerEpargne extends \yii\db\ActiveRecord
 {
@@ -59,9 +59,9 @@ class PayerEpargne extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
-            [['number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_EPARGNE],
-            [[ 'memberId','amount', 'commission'], 'integer'],
+            [['paymentCode', 'projetId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
+            [['number', 'amount', 'provider', 'projetId'], 'required', 'on' => self::SCENARIO_BUY_EPARGNE],
+            [[ 'projetId','amount', 'commission'], 'integer'],
             [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
             [['payTokenProvider', 'paymentCode'], 'unique'],
@@ -69,7 +69,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
             [['amount'], 'integer', 'max' => 1000000],            
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
-            [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['projetId'], 'exist', 'skipOnError' => true, 'targetClass' => ProjetEpargne::class, 'targetAttribute' => ['projetId' => 'id']],
         ];
     }
 
@@ -80,7 +80,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'memberId' => 'Member ID',
+            'projetId' => 'projet ID',
             'amount' => 'Amount',
             'commission' => 'Commission',
             'payTokenProvider' => 'Pay Token Provider',
@@ -101,9 +101,9 @@ class PayerEpargne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getMember()
+    public function getProjet()
     {
-        return $this->hasOne(Personne::class, ['id' => 'memberId']);
+        return $this->hasOne(ProjetEpargne::class, ['id' => 'projetId']);
     }
 
     
@@ -185,7 +185,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
         }
 
         $model = new self();
-        $model->memberId = Yii::$app->user->id;
+        $model->projetId = Yii::$app->user->id;
         $model->amount = $this->amount;
         $model->commission = $commission;
         $model->number = $this->number;

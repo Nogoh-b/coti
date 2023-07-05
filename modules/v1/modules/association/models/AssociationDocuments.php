@@ -111,7 +111,7 @@ class AssociationDocuments extends \yii\db\ActiveRecord
     }
     
     static function findByDocumentStructure($structure,$document){
-        return self::findOne(['associationId'=>$document, 'documentId'=>$document]);
+        return self::findOne(['associationId'=>$structure, 'documentId'=>$document]);
     }
 
     

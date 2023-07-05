@@ -268,33 +268,7 @@ class Personne extends \yii\db\ActiveRecord
         }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS]);
     }
-    /**
- * Gets query for [[PayerEpargnes]].
- *
- * @return \yii\db\ActiveQuery
- */
-public function getPayerEpargnes()
-{
-    return $this->hasMany(PayerEpargne::class, ['memberId' => 'id'])->where(
-        [
-            'status'=>PayerEpargne::PAYMENT_STATUS_SUCCESS
-        ]);
-}
-/**
-* Gets query for [[PayerEpargnes]].
-*
-* @return \yii\db\ActiveQuery
-*/
-public function PayerEpargneLimitDate($date_start_recent,$date_end_recent)
-{
-return $this->hasMany(PayerEpargne::class, ['memberId' => 'id'])->where(
-    [
-        'status'=>PayerEpargne::PAYMENT_STATUS_SUCCESS
-    ])
-    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
-    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
-    ->orderBy("createdAt DESC");
-}
+
     /**
      * Gets query for [[Tontines]].
      *

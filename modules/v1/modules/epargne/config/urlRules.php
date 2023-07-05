@@ -40,6 +40,17 @@ return [
             //...
         ],
     ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/projets' =>'v1/epargne/projet'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,GET transaction/limit/{id}' => 'epargne-transaction-limit',
+
+            //...
+        ],
+    ],
     
         
 ];
