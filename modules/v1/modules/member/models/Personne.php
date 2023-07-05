@@ -10,6 +10,7 @@ use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\association\models\Tontines;
 use app\modules\v1\modules\epargne\models\PayerEpargne;
 use app\modules\v1\modules\epargne\models\EpargneMember;
+use app\modules\v1\modules\epargne\models\ProjetEpargne;
 use app\modules\v1\modules\account\models\User;
 use Yii;
 
@@ -40,6 +41,7 @@ use Yii;
  * @property Parrainage[] $parrainages
  * @property PayerEpargne[] $payerEpargnes
  * @property PayerTontine[] $payerTontines
+ * @property ProjetEpargne[] $projets
  */
 class Personne extends \yii\db\ActiveRecord
 {
@@ -269,6 +271,15 @@ class Personne extends \yii\db\ActiveRecord
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS]);
     }
 
+    /**
+     * Gets query for [[Parrainages]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProjets()
+    {
+        return $this->hasMany(ProjetEpargne::class, ['memberId' => 'id']);
+    }
     /**
      * Gets query for [[Tontines]].
      *
