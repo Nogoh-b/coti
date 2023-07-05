@@ -109,7 +109,10 @@ class AssociationDocuments extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Documents::class, ['id' => 'documentId']);
     }
-
+    
+    static function findByDocumentStructure($structure,$document){
+        return self::findOne(['associationId'=>$document, 'documentId'=>$document]);
+    }
 
     
     public function beforeSave($insert)

@@ -3,6 +3,8 @@
 namespace app\modules\v1\modules\admin\models;
 
 use Yii;
+use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\AssociationDocuments;
 
 /**
  * This is the model class for table "documents".
@@ -43,7 +45,29 @@ class Documents extends \yii\db\ActiveRecord
             [['description', 'name', 'code'], 'string', 'max' => 255],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+
+        unset(
+            $fields['deletedAt'],
+            $fields['updatedAt'],
+        );
+        return $fields +[
+                'document'=>function($model){
+                    $associationDocument = AssociationDocuments::findByDocumentStructure(Yii::$app->user->id,$model->id);
+                    if($associationDocument != NULL){
+                        return [
+                            'Base'=> Yii::getAlias('@PathFiles'),
+                            'Partial' =>Yii::getAlias('@PathDocsEnterprise'),
+                            'file'=>$associationDocument->file
+                        ] ;
+                    }else{
+                        return null ;
+                    }
+                }
+            ];
+    }
     /**
      * {@inheritdoc}
      */
