@@ -31,7 +31,7 @@ use app\modules\v1\modules\epargne\models\ProjetEpargne;
 class PayerEpargne extends \yii\db\ActiveRecord
 {
     
-    const COMMISSION_1000_2000 = 100 ;
+    const COMMISSION_1000_2000 = 1 ;
     const COMMISSION_PLUS_2000 = 3.5;
     const INTERVAL_MIN_PAYMENT = 2000;
 
@@ -185,7 +185,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
         }
 
         $model = new self();
-        $model->projetId = Yii::$app->user->id;
+        $model->projetId = $this->projetId;
         $model->amount = $this->amount;
         $model->commission = $commission;
         $model->number = $this->number;

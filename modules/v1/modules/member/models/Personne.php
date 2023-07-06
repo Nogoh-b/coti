@@ -73,7 +73,7 @@ class Personne extends \yii\db\ActiveRecord
     public function fields() {
 
         $fields=parent::fields();
-        $amountEpargne = $this->getTotalTransactAmountProviderEpargne();
+        //$amountEpargne = $this->getTotalTransactAmountProviderEpargne();
         return $fields +[
             
             'mail'=>function ($model) {
@@ -102,12 +102,12 @@ class Personne extends \yii\db\ActiveRecord
             'montant_total_om'=>function ($model) {
                 return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
-            'epargne'=>function ($model) use($amountEpargne){
+            'epargne'=>function ($model) {
                 return [
-                    'count_transaction'=>$model->getPayerEpargnes()->count(), 
-                    'montant_total'=>$amountEpargne['TOTAL'],
-                    'montant_total_momo'=>$amountEpargne['MOMO'],
-                    'montant_total_om'=>$amountEpargne['OM'],
+                    'count_transaction'=>0, 
+                    'montant_total'=>0,
+                    'montant_total_momo'=>0,
+                    'montant_total_om'=>0,
                     'montant_total_send_to_bank'=>0,
                     'solde_disponible'=>0
 
@@ -330,7 +330,7 @@ class Personne extends \yii\db\ActiveRecord
         return $totalAmount;
     }
 
-    public function getTotalTransactAmountProviderEpargne(){
+   /* public function getTotalTransactAmountProviderEpargne(){
         $totalAmountOM = 0 ;
         $totalAmountMOMO = 0 ;
         $models = $this->getPayerEpargnes()->all();
@@ -343,7 +343,7 @@ class Personne extends \yii\db\ActiveRecord
             }
         }
         return ['OM'=>$totalAmountOM,'MOMO'=>$totalAmountMOMO,'TOTAL'=>$totalAmountOM+$totalAmountMOMO];
-    }
+    }*/
     public function beforeSave($insert)
     {
         // 

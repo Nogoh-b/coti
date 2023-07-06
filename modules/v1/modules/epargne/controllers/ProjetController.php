@@ -71,7 +71,8 @@ class ProjetController extends BaseActiveController
         }
         if($action->id=='create'){
             $createdBy= \Yii::$app->user->id;
-            \Yii::$app->request->setBodyParams(['memberId'=>$createdBy]);
+            \Yii::$app->request->setBodyParams(['memberId'=>$createdBy]+ \Yii::$app->request->bodyParams);
+
         }
         return true;
     }
