@@ -276,7 +276,7 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getProjets()
+    public function getProjetsEpargne()
     {
         return $this->hasMany(ProjetEpargne::class, ['memberId' => 'id']);
     }

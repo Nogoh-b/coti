@@ -60,7 +60,8 @@ class Documents extends \yii\db\ActiveRecord
                         return [
                             'Base'=> Yii::getAlias('@PathFiles'),
                             'Partial' =>Yii::getAlias('@PathDocsEnterprise'),
-                            'file'=>$associationDocument->file
+                            'file'=>$associationDocument->file,
+                            'status'=>(integer)$associationDocument->status
                         ] ;
                     }else{
                         return null ;
