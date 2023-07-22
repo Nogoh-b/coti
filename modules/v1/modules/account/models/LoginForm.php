@@ -50,8 +50,10 @@ class LoginForm extends \app\modules\v1\base\BaseModel
         if (!$this->hasErrors()) {
             $user = $this->getUser();
             
-            if (!$user || !$user->validatePassword($this->password)) {
-                $this->addError($attribute, 'Incorrect email, phone or password.');
+            if (!$user ) {
+                $this->addError($attribute, "This user as been desable or dones't exist ");
+            }elseif (!$user->validatePassword($this->password)) {
+                $this->addError($attribute, 'Incorrect password try again !');
             }
         }
     }

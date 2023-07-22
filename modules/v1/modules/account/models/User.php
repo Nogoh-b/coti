@@ -62,7 +62,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
             [['email','token'], 'unique'],
             [['email', 'password_hash', 'password_reset_token'], 'string', 'max' => 255],
             
-            [['phone'], 'string', 'max' => 45],
+           
             
             [['created_at', 'updated_at', 'status', 'role'], 'integer'],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
@@ -186,15 +186,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     {
         return static::findOne(['email' => $email, 'status' => self::STATUS_ACTIVE]);
     }
-    /**
-     * 
-     * @param type $phone
-     * @return type
-     */
-    public static function findByPhone($phone)
-    {
-        return static::findOne(['phone' => $phone, 'status' => self::STATUS_ACTIVE]);
-    }
+   
     
     /**
      * Finds user by password reset token
@@ -342,14 +334,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     {
         $this->email = $email;
     }
-    /**
-     * 
-     * @param type $phone
-     */
-    public function setPhone($phone)
-    {
-        $this->phone = $phone;
-    }
+   
 
     /**
      * @param $logo

@@ -11,12 +11,12 @@ use app\modules\v1\modules\institutions\models\Institution;
  * Class ViewAction
  * @package app\modules\v1\modules\account\controllers\actions\user
  */
-class DesableAction extends \yii\rest\ViewAction
+class SendDesableAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($id)
+    public function run()
     {
-        $model = User::find()->orWhere(['id'=>$id])->orWhere(['token'=>$id])->orWhere(['username'=>$id])->one();
+        $model = User::find()->orWhere(['id'=>\Yii::$app->user->id])->one();
         $model->status = User::STATUS_DELETED;
-        return $model->save();
+        return $model->save(false);
     }
 }
