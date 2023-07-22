@@ -16,10 +16,10 @@ class ViewAction extends \yii\rest\ViewAction
     public function run($id)
     {
         $model = User::find()->orWhere(['id'=>$id])->orWhere(['token'=>$id])->orWhere(['username'=>$id])->one();
-        if ($model!=null && $model->group==User::GROUP_ACTOR){
-            $model = $model->actor;
-        }elseif ($model!=null && $model->group==User::GROUP_INSTITTION){
-            $model =$model->institution;
+        if ($model!=null && $model->role==User::TYPE_ACCOUNT_ENTERPRISE){
+            $model = $model->association;
+        }elseif ($model!=null && $model->role==User::TYPE_ACCOUNT_PERSON){
+            $model =$model->personne;
         }
         return $model;
     }

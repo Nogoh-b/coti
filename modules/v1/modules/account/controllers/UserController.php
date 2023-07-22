@@ -65,6 +65,7 @@ class UserController extends BaseActiveController
                         'update-image',
                         'delete-image',
                         'refresh-token',
+                        'desable-account',
                         'signup-member-fiol'
                     ],
                         'allow' => true,
@@ -173,6 +174,11 @@ class UserController extends BaseActiveController
             ],
             'delete-image' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\DeleteImageAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'desable-account' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\DesableAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

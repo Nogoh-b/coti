@@ -19,6 +19,8 @@ use Yii;
  * @property int $commission
  * @property string $payTokenProvider
  * @property string $number
+ * @property int $sendToBank
+ * @property string|null $dateSendToBank
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
  * @property string|null $status 1= success
@@ -35,6 +37,8 @@ class PayerTontine extends ActiveRecord
 {
     const COMMISSION_1000_2000 = 100 ;
     const COMMISSION_PLUS_2000 = 3.5;
+    const COMMISSION_CASH = 3;
+    const COMMISSION_MCOTI = 0.5;
     const INTERVAL_MIN_PAYMENT = 2000;
 
     const PROVIDER_OM = "OM";
@@ -62,12 +66,13 @@ class PayerTontine extends ActiveRecord
             [['tontineId','paymentCode', 'memberId','number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId','number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
             [['tontineId', 'memberId','externPayId', 'amount', 'commission'], 'integer'],
-            [['createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['dateSendToBank','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['provider'], 'string', 'max' => 100],            
             [['amount'], 'integer', 'max' => 1000000],            
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
+            ['sendToBank', 'in', 'range' => [0,1]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId','payTokenProvider','memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId','payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
@@ -151,6 +156,16 @@ class PayerTontine extends ActiveRecord
     }
 
 
+    public function calculCommissionCoti(){
+        
+        if($this->amount <= self::INTERVAL_MIN_PAYMENT){
+            $this->commission = self::COMMISSION_1000_2000-($this->amount*COMMISSION_CASH)/100;
+        }else{
+            $this->commission = $this->amount*self::COMMISSION_COTI/100;
+        }
+
+        return $this->commission;
+    }
     public function calculCommission(){
         
         if($this->amount <= self::INTERVAL_MIN_PAYMENT){
@@ -197,6 +212,7 @@ class PayerTontine extends ActiveRecord
 
     public function buyTontine($fiolId=false,$externPay=false){
         $commission = $this->calculCommission();
+        $commissionCoti = $this->calculCommissionCoti();
         $amountTotal  = $this->amount ;
         if($this->provider== self::PROVIDER_OM){
 
@@ -243,7 +259,7 @@ class PayerTontine extends ActiveRecord
             $model->externPayId = Yii::$app->user->id;
         }
         $model->amount = $this->amount;
-        $model->commission = $commission;
+        $model->commission = $commissionCoti;
         $model->number = $this->number;
         $model->payTokenProvider = $requestPayment['data']['payToken'] ;
         $model->provider = $this->provider;

@@ -165,7 +165,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         //logger l'utilisateur
          
         $this->login();
-        
+        $this->_user->expires_at= (string)$this->_user->expires_at;
+
         return ['user'=>$this->_user, 'profil'=>$this->_userProfile];
     }
     public function signupFiolParrain()

@@ -14,6 +14,7 @@ return [
             'OPTIONS,POST forgot/password' => 'forgot-password',
             'OPTIONS,POST reset/email' => 'reset-email',
             'OPTIONS,POST reset/password' => 'reset-password',
+            'OPTIONS,POST desable/account' => 'desable-account',
             'OPTIONS,POST reset/username' => 'reset-username',
             'OPTIONS,POST reset/phone' => 'reset-phone',
             'OPTIONS,POST update/image' => 'update-image',

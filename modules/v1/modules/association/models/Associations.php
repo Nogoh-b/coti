@@ -38,6 +38,7 @@ use Yii;
  * @property CategoryDocument $catgoryDocument
  * @property User $user
  * @property Personne[] $members
+ * @property SendToBank[] $sendToBank
  * @property Tontines[] $tontines 
  * @property Category[] $categories
  */
@@ -225,6 +226,16 @@ class Associations extends \yii\db\ActiveRecord
                                                         function($query) {
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
                                                         })->orderBy('name DECS');
+    }
+
+    /**
+     * Gets query for [[SendToBank]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSendToBank()
+    {
+        return $this->hasMany(SendToBankStructure::class, ['structureId' => 'id']);
     }
     /**
      * Gets query for [[Members]].

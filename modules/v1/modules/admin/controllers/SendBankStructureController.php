@@ -1,0 +1,85 @@
+<?php
+
+namespace app\modules\v1\modules\admin\controllers;
+
+
+use \app\modules\v1\base\ParamAuth;
+use app\modules\v1\modules\rbac\models\AuthItem;
+use yii\filters\AccessControl;
+use app\modules\v1\base\BaseActiveController;
+
+/**
+ * Default controller for the `admin` module
+ */
+class DocumentController extends BaseActiveController
+{
+    /**
+     * @var string the model classe name. 
+     */
+    public $modelClass = 'app\modules\v1\modules\association\models\SendToBankStructure';
+    
+/**
+ * 
+ * @return array hcg
+ *
+ */
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+        
+        $behaviors['authenticator'] = [
+            'class' => ParamAuth::className(),
+            'optional' => [
+                
+            ]
+        ];
+        
+        $behaviors['access'] = [
+            'class' => AccessControl::className(),
+            'rules' => [
+                [
+                    'actions' => [
+                        'get',
+                        'create',
+                        'update',
+                        'index',
+                        'view'
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                       
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                    ],
+                    'allow' => true,
+                    'roles' => ['?'],
+                ]
+                    
+            ],
+        ];
+
+                
+        return $behaviors;
+    }
+
+    public function actions()
+    {
+        $actions = parent::actions();
+
+        $actions += [
+            'get' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass
+            ],
+        ];
+
+        return $actions;
+    }
+}

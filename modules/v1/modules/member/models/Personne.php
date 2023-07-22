@@ -42,6 +42,7 @@ use Yii;
  * @property PayerEpargne[] $payerEpargnes
  * @property PayerTontine[] $payerTontines
  * @property ProjetEpargne[] $projets
+ * @property SendToBank[] $sendToBank
  */
 class Personne extends \yii\db\ActiveRecord
 {
@@ -290,6 +291,16 @@ class Personne extends \yii\db\ActiveRecord
         return $this->hasMany(Tontines::class, ['id' => 'tontineId'])->viaTable('payer_tontine', ['memberId' => 'id'], function($query) {
                                                                                     $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
                                                                                 });
+    }
+
+    /**
+     * Gets query for [[SendToBank]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSendToBank()
+    {
+        return $this->hasMany(SendToBankEpargne::class, ['memberId' => 'id']);
     }
 
     /**
