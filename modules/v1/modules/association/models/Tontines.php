@@ -190,6 +190,30 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
                                                                                     ])->orderBy("createdAt DESC");
     }
+    /**
+     * Gets query for [[PayerTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerTontinesPending()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_PENDING
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    /**
+     * Gets query for [[PayerTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerTontinesExpired()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_EXPIRED
+                                                                                    ])->orderBy("createdAt DESC");
+    }
     
     public function PayerTontinesLimitDate($date_start_recent, $date_end_recent)
     {
