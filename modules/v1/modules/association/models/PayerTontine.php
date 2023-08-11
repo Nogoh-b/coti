@@ -159,7 +159,7 @@ class PayerTontine extends ActiveRecord
     public function calculCommissionCoti(){
         
         if($this->amount <= self::INTERVAL_MIN_PAYMENT){
-            $this->commission = self::COMMISSION_1000_2000-($this->amount*COMMISSION_CASH)/100;
+            $this->commission = self::COMMISSION_1000_2000-($this->amount*self::COMMISSION_CASH)/100;
         }else{
             $this->commission = $this->amount*self::COMMISSION_COTI/100;
         }
