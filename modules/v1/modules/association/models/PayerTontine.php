@@ -259,7 +259,7 @@ class PayerTontine extends ActiveRecord
             $model->externPayId = Yii::$app->user->id;
         }
         $model->amount = $this->amount;
-        $model->commission = $commissionCoti;
+        $model->commission = (integer) $commissionCoti;
         $model->number = $this->number;
         $model->payTokenProvider = $requestPayment['data']['payToken'] ;
         $model->provider = $this->provider;
