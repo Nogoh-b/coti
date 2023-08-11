@@ -58,6 +58,7 @@ return [
             'OPTIONS,POST desable/{id}' => 'desable',
             'OPTIONS,POST validate/{id}' => 'validate',
             'OPTIONS,GET get/type' => 'get-type',
+            'OPTIONS,GET get/type/one' => 'get-type-one',
 
             //...
         ],

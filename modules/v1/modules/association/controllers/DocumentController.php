@@ -48,7 +48,8 @@ class DocumentController extends BaseActiveController
                 [
                     'actions' => [
                         'desable',
-                        'validate'
+                        'validate',
+                        'get-type-one'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -96,6 +97,10 @@ class DocumentController extends BaseActiveController
             ],
             'get-type' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\document\GetTypeDocumentAction',
+                'modelClass' => $this->modelClass
+            ],
+            'get-type-one' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\document\GetTypeDocumentOneAction',
                 'modelClass' => $this->modelClass
             ],
         ];
