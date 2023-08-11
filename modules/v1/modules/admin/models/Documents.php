@@ -58,7 +58,7 @@ class Documents extends \yii\db\ActiveRecord
                     $associationDocument = AssociationDocuments::findByDocumentStructure(Yii::$app->user->id,$model->id);
                     if($associationDocument != NULL){
                         return [
-                            'Base'=> Yii::getAlias('@PathFiles'),
+                            'Base'=> Yii::getAlias('@PathFilesOutSend'),
                             'Partial' =>Yii::getAlias('@PathDocsEnterprise'),
                             'file'=>$associationDocument->file,
                             'status'=>(integer)$associationDocument->status
