@@ -57,6 +57,13 @@ class DefaultController extends BaseActiveController
                   ],
                   [
                       'actions' => [
+                        'index',
+                      ],
+                          'allow' => true,
+                          'roles' => ['@'],
+                  ],
+                  [
+                      'actions' => [
                        
                       ],
                       'allow' => true,

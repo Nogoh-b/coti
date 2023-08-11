@@ -9,7 +9,12 @@ class GetTypeDocumentAction extends \app\modules\v1\base\BaseAction
 {
     public function run()
     {
-        $modelCategoryDocument = CategoryDocument::getByType(Yii::$app->user->identity->association->catgoryDocument->type);
-       return $modelCategoryDocument->getDocuments($modelCategoryDocument->id)->all();
+        $documents= Yii::$app->user->identity->association->catgoryDocument;
+        if($documents != null){
+            $modelCategoryDocument = CategoryDocument::getByType($documents->type);
+            return $modelCategoryDocument->getDocuments($modelCategoryDocument->id)->all();
+
+        }
+        return [];
     }
 }
