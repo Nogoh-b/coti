@@ -95,7 +95,13 @@ class Tontines extends \yii\db\ActiveRecord
                 return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
             'visibility_montant_global'=>function ($model) {
-                return $model->visibility ? $model->getTotalTransactAmountProjet() : false ;
+                return $model->visibility ? [
+                    'status'=>true,
+                    'amount'=>$model->getTotalTransactAmountProjet()
+                ] : [
+                    'status'=>false,
+                    'amount'=>null
+                ] ;
             },
         ];
     }
