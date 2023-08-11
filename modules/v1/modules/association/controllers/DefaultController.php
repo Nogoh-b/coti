@@ -34,13 +34,13 @@ class DefaultController extends BaseActiveController
        $behaviors['access'] = [
            'class' => AccessControl::className(),
            'rules' => [
-               [
-                   'actions' => [
-                    'get'
-                   ],
-                       'allow' => true,
-                       'roles' => ['@'],
-               ],
+            [
+                'actions' => [
+                 'get'
+                ],
+                    'allow' => true,
+                    'roles' => ['@'],
+            ],
                [
                    'actions' => [
                     'validate',
@@ -48,6 +48,13 @@ class DefaultController extends BaseActiveController
                     'view',
                     'members',
                     'get'
+                   ],
+                       'allow' => true,
+                       'roles' => ['@'],
+               ],
+               [
+                   'actions' => [
+                    'index'
                    ],
                        'allow' => true,
                        'roles' => ['@'],
@@ -70,6 +77,7 @@ class DefaultController extends BaseActiveController
    {
        $actions = parent::actions();
        $actions['view']['class'] = 'app\modules\v1\modules\association\controllers\actions\ViewAction';
+       $actions['index']['class'] = 'app\modules\v1\modules\association\controllers\actions\IndexAction';
 
        $actions += [
            'get' => [

@@ -79,7 +79,7 @@ class Category extends \yii\db\ActiveRecord
      */
     public function getProjets()
     {
-        return $this->hasMany(Tontines::class, ['categoryId' => 'id'])->where(['status'=>1]);
+        return $this->hasMany(Tontines::class, ['categoryId' => 'id'])->where(['status'=>Tontines::STATUS_VALIDATE]);
     }
     public function beforeSave($insert)
     {
