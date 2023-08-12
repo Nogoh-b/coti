@@ -38,7 +38,7 @@ class PayerTontine extends ActiveRecord
     const COMMISSION_1000_2000 = 100 ;
     const COMMISSION_PLUS_2000 = 3.5;
     const COMMISSION_CASH = 3;
-    const COMMISSION_MCOTI = 0.5;
+    const COMMISSION_COTI = 0.5;
     const INTERVAL_MIN_PAYMENT = 2000;
 
     const PROVIDER_OM = "OM";
