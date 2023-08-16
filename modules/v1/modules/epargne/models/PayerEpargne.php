@@ -147,7 +147,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
             return $this->updateStatus();
         }else{
             $this->status = $requestStatusPayment['data'] ['paymentStatus'] ;
-            return $this->save() ? $this->status : $model->errors;
+            return $this->save() ? $this->status : $this->errors;
         }
         
     }
@@ -207,7 +207,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
 
         $this->status = self::PAYMENT_STATUS_SUCCESS ;
         
-        return $this->save() ? true : $model->errors;
+        return $this->save() ? true : $this->errors;
     }
     public function beforeSave($insert)
     {
