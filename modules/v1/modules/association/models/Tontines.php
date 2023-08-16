@@ -63,6 +63,7 @@ class Tontines extends \yii\db\ActiveRecord
     public function fields() {
 
         $fields=parent::fields();
+        
         unset(
             $fields['associationId'],
             $fields['totalAmount'],
@@ -231,7 +232,24 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                     ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
                                                                                     ->orderBy("createdAt DESC");
     }
-
+    
+    public function getPayerTontinesSendToBankOk()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_OK,
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    
+    public function getPayerTontinesSendToBankNo()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                    ])->orderBy("createdAt DESC");
+    }
     static function findById($id){
         return self::findOne(['id'=>$id]);
     }

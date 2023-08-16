@@ -7,18 +7,16 @@ use Yii;
 /**
  * This is the model class for table "send_to_bank_structure".
  *
- * @property int $structureId
  * @property int $amount
  * @property int $transaction
  * @property string $dateBegin
  * @property string $dateEnd
- * @property int $bankNumber
- * @property string $bank
  * @property int $status
  * @property string $createdAt
  * @property int $id
+ * @property int $dataSendToBankId
  *
- * @property Associations $structure
+ * @property DataSendToBankStructure $dataSendToBank
  */
 class SendToBankStructure extends \yii\db\ActiveRecord
 {
@@ -36,12 +34,12 @@ class SendToBankStructure extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['structureId', 'amount', 'dateBegin', 'dateEnd', 'bankNumber', 'bank', 'createdAt'], 'required'],
-            [['structureId', 'amount','transaction', 'bankNumber', 'status'], 'integer'],
+            [['amount', 'dateBegin', 'dateEnd', 'createdAt', 'dataSendToBankId'], 'required'],
+            [['amount', 'transaction', 'status', 'dataSendToBankId'], 'integer'],
             [['dateBegin', 'dateEnd', 'createdAt'], 'safe'],
-            [['bank'], 'string', 'max' => 100],
-            [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
+            [['dataSendToBankId'], 'exist', 'skipOnError' => true, 'targetClass' => DataSendToBankStructure::class, 'targetAttribute' => ['dataSendToBankId' => 'structureId']],
         ];
+        
     }
 
     /**
@@ -50,25 +48,34 @@ class SendToBankStructure extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'structureId' => 'Structure ID',
             'amount' => 'Amount',
+            'transaction' => 'Transaction',
             'dateBegin' => 'Date Begin',
             'dateEnd' => 'Date End',
-            'bankNumber' => 'Bank Number',
-            'bank' => 'Bank',
             'status' => 'Status',
             'createdAt' => 'Created At',
             'id' => 'ID',
+            'dataSendToBankId' => 'Data Send To Bank ID',
         ];
     }
 
     /**
+     * Gets query for [[DataSendToBank]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataSendToBank()
+    {
+        return $this->hasOne(DataSendToBankStructure::class, ['structureId' => 'dataSendToBankId']);
+    }
+
+     /**
      * Gets query for [[Structure]].
      *
      * @return \yii\db\ActiveQuery
      */
     public function getStructure()
     {
-        return $this->hasOne(Associations::class, ['id' => 'structureId']);
+        return $this->hasOne(Associations::class, ['id' => 'dataSendToBankId']);
     }
 }

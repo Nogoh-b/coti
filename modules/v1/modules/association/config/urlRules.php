@@ -62,5 +62,24 @@ return [
 
             //...
         ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/data/bank' =>'v1/association/data-finance'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/send/bank' =>'v1/association/send-bank'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+
+            //...
+        ],
     ]
 ];

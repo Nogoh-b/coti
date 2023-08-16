@@ -36,6 +36,7 @@ use Yii;
  * @property District $district
  * @property Documents[] $documents
  * @property CategoryDocument $catgoryDocument
+ * @property DataSendToBankStructure $dataSendToBankStructure
  * @property User $user
  * @property Personne[] $members
  * @property SendToBank[] $sendToBank
@@ -208,7 +209,16 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('association_documents', ['associationId' => 'id']);
     }
-
+    
+    /**
+     * Gets query for [[DataSendToBankStructure]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataSendToBankStructure()
+    {
+        return $this->hasOne(DataSendToBankStructure::class, ['structureId' => 'id']);
+    }
     /**
      * Gets query for [[User]].
      *
@@ -233,9 +243,13 @@ class Associations extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getSendToBank()
+    public function getSendToBankSuccess()
     {
-        return $this->hasMany(SendToBankStructure::class, ['structureId' => 'id']);
+        return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'id'])->where(['status'=>1])->orderBy('createdAt DESC');
+    }
+    public function getSendToBankPending()
+    {
+        return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'id'])->where(['status'=>0])->orderBy('createdAt DESC');
     }
     /**
      * Gets query for [[Members]].
@@ -282,6 +296,7 @@ class Associations extends \yii\db\ActiveRecord
    {
        return $this->hasMany(Tontines::class, ['associationId' => 'id'])->where(['status'=>Tontines::STATUS_PENDING]);
    }
+   
 
     public  function getStats(){
         $totalGlobal = 0 ;
@@ -293,6 +308,30 @@ class Associations extends \yii\db\ActiveRecord
             $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
             $totalMOMOGlobal = $totalMOMOGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
             $totalOMGlobal = $totalOMGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
+        }
+        return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
+    }
+    
+    public  function getStatsTransactionsSendToBank(){
+        $sendToBank = 0 ;
+        $noSendToBank = 0 ;
+        $totalTransaction = 0 ;
+        $tontines =  $this->getTontines()->all();
+
+        foreach ($tontines as $value) {
+             $transactionsProject = $value->getPayerTontines()->all();
+        }
+        return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
+    }
+    
+    public  function getStatsAmountSendToBank(){
+        $totalGlobal = 0 ;
+        $totalMOMOGlobal = 0 ;
+        $totalOMGlobal = 0 ;
+        $tontines =  $this->getTontines()->all();
+
+        foreach ($tontines as $value) {
+            $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
         }
         return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
     }
