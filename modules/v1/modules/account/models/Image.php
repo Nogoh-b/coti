@@ -23,7 +23,7 @@ use app\components\DateManager;
 class Image extends \app\modules\v1\base\ActiveRecord
 {
     const TYPE_IMAGE_LOGO='logo';
-    const PROFILE_IMAGE_INSTITUTION='institution';
+    const PROFILE_IMAGE_STRUCTURE='structure';
     const PROFILE_IMAGE_USER='user';
     const PROFILE_IMAGE_LOGO_OK=1;
     const PROFILE_IMAGE_LOGO_NO=0;
@@ -50,7 +50,7 @@ class Image extends \app\modules\v1\base\ActiveRecord
             [['name'], 'string', 'max' => 256],
             [['type','profile'], 'string', 'max' => 45],
             [['status'], 'integer', 'max' => 1],
-            [['profile'], 'in','range'=>[self::PROFILE_IMAGE_USER, self::PROFILE_IMAGE_INSTITUTION],'message'=>'must be Between user and institution'],
+            [['profile'], 'in','range'=>[self::PROFILE_IMAGE_USER, self::PROFILE_IMAGE_STRUCTURE],'message'=>'must be Between user and STRUCTURE'],
             [['width','height'], 'integer'],
             [['type'], 'in','range'=>[self::TYPE_IMAGE_LOGO, self::TYPE_IMAGE_BANNER]],
             //[['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
@@ -95,11 +95,11 @@ class Image extends \app\modules\v1\base\ActiveRecord
     
     public function getLogo($logo) {
         $data=[];
-        $data['logo_or']=Yii::getAlias('@PathLogoDev').$logo;
+        $data['logo_or']=Yii::getAlias('@PathLogo').$logo;
         $file= Filemanager::getNameImage($logo);
-        $data['logo_or_min']=Yii::getAlias('@PathLogoDev').$file.'_min.jpg';
-        $data['logo_m']=Yii::getAlias('@PathLogoDev').$file.'_m.jpg';
-        $data['logo_m_min']=Yii::getAlias('@PathLogoDev').$file.'_m_min.jpg';
+        $data['logo_or_min']=Yii::getAlias('@PathLogo').$file.'_min.jpg';
+        $data['logo_m']=Yii::getAlias('@PathLogo').$file.'_m.jpg';
+        $data['logo_m_min']=Yii::getAlias('@PathLogo').$file.'_m_min.jpg';
         return $data;
     }
     

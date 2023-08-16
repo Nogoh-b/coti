@@ -84,6 +84,7 @@ class Associations extends \yii\db\ActiveRecord
             $fields['districtId'],
             $fields['parent_id']
         );
+        
         return $fields +[
             
             'mail'=>function ($model) {
@@ -112,6 +113,15 @@ class Associations extends \yii\db\ActiveRecord
                 }
                 
             },
+            'image' => function ($model) {
+                return $model->user->getImagesFormat() ;
+            },
+            'Url' =>function(){
+                return [
+                    'Base'=> Yii::getAlias('@PathFilesOutSend'),
+                    'PartialLogo' =>Yii::getAlias('@PathLogo')
+                ] ;
+            }
         ];
     }
     public function extraFields()

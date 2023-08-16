@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\account\models;
 
 use app\components\DateManager;
+use app\components\ImageManager;
 use app\components\StringManager;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\association\models\Associations;
@@ -115,7 +116,24 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
         
         return $fields;
     }
-
+ /**
+     * @return |null
+     * @author hugues cédric ngbwahugues@gmail.com
+     * @copyright Mendolearn Ltd
+     * @version v1.0.0
+     */
+    public function getImagesFormat()
+    {
+       $dataImage= $this->getImages()->one();
+       return ImageManager::ImagesFormatModel($dataImage);
+    }
+     /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getImages()
+    {
+        return $this->hasMany(Image::className(), ['user_id' => 'id'])->where(['status'=>Image::PROFILE_IMAGE_LOGO_OK,'profile'=>Image::PROFILE_IMAGE_USER])->orderBy('created_at DESC');
+    }
     /**
      * Finds an identity by the given ID.
      *

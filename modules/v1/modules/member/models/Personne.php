@@ -114,6 +114,15 @@ class Personne extends \yii\db\ActiveRecord
 
                 ];
             },
+            'image' => function ($model) {
+                return $model->user->getImagesFormat() ;
+            },
+            'Url' =>function(){
+                return [
+                    'Base'=> Yii::getAlias('@PathFilesOutSend'),
+                    'PartialLogo' =>Yii::getAlias('@PathLogo')
+                ] ;
+            }
 
         ];
     }
