@@ -98,7 +98,7 @@ class Tontines extends \yii\db\ActiveRecord
             'visibility_montant_global'=>function ($model) {
                 return $model->visibility ? [
                     'status'=>true,
-                    'amount'=>$model->getTotalTransactAmountProjet()
+                    'amount'=>$model->TotalTransactAmountProjet()
                 ] : [
                     'status'=>false,
                     'amount'=>null
@@ -222,7 +222,7 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                     ])->orderBy("createdAt DESC");
     }
     
-    public function PayerTontinesLimitDate($date_start_recent, $date_end_recent)
+    public function getPayerTontinesLimitDate($date_start_recent, $date_end_recent)
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
@@ -233,7 +233,18 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                     ->orderBy("createdAt DESC");
     }
     
-    public function getPayerTontinesSendToBankOk()
+    public function getPayerTontinesSendBankOkLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_OK,
+                                                                                    ])
+                                                                                    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                    ->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendBankOk()
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
@@ -242,7 +253,18 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                     ])->orderBy("createdAt DESC");
     }
     
-    public function getPayerTontinesSendToBankNo()
+    public function getPayerTontinesSendBankNoLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                    ])
+                                                                                    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                    ->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendBankNo()
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
@@ -266,7 +288,34 @@ class Tontines extends \yii\db\ActiveRecord
         }
         return $totalAmount;
     }
-    public function getTotalTransactAmountProjet(){
+    public function totalTransactions(){
+        $totalTransactions= 0 ;
+        $providerOM = 0;
+        $providerMOMO = 0;
+        $models = $this->getPayerTontines()->all();
+        foreach ($models as $value){
+            if($value->provider == PayerTontine::PROVIDER_MOMO){
+                $providerMOMO++;
+            }else if($value->provider == PayerTontine::PROVIDER_OM){
+                $providerOM++;
+            }
+        }
+        return  ['Total'=>$providerOM + $providerMOMO, 'OM'=>$providerOM, 'MOMO'=>$providerMOMO];
+    }
+
+    public function TotalTransactionsProvider($provider){
+        $totalTransactions = 0 ;
+        $models = $this->getPayerTontines()->all();
+        foreach ($models as $value)
+        {
+            if($value->provider == $provider){
+                $totalTransactions++;
+            }
+        }
+        return $totalTransactions;
+    }
+
+    public function TotalTransactAmountProjet(){
         $totalAmount = 0 ;
         
         $models = $this->getPayerTontines()->all();
@@ -275,8 +324,17 @@ class Tontines extends \yii\db\ActiveRecord
         }
         return $totalAmount;
     }
+    public function TotalTransactAmountNoSendBank(){
+        $totalAmount = 0 ;
+        
+        $models = $this->getPayerTontinesSendBankNo()->all();
+        foreach ($models as $value){
+            $totalAmount = $totalAmount + $value->amount;
+        }
+        return $totalAmount;
+    }
 
-    public function getTotalTransactAmountProvider($provider){
+    public function TotalTransactAmountProvider($provider){
         $totalAmount = 0 ;
         $models = $this->getPayerTontines()->all();
         foreach ($models as $value)

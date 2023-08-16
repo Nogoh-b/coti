@@ -10,6 +10,7 @@ use app\modules\v1\modules\location\models\District;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\admin\models\CategoryDocument;
 use Yii;
+use yii\helpers\ArrayHelper;
 
 /**
  * This is the model class for table "associations".
@@ -102,6 +103,9 @@ class Associations extends \yii\db\ActiveRecord
             },
             'statPayment'=>function ($model) {
                 return $model->getStats();
+            },
+            'dataBank'=>function ($model) {
+                return $model->getDataSendToBankStructure();
             },
         ];
     }
@@ -311,29 +315,134 @@ class Associations extends \yii\db\ActiveRecord
         }
         return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
     }
-    
-    public  function getStatsTransactionsSendToBank(){
-        $sendToBank = 0 ;
-        $noSendToBank = 0 ;
-        $totalTransaction = 0 ;
-        $tontines =  $this->getTontines()->all();
 
-        foreach ($tontines as $value) {
-             $transactionsProject = $value->getPayerTontines()->all();
+    public  function statsTransactionsAmountSendToBankLimitDate($date_start_recent, $date_end_recent){
+        $transactionsOM = 0 ;
+        $transactionsMOMO = 0 ;
+        $amountsMOMO = 0 ;
+        $amountsOM = 0 ;
+        $projets =  $this->getTontines()->all();
+
+        foreach ($projets as $value) {
+             $transactionsProject = $value->getPayerTontinesSendBankOkLimitDate($date_start_recent, $date_end_recent)->all();
+             
+            foreach ($transactionsProject as $valueTransaction) {
+                if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
+                    $transactionsMOMO++;
+                    $amountsMOMO = $amountsMOMO + $valueTransaction->amount ;
+                }elseif($valueTransaction->provider == PayerTontine::PROVIDER_OM){
+                    $transactionsOM++;
+                    $amountsOM = $amountsOM + $valueTransaction->amount ;
+                }
+                
+            }
         }
-        return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
+        return  [
+            'Transactions'=>[
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO, 
+                'TransactionsOM'=>$transactionsOM,
+                'TransactionsMOMO'=>$transactionsMOMO,
+            ],
+            'Amounts'=>[
+                'TotalAmount'=>$amountsOM + $amountsMOMO, 
+                'AmountOM'=>$amountsOM,
+                'AmountMOMO'=>$amountsMOMO,
+            ],
+        ];
     }
     
-    public  function getStatsAmountSendToBank(){
-        $totalGlobal = 0 ;
-        $totalMOMOGlobal = 0 ;
-        $totalOMGlobal = 0 ;
+    public  function statsTransactionsAmountNoSendToBankLimitDate($date_start_recent, $date_end_recent){
+        $transactionsOM = 0 ;
+        $transactionsMOMO = 0 ;
+        $amountsMOMO = 0 ;
+        $amountsOM = 0 ;
         $tontines =  $this->getTontines()->all();
 
         foreach ($tontines as $value) {
+             $transactionsProject = $value->getPayerTontinesSendBankNoLimitDate($date_start_recent, $date_end_recent)->all();
+             
+            foreach ($transactionsProject as $valueTransaction) {
+                if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
+                    $transactionsMOMO++;
+                    $amountsMOMO = $amountsMOMO + $valueTransaction->amount ;
+                }elseif($valueTransaction->provider == PayerTontine::PROVIDER_OM){
+                    $transactionsOM++;
+                    $amountsOM = $amountsOM + $valueTransaction->amount ;
+                }
+                
+            }
+        }
+        return  [
+            'Transactions'=>[
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO, 
+                'TransactionsOM'=>$transactionsOM,
+                'TransactionsMOMO'=>$transactionsMOMO,
+            ],
+            'Amounts'=>[
+                'TotalAmount'=>$amountsOM + $amountsMOMO, 
+                'AmountOM'=>$amountsOM,
+                'AmountMOMO'=>$amountsMOMO,
+            ],
+        ];
+    }
+
+    public  function statsAmountSendToBank(){
+        $totalGlobal = 0 ;
+        $totalMOMO = 0 ;
+        $totalOM = 0 ;
+        $projets =  $this->getTontines()->all();
+
+        foreach ($projets as $value) {
             $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
         }
-        return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
+        return ['totalGlobal'=>$totalGlobal,'OMPayement'=>$totalOM,'MOMOPayment'=>$totalMOMO];
+    }
+    public  function amountNoSendToBank(){
+        $totalGlobal = 0 ;
+        $tontines =  $this->getTontines()->all();
+        foreach ($tontines as $value) {
+            $totalGlobal = $totalGlobal + $value->TotalTransactAmountNoSendBank();
+        }
+        return $totalGlobal;
+    }
+    public  function getTransactionsSendToBank(){
+        $transactionsProject = [];
+        $projets =  $this->getTontines()->all();
+
+        foreach ($projets as $value) {
+             $transactionsProject [] = $value->getPayerTontinesSendBankOk();
+             
+        }
+    }
+    public  function getTransactionsSendToBankLimitDate($date_start_recent, $date_end_recent){
+        $transactionsProject = [];
+        $projets =  $this->getTontines()->all();
+
+        foreach ($projets as $value) {
+             $transactionsProject [] = $value->getPayerTontinesSendBankOkLimitDate($date_start_recent, $date_end_recent);
+             
+        }
+        return $transactionsProject;
+    }
+    
+    public  function getTransactionsNoSendToBank(){
+        $transactionsProject = [];
+        $projets =  $this->getTontines()->all();
+        foreach ($projets as $value) {
+             $transactionsProject [] = $value->getPayerTontinesSendBankNo();
+        }
+        return $transactionsProject;
+    }
+
+    public  function getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent){
+        $transactionsProject = [];
+        $projets =  $this->getTontines()->all();
+
+        foreach ($projets as $value) {
+             $transactionsProject [] = $value->getPayerTontinesSendBankNoLimitDate($date_start_recent, $date_end_recent);
+             
+        }
+        return $transactionsProject;
     }
     public function beforeSave($insert)
     {
