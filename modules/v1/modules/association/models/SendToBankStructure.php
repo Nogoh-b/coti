@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\association\models;
 
+use app\components\DateManager;
 use Yii;
 
 /**
@@ -77,5 +78,16 @@ class SendToBankStructure extends \yii\db\ActiveRecord
     public function getStructure()
     {
         return $this->hasOne(Associations::class, ['id' => 'dataSendToBankId']);
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }
