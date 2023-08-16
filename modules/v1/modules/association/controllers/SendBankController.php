@@ -42,8 +42,14 @@ class SendBankController extends BaseActiveController
                 ],
                 [
                     'actions' => [
-                        'update',
                         'view',
+                    ],
+                    'allow' => true,
+                    'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                        'update',// if it is not already validate
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -51,6 +57,7 @@ class SendBankController extends BaseActiveController
                 [
                     'actions' => [
                         'index',
+                        'validate'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -74,6 +81,11 @@ class SendBankController extends BaseActiveController
         $actions = parent::actions();
         
         $actions += [
+            'validate' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\admin\ValidateSendToBankAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
         ];
 
         return $actions;

@@ -78,6 +78,7 @@ return [
         'controller' => ['v1/associations/send/bank' =>'v1/association/send-bank'],
         'except' => ['delete'],
         'extraPatterns' => [
+            'OPTIONS,POST validate/{id}' => 'validate',
 
             //...
         ],

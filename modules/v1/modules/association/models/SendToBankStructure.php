@@ -42,7 +42,22 @@ class SendToBankStructure extends \yii\db\ActiveRecord
         ];
         
     }
+    public function fields()
+    {
 
+        $fields = parent::fields();
+        unset(
+            $fields['dataSendToBankId']
+        );
+        return $fields + [
+            'dataInfoBank' => function ($model) {
+                return $model->getDataSendToBank()->one();
+            },
+            'status' => function ($model) {
+                return $model->status ? true : false ;
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -79,6 +94,12 @@ class SendToBankStructure extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Associations::class, ['id' => 'dataSendToBankId']);
     }
+
+    public function validateSendToBank(){
+        $this->status = 1;
+        return $this->save();
+    }
+
     public function beforeSave($insert)
     {
         // 
