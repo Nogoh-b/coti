@@ -47,12 +47,12 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
         $fields=parent::fields();
         
         return $fields +[
-            'stats_transactions'=>function ($model) {
-                return $model->getPayerTontines()->count() ;
+            'send_bank_success'=>function ($model) {
+                return $model->statsSendBankSuccess() ;
             },
-            'stats_amount'=>function ($model) {
-                return $model->getMembers()->count() ;
-            },
+            'send_bank_pending'=>function ($model) {
+                return $model->statsSendBankPending();
+            }
         ];
     }
     /**
@@ -75,11 +75,43 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getSendToBankStructures()
+    public function getSendToBankStructuresSuccess()
     {
-        return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'structureId']);
+        return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'structureId'])->where(
+                                                                                                        [
+                                                                                                            'status'=>1,
+                                                                                                        ])->orderBy("createdAt DESC");
     }
-
+    public function getSendToBankStructuresPending()
+    {
+        return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'structureId'])->where(
+                                                                                                        [
+                                                                                                            'status'=>0,
+                                                                                                        ])->orderBy("createdAt DESC");
+    }
+    public function statsSendBankSuccess(){
+        $countSendToBank = 0;
+        $totalSendToBank = 0;
+            $transactionsProject = [];
+            $sendToBankModel =  $this->getSendToBankStructuresSuccess()->all();
+            foreach ($sendToBankModel as $value) {
+                $totalSendToBank = $totalSendToBank + $value->amount;
+                $countSendToBank ++;
+            }
+        return ['amountSend'=>$totalSendToBank,'countSend'=>$countSendToBank,];
+    }
+    public function statsSendBankPending(){
+        $countSendToBank = 0;
+        $totalSendToBank = 0;
+        $transactionsProject = [];
+        $sendToBankModel =  $this->getSendToBankStructuresPending()->all();
+        foreach ($sendToBankModel as $value) {
+            $totalSendToBank = $totalSendToBank + $value->amount;
+            $countSendToBank ++;
+            
+        }
+        return ['amountSend'=>$totalSendToBank,'countSend'=>$countSendToBank,];
+    }
     /**
      * Gets query for [[Structure]].
      *

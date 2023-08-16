@@ -105,7 +105,12 @@ class Associations extends \yii\db\ActiveRecord
                 return $model->getStats();
             },
             'dataBank'=>function ($model) {
-                return $model->getDataSendToBankStructure();
+                if(Yii::$app->user->identity->role == 'admin'){
+                    return $model->getDataSendToBankStructure();
+                }else{
+                    return null ;
+                }
+                
             },
         ];
     }
@@ -374,14 +379,14 @@ class Associations extends \yii\db\ActiveRecord
         }
         return  [
             'Transactions'=>[
-                'TotalTransactions'=>$transactionsOM + $transactionsMOMO, 
                 'TransactionsOM'=>$transactionsOM,
                 'TransactionsMOMO'=>$transactionsMOMO,
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO
             ],
             'Amounts'=>[
-                'TotalAmount'=>$amountsOM + $amountsMOMO, 
                 'AmountOM'=>$amountsOM,
                 'AmountMOMO'=>$amountsMOMO,
+                'TotalAmount'=>$amountsOM + $amountsMOMO
             ],
         ];
     }
