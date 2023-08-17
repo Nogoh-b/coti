@@ -58,7 +58,8 @@ class SendBankController extends BaseActiveController
                     'actions' => [
                         'index',
                         'validate',
-                        'stats-send-bank'
+                        'stats-send-bank',
+                        'check-before-send'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -83,17 +84,22 @@ class SendBankController extends BaseActiveController
         
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\admin\ValidateSendToBankAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendtobank\ValidateSendToBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'stats-send-bank' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\admin\StatsSendBankAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendtobank\StatsSendBankAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'check-before-send' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendtobank\CheckBeforeInitSendAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
         ];
-
+        
         return $actions;
     }
 }

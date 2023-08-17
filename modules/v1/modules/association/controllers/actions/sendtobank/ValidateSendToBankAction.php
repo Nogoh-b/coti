@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\admin;
+namespace app\modules\v1\modules\association\controllers\actions\sendtobank;
 
 use Yii;
 use app\modules\v1\modules\admin\models\CategoryDocument;

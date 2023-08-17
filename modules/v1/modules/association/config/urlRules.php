@@ -83,6 +83,7 @@ return [
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate',
             'OPTIONS,GET stats/send/bank' => 'stats-send-bank',
+            'OPTIONS,GET check/before/send' => 'check-before-send',
 
             //...
         ],
