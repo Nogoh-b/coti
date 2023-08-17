@@ -79,6 +79,7 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate',
+            'OPTIONS,GET stats/send/bank' => 'stats-send-bank',
 
             //...
         ],

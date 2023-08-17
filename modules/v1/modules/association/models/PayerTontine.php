@@ -302,7 +302,6 @@ class PayerTontine extends ActiveRecord
     static function statsGlobalSendBank(){
 
         $datas= self::find([
-            'sendToBank'=> self::PAYMENT_SEND_TO_BANK_NO,
             'status'=> self::PAYMENT_STATUS_SUCCESS,
         ]);
         $toralAmountSendSuccess = 0;
