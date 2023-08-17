@@ -459,6 +459,19 @@ class Associations extends \yii\db\ActiveRecord
         }
         return $transactionsProject;
     }
+    
+    public function commissionsMcoti(){
+        $commissions = 0 ;
+        $transactions = 0 ;
+        $projets = $this->getTontines()->all();
+        foreach ($projets as $value) {
+            $transactions = $transactions + $value->getPayerTontines()->count();
+            $commissions = $commissions + PayerTontine::commissionsMcoti($value->id);
+       }
+
+       return ['commissions'=>$commissions, 'transactions'=>$transactions] ;
+    }
+
     public function beforeSave($insert)
     {
         // 

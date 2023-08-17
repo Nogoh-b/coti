@@ -36,6 +36,9 @@ return [
             'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
             'OPTIONS,GET member/with/data/{id}' => 'member-with-data',
             'OPTIONS,POST update/visibility/{id}' => 'update-visibility',
+            'OPTIONS,GET commission/projet/{id}' => 'commission-projet',
+            'OPTIONS,GET commission/structure/{id}' => 'commission-structure',
+            'OPTIONS,GET commission/all' => 'commission-all',
 
             //...
         ],

@@ -6,8 +6,10 @@ use app\components\StringManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
+use app\modules\v1\base\BaseAction;
 use linslin\yii2\curl;
 use Yii;
+use yii\web\NotFoundHttpException;
 
 /**
  * This is the model class for table "payer_tontine".
@@ -315,6 +317,91 @@ class PayerTontine extends ActiveRecord
         }
         return  ['Total'=>$toralAmountSendPending + $toralAmountSendSuccess, 'pending'=>$toralAmountSendPending, 'success'=>$toralAmountSendSuccess];
 
+    }
+
+    static function CommissionsMcoti($projet=null){
+       
+
+        $commissions = 0;
+        $transactions = [];
+        $OM = 0 ;
+        $MOMO = 0 ;
+        if($projet !=null){
+             // project in M-coti
+            if(Tontines::findOne(['id'=>$projet])==null){
+                throw new NotFoundHttpException(Yii::t('app', "Projet doesn't exist with this id ". $projet));
+            }
+            $datas = self::findAll(['tontineId'=> $projet, 'status'=> self::PAYMENT_STATUS_SUCCESS]);
+        }else{
+             // global in M-coti
+            $datas = self::findAll(['status'=> self::PAYMENT_STATUS_SUCCESS]);
+            
+        }
+        foreach ($datas as $value){
+            $commissions = $commissions + $value->commission ;
+            if($value->provider == self::PROVIDER_MOMO){
+                $MOMO ++ ;
+            }elseif($value->provider == self::PROVIDER_OM){
+                $OM ++ ;
+            }
+        } 
+        return [
+            'commissions'=>$commissions, 
+            'transactions'=>[
+                'om'=>$OM,
+                'momo'=>$MOMO,
+                'total'=>$OM + $MOMO
+            ]
+        ] ;
+    }
+
+    static function CommissionsMcotiDataLimit($projet=null,$date_start_recent,$date_end_recent){
+       
+
+        $commissions = 0;
+        $OM = 0 ;
+        $MOMO = 0 ;
+        if($projet !=null){
+             // project in M-coti
+            if(Tontines::findOne(['id'=>$projet])==null){
+                throw new NotFoundHttpException(Yii::t('app', "Projet doesn't exist with this id ". $projet));
+            }
+            $datas = self::find()->where(
+                [   
+                    'tontineId'=> $projet, 
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
+                ])
+                ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                ->orderBy("createdAt DESC")->all();
+                
+        }else{
+             // global in M-coti
+            $datas = self::find()->where(
+                [   
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
+                ])
+                ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                ->orderBy("createdAt DESC")->all();
+            
+        }
+        foreach ($datas as $value){
+            $commissions = $commissions + $value->commission ;
+            if($value->provider == self::PROVIDER_MOMO){
+                $MOMO ++ ;
+            }elseif($value->provider == self::PROVIDER_OM){
+                $OM ++ ;
+            }
+        } 
+        return [
+            'commissions'=>$commissions, 
+            'transactions'=>[
+                'om'=>$OM,
+                'momo'=>$MOMO,
+                'total'=>$OM + $MOMO
+            ]
+        ] ;
     }
     public function beforeSave($insert)
     {
