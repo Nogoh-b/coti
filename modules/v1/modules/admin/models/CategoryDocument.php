@@ -21,15 +21,10 @@ use Yii;
 class CategoryDocument extends \yii\db\ActiveRecord
 {
     const CATEGORY_DOCUMENT_ASSOCIATION = "association";
-    const CATEGORY_DOCUMENT_ENTERPRISE = "enterprise";
-    const CATEGORY_DOCUMENT_EPARGNE = "epargne";
+    const CATEGORY_DOCUMENT_ENTERPRISE = "business";
+    const CATEGORY_DOCUMENT_FINANCE = "finance";
     const CATEGORY_DOCUMENT_COOPERATIVE = "cooperative";
-    const CATEGORY_DOCUMENT_MUTUELLE = "mutuelle";
-    const CATEGORY_DOCUMENT_ECOLE = "school";
-    const CATEGORY_DOCUMENT_COLLEGE = "higth-school";
-    const CATEGORY_DOCUMENT_INSTITUT = "higth-institut";
-    const CATEGORY_DOCUMENT_UNIVERSITE = "university";
-    const CATEGORY_DOCUMENT_MICROFINANCE = "finance";
+    const CATEGORY_DOCUMENT_ECOLE = "education";
     /**
      * {@inheritdoc}
      */

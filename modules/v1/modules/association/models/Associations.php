@@ -17,6 +17,7 @@ use yii\helpers\ArrayHelper;
  *
  * @property int $id
  * @property int|null $districtId
+ * @property int|null $parentStructureId
  * @property string|null $name
  * @property string|null $description
  * @property string|null $code
@@ -41,6 +42,7 @@ use yii\helpers\ArrayHelper;
  * @property User $user
  * @property Personne[] $members
  * @property SendToBank[] $sendToBank
+ * @property Associations $parentStructure
  * @property Tontines[] $tontines 
  * @property Category[] $categories
  */
@@ -65,7 +67,7 @@ class Associations extends \yii\db\ActiveRecord
     {
         return [
             [['id', 'districtId', 'name'], 'required'],
-            [['id', 'districtId','status'], 'integer'],
+            [['id', 'districtId', 'parentStructureId', 'status'], 'integer'],
             [['description'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['name', 'code', 'phone1', 'phone2', 'logo'], 'string', 'max' => 255],
@@ -76,6 +78,8 @@ class Associations extends \yii\db\ActiveRecord
             [['districtId'], 'exist', 'skipOnError' => true, 'targetClass' => District::class, 'targetAttribute' => ['districtId' => 'id']],
             [['catgoryDocumentId'], 'exist', 'skipOnError' => true, 'targetClass' => CategoryDocument::class, 'targetAttribute' => ['catgoryDocumentId' => 'id']],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
+            [['parentStructureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['parentStructureId' => 'id']],
+
         ];
     }
     public function fields() {
@@ -296,6 +300,24 @@ class Associations extends \yii\db\ActiveRecord
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',['associationId' => 'id'])->orderBy('name, first_name DESC');
     }
      */
+    /**
+     * Gets query for [[ParentStructure]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getParentStructure()
+    {
+        return $this->hasOne(Associations::class, ['id' => 'parentStructureId']);
+    }
+    /**
+     * Gets query for [[Tontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getChildrenAgence()
+    {
+        return $this->hasMany(Associations::class, ['parentStructureId' => 'id'])->where(['status'=>self::STATUS_VALIDATE]);
+    }
     /**
      * Gets query for [[Tontines]].
      *

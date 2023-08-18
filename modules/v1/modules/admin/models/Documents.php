@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\admin\models;
 
+use app\components\DateManager;
 use Yii;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\association\models\AssociationDocuments;
