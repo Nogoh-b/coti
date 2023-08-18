@@ -11,6 +11,12 @@ class CheckBeforeInitSendAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id,$date_start_recent, $date_end_recent)
     {
-        return  Associations::findOne(['id'=>$id])->statsTransactionsAmountNoSendToBankLimitDate($date_start_recent, $date_end_recent);
+        $model =  Associations::findOne(['id'=>$id]) ;
+        if($model == null){
+        return $this->notFound();
+
+        }
+        return $model->statsTransactionsAmountNoSendToBankLimitDate($date_start_recent, $date_end_recent);
+
     }
 }

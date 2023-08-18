@@ -141,16 +141,6 @@ class TontineController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
-            'commission-structure' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionStructureAction',
-                'modelClass' => $this->modelClass,
-                'checkAccess' => [$this, 'checkAccess'],
-            ],
-            'commission-all' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionAllAction',
-                'modelClass' => $this->modelClass,
-                'checkAccess' => [$this, 'checkAccess'],
-            ],
         ];
 
         return $actions;

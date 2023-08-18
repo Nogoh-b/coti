@@ -9,6 +9,9 @@ return [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST validate' => 'validate' ,
             'OPTIONS,GET members/get' => 'members' ,
+            'OPTIONS,GET commissions/{id}' => 'commission-structure',
+            'OPTIONS,GET commissions/all' => 'commission-all',
+            'OPTIONS,GET commissions/all/limit' => 'commission-all-limit',
             //...
         ],
     ],
@@ -36,9 +39,7 @@ return [
             'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
             'OPTIONS,GET member/with/data/{id}' => 'member-with-data',
             'OPTIONS,POST update/visibility/{id}' => 'update-visibility',
-            'OPTIONS,GET commission/projet/{id}' => 'commission-projet',
-            'OPTIONS,GET commission/structure/{id}' => 'commission-structure',
-            'OPTIONS,GET commission/all' => 'commission-all',
+            'OPTIONS,GET commissions/{id}' => 'commission-projet',
 
             //...
         ],
@@ -82,8 +83,8 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate',
-            'OPTIONS,GET stats/send/bank' => 'stats-send-bank',
-            'OPTIONS,GET check/before/send' => 'check-before-send',
+            'OPTIONS,GET stats' => 'stats-send-bank',
+            'OPTIONS,GET check/before' => 'check-before-send',
 
             //...
         ],

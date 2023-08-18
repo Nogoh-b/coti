@@ -47,7 +47,10 @@ class DefaultController extends BaseActiveController
                     'update',
                     'view',
                     'members',
-                    'get'
+                    'get',
+                    'commission-structure',
+                    'commission-all',
+                    'commission-all-limit'
                    ],
                        'allow' => true,
                        'roles' => ['@'],
@@ -92,6 +95,21 @@ class DefaultController extends BaseActiveController
            ],
            'members' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\GetMembreAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'commission-structure' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionStructureAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'commission-all' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionAllAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'commission-all-limit' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionAllLimitAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

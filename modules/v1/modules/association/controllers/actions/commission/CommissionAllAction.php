@@ -10,6 +10,6 @@ class CommissionAllAction extends \app\modules\v1\base\BaseAction
 {
     public function run()
     {
-        return PayerTontine::CommissionsMcoti();
+        return PayerTontine::CommissionsMcoti(null);
     }
 }

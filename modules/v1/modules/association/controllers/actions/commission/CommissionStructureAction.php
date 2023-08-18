@@ -10,6 +10,11 @@ class CommissionStructureAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
-        return Associations::findOne(['id'=>$id])->commissionsMcoti();
+        $model =  Associations::findOne(['id'=>$id]) ;
+        if($model == null){
+            return $this->notFound();
+
+        }
+        return $model->commissionsMcoti();
     }
 }

@@ -10,6 +10,6 @@ class CommissionAllLimitAction extends \app\modules\v1\base\BaseAction
 {
     public function run($date_start_recent,$date_end_recent)
     {
-        return PayerTontine::CommissionsMcoti(null,$date_start_recent,$date_end_recent);
+        return PayerTontine::CommissionsMcotiDataLimit(null,$date_start_recent,$date_end_recent);
     }
 }

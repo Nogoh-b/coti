@@ -319,7 +319,7 @@ class PayerTontine extends ActiveRecord
 
     }
 
-    static function CommissionsMcoti($projet=null){
+    static function CommissionsMcoti($projet){
        
 
         $commissions = 0;
@@ -349,13 +349,12 @@ class PayerTontine extends ActiveRecord
             'commissions'=>$commissions, 
             'transactions'=>[
                 'om'=>$OM,
-                'momo'=>$MOMO,
-                'total'=>$OM + $MOMO
+                'momo'=>$MOMO
             ]
         ] ;
     }
 
-    static function CommissionsMcotiDataLimit($projet=null,$date_start_recent,$date_end_recent){
+    static function CommissionsMcotiDataLimit($projet,$date_start_recent,$date_end_recent){
        
 
         $commissions = 0;
@@ -399,7 +398,6 @@ class PayerTontine extends ActiveRecord
             'transactions'=>[
                 'om'=>$OM,
                 'momo'=>$MOMO,
-                'total'=>$OM + $MOMO
             ]
         ] ;
     }

@@ -34,7 +34,7 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['structureId', 'Bank', 'RIB', 'createdAt', 'updatedAt'], 'required'],
+            [['structureId', 'Bank', 'RIB'], 'required'],
             [['structureId', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['Bank'], 'string', 'max' => 50],

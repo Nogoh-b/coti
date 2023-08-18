@@ -488,7 +488,7 @@ class Associations extends \yii\db\ActiveRecord
         $projets = $this->getTontines()->all();
         foreach ($projets as $value) {
             $transactions = $transactions + $value->getPayerTontines()->count();
-            $commissions = $commissions + PayerTontine::commissionsMcoti($value->id);
+            $commissions = $commissions + PayerTontine::commissionsMcoti($value->id)['commissions'];
        }
 
        return ['commissions'=>$commissions, 'transactions'=>$transactions] ;
