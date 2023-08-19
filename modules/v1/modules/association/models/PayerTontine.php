@@ -288,14 +288,14 @@ class PayerTontine extends ActiveRecord
         return $this->save() ? true : $this->errors;
     }
     static function findAllModelSendBankSuccess(){
-        return self::find([
+        return self::findAll([
             'sendToBank'=> self::PAYMENT_SEND_TO_BANK_OK,
             'status'=> self::PAYMENT_STATUS_SUCCESS,
         ]);
     }
     
     static function findAllModelSendBankPending(){
-        return self::find([
+        return self::findAll([
             'sendToBank'=> self::PAYMENT_SEND_TO_BANK_NO,
             'status'=> self::PAYMENT_STATUS_SUCCESS,
         ]);
@@ -303,15 +303,13 @@ class PayerTontine extends ActiveRecord
 
     static function statsGlobalSendBank(){
 
-        $datas= self::find([
-            'status'=> self::PAYMENT_STATUS_SUCCESS,
-        ]);
+        $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS]);
         $toralAmountSendSuccess = 0;
         $toralAmountSendPending = 0;
         foreach ($datas as $value){
             if($value->sendToBank == self::PAYMENT_SEND_TO_BANK_NO){
                 $toralAmountSendPending = $toralAmountSendPending + $value->amount;
-            }else if($value->sendToBank == self::PAYMENT_SEND_TO_BANK_OK){
+            }elseif($value->sendToBank == self::PAYMENT_SEND_TO_BANK_OK){
                 $toralAmountSendSuccess = $toralAmountSendSuccess + $value->amount;
             }
         }

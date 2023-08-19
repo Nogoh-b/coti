@@ -266,6 +266,14 @@ class Associations extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
+    public function getSendToBank()
+    {
+        return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'id'])->orderBy('createdAt DESC');
+    }/**
+     * Gets query for [[SendToBank]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
     public function getSendToBankSuccess()
     {
         return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'id'])->where(['status'=>1])->orderBy('createdAt DESC');
@@ -450,7 +458,9 @@ class Associations extends \yii\db\ActiveRecord
              $transactionsProject [] = $value->getPayerTontinesSendBankOk();
              
         }
+        return $transactionsProject ;
     }
+    
     public  function getTransactionsSendToBankLimitDate($date_start_recent, $date_end_recent){
         $transactionsProject = [];
         $projets =  $this->getTontines()->all();
@@ -476,8 +486,11 @@ class Associations extends \yii\db\ActiveRecord
         $projets =  $this->getTontines()->all();
 
         foreach ($projets as $value) {
-             $transactionsProject [] = $value->getPayerTontinesSendBankNoLimitDate($date_start_recent, $date_end_recent);
-             
+             $transactions = $value->getPayerTontinesSendBankNoLimitDate($date_start_recent, $date_end_recent)->all();
+
+            foreach ($transactions as $value1) {
+                $transactionsProject [] = $value1;
+            }
         }
         return $transactionsProject;
     }

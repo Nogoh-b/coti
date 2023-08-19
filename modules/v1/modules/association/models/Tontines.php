@@ -90,10 +90,10 @@ class Tontines extends \yii\db\ActiveRecord
                 return $model->getTotalTransactAmount() ;
             },
             'montant_total_momo'=>function ($model) {
-                return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO) ;
+                return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO) ;
             },
             'montant_total_om'=>function ($model) {
-                return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
+                return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
             'visibility_montant_global'=>function ($model) {
                 return $model->visibility ? [

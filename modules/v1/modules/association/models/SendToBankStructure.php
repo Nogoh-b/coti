@@ -47,7 +47,8 @@ class SendToBankStructure extends \yii\db\ActiveRecord
 
         $fields = parent::fields();
         unset(
-            $fields['dataSendToBankId']
+            $fields['dataSendToBankId'],
+            $fields['status'],
         );
         return $fields + [
             'dataInfoBank' => function ($model) {
@@ -95,9 +96,21 @@ class SendToBankStructure extends \yii\db\ActiveRecord
         return $this->hasOne(Associations::class, ['id' => 'dataSendToBankId']);
     }
 
-    public function validateSendToBank(){
+    public function validateSendToBank($date_start_recent, $date_end_recent){
         $this->status = 1;
-        return $this->save();
+        // set sendToBank=1 for all transactions about current structure not send before 
+        if($this->save()){
+            $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
+            foreach($transactions as $value){
+                //return $value;
+                $value->sendToBank = 1 ;
+                $value->dateSendToBank = DateManager::dateNowDateTime();
+                $value->save(false) ;
+            }
+        }else{
+            return false ;
+        }
+        return true ;
     }
 
     public function beforeSave($insert)

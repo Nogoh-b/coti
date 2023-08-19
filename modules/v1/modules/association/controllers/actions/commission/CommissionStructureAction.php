@@ -12,7 +12,7 @@ class CommissionStructureAction extends \app\modules\v1\base\BaseAction
     {
         $model =  Associations::findOne(['id'=>$id]) ;
         if($model == null){
-            return $this->notFound();
+            return  $this->notFound("This item  doesn't exist ". $id );
 
         }
         return $model->commissionsMcoti();

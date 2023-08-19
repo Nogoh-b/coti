@@ -46,13 +46,18 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
     public function fields() {
 
         $fields=parent::fields();
-        
+        unset(
+            $fields['status'],
+        );
         return $fields +[
             'send_bank_success'=>function ($model) {
                 return $model->statsSendBankSuccess() ;
             },
             'send_bank_pending'=>function ($model) {
                 return $model->statsSendBankPending();
+            },
+            'status' => function ($model) {
+                return $model->status ? true : false ;
             }
         ];
     }
