@@ -355,8 +355,8 @@ class Associations extends \yii\db\ActiveRecord
 
         foreach ($tontines as $value) {
             $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
-            $totalMOMOGlobal = $totalMOMOGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
-            $totalOMGlobal = $totalOMGlobal + $value->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
+            $totalMOMOGlobal = $totalMOMOGlobal + $value->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
+            $totalOMGlobal = $totalOMGlobal + $value->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
         }
         return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
     }

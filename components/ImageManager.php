@@ -8,7 +8,7 @@
 
 namespace app\components;
 
-   use app\modules\v2\components\Filemanager;
+use app\modules\v1\components\Filemanager;
 
    /**
      *
