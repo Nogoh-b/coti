@@ -39,14 +39,13 @@ class TontineController extends BaseActiveController
                         'payer',
                         'payer-fiol',
                         'create',
-                        'validate'
+                        'check-status-payment',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
                 ],
                 [
                     'actions' => [
-                        'check-status-payment',
                         'check-status-payment-all',
                         'update',
                         'view',
@@ -56,6 +55,8 @@ class TontineController extends BaseActiveController
                         'commission-projet',
                         'commission-structure',
                         'commission-all',
+                        'validate',
+                        'close'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -138,6 +139,11 @@ class TontineController extends BaseActiveController
             ],
             'commission-projet' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionProjetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'close' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\CloseProjectAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

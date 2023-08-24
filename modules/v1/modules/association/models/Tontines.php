@@ -19,6 +19,7 @@ use Yii;
  * @property string|null $totalAmount
  * @property int|null $status
  * @property string|null $dateValidation
+ * @property string|null $dateClose
  * @property string $createdAt
  * @property string $updatedAt
  * @property string|null $deletedAt
@@ -34,6 +35,7 @@ class Tontines extends \yii\db\ActiveRecord
     
     const STATUS_PENDING=0;
     const STATUS_VALIDATE=1;
+    const STATUS_CLOSE=2;
     const STATUS_VISIBILITY_NO=0;
     const STATUS_VISIBILITY_YES=1;
     /**
@@ -51,11 +53,12 @@ class Tontines extends \yii\db\ActiveRecord
     {
         return [
             [['associationId','name','description','totalAmount','categoryId'], 'required'],
-            [['associationId', 'status',  'categoryId','totalAmount'], 'integer'],
-            [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['associationId', 'categoryId','totalAmount'], 'integer'],
+            [['dateValidation','dateClose', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
+            ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['categoryId'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['categoryId' => 'id']], 
         ];
@@ -68,6 +71,7 @@ class Tontines extends \yii\db\ActiveRecord
             $fields['associationId'],
             $fields['totalAmount'],
             $fields['visibility'],
+            $fields['status'],
             $fields['tontineId']
         );
         return $fields +[
@@ -94,6 +98,9 @@ class Tontines extends \yii\db\ActiveRecord
             },
             'montant_total_om'=>function ($model) {
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
+            },
+            'status'=>function ($model) {
+                return $model->status ;
             },
             'visibility_montant_global'=>function ($model) {
                 return $model->visibility ? [
@@ -364,5 +371,15 @@ class Tontines extends \yii\db\ActiveRecord
 
         return true;
     }
+    /*
+    public function afterSave($insert, $changedAttributes)
+    {
+        if(!$this->isNewRecord and $this->status == self::STATUS_CLOSE){
+            $this->dateClose = DateManager::dateNowDateTime();
+        
+        }
+        return true; 
+    }
+    */
     
 }

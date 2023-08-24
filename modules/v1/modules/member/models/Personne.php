@@ -301,6 +301,17 @@ class Personne extends \yii\db\ActiveRecord
                                                                                     $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
                                                                                 });
     }
+    /**
+     * Gets query for [[Tontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTontinesClose()
+    {
+        return $this->hasMany(Tontines::class, ['id' => 'tontineId'])->viaTable('payer_tontine', ['memberId' => 'id'], function($query) {
+                                                                                    $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
+                                                                                })->where(['status' =>Tontines::STATUS_CLOSE])->orderBy('name DESC');
+    }
 
     /**
      * Gets query for [[SendToBank]].

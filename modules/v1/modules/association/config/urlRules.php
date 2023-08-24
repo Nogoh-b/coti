@@ -30,7 +30,8 @@ return [
         'controller' => ['v1/associations/tontine' =>'v1/association/tontine'],
         'except' => ['index','delete'],
         'extraPatterns' => [
-            'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,POST validate/{id}' => 'validate' ,
+            'OPTIONS,POST close/{id}' => 'close' ,
             'OPTIONS,POST buy' => 'payer' ,
             'OPTIONS,POST buy/fiol/{id}' => 'payer-fiol' ,
             'OPTIONS,GET {id}/<ressource>' => 'get',

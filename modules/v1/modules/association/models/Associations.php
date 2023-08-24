@@ -345,6 +345,15 @@ class Associations extends \yii\db\ActiveRecord
    {
        return $this->hasMany(Tontines::class, ['associationId' => 'id'])->where(['status'=>Tontines::STATUS_PENDING]);
    }
+   /**
+    * Gets query for [[Tontines]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function getTontinesClose()
+   {
+       return $this->hasMany(Tontines::class, ['associationId' => 'id'])->where(['status'=>Tontines::STATUS_CLOSE]);
+   }
    
 
     public  function getStats(){
