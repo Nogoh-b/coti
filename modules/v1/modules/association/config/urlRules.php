@@ -10,6 +10,7 @@ return [
             'OPTIONS,POST validate' => 'validate' ,
             'OPTIONS,GET members/get' => 'members' ,
             'OPTIONS,GET commissions/{id}' => 'commission-structure',
+            'OPTIONS,GET commissions/limit' => 'commission-structure-limit',
             'OPTIONS,GET commissions/all' => 'commission-all',
             'OPTIONS,GET commissions/all/limit' => 'commission-all-limit',
             //...
@@ -41,6 +42,7 @@ return [
             'OPTIONS,GET member/with/data/{id}' => 'member-with-data',
             'OPTIONS,POST update/visibility/{id}' => 'update-visibility',
             'OPTIONS,GET commissions/{id}' => 'commission-projet',
+            'OPTIONS,GET commissions/limit' => 'commission-projet-limit',
 
             //...
         ],

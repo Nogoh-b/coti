@@ -53,8 +53,7 @@ class TontineController extends BaseActiveController
                         'member-with-data',
                         'update-visibility',
                         'commission-projet',
-                        'commission-structure',
-                        'commission-all',
+                        'commission-projet-limit',
                         'validate',
                         'close'
                     ],
@@ -139,6 +138,11 @@ class TontineController extends BaseActiveController
             ],
             'commission-projet' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionProjetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'commission-projet-limit' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionProjetLimitAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

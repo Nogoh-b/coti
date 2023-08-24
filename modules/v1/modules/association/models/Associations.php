@@ -506,14 +506,31 @@ class Associations extends \yii\db\ActiveRecord
     
     public function commissionsMcoti(){
         $commissions = 0 ;
-        $transactions = 0 ;
+        $transactionsOM = 0 ;
+        $transactionsMOMO = 0 ;
         $projets = $this->getTontines()->all();
         foreach ($projets as $value) {
-            $transactions = $transactions + $value->getPayerTontines()->count();
-            $commissions = $commissions + PayerTontine::commissionsMcoti($value->id)['commissions'];
+            $datasPaiement = PayerTontine::commissionsMcoti($value->id);
+            $transactionsOM = $transactionsOM + $datasPaiement['transactions']['om'];
+            $transactionsMOMO = $transactionsMOMO + $datasPaiement['transactions']['momo'];
+            $commissions = $commissions +  $datasPaiement ['commissions'];
        }
 
-       return ['commissions'=>$commissions, 'transactions'=>$transactions] ;
+       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO]] ;
+    }
+
+    public function commissionsMcotiDataLimit($date_start_recent,$date_end_recent){
+        $commissions = 0 ;
+        $transactionsOM = 0 ;
+        $transactionsMOMO = 0 ;
+        $projets = $this->getTontines()->all();
+        foreach ($projets as $value) {
+            $datasPaiement = PayerTontine::CommissionsMcotiDataLimit($value->id,$date_start_recent,$date_end_recent); 
+            $transactionsOM = $transactionsOM + $datasPaiement['transactions']['om'];
+            $transactionsMOMO = $transactionsMOMO + $datasPaiement['transactions']['momo'];
+            $commissions = $commissions +  $datasPaiement['commissions'];
+       }
+       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO]] ;
     }
 
     public function beforeSave($insert)
