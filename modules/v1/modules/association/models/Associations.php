@@ -508,29 +508,37 @@ class Associations extends \yii\db\ActiveRecord
         $commissions = 0 ;
         $transactionsOM = 0 ;
         $transactionsMOMO = 0 ;
+        $amountOM = 0 ;
+        $amountMOMO = 0 ;
         $projets = $this->getTontines()->all();
         foreach ($projets as $value) {
             $datasPaiement = PayerTontine::commissionsMcoti($value->id);
             $transactionsOM = $transactionsOM + $datasPaiement['transactions']['om'];
             $transactionsMOMO = $transactionsMOMO + $datasPaiement['transactions']['momo'];
+            $amountOM = $amountOM + $datasPaiement['globalAmount']['om'];
+            $amountMOMO = $amountMOMO + $datasPaiement['globalAmount']['momo'];
             $commissions = $commissions +  $datasPaiement ['commissions'];
        }
 
-       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO]] ;
+       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO], 'globalAmount'=>['OM'=>$amountOM,'MOMO'=>$amountMOMO]] ;
     }
 
     public function commissionsMcotiDataLimit($date_start_recent,$date_end_recent){
         $commissions = 0 ;
         $transactionsOM = 0 ;
         $transactionsMOMO = 0 ;
+        $amountOM = 0 ;
+        $amountMOMO = 0 ;
         $projets = $this->getTontines()->all();
         foreach ($projets as $value) {
             $datasPaiement = PayerTontine::CommissionsMcotiDataLimit($value->id,$date_start_recent,$date_end_recent); 
             $transactionsOM = $transactionsOM + $datasPaiement['transactions']['om'];
             $transactionsMOMO = $transactionsMOMO + $datasPaiement['transactions']['momo'];
+            $amountOM = $amountOM + $datasPaiement['globalAmount']['om'];
+            $amountMOMO = $amountMOMO + $datasPaiement['globalAmount']['momo'];
             $commissions = $commissions +  $datasPaiement['commissions'];
        }
-       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO]] ;
+       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO], 'globalAmount'=>['OM'=>$amountOM,'MOMO'=>$amountMOMO]] ;
     }
 
     public function beforeSave($insert)

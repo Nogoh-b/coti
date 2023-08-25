@@ -329,7 +329,9 @@ class PayerTontine extends ActiveRecord
        
 
         $commissions = 0;
-        $transactions = [];
+
+        $amountOM = 0;
+        $amountMOMO = 0;
         $OM = 0 ;
         $MOMO = 0 ;
         if($projet !=null){
@@ -346,8 +348,10 @@ class PayerTontine extends ActiveRecord
         foreach ($datas as $value){
             $commissions = $commissions + $value->commission ;
             if($value->provider == self::PROVIDER_MOMO){
+                $amountMOMO = $amountMOMO + $value->amount;
                 $MOMO ++ ;
             }elseif($value->provider == self::PROVIDER_OM){
+                $amountOM = $amountOM + $value->amount;
                 $OM ++ ;
             }
         } 
@@ -356,6 +360,10 @@ class PayerTontine extends ActiveRecord
             'transactions'=>[
                 'om'=>$OM,
                 'momo'=>$MOMO
+            ],
+            'globalAmount'=>[
+                'om'=>$amountOM,
+                'momo'=>$amountMOMO
             ]
         ] ;
     }
@@ -363,6 +371,8 @@ class PayerTontine extends ActiveRecord
     static function CommissionsMcotiDataLimit($projet,$date_start_recent,$date_end_recent){
        
 
+        $amountOM = 0;
+        $amountMOMO = 0;
         $commissions = 0;
         $OM = 0 ;
         $MOMO = 0 ;
@@ -394,8 +404,10 @@ class PayerTontine extends ActiveRecord
         foreach ($datas as $value){
             $commissions = $commissions + $value->commission ;
             if($value->provider == self::PROVIDER_MOMO){
+                $amountMOMO = $amountMOMO + $value->amount;
                 $MOMO ++ ;
             }elseif($value->provider == self::PROVIDER_OM){
+                $amountOM = $amountOM + $value->amount;
                 $OM ++ ;
             }
         } 
@@ -404,6 +416,10 @@ class PayerTontine extends ActiveRecord
             'transactions'=>[
                 'om'=>$OM,
                 'momo'=>$MOMO,
+            ],
+            'globalAmount'=>[
+                'om'=>$amountOM,
+                'momo'=>$amountMOMO
             ]
         ] ;
     }
