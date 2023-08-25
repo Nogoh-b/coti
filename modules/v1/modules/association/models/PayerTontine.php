@@ -19,6 +19,7 @@ use yii\web\NotFoundHttpException;
  * @property int $externPayId
  * @property int $amount
  * @property int $commission
+ * @property int $commissionCash
  * @property string $payTokenProvider
  * @property string $number
  * @property int $sendToBank
@@ -69,14 +70,15 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId', 'memberId', 'externPayId', 'amount', 'commission'], 'integer'],
+            [['tontineId', 'memberId', 'externPayId'], 'integer'],
+            [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status', 'number'], 'string', 'max' => 255],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['provider'], 'string', 'max' => 100],
             [['amount'], 'integer', 'max' => 1000000],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
-            ['sendToBank', 'in', 'range' => [0, 1]],
+            ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'payTokenProvider', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
@@ -172,6 +174,10 @@ class PayerTontine extends ActiveRecord
 
         return $this->commission;
     }
+    public function calculCommissionCash()
+    {
+        return ($this->amount * self::COMMISSION_CASH) / 100;
+    }
     public function calculCommission()
     {
 
@@ -236,7 +242,8 @@ class PayerTontine extends ActiveRecord
 
         $params = [
             'subscriberMsisdn' => (string)$this->number,
-            'amount' => (string)($amountTotal + $commission)
+            //'amount' => (string)($amountTotal + $commission)
+            'amount' => (string)$amountTotal
         ];
         $tontineModel = Tontines::findById($this->tontineId);
 
@@ -265,7 +272,8 @@ class PayerTontine extends ActiveRecord
             $model->externPayId = Yii::$app->user->id;
         }
         $model->amount = $this->amount;
-        $model->commission = (int) $commissionCoti;
+        $model->commission = $commissionCoti;
+        $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
         $model->payTokenProvider = $requestPayment['data']['payToken'];
         $model->provider = $this->provider;
