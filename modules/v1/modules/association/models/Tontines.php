@@ -15,8 +15,9 @@ use Yii;
  * @property string|null $linkCodeCash
  * @property string|null $name
  * @property string|null $code
- * @property string|null $description
+ * @property string|null $description 
  * @property string|null $totalAmount
+ * @property string|null $totalTarget
  * @property int|null $status
  * @property string|null $dateValidation
  * @property string|null $dateClose
@@ -53,7 +54,7 @@ class Tontines extends \yii\db\ActiveRecord
     {
         return [
             [['associationId','name','description','totalAmount','categoryId'], 'required'],
-            [['associationId', 'categoryId','totalAmount'], 'integer'],
+            [['associationId', 'categoryId','totalAmount','totalTarget'], 'integer'],
             [['dateValidation','dateClose', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
