@@ -51,7 +51,8 @@ class LoginForm extends \app\modules\v1\base\BaseModel
             $user = $this->getUser();
             
             if (!$user ) {
-                $this->addError($attribute, "This user as been desable or dones't exist ");
+                //$this->addError($attribute, "This user as been desable or dones't exist ");
+                $this->addError($attribute, "This user dones't exist ");
             }elseif (!$user->validatePassword($this->password)) {
                 $this->addError($attribute, 'Incorrect password try again !');
             }
@@ -93,8 +94,7 @@ class LoginForm extends \app\modules\v1\base\BaseModel
             $this->_user = User::findByEmail($this->username);//if it is phone number send
 
             if ($this->_user === null) {
-                $this->_user = User::findByEmail($this->username);
-                return $this->_user;
+                return false ;
             }
             /*if ($this->_user === null) {
                 $this->_user = User::findByPhone($this->username);
