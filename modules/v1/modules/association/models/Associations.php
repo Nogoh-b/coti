@@ -520,7 +520,7 @@ class Associations extends \yii\db\ActiveRecord
             $commissions = $commissions +  $datasPaiement ['commissions'];
        }
 
-       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO], 'globalAmount'=>['OM'=>$amountOM,'MOMO'=>$amountMOMO]] ;
+       return ['commissions'=>$commissions, 'transactions'=>['om'=>$transactionsOM,'momo'=>$transactionsMOMO], 'globalAmount'=>['om'=>$amountOM,'momo'=>$amountMOMO]] ;
     }
 
     public function commissionsMcotiDataLimit($date_start_recent,$date_end_recent){
@@ -538,7 +538,7 @@ class Associations extends \yii\db\ActiveRecord
             $amountMOMO = $amountMOMO + $datasPaiement['globalAmount']['momo'];
             $commissions = $commissions +  $datasPaiement['commissions'];
        }
-       return ['commissions'=>$commissions, 'transactions'=>['OM'=>$transactionsOM,'MOMO'=>$transactionsMOMO], 'globalAmount'=>['OM'=>$amountOM,'MOMO'=>$amountMOMO]] ;
+       return ['commissions'=>$commissions, 'transactions'=>['om'=>$transactionsOM,'momo'=>$transactionsMOMO], 'globalAmount'=>['om'=>$amountOM,'momo'=>$amountMOMO]] ;
     }
 
     public function beforeSave($insert)
