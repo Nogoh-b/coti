@@ -104,6 +104,9 @@ class Tontines extends \yii\db\ActiveRecord
                 return $model->status ;
             },
             'visibility_montant_global'=>function ($model) {
+                return $model->visibility ? $model->TotalTransactAmountProjet() : false ; 
+            },
+            'visibility_amount'=>function ($model) {
                 return $model->visibility ? [
                     'status'=>true,
                     'amount'=>$model->TotalTransactAmountProjet()

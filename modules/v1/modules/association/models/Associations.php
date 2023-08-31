@@ -86,7 +86,8 @@ class Associations extends \yii\db\ActiveRecord
         $fields=parent::fields();
         unset(
             $fields['districtId'],
-            $fields['parent_id']
+            $fields['parent_id'],
+            $fields['catgoryDocumentId'],
         );
         
         return $fields +[
@@ -96,6 +97,9 @@ class Associations extends \yii\db\ActiveRecord
             },
             'type'=>function ($model) {
                 return $model->user->role ;
+            },
+            'type_structure'=>function ($model) {
+                return $model->catgoryDocument ;
             },
             'localisation'=>function ($model) {
                 return $model->district ;
