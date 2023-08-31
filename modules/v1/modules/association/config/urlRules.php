@@ -53,6 +53,8 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,GET commissions/{id}' => 'commission-category',
+            'OPTIONS,GET commissions/limit' => 'commission-category-limit',
 
             //...
         ],

@@ -52,6 +52,8 @@ class CategoryController extends BaseActiveController
                 [
                     'actions' => [
                         'index',
+                        'commission-category',
+                        'commission-category-limit',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -89,6 +91,16 @@ class CategoryController extends BaseActiveController
         $actions += [
             'get' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'commission-category' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionCategoryAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'commission-category-limit' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionCategoryLimitAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
