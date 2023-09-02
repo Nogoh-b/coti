@@ -43,6 +43,9 @@ return [
             'OPTIONS,POST update/visibility/{id}' => 'update-visibility',
             'OPTIONS,GET commissions/{id}' => 'commission-projet',
             'OPTIONS,GET commissions/limit' => 'commission-projet-limit',
+            'OPTIONS,POST add/member/{id}' => 'add-member',
+            'OPTIONS,POST desable/member' => 'desable-member',
+            'OPTIONS,POST set/see/all/member' => 'see-all-member',
 
             //...
         ],

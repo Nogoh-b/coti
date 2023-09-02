@@ -55,7 +55,10 @@ class TontineController extends BaseActiveController
                         'commission-projet',
                         'commission-projet-limit',
                         'validate',
-                        'close'
+                        'close',
+                        'add-member',
+                        'desable-member',
+                        'see-all-member',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -148,6 +151,21 @@ class TontineController extends BaseActiveController
             ],
             'close' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\CloseProjectAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'add-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\AddMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'desable-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\DesableMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'see-all-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\SeeAllMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

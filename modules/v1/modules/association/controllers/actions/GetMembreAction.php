@@ -8,9 +8,9 @@ use linslin\yii2\curl;
 use yii\web\NotFoundHttpException;
 class GetMembreAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($code=null)
+    public function run($id)
     {
-        $model= $this->modelClass::find()->orWhere(['id'=>Yii::$app->user->id])->orWhere(['code'=>$code])->one();
+        $model= $this->modelClass::find()->orWhere(['id'=>$id])->orWhere(['code'=>$id])->one();
         if($model == null){
             throw new NotFoundHttpException(Yii::t('app', "This Association doesn't exist  ". $id));
         }

@@ -19,6 +19,7 @@ use Yii;
  * @property string|null $totalAmount
  * @property string|null $totalTarget
  * @property int|null $status
+ * @property int|null $allPeopleSee
  * @property string|null $dateValidation
  * @property string|null $dateClose
  * @property string $createdAt
@@ -28,6 +29,8 @@ use Yii;
  * @property Associations $association
  * @property Personne[] $members
  * @property PayerTontine[] $payerTontines
+ * @property MemberProjet[] $memberProjets
+ * @property Personne[] $personnes
  * @property Category $category
  */
 class Tontines extends \yii\db\ActiveRecord
@@ -60,6 +63,7 @@ class Tontines extends \yii\db\ActiveRecord
             [['linkCodeCash'], 'unique'],
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
+            ['allPeopleSee', 'in', 'range' => [0, 1]],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['categoryId'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['categoryId' => 'id']], 
         ];
@@ -73,6 +77,7 @@ class Tontines extends \yii\db\ActiveRecord
             $fields['totalAmount'],
             $fields['visibility'],
             $fields['status'],
+            $fields['allPeopleSee'],
             $fields['tontineId']
         );
         return $fields +[
@@ -114,6 +119,9 @@ class Tontines extends \yii\db\ActiveRecord
                     'status'=>false,
                     'amount'=>null
                 ] ;
+            },
+            'allPeopleSee'=>function ($model) {
+                return $model->allPeopleSee ;
             },
         ];
     }
@@ -168,6 +176,29 @@ class Tontines extends \yii\db\ActiveRecord
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('payer_tontine', ['tontineId' => 'id'],function($query) {
                                                                                                         $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
                                                                                                     })->orderBy("name, first_name DESC");
+    }
+    
+
+    /**
+     * Gets query for [[MemberProjets]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberProjets()
+    {
+        return $this->hasMany(MemberProjet::class, ['projetId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Members]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPersonnes()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('member_projet', ['projetId' => 'id'],function($query) {
+                                                                                                                        $query->andOnCondition(['status' =>1]);
+                                                                                                                    })->orderBy("name, first_name DESC");
     }
     
     public function getMembersWithDataPayment()
@@ -361,6 +392,11 @@ class Tontines extends \yii\db\ActiveRecord
             }
         }
         return $totalAmount;
+    }
+    public function UpdateSeeAllMember(){
+       
+        $this->allPeopleSee =  $this->allPeopleSee == 0 ? 1 : 0 ;
+        return $this->save() ? true : false ;
     }
 
     public function beforeSave($insert)

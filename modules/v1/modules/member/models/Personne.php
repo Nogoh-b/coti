@@ -37,6 +37,7 @@ use Yii;
  * @property User $id0
  * @property Personne[] $memberFiols
  * @property Personne[] $memberParrains
+ * @property MemberProjet[] $memberProjets
  * @property Parrainage $parrainage
  * @property Parrainage[] $parrainages
  * @property PayerEpargne[] $payerEpargnes
@@ -289,6 +290,26 @@ class Personne extends \yii\db\ActiveRecord
     public function getProjetsEpargne()
     {
         return $this->hasMany(ProjetEpargne::class, ['memberId' => 'id']);
+    }
+    /**
+     * Gets query for [[MemberProjets]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberProjets()
+    {
+        return $this->hasMany(MemberProjet::class, ['memberId' => 'id']);
+    }
+      /**
+     * Gets query for [[Projets]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProjets()
+    {
+        return $this->hasMany(Tontines::class, ['id' => 'projetId'])->viaTable('member_projet', ['memberId' => 'id'], function($query) {
+                                                                                    $query->andOnCondition(['status' =>1]);
+                                                                                });
     }
     /**
      * Gets query for [[Tontines]].
