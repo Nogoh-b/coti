@@ -262,7 +262,7 @@ class Associations extends \yii\db\ActiveRecord
                                                         ['associationId' => 'id'],
                                                         function($query) {
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
-                                                        })->orderBy('name DECS');
+                                                        })->orderBy('name DESC');
     }
 
     /**
