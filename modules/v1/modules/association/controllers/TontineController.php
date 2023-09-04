@@ -59,6 +59,7 @@ class TontineController extends BaseActiveController
                         'add-member',
                         'desable-member',
                         'see-all-member',
+                        'transaction-pending'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -166,6 +167,11 @@ class TontineController extends BaseActiveController
             ],
             'see-all-member' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\SeeAllMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'transaction-pending' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionPendingAllAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -46,6 +46,8 @@ return [
             'OPTIONS,POST add/member/{id}' => 'add-member',
             'OPTIONS,POST desable/member' => 'desable-member',
             'OPTIONS,POST set/see/all/member' => 'see-all-member',
+            'OPTIONS,GET transactions/pending' => 'transaction-pending',
+            
 
             //...
         ],
