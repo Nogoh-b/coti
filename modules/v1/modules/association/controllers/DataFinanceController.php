@@ -82,7 +82,7 @@ class DataFinanceController extends BaseActiveController
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'validate-data-bank' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\databank',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\databank\ValidateDataBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -3,9 +3,7 @@
 namespace app\modules\v1\modules\association\controllers\actions\databank;
 
 use Yii;
-use app\modules\v1\modules\admin\models\CategoryDocument;
 use app\modules\v1\modules\association\models\DataSendToBankStructure;
-use app\modules\v1\modules\association\models\SendToBankStructure;
 
 class ValidateDataBankAction extends \app\modules\v1\base\BaseAction
 {
