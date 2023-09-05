@@ -37,7 +37,7 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
             [['structureId', 'Bank', 'RIB'], 'required'],
             [['structureId', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
-            [['Bank'], 'string', 'max' => 50],
+            [['Bank'], 'string', 'max' => 200],
             [['RIB'], 'string', 'max' => 100],
             [['structureId'], 'unique'],
             [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
@@ -134,6 +134,7 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
+            $this->status = 0 ;
         }
 
         return true;

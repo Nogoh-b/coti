@@ -45,6 +45,7 @@ class DataFinanceController extends BaseActiveController
                     'actions' => [
                         'update',
                         'view',
+                        'validate-data-bank',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -77,6 +78,11 @@ class DataFinanceController extends BaseActiveController
         $actions += [
             'get' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'validate-data-bank' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\databank',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

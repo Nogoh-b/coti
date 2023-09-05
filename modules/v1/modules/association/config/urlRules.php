@@ -83,6 +83,7 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,POST validate/data/bank/{id}' => 'validate-data-bank',
 
             //...
         ],
