@@ -102,6 +102,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                     $model->save();
                 }
         }
+        Tontines::SetSeeAllMember($projetId);
         return true ; 
     }
 

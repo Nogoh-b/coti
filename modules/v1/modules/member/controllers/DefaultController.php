@@ -42,6 +42,7 @@ class DefaultController extends BaseActiveController
                        'get',
                        'transaction-tontine',
                        'transaction-fiol-tontine',
+                       'update'
                       ],
                           'allow' => true,
                           'roles' => ['@'],

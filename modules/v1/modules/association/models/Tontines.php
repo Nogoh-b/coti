@@ -398,6 +398,14 @@ class Tontines extends \yii\db\ActiveRecord
         $this->allPeopleSee =  $this->allPeopleSee == 0 ? 1 : 0 ;
         return $this->save() ? true : false ;
     }
+    
+    
+    static function SetSeeAllMember($projetId){
+       $model = self::findOne(['id'=>$projetId]);
+
+        $model->allPeopleSee =  0;
+        return $model->save();
+    }
 
     public function beforeSave($insert)
     {

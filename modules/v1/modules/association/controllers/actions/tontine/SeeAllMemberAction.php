@@ -10,7 +10,7 @@ class SeeAllMemberAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
-        $model=Tontines::findOne(['id'=>$id])
+        $model=Tontines::findOne(['id'=>$id]);
         if ($model != null){
             
            return  $model->UpdateSeeAllMember();
