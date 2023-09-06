@@ -134,7 +134,6 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
-            $this->status = 0 ;
         }
 
         return true;

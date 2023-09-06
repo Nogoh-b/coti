@@ -70,6 +70,16 @@ class DataFinanceController extends BaseActiveController
                 
         return $behaviors;
     }
+    public function beforeAction($action) {
+        if(!parent::beforeAction($action)){
+            return FALSE;
+        }
+        if($action->id=='update'){
+            //$createdBy= \Yii::$app->user->id;
+            \Yii::$app->request->setBodyParams(['status'=>0]+ \Yii::$app->request->bodyParams);
+        }
+        return true;
+    }
     
     public function actions()
     {
