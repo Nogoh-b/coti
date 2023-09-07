@@ -99,4 +99,29 @@ class BaseAction extends \yii\rest\Action
     {
         throw new ForbiddenHttpException(Yii::t('app', $message));
     }
+
+       /**
+     * This function get Data come from POST method when you use Raw in JSON 
+     * Protocole: if post() don't work you can use this function
+     *cl
+     * @return array()
+     */
+    public  function  stringToArrayRawDataBody(){
+        
+        $request = Yii::$app->request;
+        $data =$request->getRawBody();
+    
+        $data=str_replace("\r\n   ",'',$data);
+        $data=str_replace("[",'',$data);
+        $data=str_replace("]",'',$data);
+        $data=str_replace(" ",'',$data);
+
+       $data=explode(',',$data) ;
+        $result= array();
+        foreach ($data as $value ) {
+           $result[]=intval($value);
+        }
+
+        return array_reverse($result) ;
+    }
 }

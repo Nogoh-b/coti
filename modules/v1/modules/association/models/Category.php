@@ -77,16 +77,35 @@ class Category extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getProjets()
+    public function getProjetsAll()
     {
         return $this->hasMany(Tontines::class, ['categoryId' => 'id'])->where(['status'=>Tontines::STATUS_VALIDATE]);
     }
+    /**
+     * Gets query for [[Projets]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProjetsClose()
+    {
+        return $this->hasMany(Tontines::class, ['categoryId' => 'id'])->where(['status'=>Tontines::STATUS_CLOSE]);
+    }
+
+    public function getProjets()
+    {
+       return  Tontines::find()
+            ->alias('t')
+            ->select('*')
+            ->innerJoin("member_projet mb","(mb.projetId = t.id and mb.memberId =". Yii::$app->user->id ." and mb.status =1) OR t.allPeopleSee=0")
+            ->Where(['t.categoryId'=>$this->id]);
+    }
+    
     public function commissionsMcoti(){
         $commissions = 0 ;
         $transactionsOM = 0 ;
         $transactionsMOMO = 0 ;
         $amountOM = 0 ;
-        $amountMOMO = 0 ;
+        $amountMOMO = 0 ; 
         $projets = $this->getProjets()->all();
         foreach ($projets as $value) {
             $datasPaiement = PayerTontine::commissionsMcoti($value->id);

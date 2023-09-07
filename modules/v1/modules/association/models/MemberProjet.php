@@ -84,9 +84,17 @@ class MemberProjet extends \yii\db\ActiveRecord
     }
     
     static function desableMember($memberId,$projetId){
+        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
+        if($model != null){
+             $model->status = 0 ;
+             return $model->save() ? true : false ;
+        }
+        return false ; 
+     }
+    static function enableMember($memberId,$projetId){
        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
-       if($model != null){
-            $model->status = 0 ;
+       if($model != null and $model->status != 1){
+            $model->status = 1 ;
             return $model->save() ? true : false ;
        }
        return false ; 
@@ -94,15 +102,19 @@ class MemberProjet extends \yii\db\ActiveRecord
 
     static function setManyMember($projetId,$dataIds){
         foreach ($dataIds as $value){
-                if(Personne::findOne(['id'=>$value]) !=null && self::memberExist($value,$projetId)){
-                    //save this Member
-                    $model = new self();
+            if(Personne::findOne(['id'=>$value]) !=null){
+
+                if(self::memberExist($value,$projetId)){
+                    self::enableMember($value,$projetId);
+                }else{
+                    $model = new MemberProjet();
                     $model->memberId = $value ;
                     $model->projetId = $projetId ;
                     $model->save();
                 }
+            }
         }
-        Tontines::SetSeeAllMember($projetId);
+        Tontines::SetPrivateMember($projetId);
         return true ; 
     }
 

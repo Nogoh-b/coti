@@ -12,8 +12,9 @@ class AddMemberAction extends \app\modules\v1\base\BaseAction
     {
         if ($model=Tontines::findOne(['id'=>$id])){
             // Get date ids come from post method arrow
-            $request = Yii::$app->request;
-            $datas =$request->getRawBody();
+            //$request = Yii::$app->request;
+            //$datas =$request->getRawBody();
+            $datas =$this->stringToArrayRawDataBody();
             // save item by item 
             MemberProjet::setManyMember($id,$datas);
             return true ;
