@@ -415,7 +415,9 @@ class Tontines extends \yii\db\ActiveRecord
         }
         return false ;
     }
-
+    static function isClose($id){
+        return self::findOne(['id'=>$id, 'status'=>self::STATUS_CLOSE]) != null ? true : false ; 
+    }
     public function beforeSave($insert)
     {
         // 

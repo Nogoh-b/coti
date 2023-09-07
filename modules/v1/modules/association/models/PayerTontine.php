@@ -77,6 +77,7 @@ class PayerTontine extends ActiveRecord
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['provider'], 'string', 'max' => 100],
             [['amount'], 'integer', 'max' => 1000000],
+            [['tontineId'], 'isClose'],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
@@ -85,6 +86,13 @@ class PayerTontine extends ActiveRecord
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
         ];
+    }
+    public function isClose()
+    {
+        $user = Tontines::isClose($this->tontineId);
+        if ($user ) {
+            $this->addError('tontineId', 'This project closed');
+        }
     }
     public function fields()
     {
