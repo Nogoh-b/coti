@@ -56,7 +56,7 @@ class Tontines extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['associationId','name','description','totalAmount','categoryId'], 'required'],
+            [['associationId','name','description','totalAmount','totalTarget','categoryId'], 'required'],
             [['associationId', 'categoryId','totalAmount','totalTarget'], 'integer'],
             [['dateValidation','dateClose', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
@@ -78,11 +78,15 @@ class Tontines extends \yii\db\ActiveRecord
             $fields['visibility'],
             $fields['status'],
             $fields['allPeopleSee'],
+            $fields['totalTarget'],
             $fields['tontineId']
         );
         return $fields +[
             'totalAmount'=>function ($model) {
                 return (integer)$model->totalAmount;
+            },
+            'totalTarget'=>function ($model) {
+                return (integer)$model->totalTarget;
             },
             'categorie'=>function ($model) {
                 return $model->category;
@@ -394,17 +398,22 @@ class Tontines extends \yii\db\ActiveRecord
         return $totalAmount;
     }
     public function UpdateSeeAllMember(){
-       
-        $this->allPeopleSee =  $this->allPeopleSee == 0 ? 1 : 0 ;
-        return $this->save() ? true : false ;
+        if( $this->allPeopleSee != 1){
+            
+            $this->allPeopleSee = 1 ;
+            return $this->save(false)  ;
+        }
+        return false ;
     }
     
     
-    static function SetSeeAllMember($projetId){
+    static function SetPrivateMember($projetId){
        $model = self::findOne(['id'=>$projetId]);
-
-        $model->allPeopleSee =  0;
-        return $model->save();
+       if($model != null and $model->allPeopleSee != 0){
+            $model->allPeopleSee =  0;
+            return $model->save(false);
+        }
+        return false ;
     }
 
     public function beforeSave($insert)
