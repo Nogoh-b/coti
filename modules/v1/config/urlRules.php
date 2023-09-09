@@ -10,6 +10,7 @@ $assoc = require __DIR__ . '/../modules/association/config/urlRules.php';
 $admin = require __DIR__ . '/../modules/admin/config/urlRules.php';
 $member = require __DIR__ . '/../modules/member/config/urlRules.php';
 $epargne = require __DIR__ . '/../modules/epargne/config/urlRules.php';
+$apps = require __DIR__ . '/../modules/apps/config/urlRules.php';
 
 $urlRules =[
     [
@@ -32,5 +33,6 @@ return ArrayHelper::merge(
     $assoc,
     $admin,
     $member,
-    $epargne
+    $epargne,
+    $apps
 );

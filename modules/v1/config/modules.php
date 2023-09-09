@@ -25,4 +25,7 @@ return [
     'epargne' => [
         'class' => 'app\modules\v1\modules\epargne\Module',
     ],
+    'apps' => [
+        'class' => 'app\modules\v1\modules\apps\Module',
+    ],
 ];

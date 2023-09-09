@@ -19,7 +19,6 @@ class DesableAction extends \app\modules\v1\base\BaseAction
             $this->serverError();
         }
         
-        return $model;
     }
 
 }
