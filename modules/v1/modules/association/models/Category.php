@@ -91,13 +91,62 @@ class Category extends \yii\db\ActiveRecord
         return $this->hasMany(Tontines::class, ['categoryId' => 'id'])->where(['status'=>Tontines::STATUS_CLOSE]);
     }
 
-    public function getProjets()
+    public function getProjetsDataProvider()
     {
-       return  Tontines::find()
+        $datas = [];
+        $ids = [];
+        $modelsPrivate=  Tontines::find()
             ->alias('t')
             ->select('*')
-            ->innerJoin("member_projet mb","(mb.projetId = t.id and mb.memberId =". Yii::$app->user->id ." and mb.status =1) OR t.allPeopleSee=0")
-            ->Where(['t.categoryId'=>$this->id]);
+            ->innerJoin("member_projet mb","mb.projetId = t.id and mb.memberId =". Yii::$app->user->id ." and mb.status =1")
+            ->Where(['t.categoryId'=>$this->id,'t.status'=>Tontines::STATUS_VALIDATE])->all();
+
+            $modelPublic = $this->hasMany(Tontines::class, ['categoryId' => 'id'])
+                                ->where(['status'=>Tontines::STATUS_VALIDATE,'allPeopleSee'=>1])->all();
+
+
+        
+        foreach($modelPublic as $value){
+            
+            if(!in_array($value->id,$ids)){
+                $ids [] = $value->id ;
+                $datas[] = $value ;
+            }
+        }
+        foreach($modelsPrivate as $value){
+            if(!in_array($value->id,$ids)){
+                $ids [] = $value->id ;
+                $datas[] = $value ;
+            }
+        }
+       
+        return $datas ;
+
+    }
+    public function getProjetsDataProvider_()
+    {
+        $datas = [];
+        $modelsPrivate=  Tontines::find()
+            ->alias('t')
+            ->select('*')
+            ->innerJoin("member_projet mb","mb.projetId = t.id and mb.memberId =". Yii::$app->user->id ." and mb.status =1")
+            ->Where(['t.categoryId'=>$this->id,'t.status'=>Tontines::STATUS_VALIDATE]);
+
+            $modelPublic = $this->hasMany(Tontines::class, ['categoryId' => 'id'])
+                                ->where(['status'=>Tontines::STATUS_VALIDATE,'allPeopleSee'=>1]);
+
+
+        
+        foreach($modelPublic as $value){
+            
+                $datas[] = $value ;
+        }
+        foreach($modelsPrivate as $value){
+                $datas[] = $value ;
+        }
+       
+        return $datas ;
+
     }
     
     public function commissionsMcoti(){
@@ -106,7 +155,7 @@ class Category extends \yii\db\ActiveRecord
         $transactionsMOMO = 0 ;
         $amountOM = 0 ;
         $amountMOMO = 0 ; 
-        $projets = $this->getProjets()->all();
+        $projets = $this->getProjetsAll()->all();
         foreach ($projets as $value) {
             $datasPaiement = PayerTontine::commissionsMcoti($value->id);
             $transactionsOM = $transactionsOM + $datasPaiement['transactions']['om'];
@@ -125,7 +174,7 @@ class Category extends \yii\db\ActiveRecord
         $transactionsMOMO = 0 ;
         $amountOM = 0 ;
         $amountMOMO = 0 ;
-        $projets = $this->getProjets()->all();
+        $projets = $this->getProjetsAll()->all();
         foreach ($projets as $value) {
             $datasPaiement = PayerTontine::CommissionsMcotiDataLimit($value->id,$date_start_recent,$date_end_recent); 
             $transactionsOM = $transactionsOM + $datasPaiement['transactions']['om'];

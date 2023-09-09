@@ -60,6 +60,7 @@ return [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,GET commissions/{id}' => 'commission-category',
             'OPTIONS,GET commissions/limit' => 'commission-category-limit',
+            'OPTIONS,GET projets/{id}' => 'projets',
 
             //...
         ],

@@ -37,14 +37,15 @@ class CategoryController extends BaseActiveController
                     'actions' => [
                         'get',
                         'create',
+                        'update',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
                 ],
                 [
                     'actions' => [
-                        'update',
                         'view',
+                        'projets'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -101,6 +102,11 @@ class CategoryController extends BaseActiveController
             ],
             'commission-category-limit' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionCategoryLimitAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'projets' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\category\ProjectUserAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

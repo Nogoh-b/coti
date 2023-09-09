@@ -12,8 +12,12 @@ class DesableAction extends \app\modules\v1\base\BaseAction
         $association = Yii::$app->user->id;
         $model = $this->findModel("$id,$association");
         $model->status = 0 ;
-        if($model!=null && $model->save()){return true;}
-        elseif(!$model->hasErrors()){$this->serverError();}
+        if($model!=null && $model->save()){
+            return true;
+        }
+        elseif(!$model->hasErrors()){
+            $this->serverError();
+        }
         
         return $model;
     }
