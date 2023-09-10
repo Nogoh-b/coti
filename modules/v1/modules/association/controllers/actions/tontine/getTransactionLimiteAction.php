@@ -8,13 +8,13 @@ use linslin\yii2\curl;
 use yii\web\NotFoundHttpException;
 class GetTransactionLimiteAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($id,$page,$date_start_recent, $date_end_recent)
+    public function run($id,$is_page,$date_start_recent, $date_end_recent)
     {
         $model= $this->modelClass::find()->orWhere(['id'=>$id])->one();
         if($model == null){
             throw new NotFoundHttpException(Yii::t('app', "This Projects doesn't exist  ". $id));
         }
-        if($page=='true'){
+        if($is_page=='true'){
             return $this->PrepareDataProvider($model->getPayerTontinesLimitDate($date_start_recent, $date_end_recent));
             
         }
