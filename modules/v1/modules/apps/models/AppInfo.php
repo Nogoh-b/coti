@@ -14,6 +14,7 @@ use Yii;
  * @property string $platform
  * @property int $version_code
  * @property string $version_name
+ * @property string $description
  * @property string $createdAt
  * @property string $updateAt
  */
@@ -33,10 +34,11 @@ class AppInfo extends \app\modules\v1\base\ActiveRecord
     public function rules()
     {
         return [
-            [['app_id', 'name', 'platform', 'version_code', 'version_name'], 'required'],
+            [['app_id', 'description','name', 'platform', 'version_code', 'version_name'], 'required'],
             [['version_code'], 'integer'],
             [['createdAt','updateAt'], 'safe'],
             [['app_id', 'name', 'platform', 'version_name'], 'string', 'max' => 255],
+            [['description'], 'string', 'max' => 500],
             [['app_id', 'name', 'platform'], 'unique', 'targetAttribute' => ['app_id', 'name', 'platform']],
         ];
     }
