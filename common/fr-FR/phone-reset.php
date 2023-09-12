@@ -10,7 +10,7 @@ $username = 'cher utilisateur' ;
 <div class="password-reset">
     <p> <b><?= 'Salut '. $username ?> </b>  !</p>
     <p>
-        Votre <b>numéro de teléphone</b> a bien été modifie. l'équipe mendolearn vous remercie pour votre fidélité.
+        Votre <b>numéro de teléphone</b> a bien été modifie. l'équipe Mendo coti vous remercie pour votre fidélité.
     </p>
     <p>
          <?=  Html::a('Restez connecter ici.' , $WelcomeLink); ?>

@@ -10,7 +10,7 @@ $username = isset($user) ? $user->getFullname() : 'dear user' ;
 <div class="password-reset">
     <p> <b><?= 'Hi '. $username ?> </b>  !</p>
     <p>
-       your email address has been modified. the mendolearn team thanks you for your loyalty.
+       your email address has been modified. the Mendocoti team thanks you for your loyalty.
     </p>
     <p>
          <?=  Html::a('Join the community.' , $WelcomeLink); ?>
