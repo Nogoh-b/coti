@@ -24,5 +24,15 @@ return [
 
             //...
         ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/account/want/to/delete' =>'v1/account/user-delete'],
+        'except' => ['delete',  'update', ],
+        'extraPatterns' => [
+           
+
+            //...
+        ],
     ]
 ];

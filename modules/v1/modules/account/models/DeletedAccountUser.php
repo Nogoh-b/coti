@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\account\models;
 
+use app\components\DateManager;
 use Yii;
 
 /**
@@ -34,12 +35,13 @@ class DeletedAccountUser extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['authToken', 'whyDeleteAccount', 'amountCollected', 'createdAt'], 'required'],
+            [['authToken', 'whyDeleteAccount', 'amountCollected'], 'required'],
             [['myStructure', 'myProject', 'whyDeleteAccount'], 'string'],
             [['amountCollected', 'status'], 'integer'],
             [['createdAt', 'deletedAt', 'desableAt'], 'safe'],
             [['authToken'], 'string', 'max' => 100],
             [['authToken'], 'unique'],
+            [['authToken'], 'isTokenValide'],
         ];
     }
 
@@ -60,5 +62,23 @@ class DeletedAccountUser extends \yii\db\ActiveRecord
             'deletedAt' => 'Deleted At',
             'desableAt' => 'Desable At',
         ];
+    }
+
+    public function isTokenValide(){
+        if(!User::findByAuthToken($this->authToken)){
+            $this->addError('authToken', 'This authToken invalid');
+        }
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }
