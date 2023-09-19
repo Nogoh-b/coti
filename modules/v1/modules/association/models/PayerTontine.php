@@ -115,7 +115,10 @@ class PayerTontine extends ActiveRecord
                 return $model->externPayId != NULL ? $model->parent : null;
             },
             'tontine' => function ($model) {
-                return $model->tontine;
+                return $model->getTontine();
+            },
+            'tontineInfo' => function ($model) {
+                return $model->getTontineInfo();
             }
         ];
     }
@@ -168,6 +171,15 @@ class PayerTontine extends ActiveRecord
     public function getTontine()
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
+    }
+    public function getTontineInfo()
+    {
+        $model= $this->hasOne(Tontines::class, ['id' => 'tontineId'])->one();
+        return [
+            'name'=>$model->name,
+            'description'=>$model->description,
+            'structure'=>$model->association,
+        ];
     }
 
 
