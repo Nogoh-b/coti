@@ -358,8 +358,24 @@ class Associations extends \yii\db\ActiveRecord
    {
        return $this->hasMany(Tontines::class, ['associationId' => 'id'])->where(['status'=>Tontines::STATUS_CLOSE]);
    }
-   
-
+   public function projetsCloseUserCurrent()
+   {
+       $datas = [];
+        $models = $this->hasMany(Tontines::class, ['associationId' => 'id'])
+                            ->where(['status'=>Tontines::STATUS_CLOSE])->all();
+        if($models == null){
+            return [];
+        }
+       foreach($models as $value){
+    
+           if($value->allPeopleSee == 0 && MemberProjet::ifMember(Yii::$app->user->id,$value->id)){
+                $datas[] = $value ;
+           }elseif($value->allPeopleSee == 1){
+                $datas[] = $value ;
+           }
+       }
+       return $datas ;
+   }
     public  function getStats(){
         $totalGlobal = 0 ;
         $totalMOMOGlobal = 0 ;

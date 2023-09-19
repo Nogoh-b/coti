@@ -13,6 +13,7 @@ return [
             'OPTIONS,GET commissions/limit' => 'commission-structure-limit',
             'OPTIONS,GET commissions/all' => 'commission-all',
             'OPTIONS,GET commissions/all/limit' => 'commission-all-limit',
+            'OPTIONS,GET projet/close/user/{id}' => 'project-close-user'
             //...
         ],
     ],
@@ -45,7 +46,7 @@ return [
             'OPTIONS,GET commissions/limit' => 'commission-projet-limit',
             'OPTIONS,POST add/member/{id}' => 'add-member',
             'OPTIONS,POST desable/member' => 'desable-member',
-            'OPTIONS,POST set/see/all/member' => 'see-all-member',
+            'OPTIONS,POST set/see/all/member/{id}' => 'see-all-member',
             'OPTIONS,GET transactions/pending' => 'transaction-pending',
             
 

@@ -99,7 +99,7 @@ class Category extends \yii\db\ActiveRecord
             ->alias('t')
             ->select('*')
             ->innerJoin("member_projet mb","mb.projetId = t.id and mb.memberId =". Yii::$app->user->id ." and mb.status =1")
-            ->Where(['t.categoryId'=>$this->id,'t.status'=>Tontines::STATUS_VALIDATE])->all();
+            ->Where(['t.categoryId'=>$this->id,'t.allPeopleSee'=>0,'t.status'=>Tontines::STATUS_VALIDATE])->all();
 
             $modelPublic = $this->hasMany(Tontines::class, ['categoryId' => 'id'])
                                 ->where(['status'=>Tontines::STATUS_VALIDATE,'allPeopleSee'=>1])->all();
@@ -130,7 +130,7 @@ class Category extends \yii\db\ActiveRecord
             ->alias('t')
             ->select('*')
             ->innerJoin("member_projet mb","mb.projetId = t.id and mb.memberId =". Yii::$app->user->id ." and mb.status =1")
-            ->Where(['t.categoryId'=>$this->id,'t.status'=>Tontines::STATUS_VALIDATE]);
+            ->Where(['t.categoryId'=>$this->id,'t.allPeopleSee'=>0,'t.status'=>Tontines::STATUS_VALIDATE]);
 
             $modelPublic = $this->hasMany(Tontines::class, ['categoryId' => 'id'])
                                 ->where(['status'=>Tontines::STATUS_VALIDATE,'allPeopleSee'=>1]);

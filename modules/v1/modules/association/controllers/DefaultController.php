@@ -51,7 +51,8 @@ class DefaultController extends BaseActiveController
                     'commission-structure',
                     'commission-structure-limit',
                     'commission-all',
-                    'commission-all-limit'
+                    'commission-all-limit',
+                    'project-close-user'
                    ],
                        'allow' => true,
                        'roles' => ['@'],
@@ -116,6 +117,11 @@ class DefaultController extends BaseActiveController
            ],
            'commission-all-limit' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionAllLimitAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'project-close-user' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\ProjectCloseUserAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
