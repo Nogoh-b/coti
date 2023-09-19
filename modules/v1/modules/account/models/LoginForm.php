@@ -74,7 +74,7 @@ class LoginForm extends \app\modules\v1\base\BaseModel
                 if(!$accessToken){
                     return false;
                 }
-                $user['auth_key']=AuthToken::refreshAuthToken($user->id);
+                //$user['auth_key']=AuthToken::refreshAuthToken($user->id);
                 $user['access_token']=$accessToken->token;
                 return $user;
             }
