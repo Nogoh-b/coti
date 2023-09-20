@@ -115,10 +115,7 @@ class PayerTontine extends ActiveRecord
                 return $model->externPayId != NULL ? $model->parent : null;
             },
             'tontine' => function ($model) {
-                return $model->getTontine();
-            },
-            'tontineInfo' => function ($model) {
-                return $model->getTontineInfo();
+                return $model->tontine;
             }
         ];
     }
@@ -172,15 +169,6 @@ class PayerTontine extends ActiveRecord
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
     }
-    public function getTontineInfo()
-    {
-        $model= $this->hasOne(Tontines::class, ['id' => 'tontineId'])->one();
-        return [
-            'name'=>$model->name,
-            'description'=>$model->description,
-            'structure'=>$model->association,
-        ];
-    }
 
 
     public function calculCommissionCoti()
@@ -224,6 +212,10 @@ class PayerTontine extends ActiveRecord
         }
         // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
         $curl = new curl\Curl();
+
+        $params = [
+            'id' => (string)$codePaymenCash,
+        ];
 
         $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
         //return $urlCashPayer.'/'.$codePaymenCash;

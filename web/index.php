@@ -9,5 +9,5 @@ require __DIR__ . '/../vendor/yiisoft/yii2/Yii.php';
 require __DIR__ . '/../config/bootstrap.php';
 
 $config = require __DIR__ . '/../config/web.php';
-
+set_time_limit(50 );
 (new yii\web\Application($config))->run();

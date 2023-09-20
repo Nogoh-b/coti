@@ -1,0 +1,475 @@
+<?php
+
+namespace app\modules\v1\modules\association\models;
+
+use app\components\StringManager;
+use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\modules\member\models\Personne;
+use app\components\DateManager;
+use app\modules\v1\base\BaseAction;
+use linslin\yii2\curl;
+use Yii;
+use yii\web\NotFoundHttpException;
+
+/**
+ * This is the model class for table "payer_tontine".
+ *
+ * @property int $tontineId externPayId
+ * @property int $memberId
+ * @property int $externPayId
+ * @property int $amount
+ * @property int $commission
+ * @property int $commissionCash
+ * @property string $payTokenProvider
+ * @property string $number
+ * @property int $sendToBank
+ * @property string|null $dateSendToBank
+ * @property string $provider OM, MOMO
+ * @property string|null $paymentCode
+ * @property string|null $status 1= success
+ 0= cancel
+ * @property string $createdAt
+ * @property string|null $updatedAt
+ * @property string|null $deletedAt
+ *
+ * @property Personne $member
+ * @property Personne $parent
+ * @property Tontines $tontine
+ */
+class PayerTontine extends ActiveRecord
+{
+    const COMMISSION_1000_2000 = 100;
+    const COMMISSION_PLUS_2000 = 3.5;
+    const COMMISSION_CASH = 3;
+    const COMMISSION_COTI = 0.5;
+    const INTERVAL_MIN_PAYMENT = 2000;
+
+    const PROVIDER_OM = "OM";
+    const PROVIDER_MOMO = "MOMO";
+    const SCENARIO_BUY_TONTINE = 'buy_tontine';
+    const SCENARIO_CREATE = 'create';
+
+    const PAYMENT_STATUS_PENDING = "PENDING";
+    const PAYMENT_STATUS_EXPIRED = "EXPIRED";
+    const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
+    const PAYMENT_SEND_TO_BANK_OK = 1;
+    const PAYMENT_SEND_TO_BANK_NO = 0;
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'payer_tontine';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
+            [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
+            [['tontineId', 'memberId', 'externPayId'], 'integer'],
+            [[ 'commission','commissionCash'], 'double'],
+            [['dateSendToBank', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['payTokenProvider', 'paymentCode', 'status', 'number'], 'string', 'max' => 255],
+            [['payTokenProvider', 'paymentCode'], 'unique'],
+            [['provider'], 'string', 'max' => 100],
+            [['amount'], 'integer', 'max' => 1000000],
+            [['tontineId'], 'isClose'],
+            ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
+            ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
+            ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
+            [['tontineId', 'payTokenProvider', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'payTokenProvider']],
+            [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
+            [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
+        ];
+    }
+    public function isClose()
+    {
+        $user = Tontines::isClose($this->tontineId);
+        if ($user ) {
+            $this->addError('tontineId', 'This project closed');
+        }
+    }
+    public function fields()
+    {
+
+        $fields = parent::fields();
+        unset(
+            $fields['memberId'],
+            $fields['externPayId'],
+            $fields['amount'],
+            $fields['tontineId']
+        );
+        return $fields + [
+            'amount' => function ($model) {
+                return (int)$model->amount;
+            },
+            'member' => function ($model) {
+                return $model->member;
+            },
+            'externPay' => function ($model) {
+                return $model->externPayId != NULL ? $model->parent : null;
+            },
+            /* 'tontine' => function ($model) {
+                return $model->getTontine();
+            },
+           'tontineInfo' => function ($model) {
+                return $model->getTontineInfo();
+            }*/
+        ];
+    }
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'tontineId' => 'Tontine ID',
+            'memberId' => 'Member ID',
+            'amount' => 'Amount',
+            'commission' => 'Commission',
+            'payTokenProvider' => 'Pay Token Provider',
+            'provider' => 'Provider',
+            'paymentCode' => 'Payment Code',
+            'status' => 'Status',
+            'createdAt' => 'Created At',
+            'updatedAt' => 'Updated At',
+            'deletedAt' => 'Deleted At',
+        ];
+    }
+
+    /**
+     * Gets query for [[Member]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMember()
+    {
+        $datas = $this->hasOne(Personne::class, ['id' => 'memberId'])->one();
+        return ['id' => $datas->id, 'name' => $datas->name . ' ' . $datas->first_name];
+    }
+    /**
+     * Gets query for [[Member]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getParent()
+    {
+        $datas = $this->hasOne(Personne::class, ['id' => 'externPayId'])->one();
+        return ['id' => $datas->id, 'name' => $datas->name . ' ' . $datas->first_name];
+    }
+
+    /**
+     * Gets query for [[Tontine]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTontine()
+    {
+        return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
+    }
+    public function getTontineInfo()
+    {
+        $model= $this->hasOne(Tontines::class, ['id' => 'tontineId'])->one();
+        return [
+            'name'=>$model->name,
+            'description'=>$model->description,
+            'structure'=>$model->association,
+        ];
+    }
+
+
+    public function calculCommissionCoti()
+    {
+
+        if ($this->amount <= self::INTERVAL_MIN_PAYMENT) {
+            $this->commission = self::COMMISSION_1000_2000 - ($this->amount * self::COMMISSION_CASH) / 100;
+        } else {
+            $this->commission = $this->amount * self::COMMISSION_COTI / 100;
+        }
+
+        return $this->commission;
+    }
+    public function calculCommissionCash()
+    {
+        return ($this->amount * self::COMMISSION_CASH) / 100;
+    }
+    public function calculCommission()
+    {
+
+        if ($this->amount <= self::INTERVAL_MIN_PAYMENT) {
+            $this->commission = self::COMMISSION_1000_2000;
+        } else {
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_2000) / 100;
+        }
+
+        return $this->commission;
+    }
+
+    public function checkStatusPayment($codePaymenCash, $provider = null)
+    {
+
+        if ($this->provider == self::PROVIDER_OM) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentOM');
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentMOMO');
+        } else {
+            return false;
+        }
+        // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        $curl = new curl\Curl();
+
+        $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
+        //return $urlCashPayer.'/'.$codePaymenCash;
+        $requestStatusPayment = json_decode($data, true);
+        //return $requestStatusPayment['data']['paymentStatus'];
+        if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+            // the payment is done
+            return $this->updateStatus();
+        } else {
+            $this->status = $requestStatusPayment['data']['paymentStatus'];
+            return $this->save() ? $this->status : $this->errors;
+        }
+    }
+    public function getStatusPayment($codePaymenCash)
+    {
+        if ($this->provider == self::PROVIDER_OM) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentOM');
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentMOMO');
+        } else {
+            return false;
+        }
+        // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        $curl = new curl\Curl();
+
+        $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
+        $requestStatusPayment = json_decode($data, true);
+        if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+            // the payment is done
+            return $this->updateStatus() ? $this : $this->errors;
+        } else {
+            $this->status = $requestStatusPayment['data']['paymentStatus'];
+            return $this->save() ? $this : $this->errors;
+        }
+    }
+    public function buyTontine($fiolId = false, $externPay = false)
+    {
+        $commission = $this->calculCommission();
+        $commissionCoti = $this->calculCommissionCoti();
+        $amountTotal  = $this->amount;
+        if ($this->provider == self::PROVIDER_OM) {
+
+            $urlCashPayer = Yii::getAlias('@payementOM');
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            $urlCashPayer = Yii::getAlias('@payementMOMO');
+        } else {
+            return false;
+        }
+
+        // curl to Mendo-cash for buy service about this tontine
+        $curl = new curl\Curl();
+
+        $params = [
+            'subscriberMsisdn' => (string)$this->number,
+            'amount' => (string)($amountTotal + $commission)
+            //'amount' => (string)$amountTotal
+        ];
+        $tontineModel = Tontines::findById($this->tontineId);
+
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+        ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
+
+        $requestPayment = json_decode($data, true);
+        if (!isset($requestPayment['data']['payToken'])) {
+            return  $requestPayment;
+        }
+
+        $model = new self();
+        $model->tontineId = $this->tontineId;
+        if (!$fiolId) {
+            if ($externPay) {
+                $model->externPayId = Yii::$app->user->id;
+                $model->memberId = $this->memberId;
+            } else {
+                $model->memberId = Yii::$app->user->id;
+                $model->externPayId = NULL;
+            }
+        } else {
+            $model->memberId = $fiolId;
+            $model->externPayId = Yii::$app->user->id;
+        }
+        $model->amount = $this->amount;
+        $model->commission = $commissionCoti;
+        $model->commissionCash = $this->calculCommissionCash();
+        $model->number = $this->number;
+        $model->payTokenProvider = $requestPayment['data']['payToken'];
+        $model->provider = $this->provider;
+        $model->status = $requestPayment['data']['paymentStatus'];
+        $model->paymentCode = $requestPayment['data']['id'];
+
+        if ($model->validate() and $model->save()) {
+
+            return $model;
+        } else {
+            return $model->errors;
+        }
+    }
+
+    public function  updateStatus()
+    {
+
+        $this->status = self::PAYMENT_STATUS_SUCCESS;
+
+        return $this->save() ? true : $this->errors;
+    }
+    static function findAllModelSendBankSuccess(){
+        return self::findAll([
+            'sendToBank'=> self::PAYMENT_SEND_TO_BANK_OK,
+            'status'=> self::PAYMENT_STATUS_SUCCESS,
+        ]);
+    }
+    
+    static function findAllModelSendBankPending(){
+        return self::findAll([
+            'sendToBank'=> self::PAYMENT_SEND_TO_BANK_NO,
+            'status'=> self::PAYMENT_STATUS_SUCCESS,
+        ]);
+    }
+
+    static function statsGlobalSendBank(){
+
+        $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS]);
+        $toralAmountSendSuccess = 0;
+        $toralAmountSendPending = 0;
+        foreach ($datas as $value){
+            if($value->sendToBank == self::PAYMENT_SEND_TO_BANK_NO){
+                $toralAmountSendPending = $toralAmountSendPending + $value->amount;
+            }elseif($value->sendToBank == self::PAYMENT_SEND_TO_BANK_OK){
+                $toralAmountSendSuccess = $toralAmountSendSuccess + $value->amount;
+            }
+        }
+        return  ['Total'=>$toralAmountSendPending + $toralAmountSendSuccess, 'pending'=>$toralAmountSendPending, 'success'=>$toralAmountSendSuccess];
+
+    }
+
+    static function CommissionsMcoti($projet){
+       
+
+        $commissions = 0;
+
+        $amountOM = 0;
+        $amountMOMO = 0;
+        $OM = 0 ;
+        $MOMO = 0 ;
+        if($projet !=null){
+             // project in M-coti
+            if(Tontines::findOne(['id'=>$projet])==null){
+                throw new NotFoundHttpException(Yii::t('app', "Projet doesn't exist with this id ". $projet));
+            }
+            $datas = self::findAll(['tontineId'=> $projet, 'status'=> self::PAYMENT_STATUS_SUCCESS]);
+        }else{
+             // global in M-coti
+            $datas = self::findAll(['status'=> self::PAYMENT_STATUS_SUCCESS]);
+            
+        }
+        foreach ($datas as $value){
+            $commissions = $commissions + $value->commission ;
+            if($value->provider == self::PROVIDER_MOMO){
+                $amountMOMO = $amountMOMO + $value->amount;
+                $MOMO ++ ;
+            }elseif($value->provider == self::PROVIDER_OM){
+                $amountOM = $amountOM + $value->amount;
+                $OM ++ ;
+            }
+        } 
+        return [
+            'commissions'=>$commissions, 
+            'transactions'=>[
+                'om'=>$OM,
+                'momo'=>$MOMO
+            ],
+            'globalAmount'=>[
+                'om'=>$amountOM,
+                'momo'=>$amountMOMO
+            ]
+        ] ;
+    }
+
+    static function CommissionsMcotiDataLimit($projet,$date_start_recent,$date_end_recent){
+       
+
+        $amountOM = 0;
+        $amountMOMO = 0;
+        $commissions = 0;
+        $OM = 0 ;
+        $MOMO = 0 ;
+        if($projet !=null){
+             // project in M-coti
+            if(Tontines::findOne(['id'=>$projet])==null){
+                throw new NotFoundHttpException(Yii::t('app', "Projet doesn't exist with this id ". $projet));
+            }
+            $datas = self::find()->where(
+                [   
+                    'tontineId'=> $projet, 
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
+                ])
+                ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                ->orderBy("createdAt DESC")->all();
+                
+        }else{
+             // global in M-coti
+            $datas = self::find()->where(
+                [   
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
+                ])
+                ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                ->orderBy("createdAt DESC")->all();
+            
+        }
+        foreach ($datas as $value){
+            $commissions = $commissions + $value->commission ;
+            if($value->provider == self::PROVIDER_MOMO){
+                $amountMOMO = $amountMOMO + $value->amount;
+                $MOMO ++ ;
+            }elseif($value->provider == self::PROVIDER_OM){
+                $amountOM = $amountOM + $value->amount;
+                $OM ++ ;
+            }
+        } 
+        return [
+            'commissions'=>$commissions, 
+            'transactions'=>[
+                'om'=>$OM,
+                'momo'=>$MOMO,
+            ],
+            'globalAmount'=>[
+                'om'=>$amountOM,
+                'momo'=>$amountMOMO
+            ]
+        ] ;
+    }
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->createdAt = DateManager::dateNowDateTime();
+        } else {
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
+}
