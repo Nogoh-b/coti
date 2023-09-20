@@ -274,14 +274,21 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
+    /*
     public function getPayerTontines($tontineId=null)
     {
         if($tontineId != null){
             return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
         }
-        return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS]);
+        return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
+    }*/
+    public function getPayerTontines($tontineId=null)
+    {
+        if($tontineId != null){
+            return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orWhere(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_PENDING])->orderBy('createdAt DESC');
+        }
+        return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
     }
-
     /**
      * Gets query for [[Parrainages]].
      *

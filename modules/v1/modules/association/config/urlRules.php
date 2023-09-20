@@ -38,6 +38,7 @@ return [
             'OPTIONS,POST buy/fiol/{id}' => 'payer-fiol' ,
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST check/status/payment' => 'check-status-payment',
+            'OPTIONS,GET get/status/payment' => 'get-status-payment',
             'OPTIONS,POST check/status/payment/all' => 'check-status-payment-all',
             'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
             'OPTIONS,GET member/with/data/{id}' => 'member-with-data',

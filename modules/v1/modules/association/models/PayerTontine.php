@@ -225,10 +225,6 @@ class PayerTontine extends ActiveRecord
         // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
         $curl = new curl\Curl();
 
-        $params = [
-            'id' => (string)$codePaymenCash,
-        ];
-
         $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
         //return $urlCashPayer.'/'.$codePaymenCash;
         $requestStatusPayment = json_decode($data, true);
@@ -241,7 +237,30 @@ class PayerTontine extends ActiveRecord
             return $this->save() ? $this->status : $this->errors;
         }
     }
+    public function getStatusPayment($codePaymenCash)
+    {
+        if ($this->provider == self::PROVIDER_OM) {
 
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentOM');
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentMOMO');
+        } else {
+            return false;
+        }
+        // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        $curl = new curl\Curl();
+
+        $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
+        $requestStatusPayment = json_decode($data, true);
+        if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+            // the payment is done
+            return $this->updateStatus() ? $this : $this->errors;
+        } else {
+            $this->status = $requestStatusPayment['data']['paymentStatus'];
+            return $this->save() ? $this : $this->errors;
+        }
+    }
     public function buyTontine($fiolId = false, $externPay = false)
     {
         $commission = $this->calculCommission();

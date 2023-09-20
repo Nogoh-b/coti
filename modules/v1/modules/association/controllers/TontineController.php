@@ -40,6 +40,7 @@ class TontineController extends BaseActiveController
                         'payer-fiol',
                         'create',
                         'check-status-payment',
+                        'get-status-payment',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -117,6 +118,11 @@ class TontineController extends BaseActiveController
             ],
             'check-status-payment' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'get-status-payment' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\GetStatusPaymentAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
