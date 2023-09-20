@@ -40,8 +40,8 @@ class DeletedAccountUser extends \yii\db\ActiveRecord
             [['amountCollected', 'status'], 'integer'],
             [['createdAt', 'deletedAt', 'desableAt'], 'safe'],
             [['authToken'], 'string', 'max' => 100],
-            [['authToken'], 'unique'],
             [['authToken'], 'isTokenValide'],
+            [['authToken'], 'isExist'],
         ];
     }
 
@@ -69,14 +69,26 @@ class DeletedAccountUser extends \yii\db\ActiveRecord
             $this->addError('authToken', 'This authToken invalid');
         }
     }
+    public function isExist(){
+        if(self::findOne(['authToken'=>$this->authToken,'status'=>1])){
+            $this->addError('authToken', 'You send your request already');
+        }
+    }
+
+    public function desableRequest(){
+        $this->status = 0 ;
+       return $this->save(false);
+    }
+    static function isSendDelete($token){
+        $model = self::findOne(['authToken'=>$token,'status'=>1]);
+        return $model !=null ? $model : false ; 
+    }
     public function beforeSave($insert)
     {
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
         
-        }else{
-            $this->updatedAt = DateManager::dateNowDateTime();
         }
 
         return true;

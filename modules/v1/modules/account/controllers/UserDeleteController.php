@@ -46,6 +46,7 @@ class UserDeleteController extends BaseActiveController
                 [
                     'actions' => [
                         'index',
+                        'is-send',
                         
                     ],
                         'allow' => true,
@@ -76,7 +77,11 @@ class UserDeleteController extends BaseActiveController
         
         $actions += [
             
-            
+            'is-send' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\delete\IsSendDeleteAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ]
         ];
 
         return $actions;

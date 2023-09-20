@@ -204,6 +204,10 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     {
         return static::findOne(['email' => $email, 'status' => self::STATUS_ACTIVE]);
     }
+    public static function findByEmailDesable($email)
+    {
+        return static::findOne(['email' =>$email, 'status' => self::STATUS_DELETED]);
+    }
     
     public static function findByAuthToken($token)
     {

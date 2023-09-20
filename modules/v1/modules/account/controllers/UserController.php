@@ -46,6 +46,7 @@ class UserController extends BaseActiveController
                 'signup-association', 
                 'signup-member', 
                 'login',
+                'login-desable', 
                 'forgot-password',
                 'reset-password-forgot',
                 'set-access-token'
@@ -85,6 +86,7 @@ class UserController extends BaseActiveController
                         'signup-member', 
                         'forgot-password',
                         'login', 
+                        'login-desable', 
                         'reset-password-forgot',
                         'set-access-token',
                     ],
@@ -109,6 +111,11 @@ class UserController extends BaseActiveController
         $actions += [
             'login' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\LoginAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'login-desable' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\LoginDesableAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

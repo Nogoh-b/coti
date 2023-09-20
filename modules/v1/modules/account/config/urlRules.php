@@ -10,6 +10,7 @@ return [
             'OPTIONS,POST member/signup' => 'signup-member' ,
             'OPTIONS,POST member/fiol/signup' => 'signup-member-fiol' ,
             'OPTIONS,POST login' => 'login',
+            'OPTIONS,POST login/desable' => 'login-desable',
             'OPTIONS,POST,GET logout' => 'logout',
             'OPTIONS,POST forgot/password' => 'forgot-password',
             'OPTIONS,POST reset/email' => 'reset-email',
@@ -30,9 +31,7 @@ return [
         'controller' => ['v1/account/want/to/delete' =>'v1/account/user-delete'],
         'except' => ['delete',  'update', ],
         'extraPatterns' => [
-           
-
-            //...
+            'OPTIONS,GET send' => 'is-send',            //...
         ],
     ]
 ];

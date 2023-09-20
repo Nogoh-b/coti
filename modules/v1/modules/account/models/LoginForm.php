@@ -52,7 +52,7 @@ class LoginForm extends \app\modules\v1\base\BaseModel
             
             if (!$user ) {
                 //$this->addError($attribute, "This user as been desable or dones't exist ");
-                $this->addError($attribute, "This user dones't exist ");
+                $this->addError($attribute, "This user dones't exist or desable account ");
             }elseif (!$user->validatePassword($this->password)) {
                 $this->addError($attribute, 'Incorrect password try again !');
             }
@@ -76,6 +76,32 @@ class LoginForm extends \app\modules\v1\base\BaseModel
                 }
                 //$user['auth_key']=AuthToken::refreshAuthToken($user->id);
                 $user['access_token']=$accessToken->token;
+                return $user;
+            }
+        }
+        return false;
+    } 
+    public function loginDesable($runValidation = true)
+    {
+        if (!$runValidation || $this->validate())
+        {
+            $user = $this->getUserDesable();
+            if(Yii::$app->user->login($user, $this->rememberMe ? Yii::$app->params['rememberMeDeadlines'] : 0))
+            {
+                $accessToken= AccessToken::createAccesstoken($user->id);
+                if(!$accessToken){
+                    return false;
+                }
+                //$user['auth_key']=AuthToken::refreshAuthToken($user->id);
+                $user['access_token']=$accessToken->token;
+                // desable send delete account
+                $model = DeletedAccountUser::isSendDelete($user['auth_key']) ;
+                 !$model ? false : $model->desableRequest();
+                // Actived account user
+               // $user = User::findByEmail($this->username);
+                $user->status = User::STATUS_ACTIVE ;
+                $user->save(false);
+            
                 return $user;
             }
         }
@@ -105,7 +131,24 @@ class LoginForm extends \app\modules\v1\base\BaseModel
 
         return $this->_user;
     }
-    
+    public function getUserDesable()
+    {
+        if ($this->_user === false) {
+            
+            $this->_user = User::findByEmailDesable($this->username);//if it is phone number send
+
+            if ($this->_user === null) {
+                return false ;
+            }
+            /*if ($this->_user === null) {
+                $this->_user = User::findByPhone($this->username);
+                return $this->_user;
+            }*/
+            
+        }
+
+        return $this->_user;
+    }
     public function setUser($user)
     {
 
