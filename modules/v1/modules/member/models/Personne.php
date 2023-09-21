@@ -85,9 +85,9 @@ class Personne extends \yii\db\ActiveRecord
                 //return $model->getAssociationsName() ;
                 return null;
             },
-            'tontines'=>function ($model) {
+            /*'tontines'=>function ($model) {
                 return $model->tontines ;
-            },
+            },*/
             'is_fiol'=>function ($model) {
                 return $model->parrain ;
             },

@@ -262,7 +262,15 @@ class Associations extends \yii\db\ActiveRecord
                                                         ['associationId' => 'id'],
                                                         function($query) {
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
-                                                        })->orderBy('name DESC');
+                                                        })->orderBy('name, first_name DESC');
+    }
+    public function getMembersAllPending()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
+                                                        ['associationId' => 'id'],
+                                                        function($query) {
+                                                            $query->andOnCondition(['status' =>AssociationMembers::STATUS_PENDING]);
+                                                        })->orderBy('name, first_name DESC');
     }
 
     /**
