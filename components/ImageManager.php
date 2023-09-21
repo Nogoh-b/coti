@@ -47,6 +47,9 @@ class ImageManager {
             else
                 $image= self::imagesFormat($model->name);
 
+            if(empty($image)){
+                return null;
+            }
             $images['id']=$model->id;
             $images['mobile']= $image['mobile'];
             $images['large']= $image['large'];
