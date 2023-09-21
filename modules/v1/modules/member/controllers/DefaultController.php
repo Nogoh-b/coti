@@ -81,6 +81,7 @@ class DefaultController extends BaseActiveController
     public function actions(){
        $actions = parent::actions();
        $actions['view']['class'] = 'app\modules\v1\modules\member\controllers\actions\ViewAction';
+       $actions['index']['class'] = 'app\modules\v1\modules\member\controllers\actions\IndexAction';
        
        $actions += [
            'get' => [
