@@ -10,6 +10,7 @@ namespace app\modules\v1\components;
 
 use app\components\DateManager;
 use app\components\StringManager;
+use Exception;
 use Yii;
 /**
  * Make all methods for all actions the file manage file (create, delete, merge,redimension...)

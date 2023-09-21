@@ -14,9 +14,8 @@ class UpdateImageAction extends \app\modules\v1\base\BaseAction
         /*@var $model Model*/
         $model = new Image();
         $model->load(Yii::$app->getRequest()->getBodyParams(), '');
-       
         $model = Image::setDataImage($model,\Yii::$app->user->id);
-
+        
         if ($model->validate())
         { 
             if($model->save()){

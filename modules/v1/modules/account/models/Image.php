@@ -44,7 +44,7 @@ class Image extends \app\modules\v1\base\ActiveRecord
     public function rules()
     {
         return [
-            //[['profile'], 'required'],
+            [['profile','user_id'], 'required'],
             [['user_id'], 'integer'],
             [['created_at'], 'safe'],
             [['name'], 'string', 'max' => 256],
