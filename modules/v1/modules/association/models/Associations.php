@@ -262,7 +262,7 @@ class Associations extends \yii\db\ActiveRecord
                                                         ['associationId' => 'id'],
                                                         function($query) {
                                                             $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
-                                                        })->orderBy('name, first_name DESC');
+                                                        })->orderBy('name, first_name ASC');
     }
     public function getMembersAllPending()
     {
@@ -273,7 +273,7 @@ class Associations extends \yii\db\ActiveRecord
                                                         })->orderBy('name, first_name DESC');
     }
 
-    /**
+    /**git
      * Gets query for [[SendToBank]].
      *
      * @return \yii\db\ActiveQuery
