@@ -35,10 +35,10 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
 
     //--- TYPE ACCOUNT
 
-    const TYPE_ACCOUNT_ASSOC = 'association';
     const TYPE_ACCOUNT_PERSON = 'member';
-    const TYPE_ACCOUNT_ENTERPRISE = 'enterprise';
+    const TYPE_ACCOUNT_STRUCTURE = 'structure';
     const TYPE_ACCOUNT_ADMIN = 'admin';
+    const TYPE_ACCOUNT_SUPER_ADMIN = 'super_admin';
 
     
     const SCENARIO_CREATE = 'create';
@@ -66,7 +66,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
            
             
             [['created_at', 'updated_at', 'status', 'role'], 'integer'],
-            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
+            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_SUPER_ADMIN, self::TYPE_ACCOUNT_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
             ['fiol', 'in', 'range' => [true,false]],
 

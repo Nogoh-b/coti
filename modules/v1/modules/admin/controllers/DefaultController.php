@@ -16,7 +16,7 @@ class DefaultController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\admin\models\Documents';
+    public $modelClass = 'app\modules\v1\modules\account\models\User';
     
 /**
  * 
@@ -50,10 +50,10 @@ class DefaultController extends BaseActiveController
                 ],
                 [
                     'actions' => [
-                       
+                       'delete'
                     ],
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => ['dede'],
                 ],
                 [
                     'actions' => [
