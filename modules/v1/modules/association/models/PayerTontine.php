@@ -23,6 +23,7 @@ use yii\web\NotFoundHttpException;
  * @property string $payTokenProvider
  * @property string $number
  * @property int $sendToBank
+ * @property int $gold
  * @property string|null $dateSendToBank
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
@@ -70,14 +71,15 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId', 'memberId', 'externPayId'], 'integer'],
+            [['tontineId', 'memberId', 'gold', 'externPayId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['payTokenProvider', 'paymentCode', 'status', 'number'], 'string', 'max' => 255],
+            [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['provider'], 'string', 'max' => 100],
             [['amount'], 'integer', 'max' => 1000000],
             [['tontineId'], 'isClose'],
+            ['gold', 'in', 'range' => [0, 1]],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
@@ -148,6 +150,10 @@ class PayerTontine extends ActiveRecord
     {
         $datas = $this->hasOne(Personne::class, ['id' => 'memberId'])->one();
         return ['id' => $datas->id, 'name' => $datas->name . ' ' . $datas->first_name];
+    }
+    public function getMemberModel()
+    {
+       return $this->hasOne(Personne::class, ['id' => 'memberId'])->one();
     }
     /**
      * Gets query for [[Member]].
@@ -282,8 +288,9 @@ class PayerTontine extends ActiveRecord
             'Accept: */*',
             'Content-Type' => 'application/json',
         ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
-
+            
         $requestPayment = json_decode($data, true);
+       return $requestPayment;
         if (!isset($requestPayment['data']['payToken'])) {
             return  $requestPayment;
         }
@@ -322,9 +329,30 @@ class PayerTontine extends ActiveRecord
     public function  updateStatus()
     {
 
-        $this->status = self::PAYMENT_STATUS_SUCCESS;
+       
+        if($this->status != self::PAYMENT_STATUS_SUCCESS){
+            $this->status = self::PAYMENT_STATUS_SUCCESS;
+            return $this->save() ? $this->updateGold() : false;
+        }
+        return true ; 
+        
+    }
+    static function ifGolExist($tontine,$member){
+        return self::findOne(['tontineId'=>$tontine,'memberId'=>$member,'gold'=>1]) != null ? true : false;
+    }
+    public function  updateGold()
+    {
 
-        return $this->save() ? true : $this->errors;
+        $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
+        $sum = 0 ;
+        foreach($transactionProjet as $value){
+            $sum = $sum + $this->amount ;
+        }
+        if($sum >= $this->tontine->totalAmount and !self::ifGolExist($this->tontineId,$this->memberId)){
+            $this->gold = 1;
+            return $this->save() ;
+        }
+        return true ;
     }
     static function findAllModelSendBankSuccess(){
         return self::findAll([
@@ -464,4 +492,5 @@ class PayerTontine extends ActiveRecord
 
         return true;
     }
+    
 }

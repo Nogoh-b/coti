@@ -289,6 +289,11 @@ class Personne extends \yii\db\ActiveRecord
         }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
     }
+    public function getPayerTontinesSuccess($tontineId)
+    {
+        return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
+
+    }
     /**
      * Gets query for [[Parrainages]].
      *
