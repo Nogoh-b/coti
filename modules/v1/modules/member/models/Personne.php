@@ -4,9 +4,11 @@ namespace app\modules\v1\modules\member\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
+use app\modules\v1\modules\account\models\Image;
 use app\modules\v1\modules\association\models\AssociationMembers;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v1\modules\association\models\ProjetActiviteStructure;
 use app\modules\v1\modules\association\models\Tontines;
 use app\modules\v1\modules\epargne\models\PayerEpargne;
 use app\modules\v1\modules\epargne\models\EpargneMember;
@@ -115,8 +117,11 @@ class Personne extends \yii\db\ActiveRecord
 
                 ];
             },
-            'image' => function ($model) {
-                return $model->user->getImagesFormat() ;
+            'image_logo' => function ($model) {
+                return $model->user->getImagesFormat(Image::TYPE_IMAGE_LOGO) ;
+            },
+            'image_banner' => function ($model) {
+                return $model->user->getImagesFormat(Image::TYPE_IMAGE_BANNER) ;
             },
             'Url' =>function(){
                 return [
@@ -354,6 +359,16 @@ class Personne extends \yii\db\ActiveRecord
     public function getSendToBank()
     {
         return $this->hasMany(SendToBankEpargne::class, ['memberId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[ProjetActiviteStructure]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProjetActivities()
+    {
+        return $this->hasMany(ProjetActiviteStructure::class, ['memberId' => 'id']);
     }
 
     /**

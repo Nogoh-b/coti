@@ -56,6 +56,19 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/activities' =>'v1/association/activity'],
+       
+        'extraPatterns' => [
+            'OPTIONS,POST validate/{id}' => 'validate' ,
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,POST desable/{id}' => 'desable' ,
+            
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/categories' =>'v1/association/category'],
         'except' => ['delete'],
         'extraPatterns' => [

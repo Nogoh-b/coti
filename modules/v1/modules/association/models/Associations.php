@@ -4,6 +4,7 @@ namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
+use app\modules\v1\modules\account\models\Image;
 use app\modules\v1\modules\account\models\User;
 use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\modules\location\models\District;
@@ -124,13 +125,17 @@ class Associations extends \yii\db\ActiveRecord
                 }
                 
             },
-            'image' => function ($model) {
-                return $model->user->getImagesFormat() ;
+            'image_logo' => function ($model) {
+                return $model->user->getImagesFormat(Image::TYPE_IMAGE_LOGO) ;
+            },
+            'image_banner' => function ($model) {
+                return $model->user->getImagesFormat(Image::TYPE_IMAGE_BANNER) ;
             },
             'Url' =>function(){
                 return [
                     'Base'=> Yii::getAlias('@PathFilesOutSend'),
-                    'PartialLogo' =>Yii::getAlias('@PathLogo')
+                    'PartialLogo' =>Yii::getAlias('@PathLogo'),
+                    'PartialBanner' =>Yii::getAlias('@PathBanner')
                 ] ;
             }
         ];

@@ -318,6 +318,20 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                     ])->orderBy("createdAt DESC");
     }
+    public function getProjets()
+    {
+        return $this->hasMany(ProjetActiviteStructure::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>1,
+                                                                                    ])->orderBy("name, createdAt DESC");
+    }
+    public function getProjetsPending()
+    {
+        return $this->hasMany(ProjetActiviteStructure::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>0,
+                                                                                    ])->orderBy("name, createdAt DESC");
+    }
     static function findById($id){
         return self::findOne(['id'=>$id]);
     }
