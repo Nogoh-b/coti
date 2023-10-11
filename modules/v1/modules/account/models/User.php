@@ -122,17 +122,17 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
      * @copyright Mendolearn Ltd
      * @version v1.0.0
      */
-    public function getImagesFormat()
+    public function getImagesFormat($type)
     {
-       $dataImage= $this->getImages()->one();
+       $dataImage= $this->getImages($type)->one();
        return ImageManager::ImagesFormatModel($dataImage);
     }
      /**
      * @return \yii\db\ActiveQuery
      */
-    public function getImages()
+    public function getImages($type)
     {
-        return $this->hasMany(Image::className(), ['user_id' => 'id'])->where(['status'=>Image::PROFILE_IMAGE_LOGO_OK,'profile'=>Image::PROFILE_IMAGE_USER])->orderBy('created_at DESC');
+        return $this->hasMany(Image::className(), ['user_id' => 'id'])->where(['type'=>$type,'status'=>Image::PROFILE_IMAGE_LOGO_OK,'profile'=>Image::PROFILE_IMAGE_USER])->orderBy('created_at DESC');
     }
     /**
      * Finds an identity by the given ID.

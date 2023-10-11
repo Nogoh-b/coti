@@ -32,6 +32,7 @@ Yii::setAlias('@PathPost','posts/');
 
 
 Yii::setAlias('@PathLogo', 'logos/');
+Yii::setAlias('@PathBanner', 'banners/');
 // GESTION DES CHEMIN DES FICHIERS
 
 // sous dossier du type de fichiers des documents
@@ -83,8 +84,10 @@ Yii::setAlias('@small_image_m', '150');
 Yii::setAlias('@logo', '800');//avatar_1548257745.jpg
 Yii::setAlias('@logo_l_l', '800');//avatar_1548257745.jpg
 Yii::setAlias('@logo_h_l', '800');//avatar_1548257745.jpg
-Yii::setAlias('@banner_l_l', '851');//ban_154548488.jpg
-Yii::setAlias('@banner_h_l', '315');//ban_154548488.jp
+Yii::setAlias('@banner_l_l', '1440');//ban_154548488.jpg
+Yii::setAlias('@banner_h_l', '365');//ban_154548488.jp
+Yii::setAlias('@banner_min_l_l', '830');//ban_154548488.jpg
+Yii::setAlias('@banner_min_h_l', '235');//ban_154548488.jp
 Yii::setAlias('@logo_min', '@small_image');//avatar_1548257745_30x30.jpg
 Yii::setAlias('@logo_min_l_l', '@small_image');//avatar_1548257745_30x30.jpg
 Yii::setAlias('@logo_min_h_l', '@small_image');//avatar_1548257745_30x30.jpg
@@ -96,6 +99,8 @@ Yii::setAlias('@logo_l_m', '512');//avatar_1548257745.jpg
 Yii::setAlias('@logo_h_m', '512');//avatar_1548257745.jpg
 Yii::setAlias('@banner_l_m', '260');//ban_154548488.jpg
 Yii::setAlias('@banner_h_m', '122');//ban_154548488.jp
+Yii::setAlias('@banner_min_l_m', '120');//ban_154548488.jpg
+Yii::setAlias('@banner_min_h_m', '50');//ban_154548488.jp
 Yii::setAlias('@logo_min_m', '@small_image_m');//avatar_1548257745_30x30.jpg
 Yii::setAlias('@logo_min_l_m', '@small_image_m');//avatar_1548257745_30x30.jpg
 Yii::setAlias('@logo_min_h_m', '@small_image_m');//avatar_1548257745_30x30.jpg
