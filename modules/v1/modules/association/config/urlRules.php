@@ -69,6 +69,15 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/activities/notation' =>'v1/association/notation-activity'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/categories' =>'v1/association/category'],
         'except' => ['delete'],
         'extraPatterns' => [

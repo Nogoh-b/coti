@@ -46,6 +46,9 @@ use Yii;
  * @property PayerTontine[] $payerTontines
  * @property ProjetEpargne[] $projets
  * @property SendToBank[] $sendToBank
+ * @property NotationProjetActivities[] $notationProjetActivities
+ * @property ProjetActiviteStructure[] $projetActiviteStructures
+ * @property ProjetActiviteStructure[] $projetActivities
  */
 class Personne extends \yii\db\ActiveRecord
 {
@@ -368,9 +371,36 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getProjetActivities()
     {
-        return $this->hasMany(ProjetActiviteStructure::class, ['memberId' => 'id']);
+        return $this->hasMany(ProjetActiviteStructure::class, ['memberId' => 'id'])->where(['status' =>1])->orderBy('name DESC');
+    }
+    /**
+     * Gets query for [[ProjetActiviteStructure]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProjetActivitiesClose()
+    {
+        return $this->hasMany(ProjetActiviteStructure::class, ['memberId' => 'id'])->where(['status' =>2])->orderBy('name DESC');
     }
 
+    /**
+     * Gets query for [[NotationProjetActivities]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getNotationProjetActivities()
+    {
+        return $this->hasMany(NotationProjetActivities::class, ['MemberId' => 'id'])->where(['status' =>1])->orderBy('updatedAt DESC');
+    }
+     /**
+     * Gets query for [[ProjetActivities]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProjetActivitiesNotation()
+    {
+        return $this->hasMany(ProjetActiviteStructure::class, ['id' => 'ProjetActivityId'])->viaTable('notation_Projet_Activities', ['MemberId' => 'id'])->orderBy('name DESC');
+    }
     /**
      *   STATS PROJETS
      */

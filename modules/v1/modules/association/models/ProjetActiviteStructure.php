@@ -2,6 +2,8 @@
 
 namespace app\modules\v1\modules\association\models;
 
+use app\components\DateManager;
+use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
 /**
@@ -15,6 +17,7 @@ use Yii;
  * @property string $problem
  * @property string $solution
  * @property string $market
+ * @property string $linkVideo
  * @property int $amount
  * @property int $status
  * @property string $createdAt
@@ -22,6 +25,8 @@ use Yii;
  * @property string|null $updatedAt
  *
  * @property Tontines $tontine
+ * @property Personne[] $members
+ * @property NotationProjetActivities[] $notationProjetActivities
  */
 class ProjetActiviteStructure extends \yii\db\ActiveRecord
 {
@@ -39,11 +44,12 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId','memberId', 'name', 'description', 'problem', 'solution', 'market', 'amount', 'createdAt'], 'required'],
+            [['tontineId','memberId', 'name', 'description', 'problem', 'solution', 'market', 'amount', 'linkVideo'], 'required'],
             [['tontineId', 'amount'], 'integer'],
             [['description', 'problem', 'solution', 'market'], 'string'],
             [['createdAt', 'updatedAt'],'dateValidation', 'safe'],
             [['name'], 'string', 'max' => 100],
+            [['linkVideo'], 'string', 'max' => 150],
             ['status', 'in', 'range' => [0, 1,2]],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
@@ -87,8 +93,38 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
     }
+     /**
+     * Gets query for [[Members]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMembers()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'MemberId'])->viaTable('notation_Projet_Activities', ['ProjetActivityId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[NotationProjetActivities]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getNotationProjetActivities()
+    {
+        return $this->hasMany(NotationProjetActivities::class, ['ProjetActivityId' => 'id']);
+    }
     
     static function isClose($id){
         return self::findOne(['id'=>$id, 'status'=>2]) != null ? true : false ; 
+    }
+
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->createdAt = DateManager::dateNowDateTime();
+        } else {
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }
