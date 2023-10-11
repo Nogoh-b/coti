@@ -104,7 +104,7 @@ class PayerTontine extends ActiveRecord
             $fields['memberId'],
             $fields['externPayId'],
             $fields['amount'],
-            $fields['tontineId']
+            //$fields['tontineId']
         );
         return $fields + [
             'amount' => function ($model) {
@@ -115,9 +115,6 @@ class PayerTontine extends ActiveRecord
             },
             'externPay' => function ($model) {
                 return $model->externPayId != NULL ? $model->parent : null;
-            },
-            'tontine' => function ($model) {
-                return $model->tontine;
             }
         ];
     }

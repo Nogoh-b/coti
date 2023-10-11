@@ -106,8 +106,9 @@ class Associations extends \yii\db\ActiveRecord
             'localisation'=>function ($model) {
                 return $model->district ;
             },
-            'tontines'=>function ($model) {
-                return $model->tontines ;
+
+            'count_tontine'=>function ($model) {
+                return (integer)$model->getTontines()->count() ;
             },
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
