@@ -19,7 +19,7 @@ class UpdateImageAction extends \app\modules\v1\base\BaseAction
         if ($model->validate())
         { 
             if($model->save()){
-                return \Yii::$app->user->identity->getImagesFormat();
+                return \Yii::$app->user->identity->getImagesFormat($model->type);
             }
             $this->serverError();
         }
