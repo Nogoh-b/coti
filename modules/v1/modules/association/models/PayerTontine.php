@@ -113,6 +113,16 @@ class PayerTontine extends ActiveRecord
             'member' => function ($model) {
                 return $model->member;
             },
+            'tontine'=>function ($model) {
+                return $model->tontine;
+            },
+            'tontine_data'=>function ($model) {
+                $tontine = $model->tontine;
+                return [
+                    'tontine' => $tontine->name,
+                    'association' => $tontine->association,
+                ];
+            },
             'externPay' => function ($model) {
                 return $model->externPayId != NULL ? $model->parent : null;
             }
