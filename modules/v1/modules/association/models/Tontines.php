@@ -124,6 +124,9 @@ class Tontines extends \yii\db\ActiveRecord
                     'amount'=>null
                 ] ;
             },
+            'count_note_activity'=>function ($model) {
+                return $model->countNoteActivities() ;
+            },
             'allPeopleSee'=>function ($model) {
                 return $model->allPeopleSee ;
             },
@@ -332,9 +335,24 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                         'status'=>0,
                                                                                     ])->orderBy("name, createdAt DESC");
     }
+    
+    public function countNoteActivities()
+    {
+        $activities = $this->getProjets()->all();
+        $count = 0 ;
+        if($activities != null){
+            foreach($activities as $value){
+                $count = $count + $value->getNotationProjetActivities()->count();
+            }
+
+        }
+        return $count ;
+    }
+
     static function findById($id){
         return self::findOne(['id'=>$id]);
     }
+
     public function getTotalTransactAmount(){
         $totalAmount = 0 ;
         
@@ -348,6 +366,7 @@ class Tontines extends \yii\db\ActiveRecord
         }
         return $totalAmount;
     }
+
     public function totalTransactions(){
         $totalTransactions= 0 ;
         $providerOM = 0;

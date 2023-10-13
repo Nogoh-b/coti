@@ -14,6 +14,7 @@ use app\modules\v1\modules\epargne\models\PayerEpargne;
 use app\modules\v1\modules\epargne\models\EpargneMember;
 use app\modules\v1\modules\epargne\models\ProjetEpargne;
 use app\modules\v1\modules\account\models\User;
+use app\modules\v1\modules\association\models\NotationProjetActivities;
 use Yii;
 
 /**
@@ -392,15 +393,24 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(NotationProjetActivities::class, ['MemberId' => 'id'])->where(['status' =>1])->orderBy('updatedAt DESC');
     }
-     /**
-     * Gets query for [[ProjetActivities]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getProjetActivitiesNotation()
-    {
-        return $this->hasMany(ProjetActiviteStructure::class, ['id' => 'ProjetActivityId'])->viaTable('notation_Projet_Activities', ['MemberId' => 'id'])->orderBy('name DESC');
-    }
+    /**
+    * Gets query for [[ProjetActivities]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function getProjetActivitiesNotation()
+   {
+       return $this->hasMany(ProjetActiviteStructure::class, ['id' => 'ProjetActivityId'])->viaTable('notation_Projet_Activities', ['MemberId' => 'id'])->orderBy('name DESC');
+   }
+   /**
+   * Gets query for [[ProjetActivities]].
+   *
+   * @return \yii\db\ActiveQuery
+   */
+  public function myNotationForOneActivity($activityId)
+  {
+    return NotationProjetActivities::findOne(['MemberId'=>$this->id,'ProjetActivityId'=>$activityId]) ;
+  }
     /**
      *   STATS PROJETS
      */

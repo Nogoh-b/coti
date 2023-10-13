@@ -125,6 +125,9 @@ class Associations extends \yii\db\ActiveRecord
                 }
                 
             },
+            'count_note_activity'=>function ($model) {
+                return $model->countNoteActivities() ;
+            },
             'image_logo' => function ($model) {
                 return $model->user->getImagesFormat(Image::TYPE_IMAGE_LOGO) ;
             },
@@ -577,6 +580,16 @@ class Associations extends \yii\db\ActiveRecord
        return ['commissions'=>$commissions, 'transactions'=>['om'=>$transactionsOM,'momo'=>$transactionsMOMO], 'globalAmount'=>['om'=>$amountOM,'momo'=>$amountMOMO]] ;
     }
 
+    public function countNoteActivities()
+    {
+        $tontine = $this->getTontines()->all();
+        $count = 0 ;
+
+        foreach($tontine as $value){
+            $count = $count + $value->countNoteActivities();
+        }
+        return $count ;
+    }
     public function beforeSave($insert)
     {
         // 

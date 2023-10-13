@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\modules\v1\modules\account\models\User;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -55,7 +56,29 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
         ];
     }
+    public function fields()
+    {
 
+        $fields = parent::fields();
+        
+        return $fields + [
+            'stats' => function ($model) {
+                $data = $model->averageNote() ;
+               return [
+                        'count_note'=>$data['count'],
+                        'average_note'=> $data['average']
+                    ] ;
+            },
+            'my_note' => function ($model) {
+                if(Yii::$app->user->identity->type == User::TYPE_ACCOUNT_PERSON){
+                    return $model->member->myNotationForOneActivity($model->id);
+                }
+                return null ;
+                
+            }
+            
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -112,7 +135,18 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
     {
         return $this->hasMany(NotationProjetActivities::class, ['ProjetActivityId' => 'id']);
     }
-    
+    public function averageNote(){
+        $notes = $this->getNotationProjetActivities()->all();
+        $count = 0 ;
+        $sumNotes = 0 ;
+        foreach ($notes as $value){
+            
+            $count ++ ;
+            $sumNotes = $sumNotes + $value->note; 
+        }
+        return  ['count_note'=>$count,'average_note'=> $sumNotes/$count] ;
+    }
+
     static function isClose($id){
         return self::findOne(['id'=>$id, 'status'=>2]) != null ? true : false ; 
     }
