@@ -9,7 +9,7 @@ class IndexAction extends \app\modules\v1\base\BaseAction
 {
     public function run()
     {
-        $datas = Personne::find()->orderBy('name, first_name DESC') ;
+        $datas = Personne::find()->orderBy('name DESC') ;
         return $this->PrepareDataProvider($datas);
     }
 }
