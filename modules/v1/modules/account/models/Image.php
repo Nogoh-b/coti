@@ -24,10 +24,12 @@ class Image extends \app\modules\v1\base\ActiveRecord
 {
     const TYPE_IMAGE_LOGO='logo';
     const PROFILE_IMAGE_STRUCTURE='structure';
+    const PROFILE_IMAGE_post='projet';
     const PROFILE_IMAGE_USER='user';
     const PROFILE_IMAGE_LOGO_OK=1;
     const PROFILE_IMAGE_LOGO_NO=0;
     const TYPE_IMAGE_BANNER='banner';
+    const TYPE_IMAGE_POST='post';
     const PROFILE_IMAGE_BANNER_OK=1;
     const PROFILE_IMAGE_BANNER_NO=0;
     /**
@@ -52,7 +54,7 @@ class Image extends \app\modules\v1\base\ActiveRecord
             [['status'], 'integer', 'max' => 1],
             [['profile'], 'in','range'=>[self::PROFILE_IMAGE_USER, self::PROFILE_IMAGE_STRUCTURE],'message'=>'must be Between user and STRUCTURE'],
             [['width','height'], 'integer'],
-            [['type'], 'in','range'=>[self::TYPE_IMAGE_LOGO, self::TYPE_IMAGE_BANNER]],
+            [['type'], 'in','range'=>[self::TYPE_IMAGE_LOGO, self::TYPE_IMAGE_BANNER,self::TYPE_IMAGE_POST]],
             //[['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['user_id' => 'id']],
         ];
     }
@@ -111,6 +113,15 @@ class Image extends \app\modules\v1\base\ActiveRecord
         $data['banner_m_min']=Yii::getAlias('@PathBanner').$file.'_m_min.jpg';
         return $data;
     }
+    public function getProjetStructure($projet) {
+        $data=[];
+        $data['post_or']=Yii::getAlias('@PathPost').$projet;
+        $file= Filemanager::getNameImage($projet);
+        $data['post_or_min']=Yii::getAlias('@PathPost').$file.'_min.jpg';
+        $data['post_m']=Yii::getAlias('@PathPost').$file.'_m.jpg';
+        $data['post_m_min']=Yii::getAlias('@PathPost').$file.'_m_min.jpg';
+        return $data;
+    }
     
     public function saveFile($attribute) {
 
@@ -129,6 +140,14 @@ class Image extends \app\modules\v1\base\ActiveRecord
                 Yii::getAlias('@PathBanner'),
                 'banner',
                 'name'
+            );         
+        }elseif($attribute == self::TYPE_IMAGE_POST){
+
+            return Filemanager::UploadImagesCompress(
+                Yii::getAlias('@PathFiles'),
+                Yii::getAlias('@PathPost'),
+                'post',
+                'file'
             );         
         }
     }
@@ -152,6 +171,8 @@ class Image extends \app\modules\v1\base\ActiveRecord
             Filemanager::DeleteFileWithChildren(Yii::getAlias('@PathLogo'),$this->name);
          }elseif($this->type == self::TYPE_IMAGE_BANNER){
             Filemanager::DeleteFileWithChildren(Yii::getAlias('@PathBanner'),$this->name);
+         }elseif($this->type == self::TYPE_IMAGE_POST){
+            Filemanager::DeleteFileWithChildren(Yii::getAlias('@PathPost'),$this->name);
          }
         return true;
     }
@@ -179,24 +200,27 @@ class Image extends \app\modules\v1\base\ActiveRecord
                     return TRUE;
                 }
             }elseif($this->type == self::TYPE_IMAGE_BANNER){
-                    if($data = $this->saveFile('banner')){
-                        $this->name = $data['name'];
-                        $this->width = $data['width'];
-                        $this->height = $data['height'];
-                        $this->status = self::PROFILE_IMAGE_BANNER_OK;
-                        $this->created_at= DateManager::dateNowDateTime();
-                        self::unSetimage($this->user_id,$this->profile,$this->type);
-                        return TRUE;
-                    }             }
-            /*if($data = $this->saveFile()){
-                $this->name = $data['name'];
-                $this->width = $data['width'];
-                $this->height = $data['height'];
-                $this->status = self::PROFILE_IMAGE_LOGO_OK;
-                $this->created_at= DateManager::dateNowDateTime();
-                self::unSetimage($this->user_id,$this->profile,$type);
-                return TRUE;
-            }*/
+                if($data = $this->saveFile('banner')){
+                    $this->name = $data['name'];
+                    $this->width = $data['width'];
+                    $this->height = $data['height'];
+                    $this->status = self::PROFILE_IMAGE_BANNER_OK;
+                    $this->created_at= DateManager::dateNowDateTime();
+                    self::unSetimage($this->user_id,$this->profile,$this->type);
+                    return TRUE;
+                }           
+            }elseif($this->type == self::TYPE_IMAGE_POST){
+                if($data = $this->saveFile('post')){
+                    $this->name = $data['name'];
+                    $this->width = $data['width'];
+                    $this->height = $data['height'];
+                    $this->status = self::PROFILE_IMAGE_BANNER_OK;
+                    $this->created_at= DateManager::dateNowDateTime();
+                    self::unSetimage($this->user_id,$this->profile,$this->type);
+                    return TRUE;
+                }           
+            }
+        
         }
         return false;
     }

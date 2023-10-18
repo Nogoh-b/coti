@@ -219,7 +219,7 @@ class Filemanager {
         elseif ($info['mime'] == 'image/png')
         $image_source = imagecreatefrompng($source_url);
         
-        $destination = imagecreatetruecolor($new_largeur, $new_hauteur); // On crée la miniature vide
+        $destination = imagecreatetruecolor((int)$new_largeur, (int)$new_hauteur); // On crée la miniature vide
 
         // Les fonctions imagesx et imagesy renvoient la largeur et la hauteur d'une image
         $largeur_source = imagesx($image_source);
@@ -253,7 +253,7 @@ class Filemanager {
         if(($_FILES[$attribute]["type"][$position_file] == "image/gif") || ($_FILES[$attribute]["type"][$position_file] == "image/jpeg") ||($_FILES[$attribute]["type"][$position_file] == "image/png") ||($_FILES[$attribute]["type"][$position_file] == "image/bmp") ||($_FILES[$attribute]["type"][$position_file] == "image/pjpeg")) {
             
             $chemin=$path .$name. '.jpg';
-            $filename = self::Compress_image_resize_fixe($_FILES[$attribute]["tmp_name"][$position_file], $chemin, $quality,$largeur,$hauteur);
+            $filename = self::Compress_image_resize_fixe($_FILES[$attribute]["tmp_name"][$position_file], $chemin, $quality,(int)$largeur,(int)$hauteur);
             if ($filename!=false) {
                 return $name.'.jpg';
             }else{

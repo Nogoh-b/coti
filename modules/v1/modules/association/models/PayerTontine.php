@@ -297,7 +297,6 @@ class PayerTontine extends ActiveRecord
         ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
             
         $requestPayment = json_decode($data, true);
-       return $requestPayment;
         if (!isset($requestPayment['data']['payToken'])) {
             return  $requestPayment;
         }

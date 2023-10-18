@@ -203,7 +203,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     {
         switch ($this->role)
         {
-            case User::TYPE_ACCOUNT_ASSOC :        $this->_userProfile = new Associations();   
+            case User::TYPE_ACCOUNT_STRUCTURE:        $this->_userProfile = new Associations();   
                                             $this->scenario = self::SCENARIO_SIGNUP_ASSOCIATION;
                                             break;
             case User::TYPE_ACCOUNT_PERSON :   $this->_userProfile  = new Personne();

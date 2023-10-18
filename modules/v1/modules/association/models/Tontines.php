@@ -3,6 +3,9 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\components\ImageManager;
+use app\modules\v1\components\Filemanager;
+use app\modules\v1\modules\account\models\Image;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -14,6 +17,7 @@ use Yii;
  * @property int|null $categoryId 
  * @property string|null $linkCodeCash
  * @property string|null $name
+ * @property string|null $image
  * @property string|null $code
  * @property string|null $description 
  * @property string|null $totalAmount
@@ -79,7 +83,8 @@ class Tontines extends \yii\db\ActiveRecord
             $fields['status'],
             $fields['allPeopleSee'],
             $fields['totalTarget'],
-            $fields['tontineId']
+            $fields['tontineId'],
+            $fields['image'],
         );
         return $fields +[
             'totalAmount'=>function ($model) {
@@ -130,8 +135,35 @@ class Tontines extends \yii\db\ActiveRecord
             'allPeopleSee'=>function ($model) {
                 return $model->allPeopleSee ;
             },
+            'image' => function ($model) {
+                return $model->getImages() ;
+            },
+            'Url' =>function(){
+                return [
+                    'Base'=> Yii::getAlias('@PathFilesOutSend'),
+                    'PartialPost' =>Yii::getAlias('@PathPost')
+                ] ;
+            }
         ];
     }
+    
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDocumentTontines($tag=1)
+    {
+        return $this->hasMany(DocumentTontine::className(), ['tontineId' => 'id']);
+    }
+    public function getImages($tag=1)
+    {
+        $docs= $this->getDocumentTontines()->all();
+        $imagesAll=[];
+        foreach ($docs as $value) {
+            $imagesAll[]=ImageManager::ImagesFormatModel($value,$value->file);
+        }
+        return $imagesAll;
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -456,7 +488,7 @@ class Tontines extends \yii\db\ActiveRecord
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
-        
+            
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
         }
@@ -473,5 +505,44 @@ class Tontines extends \yii\db\ActiveRecord
         return true; 
     }
     */
+    /**
+     * @param $position_in_array_File
+     * @return bool
+     */
+    public static function saveFile($position_in_array_File,$attribute) {
+        return Filemanager::UploadImagesCompress(
+            Yii::getAlias('@PathFiles'),
+            Yii::getAlias('@PathPost'),
+            'post',
+            $attribute,
+            $position_in_array_File
+        );
+    }
+    public function afterSave($insert, $changedAttributes) {
+        
+        parent::afterSave($insert, $changedAttributes);
+            // enregistrement du fichier s'il a ete envoyé
+                if(isset($_FILES['file'])) { // Si le formulaire est envoyé
+                    
+                    $fichier_temp = $_FILES['file']['tmp_name'];
+                    $totalFileSend= count($fichier_temp);
+                    
+                    for($i=0; $i<$totalFileSend; $i++) {
+                        $DocumentTontine= new DocumentTontine();
+                        $DocumentTontine->tontineId= $this->id;
+                        // upload du fichier encours dans le tableau $fichier_temp
+                        $data=self::saveFile($i,'file');
+                        $DocumentTontine->file = $data['name'];
+                        $DocumentTontine->width = $data['width'];
+                        $DocumentTontine->height = $data['height'];
+                        $DocumentTontine->save(false);
+                    }
+                }
+
+                
+            return true;
+    }
+  
+
     
 }
