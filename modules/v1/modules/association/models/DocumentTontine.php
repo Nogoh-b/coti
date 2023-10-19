@@ -24,7 +24,7 @@ class DocumentTontine extends \app\modules\v1\base\ActiveRecord
      */
     public static function tableName()
     {
-        return 'document_Tontine';
+        return 'document_tontine';
     }
 
     /**
