@@ -392,8 +392,10 @@ class Tontines extends \yii\db\ActiveRecord
         foreach ($models as $value){
             if($value->memberId == Yii::$app->user->id){
                     $totalAmount = $totalAmount + $value->amount;
-            }elseif(Yii::$app->user->identity->role != 'member'){
-                    $totalAmount = $totalAmount + $value->amount;
+            }elseif(!Yii::$app->user->isGuest){
+                if(Yii::$app->user->identity->role != 'member'){
+                        $totalAmount = $totalAmount + $value->amount;
+                }
             }
         }
         return $totalAmount;
@@ -454,9 +456,12 @@ class Tontines extends \yii\db\ActiveRecord
                 if($value->provider == $provider){
                     $totalAmount = $totalAmount + $value->amount;
                 }
-            }elseif(Yii::$app->user->identity->role != 'member'){
-                if($value->provider == $provider){
-                    $totalAmount = $totalAmount + $value->amount;
+
+            }elseif(!Yii::$app->user->isGuest){
+                if(Yii::$app->user->identity->role != 'member'){
+                    if($value->provider == $provider){
+                        $totalAmount = $totalAmount + $value->amount;
+                    }
                 }
             }
         }

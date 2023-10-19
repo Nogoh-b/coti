@@ -27,7 +27,7 @@ class DefaultController extends BaseActiveController
        $behaviors['authenticator'] = [
            'class' => ParamAuth::className(),
            'optional' => [
-               
+               'index'
            ]
        ];
        
@@ -59,13 +59,13 @@ class DefaultController extends BaseActiveController
                ],
                [
                    'actions' => [
-                    'index'
                    ],
                        'allow' => true,
                        'roles' => ['@'],
                ],
                [
                    'actions' => [
+                    'index'
                    ],
                    'allow' => true,
                    'roles' => ['?'],

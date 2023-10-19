@@ -115,15 +115,19 @@ class Associations extends \yii\db\ActiveRecord
                 return (integer)$model->getMembers()->count() ;
             },
             'statPayment'=>function ($model) {
-                return $model->getStats();
+                if(!Yii::$app->user->isGuest){
+                        return $model->getStats();
+                }
+                return null;
+                
             },
             'dataBank'=>function ($model) {
-                if(Yii::$app->user->identity->role == 'admin'){
-                    return $model->getDataSendToBankStructure();
-                }else{
-                    return null ;
+                if(!Yii::$app->user->isGuest){
+                    if(Yii::$app->user->identity->role == 'admin'){
+                        return $model->getDataSendToBankStructure();
+                    }
                 }
-                
+                return null;
             },
             'count_note_activity'=>function ($model) {
                 return $model->countNoteActivities() ;
