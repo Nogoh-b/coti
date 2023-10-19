@@ -8,11 +8,12 @@ use linslin\yii2\curl;
 use yii\web\NotFoundHttpException;
 class IndexAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($status)
+    public function run()
     {
-        $model= $this->modelClass::find()->orWhere(['status'=>$status]);
+        $model= $this->modelClass::find();
+       // $model= $this->modelClass::find()->orWhere(['status'=>$status]);
         if($model == null){
-            throw new NotFoundHttpException(Yii::t('app', "Associations doesn't exist with this status ". $status));
+            throw new NotFoundHttpException(Yii::t('app', "Associations doesn't exist "));
         }
         //return $model ;
 		return $this->PrepareDataProvider($model);

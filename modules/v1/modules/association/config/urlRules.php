@@ -8,6 +8,7 @@ return [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,GET pending' => 'pending' ,
             'OPTIONS,GET members/get' => 'members' ,
             'OPTIONS,GET commissions/{id}' => 'commission-structure',
             'OPTIONS,GET commissions/limit' => 'commission-structure-limit',

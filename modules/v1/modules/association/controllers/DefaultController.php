@@ -43,6 +43,7 @@ class DefaultController extends BaseActiveController
             ],
                [
                    'actions' => [
+                    'pending',
                     'validate',
                     'update',
                     'view',
@@ -92,6 +93,11 @@ class DefaultController extends BaseActiveController
            ],
            'validate' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateAssociationAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'pending' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\IndexPendingAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
