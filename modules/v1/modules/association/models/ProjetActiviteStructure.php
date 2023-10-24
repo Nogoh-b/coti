@@ -48,7 +48,7 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
             [['tontineId','memberId', 'name', 'description', 'problem', 'solution', 'market', 'amount', 'linkVideo'], 'required'],
             [['tontineId', 'amount'], 'integer'],
             [['description', 'problem', 'solution', 'market'], 'string'],
-            [['createdAt', 'updatedAt'],'dateValidation', 'safe'],
+            [['createdAt', 'updatedAt','dateValidation'], 'safe'],
             [['name'], 'string', 'max' => 100],
             [['linkVideo'], 'string', 'max' => 150],
             ['status', 'in', 'range' => [0, 1,2]],
@@ -65,13 +65,13 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
             'stats' => function ($model) {
                 $data = $model->averageNote() ;
                return [
-                        'count_note'=>$data['count'],
-                        'average_note'=> $data['average']
+                        'count_note'=>$data['count_note'],
+                        'average_note'=> $data['average_note']
                     ] ;
             },
             'my_note' => function ($model) {
                 if(!Yii::$app->user->isGuest){
-                    if(Yii::$app->user->identity->type == User::TYPE_ACCOUNT_PERSON){
+                    if(Yii::$app->user->identity->role == User::TYPE_ACCOUNT_PERSON){
                         return $model->member->myNotationForOneActivity($model->id);
                     }
                 }
@@ -146,7 +146,7 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
             $count ++ ;
             $sumNotes = $sumNotes + $value->note; 
         }
-        return  ['count_note'=>$count,'average_note'=> $sumNotes/$count] ;
+        return  ['count_note'=>$count,'average_note'=> $count > 0 ? $sumNotes/$count : 0] ;
     }
 
     static function isClose($id){
