@@ -59,6 +59,7 @@ class DefaultController extends BaseActiveController
                   [
                       'actions' => [
                         'index',
+                        'search'
                       ],
                           'allow' => true,
                           'roles' => ['@'],
@@ -106,6 +107,11 @@ class DefaultController extends BaseActiveController
            ],
            'stats' => [
                'class' => 'app\modules\v1\modules\member\controllers\actions\StatsAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'search' => [
+               'class' => 'app\modules\v1\modules\member\controllers\actions\SearchAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ]

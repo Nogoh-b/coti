@@ -30,6 +30,7 @@ class DefaultController extends BaseActiveController
                'index',
                'view',
                'get',
+               'search'
            ]
        ];
        
@@ -68,7 +69,9 @@ class DefaultController extends BaseActiveController
                    'actions' => [
                     'index',
                     'get',
-                    'view'
+                    'view',
+                    'search'
+                    
                    ],
                    'allow' => true,
                    'roles' => ['?','@'],
@@ -110,6 +113,11 @@ class DefaultController extends BaseActiveController
            ],
            'members' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\GetMembreAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'search' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\SearchAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

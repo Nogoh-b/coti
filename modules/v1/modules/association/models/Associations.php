@@ -595,6 +595,14 @@ class Associations extends \yii\db\ActiveRecord
         }
         return $count ;
     }
+
+    public static function search($key,$category) {
+        $result = [];
+        // association
+        $query = "SELECT * FROM ". Associations::tableName()." where catgoryDocumentId=".$category." and name LIKE :key  ORDER BY name ASC LIMIT ".Yii::getAlias('@LimitResultSearch');
+        return  Associations::findBySql($query, [':key' =>'%'.$key.'%']);
+    }
+
     public function beforeSave($insert)
     {
         // 

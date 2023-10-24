@@ -10,6 +10,7 @@ return [
             'OPTIONS,POST validate' => 'validate' , 
             'OPTIONS,POST set/validate/auto/members' => 'set-validate-auto-member' , 
             'OPTIONS,GET pending' => 'pending' ,
+            'OPTIONS,GET search' => 'search' ,
             'OPTIONS,GET members/get' => 'members' ,
             'OPTIONS,GET commissions/{id}' => 'commission-structure',
             'OPTIONS,GET commissions/limit' => 'commission-structure-limit',

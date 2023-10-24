@@ -448,7 +448,12 @@ class Personne extends \yii\db\ActiveRecord
         }
         return $totalAmount;
     }
-
+    public static function search($key) {
+        $result = [];
+        // personnes
+        $query = "SELECT * FROM ". Personne::tableName()." where first_name LIKE :key OR name LIKE :key  ORDER BY name,first_name ASC LIMIT ".Yii::getAlias('@LimitResultSearch');
+        return  Personne::findBySql($query, [':key' =>'%'.$key.'%']);
+    }
    /* public function getTotalTransactAmountProviderEpargne(){
         $totalAmountOM = 0 ;
         $totalAmountMOMO = 0 ;
