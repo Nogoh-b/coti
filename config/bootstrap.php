@@ -43,7 +43,7 @@ Yii::setAlias('@PathDocsPerson', 'docs/person');
 Yii::setAlias('@DefaultLogoParticulier','logo_default.jpg'); // Type Admin user global access or  management account
 //LE NOMBRE DE RECHERCHES EFFECTUES A LISTER
 Yii::setAlias('@LimitSeach',5);
-Yii::setAlias('@LimitResultSearch',5);
+Yii::setAlias('@LimitResultSearch',20);
 
 //LE NOMBRE DES DERNIERS POSTS A LISTER
 Yii::setAlias('@NombreLastPost',2);
