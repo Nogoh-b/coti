@@ -65,7 +65,7 @@ class ActivityController extends BaseActiveController
                         'view'
                     ],
                     'allow' => true,
-                    'roles' => ['?'],
+                    'roles' => ['?','@'],
                 ]
                     
             ],

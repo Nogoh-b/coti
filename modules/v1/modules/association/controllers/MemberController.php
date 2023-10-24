@@ -53,7 +53,7 @@ class MemberController extends BaseActiveController
                     'actions' => [
                     ],
                     'allow' => true,
-                    'roles' => ['?'],
+                    'roles' => ['?','@'],
                 ]
                     
             ],

@@ -71,7 +71,7 @@ class TontineController extends BaseActiveController
                         'view',
                     ],
                     'allow' => true,
-                    'roles' => ['?'],
+                    'roles' => ['?','@'],
                 ]
                     
             ],

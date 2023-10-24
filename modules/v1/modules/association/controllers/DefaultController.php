@@ -71,7 +71,7 @@ class DefaultController extends BaseActiveController
                     'view'
                    ],
                    'allow' => true,
-                   'roles' => ['?'],
+                   'roles' => ['?','@'],
                ]
                    
            ],
