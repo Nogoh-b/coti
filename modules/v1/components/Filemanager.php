@@ -297,7 +297,7 @@ class Filemanager {
      * @copyright (c) 2019, Hugues  Ngbwa
      * @author Hugues Ngbwa Ngbwa ngbwahugues@gmail.com
      */
-    public static function UploadSimpleFile($path,$pathInterDoc,$pathInterImg,$attribute,$name) {
+    public static function UploadSimpleFile($path,$pathInterDoc,$attribute,$name) {
         if(!ISSET($_FILES[$attribute])){
             return false;
         }
@@ -314,9 +314,9 @@ class Filemanager {
              
             if(in_array($CurrentExtension, self::EXTENSION_FILE_DOC_PDF)){
                 $pathInter =$pathInterDoc.'/'; // cest un fichier doc ou pdf
-            }if (in_array($CurrentExtension,self::EXTENSION_FILE_IMG)){
+            }/*if (in_array($CurrentExtension,self::EXTENSION_FILE_IMG)){
                  $pathInter =$pathInterImg.'/'; // cest un fichier imaage
-            }
+            }*/
              $data['file_type']= self::setTypeFile($CurrentExtension);
              $data['file_size']=$file['size'];
              $data['name_init'] =$file['name'];

@@ -123,7 +123,6 @@ class AssociationDocuments extends \yii\db\ActiveRecord
             if($data=Filemanager::UploadSimpleFile(
                 Yii::getAlias('@PathFiles'),
                 Yii::getAlias('@PathDocsEnterprise'),
-                Yii::getAlias('@PathLogo'),
                 'file',
                 $document->code.'-'.Yii::$app->user->identity->association->name .'-'.StringManager::setToken()
             )){
