@@ -132,6 +132,9 @@ class Tontines extends \yii\db\ActiveRecord
             'count_note_activity'=>function ($model) {
                 return $model->countNoteActivities() ;
             },
+            'count_activity'=>function ($model) {
+                return $model->getProjets()->count() ;
+            },
             'allPeopleSee'=>function ($model) {
                 return $model->allPeopleSee ;
             },
