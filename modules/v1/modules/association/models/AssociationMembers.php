@@ -133,6 +133,10 @@ class AssociationMembers extends \yii\db\ActiveRecord
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
+            if($this->association->validateMember == 1){
+                $this->status = self::STATUS_VALIDATE ;
+                $this->dateValidation = DateManager::dateNowDateTime();
+            }
         }else{
             
             if($this->status == self::STATUS_PENDING){

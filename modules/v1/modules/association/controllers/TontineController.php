@@ -26,6 +26,8 @@ class TontineController extends BaseActiveController
         $behaviors['authenticator'] = [
             'class' => ParamAuth::className(),
             'optional' => [
+				'get',
+                'view',
                 
             ]
         ];
@@ -35,7 +37,6 @@ class TontineController extends BaseActiveController
             'rules' => [
                 [
                     'actions' => [
-                        'get',
                         'payer',
                         'payer-fiol',
                         'create',
@@ -49,7 +50,6 @@ class TontineController extends BaseActiveController
                     'actions' => [
                         'check-status-payment-all',
                         'update',
-                        'view',
                         'transaction-limit',
                         'member-with-data',
                         'update-visibility',
@@ -67,6 +67,8 @@ class TontineController extends BaseActiveController
                 ],
                 [
                     'actions' => [
+                        'get',
+                        'view',
                     ],
                     'allow' => true,
                     'roles' => ['?'],

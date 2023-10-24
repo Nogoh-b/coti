@@ -70,8 +70,10 @@ class ProjetActiviteStructure extends \yii\db\ActiveRecord
                     ] ;
             },
             'my_note' => function ($model) {
-                if(Yii::$app->user->identity->type == User::TYPE_ACCOUNT_PERSON){
-                    return $model->member->myNotationForOneActivity($model->id);
+                if(!Yii::$app->user->isGuest){
+                    if(Yii::$app->user->identity->type == User::TYPE_ACCOUNT_PERSON){
+                        return $model->member->myNotationForOneActivity($model->id);
+                    }
                 }
                 return null ;
                 

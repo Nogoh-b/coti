@@ -28,7 +28,8 @@ class DefaultController extends BaseActiveController
            'class' => ParamAuth::className(),
            'optional' => [
                'index',
-               'view'
+               'view',
+               'get',
            ]
        ];
        
@@ -37,7 +38,7 @@ class DefaultController extends BaseActiveController
            'rules' => [
             [
                 'actions' => [
-                 'get'
+                    'set-validate-auto-member'
                 ],
                     'allow' => true,
                     'roles' => ['@'],
@@ -48,7 +49,6 @@ class DefaultController extends BaseActiveController
                     'validate',
                     'update',
                     'members',
-                    'get',
                     'commission-structure',
                     'commission-structure-limit',
                     'commission-all',
@@ -67,6 +67,7 @@ class DefaultController extends BaseActiveController
                [
                    'actions' => [
                     'index',
+                    'get',
                     'view'
                    ],
                    'allow' => true,
@@ -94,6 +95,11 @@ class DefaultController extends BaseActiveController
            ],
            'validate' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateAssociationAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'set-validate-auto-member' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\SetValidateMemberAutoAssociationAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

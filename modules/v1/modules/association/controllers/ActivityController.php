@@ -26,6 +26,8 @@ class ActivityController extends BaseActiveController
         $behaviors['authenticator'] = [
             'class' => ParamAuth::className(),
             'optional' => [
+                'get',
+                'view'
                 
             ]
         ];
@@ -35,7 +37,6 @@ class ActivityController extends BaseActiveController
             'rules' => [
                 [
                     'actions' => [
-                        'get',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -44,7 +45,6 @@ class ActivityController extends BaseActiveController
                     'actions' => [
                         'create',
                         'update',
-                        'view',
                         'delete',
                         'validate',
                         'close'
@@ -61,6 +61,8 @@ class ActivityController extends BaseActiveController
                 ],
                 [
                     'actions' => [
+                        'get',
+                        'view'
                     ],
                     'allow' => true,
                     'roles' => ['?'],
