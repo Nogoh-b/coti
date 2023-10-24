@@ -107,6 +107,16 @@ class ProjetEpargne extends \yii\db\ActiveRecord
             ]);
     }
     /**
+     * Gets query for [[SendToBank]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSendToBank()
+    {
+        return $this->hasMany(SendToBankEpargne::class, ['projetId' => 'id']);
+    }
+
+    /**
     * Gets query for [[PayerEpargnes]].
     *
     * @return \yii\db\ActiveQuery
@@ -136,6 +146,17 @@ class ProjetEpargne extends \yii\db\ActiveRecord
             }
         }
         return ['OM'=>$totalAmountOM,'MOMO'=>$totalAmountMOMO,'TOTAL'=>$totalAmountOM+$totalAmountMOMO];
+    }
+
+    public  function getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent){
+        $transactionsProject = [];
+        $transactions =  $this->PayerEpargneLimitDate($date_start_recent, $date_end_recent)->all();
+
+            foreach ($transactions as $value) {
+                $transactionsProject [] = $value;
+            }
+        }
+        return $transactionsProject;
     }
 
     public function beforeSave($insert)

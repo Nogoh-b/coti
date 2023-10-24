@@ -21,6 +21,8 @@ use app\modules\v1\modules\member\models\Personne;
  */
 class EpargneMember extends \yii\db\ActiveRecord
 {
+    const NAME_BANK_OPERATOR_OM = 'OM';
+    const NAME_BANK_OPERATOR_MOMO = 'MOMO';
     /**
      * {@inheritdoc}
      */
@@ -35,12 +37,12 @@ class EpargneMember extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId'], 'required'],
+            [['memberId','bank'], 'required'],
             [['memberId', 'status', 'bankNumber'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['linkCodeCash'], 'string', 'max' => 200],
-            [['bank'], 'string', 'max' => 100],
-            [['memberId'], 'unique'],
+            ['bank', 'in', 'range' => [self::NAME_BANK_OPERATOR_OM, self::NAME_BANK_OPERATOR_MOMO]],
+            [['memberId','bank'], 'unique'],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
         ];
     }
@@ -60,7 +62,7 @@ class EpargneMember extends \yii\db\ActiveRecord
             'updatedAt' => 'Updated At',
         ];
     }
-
+    
     /**
      * Gets query for [[Member]].
      *

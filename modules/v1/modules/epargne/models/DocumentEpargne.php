@@ -50,7 +50,29 @@ class DocumentEpargne extends \yii\db\ActiveRecord
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        
+        unset(
+            $fields['associationId'],
+            $fields['totalAmount'],
+            $fields['visibility'],
+            $fields['status'],
+            $fields['allPeopleSee'],
+            $fields['totalTarget'],
+            $fields['tontineId'],
+            $fields['image'],
+        );
+        return $fields +[
+            'Url' =>function(){
+                return [
+                    'Base'=> Yii::getAlias('@PathFilesOutSend'),
+                    'PartialPost' =>Yii::getAlias('@PathPost')
+                ] ;
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -96,7 +118,6 @@ class DocumentEpargne extends \yii\db\ActiveRecord
             if($data=Filemanager::UploadSimpleFile(
                 Yii::getAlias('@PathFiles'),
                 Yii::getAlias('@PathDocsPerson'),
-                Yii::getAlias('@PathLogo'),
                 'file',
                 $document->code.'-'.Yii::$app->user->identity->personne->name .'-'.StringManager::setToken()
             )){

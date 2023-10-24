@@ -31,9 +31,12 @@ use app\modules\v1\modules\epargne\models\ProjetEpargne;
 class PayerEpargne extends \yii\db\ActiveRecord
 {
     
-    const COMMISSION_1000_2000 = 1 ;
-    const COMMISSION_PLUS_2000 = 3.5;
-    const INTERVAL_MIN_PAYMENT = 2000;
+    const COMMISSION_100_1000 = 50 ;
+    const COMMISSION_1001_2000 = 80 ;
+    const COMMISSION_PLUS_2000 = 3;
+    const INTERVAL_SUP_PAYMENT_2000 = 2000;
+    const INTERVAL_MIN_PAYMEN_1000 = 1000;
+    const INTERVAL_PAYMENT_1001_2000 = 2000;
 
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
@@ -110,9 +113,11 @@ class PayerEpargne extends \yii\db\ActiveRecord
     
     public function calculCommission(){
         
-        if($this->amount <= self::INTERVAL_MIN_PAYMENT){
-            $this->commission = self::COMMISSION_1000_2000;
-        }else{
+        if($this->amount <= self::INTERVAL_MIN_PAYMEN_1000){
+            $this->commission = self::COMMISSION_100_1000;
+        }elseif($this->amount > 1000 && $this->amount <= self::INTERVAL_PAYMENT_1001_2000){
+            $this->commission = self::COMMISSION_1001_2000;
+        }elseif($this->amount > self::INTERVAL_SUP_PAYMENT_2000){
             $this->commission = ($this->amount*self::COMMISSION_PLUS_2000)/100 ;
         }
 
@@ -208,6 +213,23 @@ class PayerEpargne extends \yii\db\ActiveRecord
         $this->status = self::PAYMENT_STATUS_SUCCESS ;
         
         return $this->save() ? true : $this->errors;
+    }
+
+    public function validateSendToBank($date_start_recent, $date_end_recent){
+        $this->status = 1;
+        // set sendToBank=1 for all transactions about current structure not send before 
+        if($this->save()){
+            $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
+            foreach($transactions as $value){
+                //return $value;
+                $value->sendToBank = 1 ;
+                $value->dateSendToBank = DateManager::dateNowDateTime();
+                $value->save(false) ;
+            }
+        }else{
+            return false ;
+        }
+        return true ;
     }
     public function beforeSave($insert)
     {
