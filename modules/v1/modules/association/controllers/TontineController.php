@@ -36,6 +36,7 @@ class TontineController extends BaseActiveController
             'class' => AccessControl::className(),
             'rules' => [
                 [
+                    // If structure is activated  and tontine activated
                     'actions' => [
                         'payer',
                         'payer-fiol',
