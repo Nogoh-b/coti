@@ -20,7 +20,7 @@ class SignupAssociationAction extends \app\modules\v1\base\BaseAction
         //load user post data
         $signupForm = new SignupForm(['scenario'=>SignupForm::SCENARIO_SIGNUP_ASSOCIATION]);
         $signupForm->attributes =  \Yii::$app->request->post();
-        $signupForm->role = SignupForm::TYPE_ACCOUNT_ASSOC;
+        $signupForm->role = SignupForm::TYPE_ACCOUNT_STRUCTURE;
         $signupForm->fiol = 0;
         return $signupForm->signup();
     }

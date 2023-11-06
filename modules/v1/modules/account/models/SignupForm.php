@@ -31,6 +31,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     //--- TYPE ACCOUNT
 
     const TYPE_ACCOUNT_ASSOC = 'association';
+    const TYPE_ACCOUNT_STRUCTURE = 'structure';
     const TYPE_ACCOUNT_PERSON = 'member';
     const TYPE_ACCOUNT_ENTERPRISE = 'enterprise';
     const TYPE_ACCOUNT_ADMIN = 'admin';
@@ -70,7 +71,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             [['email', 'password', 'name', 'first_name', 'birth_day', 'gender','phone1'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
             [['name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER_PARRAIN],
             [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
-            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_ASSOC, self::TYPE_ACCOUNT_ENTERPRISE,self::TYPE_ACCOUNT_PERSON ]],
+            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
             [['email','name','first_name','birth_day'], 'string', 'max' => 255],
             ['fiol', 'in', 'range' => [0,1]],
@@ -203,12 +204,18 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     {
         switch ($this->role)
         {
-            case User::TYPE_ACCOUNT_STRUCTURE:        $this->_userProfile = new Associations();   
-                                            $this->scenario = self::SCENARIO_SIGNUP_ASSOCIATION;
-                                            break;
-            case User::TYPE_ACCOUNT_PERSON :   $this->_userProfile  = new Personne();
-                                            $this->scenario = self::SCENARIO_SIGNUP_MEMBER;
-                                            break;
+            case User::TYPE_ACCOUNT_STRUCTURE:        
+                $this->_userProfile = new Associations();   
+                                        
+                $this->scenario = self::SCENARIO_SIGNUP_ASSOCIATION;
+                                            
+                break;
+            case User::TYPE_ACCOUNT_PERSON :   
+                $this->_userProfile  = new Personne();
+                                            
+                $this->scenario = self::SCENARIO_SIGNUP_MEMBER;
+                                            
+                break;
             default :  // groupe invalide
         }
     }
