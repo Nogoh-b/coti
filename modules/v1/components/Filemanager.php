@@ -12,6 +12,8 @@ use app\components\DateManager;
 use app\components\StringManager;
 use Exception;
 use Yii;
+use yii\web\UploadedFile;
+
 /**
  * Make all methods for all actions the file manage file (create, delete, merge,redimension...)
  *
@@ -55,7 +57,7 @@ class Filemanager {
     /**
      * 
      * Create a new file for translate
-     * @param type $pathfilename
+     * @param string $pathfilename
      * @param type $data
      * @return type 
      * @author Ngbwa Ngbwa Hugues ngbwahugues@gmail.com
@@ -74,7 +76,7 @@ class Filemanager {
     
     /**
      *  Delete File
-     * @param type $url Url of file
+     * @param string $url Url of file
      * @return boolean
      * @author ngbwahugues@gmail.com 
      */
@@ -87,7 +89,7 @@ class Filemanager {
     }
     /**
      *  Verify if file existe
-     * @param type $url Url of file
+     * @param string $url Url of file
      * @return boolean
      * @author ngbwahugues@gmail.com
      */
@@ -100,7 +102,7 @@ class Filemanager {
     }
     /**
      * Verify if folder exist 
-     * @param type $path 
+     * @param string $path 
      * @return boolean
      * @author ngbwahugues@gmail.com
      */
@@ -116,7 +118,7 @@ class Filemanager {
     
     /**
      * Cut only name of file image with extension <.jpg>
-     * @param type $data name of image with extension 
+     * @param string $data name of image with extension 
      * @return string
      * @author ngbwahugues@gmail.com
      */
@@ -200,11 +202,11 @@ class Filemanager {
      *  Cette méthode permet de compresser suivant une qualité de compression
      * et puis sauvegarder le fichier dans le serveur de Mendolearn
      * 
-     * @param type $source_url : la source de l'image => $_FILES[$attribute]["tmp_name"]
-     * @param type $destination_url :  le chemin de destination du fichier
-     * @param type $quality : le degré de compression de 0 à 100
-     * @param type $new_largeur : la taille en largeur
-     * @param type $new_auteur  : la taille en hauteur
+     * @param string $source_url : la source de l'image => $_FILES[$attribute]["tmp_name"]
+     * @param sting $destination_url :  le chemin de destination du fichier
+     * @param int $quality : le degré de compression de 0 à 100
+     * @param int $new_largeur : la taille en largeur
+     * @param int $new_auteur  : la taille en hauteur
      * @return boolean
      * @author ngbwahugues@gmail.com
      */
@@ -246,7 +248,7 @@ class Filemanager {
      * @param type $hauteur
      * @return boolean
      * @author ngbwahugues@gmail.com
-       @copyright (c) 2018, Ngbwa  Ngbwa hugues
+     * @copyright (c) 2018, Ngbwa  Ngbwa hugues
      */
     public static function SaveFileFixeImageCompress($path,$attribute,$name,$quality,$largeur,$hauteur,$position_file=0) {
 
@@ -407,9 +409,9 @@ class Filemanager {
     /**
      *  Cette méthode sauvegarde un fichier audio sans compression en tenant compte des formats :
      *  "mp3",  
-     * @param type $path
-     * @param type $attribute
-     * @param type $name
+     * @param string $path
+     * @param string $attribute
+     * @param string $name
      * @return boolean
      * @author ngbwahugues@gmail.com
      */
@@ -426,7 +428,7 @@ class Filemanager {
                 'size' => $file['size'],
                 'error' => $file['error'],
                 ]);
-        if(in_array($extension,$fichier->extension)){
+        if(in_array($fichier->extension,$extension)){
             $chemin=$path .$name.'.' . $fichier->extension;
             if ($fichier->saveAs($chemin)) {
                  // fichier uploader avec succès
