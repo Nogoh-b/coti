@@ -145,6 +145,7 @@ Yii::setAlias('@checkStatutpaymentOM', 'https://apicash.mendo.cm/payment/om/chec
 */
 // dev version
 
+Yii::setAlias('@codeCashEpargne', '15ee2dbe-07e7-416c-a749-15ee1b5f0de5');
 Yii::setAlias('@payementOM', 'https://apicashdev.mendo.cm/payments/om/makeOMPayment');
 Yii::setAlias('@payementMOMO', 'https://apicashdev.mendo.cm/payments/momo/makeMOMOPayment');
 //Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');
