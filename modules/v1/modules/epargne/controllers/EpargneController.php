@@ -48,6 +48,7 @@ class EpargneController extends BaseActiveController
                 [
                     'actions' => [
                         'validate',
+                        'get-code-cash'
 
                     ],
                         'allow' => true,
@@ -66,7 +67,7 @@ class EpargneController extends BaseActiveController
                 
         return $behaviors;
     }
-  /*  public function beforeAction($action) {
+   public function beforeAction($action) {
         if(!parent::beforeAction($action)){
             return FALSE;
         }
@@ -75,7 +76,7 @@ class EpargneController extends BaseActiveController
             \Yii::$app->request->setBodyParams(['memberId'=>$createdBy]);
         }
         return true;
-    }*/
+    }
     public function actions()
     {
         $actions = parent::actions();
@@ -91,6 +92,10 @@ class EpargneController extends BaseActiveController
             ],
             'validate' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\epargne\ValidateAction',
+                'modelClass' => $this->modelClass
+            ],
+            'get-code-cash' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\epargne\GetCodeCashAction',
                 'modelClass' => $this->modelClass
             ],
             'payer' => [

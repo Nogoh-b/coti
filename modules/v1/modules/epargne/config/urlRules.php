@@ -32,6 +32,7 @@ return [
             'OPTIONS,POST desable/{id}' => 'desable',
             'OPTIONS,POST validate/{id}' => 'validate',
             'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,GET get/code/cash' => 'get-code-cash' ,
             'OPTIONS,POST buy' => 'payer' ,
             'OPTIONS,POST check/status/payment' => 'check-status-payment',
             'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
