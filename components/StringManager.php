@@ -7,7 +7,7 @@
  */
 
 namespace app\components;
-use yii;
+use Yii;
 use yii\helpers\StringHelper;
 
 class StringManager {
@@ -25,8 +25,8 @@ class StringManager {
     }
     /**
      * 
-     * @param type $string
-     * @return type
+     * @param string $string
+     * @return string
      */
     public static function lowercaseString($string) {
         return strtolower($string);
@@ -42,8 +42,8 @@ class StringManager {
     }
     /**
      * Capitalize string
-     * @param type $string
-     * @return type
+     * @param string $string
+     * @return string
      */
     public static  function uppercaseString($string) {
         return strtoupper($string);
@@ -53,8 +53,8 @@ class StringManager {
     }
     /**
      * Explode string 
-     * @param type $delimite
-     * @param type $string
+     * @param string $delimite
+     * @param string $string
      */
     public static function ExplodeString($delimite,$string) {
         return explode($delimite, $string);
@@ -71,5 +71,26 @@ class StringManager {
     public function randomTokenInteger($length){
         $number= "0123456789";
         return substr(str_shuffle(str_repeat($number, $length)), 0, $length);
+    }
+    
+    /**
+     * Validates secretCode
+     *
+     * @param string $secretCode secretCode to validate
+     * @return bool if secretCode provided is valid for current user
+     */
+    public static function validateSecretCode($secretCode,$secretCodeHash)
+    {
+        return Yii::$app->getSecurity()->validatePassword($secretCode, $secretCodeHash);
+    }
+    
+    /**
+     * Generates secretCode hash from secretCode and sets it to the model
+     *
+     * @param string $secretCode
+     */
+    public static function getSecretCodeHash($secretCode)
+    {
+        return Yii::$app->getSecurity()->generatePasswordHash($secretCode);
     }
 }
