@@ -11,11 +11,7 @@ class ValidateAction extends \app\modules\v1\base\BaseAction
         $model = $this->findModel($id);
         if($model!=null ){
             $linkCodeCash = Yii::$app->request->getBodyParam('linkCodeCash');
-            $bankNumber = Yii::$app->request->getBodyParam('bankNumber');
-            $bank = Yii::$app->request->getBodyParam('bank');
-
-            
-            return $model->validateMember($linkCodeCash, $bankNumber, $bank) ? true : false ;
+            return $model->validateMember($linkCodeCash) ? true : false ;
         }
         elseif($model->hasErrors()){
             return $model->hasErrors();

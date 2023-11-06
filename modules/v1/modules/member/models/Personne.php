@@ -356,13 +356,22 @@ class Personne extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[SendToBank]].
+     * Gets query for [[ProjetEpargne]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getSendToBank()
+    public function getProjetEpargne()
     {
-        return $this->hasMany(SendToBankEpargne::class, ['memberId' => 'id']);
+        return $this->hasMany(ProjetEpargne::class, ['memberId' => 'id']);
+    }
+    /**
+     * Gets query for [[DataBankOperator]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataBankOperator()
+    {
+        return $this->hasMany(DataBankOperator::class, ['memberId' => 'id']);
     }
 
     /**

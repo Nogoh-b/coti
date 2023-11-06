@@ -8,27 +8,23 @@ use Yii;
 /**
  * This is the model class for table "send_to_bank_epargne".
  *
- * @property int $memberId 
- * @property int $projetId 
+ * @property int $projetId
+ * @property int $dataBankOperatorId
  * @property int $amount
- * @property int $commission 
  * @property int $transaction
+ * @property int $commission
  * @property string $dateStart
  * @property string $dateEnd
- * @property string $createdAt 
- * @property string $dateSendToBank 
- * @property int $bankNumber
- * @property string $bank
+ * @property string $createdAt
+ * @property string|null $dateSendToBank
  * @property int $status
  * @property int $id
  *
- * @property Personne $member
- * @property Personne $projetId
+ * @property DataBankOperator $dataBankOperator
+ * @property ProjetEpargne $projet
  */
 class SendToBankEpargne extends \yii\db\ActiveRecord
 {
-    const SIMPLE_WITHDRAWAL = 500 ;
-    const FORCE_WITHDRAWAL = 1500 ;
     /**
      * {@inheritdoc}
      */
@@ -43,12 +39,11 @@ class SendToBankEpargne extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'amount', 'dateStart', 'dateEnd','projetId', 'createdAt', 'bankNumber', 'bank'], 'required'],
-            [['memberId', 'amount','transaction','bankNumber', 'commission', 'status'], 'integer'],
-            [['dateStart', 'dateEnd', 'dateSendToBank','createdAt'], 'safe'],
-            [['bank'], 'string', 'max' => 100],
+            [['projetId', 'dataBankOperatorId', 'amount', 'commission', 'dateStart', 'dateEnd', 'createdAt'], 'required'],
+            [['projetId', 'dataBankOperatorId', 'amount', 'transaction', 'commission', 'status'], 'integer'],
+            [['dateStart', 'dateEnd', 'createdAt', 'dateSendToBank'], 'safe'],
             [['projetId'], 'exist', 'skipOnError' => true, 'targetClass' => ProjetEpargne::class, 'targetAttribute' => ['projetId' => 'id']],
-            [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['dataBankOperatorId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankOperatorId' => 'id']],
         ];
     }
 
@@ -58,40 +53,52 @@ class SendToBankEpargne extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'memberId' => 'Member ID',
+            'projetId' => 'Projet ID',
+            'dataBankOperatorId' => 'Data Bank Operator ID',
             'amount' => 'Amount',
+            'transaction' => 'Transaction',
+            'commission' => 'Commission',
             'dateStart' => 'Date Start',
             'dateEnd' => 'Date End',
             'createdAt' => 'Created At',
-            'bankNumber' => 'Bank Number',
-            'bank' => 'Bank',
+            'dateSendToBank' => 'Date Send To Bank',
             'status' => 'Status',
             'id' => 'ID',
         ];
     }
-    public function validateSendToBank($date_start_recent, $date_end_recent){
-        $this->status = 1;
-        // set sendToBank=1 for all transactions about current structure not send before 
-        if($this->save()){
-            $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
-            foreach($transactions as $value){
-                //return $value;
-                $value->statu = 1 ;
-                $value->dateSendToBank = DateManager::dateNowDateTime();
-                $value->save(false) ;
-            }
-        }else{
-            return false ;
-        }
-        return true ;
-    }
+
     /**
-     * Gets query for [[Member]].
+     * Gets query for [[DataBankOperator]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getMember()
+    public function getDataBankOperator()
     {
-        return $this->hasOne(Personne::class, ['id' => 'memberId']);
+        return $this->hasOne(DataBankOperator::class, ['id' => 'dataBankOperatorId']);
+    }
+
+    /**
+     * Gets query for [[Projet]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProjet()
+    {
+        return $this->hasOne(ProjetEpargne::class, ['id' => 'projetId']);
+    }
+    
+    public function validateSendToBank(){
+        $this->status = 1;
+        return $this->save();
+    }
+
+    public function beforeSave($insert)
+    {
+      
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

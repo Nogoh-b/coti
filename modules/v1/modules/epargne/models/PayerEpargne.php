@@ -124,7 +124,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
         return $this->commission;
     }
 
-    public function checkStatusPayment($codePaymenCash,$provider=null){
+    public function checkStatusPayment($codePaymentCash,$provider=null){
         
         if($this->provider== self::PROVIDER_OM){
 
@@ -136,15 +136,14 @@ class PayerEpargne extends \yii\db\ActiveRecord
         }else{
             return false;
         }
-       // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
         $curl = new curl\Curl();
 
         $params = [
-            'id' => (string)$codePaymenCash,
+            'id' => (string)$codePaymentCash,
         ];
         
-       $data= $curl->get($urlCashPayerStatus.'/'.$codePaymenCash);
-        //return $urlCashPayer.'/'.$codePaymenCash;
+       $data= $curl->get($urlCashPayerStatus.'/'.$codePaymentCash);
+        //return $urlCashPayer.'/'.$codePaymentCash;
         $requestStatusPayment= json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS){
@@ -178,7 +177,7 @@ class PayerEpargne extends \yii\db\ActiveRecord
             'subscriberMsisdn' => (string)$this->number,
             'amount' => (string)($amountTotal + $commission)
         ];
-        $linCodeCash=EpargneMember::getLinCodeCash(Yii::$app->user->id);
+        $linCodeCash=EpargneMember::getLinkCodeCash(Yii::$app->user->id);
 
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
             'Accept: */*',    

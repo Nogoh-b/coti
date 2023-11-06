@@ -54,16 +54,6 @@ class DocumentEpargne extends \yii\db\ActiveRecord
 
         $fields=parent::fields();
         
-        unset(
-            $fields['associationId'],
-            $fields['totalAmount'],
-            $fields['visibility'],
-            $fields['status'],
-            $fields['allPeopleSee'],
-            $fields['totalTarget'],
-            $fields['tontineId'],
-            $fields['image'],
-        );
         return $fields +[
             'Url' =>function(){
                 return [
