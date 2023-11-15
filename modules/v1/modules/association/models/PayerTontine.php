@@ -28,6 +28,7 @@ use yii\web\NotFoundHttpException;
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
  * @property string|null $status 1= success
+ * @property string|null $reference 
  0= cancel
  * @property string $createdAt
  * @property string|null $updatedAt
@@ -74,7 +75,8 @@ class PayerTontine extends ActiveRecord
             [['tontineId', 'memberId', 'gold', 'externPayId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
+            [['payTokenProvider', 'paymentCode', 'status','number','reference'], 'string', 'max' => 255],
+            [['reference'], 'string', 'max' => 50],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['provider'], 'string', 'max' => 100],
             [['amount'], 'integer', 'max' => 1000000],

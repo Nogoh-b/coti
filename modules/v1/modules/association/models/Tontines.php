@@ -279,7 +279,7 @@ class Tontines extends \yii\db\ActiveRecord
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
-                                                                                    ])->orderBy("createdAt DESC");
+                                                                                    ])->orderBy("createdAt DESC,reference DESC");
     }
     /**
      * Gets query for [[PayerTontines]].
@@ -346,7 +346,7 @@ class Tontines extends \yii\db\ActiveRecord
                                                                                     ])
                                                                                     ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
                                                                                     ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
-                                                                                    ->orderBy("createdAt DESC");
+                                                                                    ->orderBy("createdAt  DESC");
     }
     public function getPayerTontinesSendBankNo()
     {
