@@ -15,22 +15,26 @@ use yii\web\NotFoundHttpException;
  * This is the model class for table "payer_tontine".
  *
  * @property int $tontineId externPayId
- * @property int $memberId
+ * @property int $memberId 
+ * @property string $goldToken 
  * @property int $externPayId
  * @property int $amount
  * @property int $commission
  * @property int $commissionCash
  * @property string $payTokenProvider
  * @property string $number
+ * @property string $token
  * @property int $sendToBank
- * @property int $gold
+ * @property int $gold 
+ * @property int $statusProduct
  * @property string|null $dateSendToBank
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
  * @property string|null $status 1= success
  * @property string|null $reference 
  0= cancel
- * @property string $createdAt
+ * @property string $createdAt 
+ * @property string $dateValidate 
  * @property string|null $updatedAt
  * @property string|null $deletedAt
  *
@@ -74,14 +78,16 @@ class PayerTontine extends ActiveRecord
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
             [['tontineId', 'memberId', 'gold', 'externPayId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
-            [['dateSendToBank', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['dateSendToBank', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number','reference'], 'string', 'max' => 255],
-            [['reference'], 'string', 'max' => 50],
+            [['reference','token','goldToken'], 'string', 'max' => 50],
             [['payTokenProvider', 'paymentCode'], 'unique'],
+            [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
             [['amount'], 'integer', 'max' => 1000000],
             [['tontineId'], 'isClose'],
             ['gold', 'in', 'range' => [0, 1]],
+            ['statusProduct', 'in', 'range' => [0, 1]],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
@@ -89,6 +95,7 @@ class PayerTontine extends ActiveRecord
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
+            [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
         ];
     }
     public function isClose()
@@ -117,6 +124,12 @@ class PayerTontine extends ActiveRecord
             },
             'tontine'=>function ($model) {
                 return $model->tontine;
+            },
+            'dataGold'=>function($model){
+                return $model->getGoldTokenChildren();
+            },
+            'statusProduct'=>function($model){
+                return $model->statusProduct === 0 ? false : true ;
             },
             'tontine_data'=>function ($model) {
                 $tontine = $model->tontine;
@@ -236,13 +249,16 @@ class PayerTontine extends ActiveRecord
         //return $urlCashPayer.'/'.$codePaymenCash;
         $requestStatusPayment = json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
-        if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
-            // the payment is done
-            return $this->updateStatus();
-        } else {
-            $this->status = $requestStatusPayment['data']['paymentStatus'];
-            return $this->save() ? $this->status : $this->errors;
+        if($requestStatusPayment !=null ){
+            if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+                // the payment is done
+                return $this->updateStatus();
+            } else {
+                $this->status = $requestStatusPayment['data']['paymentStatus'];
+                return $this->save() ? $this->status : $this->errors;
+            }
         }
+        return $this->errors;
     }
     public function getStatusPayment($codePaymenCash)
     {
@@ -346,22 +362,68 @@ class PayerTontine extends ActiveRecord
         
     }
     static function ifGolExist($tontine,$member){
-        return self::findOne(['tontineId'=>$tontine,'memberId'=>$member,'gold'=>1]) != null ? true : false;
+        return self::findOne(['tontineId'=>$tontine,'memberId'=>$member,'gold'=>1,'']) != null ? true : false;
     }
+
     public function  updateGold()
     {
 
-        $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
+       // $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
+        $transactionProjet = PayerTontine::findAll(
+                                                    [
+                                                        'status'=> self::PAYMENT_STATUS_SUCCESS,
+                                                        'tontineId'=>$this->tontineId,
+                                                        'memberId'=>$this->memberId,
+                                                        'goldToken'=>null
+                                                    ]
+                                                );
+
         $sum = 0 ;
         foreach($transactionProjet as $value){
-            $sum = $sum + $this->amount ;
+            $sum = $sum + $value->amount ;
         }
         if($sum >= $this->tontine->totalAmount and !self::ifGolExist($this->tontineId,$this->memberId)){
             $this->gold = 1;
-            return $this->save() ;
+            if($this->save()){
+                $this->setAllGoldToken() ;
+            }
         }
         return true ;
     }
+
+    public function getGoldTokenChildren(){
+        if($this->gold==1){
+            $datas = [];
+            $models = PayerTontine::findAll(['goldToken'=>$this->token]);
+
+            if($models != null){
+                foreach ($models as $value){
+                    $data[] = ['token'=>$value->token,'amount'=>$this->amount,'date'=>$this->createdAt] ;
+                }
+                return $datas ;
+            }
+        }
+        return null ;
+    }
+    public function setStatusProductUsed(){
+        $this->statusProduct = 0 ;
+        $this->dateValidate = DateManager::dateNowDateTime();
+
+       return  $this->save(false);
+
+    }
+    public  function setAllGoldToken(){
+
+        return self::updateAll([
+                'status'=> self::PAYMENT_STATUS_SUCCESS,
+                'tontineId'=>$this->tontineId,
+                'memberId'=>$this->memberId,
+                'goldToken'=>null,
+            ], 
+            'goldToken='.$this->token
+        );
+    }
+
     static function findAllModelSendBankSuccess(){
         return self::findAll([
             'sendToBank'=> self::PAYMENT_SEND_TO_BANK_OK,
@@ -494,6 +556,7 @@ class PayerTontine extends ActiveRecord
     {
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
+            $this->token = StringManager::setToken();
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }
