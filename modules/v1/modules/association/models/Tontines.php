@@ -26,7 +26,8 @@ use Yii;
  * @property int|null $allPeopleSee
  * @property string|null $dateValidation
  * @property string|null $dateClose
- * @property string $createdAt
+ * @property string $createdAt 
+ * @property string $dateExpired 
  * @property string $updatedAt
  * @property string|null $deletedAt
  *
@@ -62,7 +63,7 @@ class Tontines extends \yii\db\ActiveRecord
         return [
             [['associationId','name','description','totalAmount','totalTarget','categoryId'], 'required'],
             [['associationId', 'categoryId','totalAmount','totalTarget'], 'integer'],
-            [['dateValidation','dateClose', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['dateValidation','dateClose', 'createdAt','dateExpired', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],

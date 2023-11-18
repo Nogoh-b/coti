@@ -113,7 +113,7 @@ class PayerTontine extends ActiveRecord
             $fields['memberId'],
             $fields['externPayId'],
             $fields['amount'],
-            //$fields['tontineId']
+            $fields['statusProduct']
         );
         return $fields + [
             'amount' => function ($model) {
@@ -129,7 +129,7 @@ class PayerTontine extends ActiveRecord
                 return $model->getGoldTokenChildren();
             },
             'statusProduct'=>function($model){
-                return $model->statusProduct === 0 ? false : true ;
+                return $model->getStatusProductUsed() ;
             },
             'tontine_data'=>function ($model) {
                 $tontine = $model->tontine;
@@ -405,12 +405,32 @@ class PayerTontine extends ActiveRecord
         }
         return null ;
     }
-    public function setStatusProductUsed(){
-        $this->statusProduct = 0 ;
-        $this->dateValidate = DateManager::dateNowDateTime();
 
-       return  $this->save(false);
+    public function setStatusProductAllReadyUsed(){
 
+        if($this->statusProduct == 1 && $this->gold == 1 && $this->dateExpired >= DateManager::dateNowDateTime()){
+            $this->statusProduct = 0 ;
+            $this->dateValidate = DateManager::dateNowDateTime();
+
+            return  $this->save(false);
+        }else{
+            return "payment expired or not found";
+        }
+    }
+
+
+    public function getStatusProductUsed(){
+
+        if($this->statusProduct == 1 ){
+            if($this->tontine->dateExpired >= DateManager::dateNowDateTime() ){
+                return true ;
+            }else{
+                return "expired" ; 
+            }
+            
+        }else{
+            return false ;
+        }
     }
     public  function setAllGoldToken(){
 

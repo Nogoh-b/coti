@@ -68,6 +68,14 @@ class TontineController extends BaseActiveController
                 ],
                 [
                     'actions' => [
+                        'validate-payment-gold',
+                        
+                    ],
+                    'allow' => true,
+                    'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
                         'get',
                         'view',
                     ],
@@ -121,6 +129,11 @@ class TontineController extends BaseActiveController
             ],
             'check-status-payment' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'validate-payment-gold' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\ValidatePaymentGoldAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
