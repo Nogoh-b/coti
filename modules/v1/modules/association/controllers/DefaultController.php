@@ -39,7 +39,11 @@ class DefaultController extends BaseActiveController
            'rules' => [
             [
                 'actions' => [
-                    'set-validate-auto-member'
+                    'set-validate-auto-member',
+                    'visibility',
+                    'update',
+                    'members',
+                    'project-close-user'
                 ],
                     'allow' => true,
                     'roles' => ['@'],
@@ -48,13 +52,10 @@ class DefaultController extends BaseActiveController
                    'actions' => [
                     'pending',
                     'validate',
-                    'update',
-                    'members',
                     'commission-structure',
                     'commission-structure-limit',
                     'commission-all',
-                    'commission-all-limit',
-                    'project-close-user'
+                    'commission-all-limit'
                    ],
                        'allow' => true,
                        'roles' => ['@'],
@@ -98,6 +99,11 @@ class DefaultController extends BaseActiveController
            ],
            'validate' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateAssociationAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'visibility' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\visibilityAssociationAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
