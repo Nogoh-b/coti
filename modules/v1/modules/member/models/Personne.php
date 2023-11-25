@@ -206,7 +206,7 @@ class Personne extends \yii\db\ActiveRecord
         return $this->hasMany(Associations::class, ['id' => 'associationId'])->viaTable('association_members', ['memberId' => 'id'],
                                                                                                                                     function($query) {
                                                                                                                                         $query->andOnCondition(['status' =>1]);
-                                                                                                                                    });
+                                                                                                                                    })->where(['status'=>Associations::STATUS_VALIDATE]);
     }
     public function getAssociationsName()
     {
@@ -298,6 +298,17 @@ class Personne extends \yii\db\ActiveRecord
         }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
     }
+
+       /**
+     * Gets query for [[PayerTontines0]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerTontinesValidator($tontineId)
+    {
+        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['tontineId'=>$tontineId,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');        ;
+    }
+
     public function getPayerTontinesSuccess($tontineId)
     {
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['tontineId'=>$tontineId,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
