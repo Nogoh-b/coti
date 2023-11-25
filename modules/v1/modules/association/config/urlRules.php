@@ -8,6 +8,7 @@ return [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST validate' => 'validate' , 
+            'OPTIONS,POST public/visibility' => 'visibility' , 
             'OPTIONS,POST set/validate/auto/members' => 'set-validate-auto-member' , 
             'OPTIONS,GET pending' => 'pending' ,
             'OPTIONS,GET search' => 'search' ,
