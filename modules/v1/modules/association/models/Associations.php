@@ -27,6 +27,7 @@ use yii\helpers\ArrayHelper;
  * @property string|null $logo
  * @property int|null $catgoryDocumentId
  * @property int $status 0= pendding 
+ * @property int $visibility 
  * @property int $validateMember 0= validateMember
  1= valide
  2= desactived
@@ -78,6 +79,7 @@ class Associations extends \yii\db\ActiveRecord
             [['id'], 'unique'],
             [['phone2'], 'unique'],
             [['codeCash'], 'unique'],
+            ['visibility', 'in', 'range' => [0, 1]],
             [['phone1'], 'unique'],
             [['districtId'], 'exist', 'skipOnError' => true, 'targetClass' => District::class, 'targetAttribute' => ['districtId' => 'id']],
             [['catgoryDocumentId'], 'exist', 'skipOnError' => true, 'targetClass' => CategoryDocument::class, 'targetAttribute' => ['catgoryDocumentId' => 'id']],
@@ -198,6 +200,15 @@ class Associations extends \yii\db\ActiveRecord
     public function getCategories()
     {
         return $this->hasMany(Category::class, ['associationId' => 'id']);
+    }
+    /**
+     * Gets query for [[Association]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getStructures()
+    {
+        return $this->hasMany(Association::class, ['parentStructureId' => 'id']);
     }
         /**
      * Gets query for [[CatgoryDocument]].
@@ -363,7 +374,55 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Tontines::class, ['associationId' => 'id'])->where(['status'=>Tontines::STATUS_VALIDATE]);
     }
+
+    /*
+        JUST FOR SUBSTRUCTURE DATAS 
+    */
+    /**
+     * Gets query for [[PayerTontine]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerTontinesUsed()
+    {
+        return $this->hasMany(PayerTontine::class, ['baseStructureId' => 'id'])->where(
+                                                                                        [
+                                                                                            'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                            'gold'=>1,
+                                                                                            'statusProduct'=>0
+                                                                                        ]
+                                                                                    )->orderBy('createdAt DESC');
+    }
+
+    public function getPayerTontinesReady()
+    {
+        return $this->hasMany(PayerTontine::class, ['baseStructureId' => 'id'])->where(
+                                                                                        [
+                                                                                            'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                            'gold'=>1,
+                                                                                            'statusProduct'=>1
+                                                                                        ]
+                                                                                    )->orderBy('createdAt DESC');
+    }
+
+    public function getPayerTontinesNotReady()
+    {
+        return $this->hasMany(PayerTontine::class, ['baseStructureId' => 'id'])->where(
+                                                                                        [
+                                                                                            'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                            'gold'=>0,
+                                                                                            'goldToken'=>null,
+                                                                                            'statusProduct'=>1
+                                                                                        ]
+                                                                                    )->orderBy('memberId, createdAt DESC');
+    }
     
+
+    /*
+        FOR PRINCIPALE STRUCTURE 
+    */
+
+
    /**
     * Gets query for [[Tontines]].
     *

@@ -14,8 +14,11 @@ use yii\web\NotFoundHttpException;
 /**
  * This is the model class for table "payer_tontine".
  *
- * @property int $tontineId externPayId
+ * @property int $tontineId 
+ * @property int $externPayId 
  * @property int $memberId 
+ * @property int $baseStructureId 
+ * @property int $memberValidatorId 
  * @property string $goldToken 
  * @property int $externPayId
  * @property int $amount
@@ -76,7 +79,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId', 'memberId', 'gold', 'externPayId'], 'integer'],
+            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number','reference'], 'string', 'max' => 255],
@@ -86,6 +89,7 @@ class PayerTontine extends ActiveRecord
             [['provider'], 'string', 'max' => 100],
             [['amount'], 'integer', 'max' => 1000000],
             [['tontineId'], 'isClose'],
+            [['memberValidatorId'], 'isMemberStructureValidator'],
             ['gold', 'in', 'range' => [0, 1]],
             ['statusProduct', 'in', 'range' => [0, 1]],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
@@ -93,8 +97,10 @@ class PayerTontine extends ActiveRecord
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'payTokenProvider', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['memberValidatorId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberValidatorId' => 'id']],
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
+            [['baseStructureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['baseStructureId' => 'id']],
             [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
         ];
     }
@@ -103,6 +109,13 @@ class PayerTontine extends ActiveRecord
         $user = Tontines::isClose($this->tontineId);
         if ($user ) {
             $this->addError('tontineId', 'This project closed');
+        }
+    }
+    public function isMemberStructureValidator()
+    {
+        $user =1;
+        if ($user==0 ) {
+            $this->addError('memberValidatorId', 'This member are not validator');
         }
     }
     public function fields()
@@ -411,7 +424,10 @@ class PayerTontine extends ActiveRecord
         if($this->statusProduct == 1 && $this->gold == 1 && $this->dateExpired >= DateManager::dateNowDateTime()){
             $this->statusProduct = 0 ;
             $this->dateValidate = DateManager::dateNowDateTime();
-
+            // set baseStructure validate this ticket and memberValidator
+            //get datas information for memberValidator with structure
+            $this->baseStructureId = 0 ;
+            $this->memberValidatorId = Yii::$app->user->id; 
             return  $this->save(false);
         }else{
             return "payment expired or not found";
