@@ -101,8 +101,6 @@ class SendToBankStructure extends \yii\db\ActiveRecord
         $this->status = 1;
         // set sendToBank=1 for all transactions about current structure not send before 
         
-        $this->sendEmailVirement();
-        return true ;
         if($this->save()){
             $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
             foreach($transactions as $value){
