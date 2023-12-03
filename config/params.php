@@ -2,18 +2,18 @@
 
 return [
     'adminEmail' => [
-        'username' => 'admin@mendolearn.com',
+        'username' => 'admin-coti@mendo.cm',
         'pass' => '0123456789Mendolearn',
     ],
     'noreplyEmail' =>[
-        'username' => 'no-reply@mendolearn.com',
-        'pass' => 'Gk4607g?c',
+        'username' => 'no-reply-coti@mendo.cm',
+        'pass' => 'Iz03ik33?',
     ],
     'contactEmail' => [
-        'username' => 'contact@mendolearn.com',
-        'pass' => '12345678Contact',
+        'username' => 'coti@mendo.cm',
+        'pass' => '7nj4#6F6w',
     ],
-    'senderName' => 'Mendo-coti',
+    'senderName' => 'Mendo-coti  from Mendo',
     
     'rememberMeDeadlines' => 3600*24*30, // 30 days
     'accessTokenDeadlines' => 3600*24*30, // 30 days
