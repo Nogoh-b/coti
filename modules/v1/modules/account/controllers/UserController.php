@@ -67,7 +67,8 @@ class UserController extends BaseActiveController
                         'delete-image',
                         'refresh-token',
                         'send-desable-account',
-                        'signup-member-fiol'
+                        'signup-member-fiol',
+                        'signup-sub-association', 
                     ],
                         'allow' => true,
                         'roles' => ["@"],
@@ -136,6 +137,11 @@ class UserController extends BaseActiveController
             ],
             'signup-association' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupAssociationAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'signup-sub-association' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupSubAssociationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

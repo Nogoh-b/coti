@@ -39,6 +39,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     //--- TYPE SCENARIO
     const SCENARIO_SIGNUP_MEMBER = 'member';
     const SCENARIO_SIGNUP_ASSOCIATION = 'association';
+    const SCENARIO_SIGNUP_SUB_ASSOCIATION = 'sub_association';
     const SCENARIO_SIGNUP_ADMIN = 'admin';
     const SCENARIO_SIGNUP_MEMBER_PARRAIN ="parrain";
 
@@ -71,6 +72,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             [['email', 'password', 'name', 'first_name', 'birth_day', 'gender','phone1'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
             [['name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER_PARRAIN],
             [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
+            [['email','password','phone1', 'name', 'districtId','parentStructureId'], 'required', 'on' => self::SCENARIO_SIGNUP_SUB_ASSOCIATION],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
             [['email','name','first_name','birth_day'], 'string', 'max' => 255],
@@ -95,7 +97,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         $scenarios += [
             self::SCENARIO_SIGNUP_MEMBER => ['email','phone1', 'password', 'name', 'first_name', 'birth_day', 'gender'],
             self::SCENARIO_SIGNUP_MEMBER_PARRAIN => ['phone1', 'name', 'first_name', 'birth_day', 'gender'],
-            self::SCENARIO_SIGNUP_ASSOCIATION => ['email','phone1','password', 'name', 'districtId']
+            self::SCENARIO_SIGNUP_ASSOCIATION => ['email','phone1','password', 'name', 'districtId'],
+            self::SCENARIO_SIGNUP_SUB_ASSOCIATION => ['email','phone1','password', 'name', 'districtId','parentStructureId']
         ];
         
         return $scenarios;
@@ -208,6 +211,12 @@ class SignupForm extends \app\modules\v1\base\BaseModel
                 $this->_userProfile = new Associations();   
                                         
                 $this->scenario = self::SCENARIO_SIGNUP_ASSOCIATION;
+                                            
+                break;
+            case User::TYPE_ACCOUNT_SUB_STRUCTURE:        
+                $this->_userProfile = new Associations();   
+                                        
+                $this->scenario = self::SCENARIO_SIGNUP_SUB_ASSOCIATION;
                                             
                 break;
             case User::TYPE_ACCOUNT_PERSON :   
