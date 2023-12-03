@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\modules\v1\modules\account\models\ContactForm;
 use Yii;
 
 /**
@@ -99,6 +100,9 @@ class SendToBankStructure extends \yii\db\ActiveRecord
     public function validateSendToBank($date_start_recent, $date_end_recent){
         $this->status = 1;
         // set sendToBank=1 for all transactions about current structure not send before 
+        
+        $this->sendEmailVirement();
+        return true ;
         if($this->save()){
             $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
             foreach($transactions as $value){
@@ -107,10 +111,44 @@ class SendToBankStructure extends \yii\db\ActiveRecord
                 $value->dateSendToBank = DateManager::dateNowDateTime();
                 $value->save(false) ;
             }
+            $this->sendEmailVirement();
         }else{
             return false ;
         }
         return true ;
+    }
+    /**
+     * Sends an email with a link, for resetting the password.
+     *
+     * @return bool whether the email was send
+     */
+    public function sendEmailVirement()
+    {
+        $user = $this->dataSendToBank->structure->user ; 
+        $datas = [
+            'structure'=>$this->dataSendToBank->structure->name,
+            'amount'=>$this->amount,
+            'transaction'=>$this->transaction,
+            'dateBegin'=>$this->dateBegin,
+            'dateEnd'=>$this->dateEnd,
+            'bank'=>$this->dataSendToBank->Bank,
+            'rib'=>$this->dataSendToBank->RIB
+        ] ; 
+        
+        $model = new ContactForm();
+        $from = 'noreplyEmail' ;
+        $viewName = 'transaction-send-bank';
+        
+        $model->name = Yii::$app->params['senderName'];
+        $model->email = Yii::$app->params[$from]['username'];;
+        $model->subject = Yii::t('app', 'Your transaction done in  {appId}.', ['appId' => Yii::$app->id]);
+        $model->body = '...';
+        
+        $password = Yii::$app->params[$from]['pass']; 
+        
+        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
+        
+        return $model->contactUsers1($user, $viewName,[],$datas);
     }
 
     public function beforeSave($insert)

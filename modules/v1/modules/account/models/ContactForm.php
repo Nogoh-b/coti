@@ -76,7 +76,7 @@ class ContactForm extends Model
         }
         return false;
     }
- public function contactUsers1( $users, $viewName = null, $params = [])
+ public function contactUsers1( $users, $viewName = null, $params = [],$datas=null)
     {
         
         if ($this->validate())
@@ -87,7 +87,7 @@ class ContactForm extends Model
             $messages = [];
             //compteur
             $i = 0; 
-                $messages[$i] = Yii::$app->mailer->compose($viewName, ['user' => $users]+$params)
+                $messages[$i] = Yii::$app->mailer->compose($viewName, ['user' => $users,'data'=>$datas]+$params)
                     ->setTo($users->email)
                     ->setFrom([$this->email => $this->name])
                     ->setSubject($this->subject)
