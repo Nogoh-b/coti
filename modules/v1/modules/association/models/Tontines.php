@@ -254,20 +254,6 @@ class Tontines extends \yii\db\ActiveRecord
         // prepare query 
         $query = " SELECT $tablePerson.name, $tablePerson.first_name, $tablePerson.phone1, COUNT(*) AS countPay  ,SUM($tablePayTontins.amount) AS TotalAmount FROM $tablePayTontins, $tablePerson WHERE $tablePayTontins.tontineId = $this->id  AND $tablePerson.id = $tablePayTontins.memberId AND $tablePayTontins.status = 'SUCCESSFULL'   GROUP BY $tablePayTontins.memberId  ORDER BY $tablePerson.name, $tablePerson.first_name";
         return  \Yii::$app->db->createCommand($query)->queryAll();
-
-       /*Personne::find()
-            ->select([
-                'personne.*',
-                'COUNT(*) AS countPay', 
-                'SUM(payer_tontine.amount) AS TotalAmount'
-            ])
-            ->innerJoinWith($tablePayTontins)
-            ->where(['payer_tontine.tontineId' => $this->id ])
-            ->Andwhere(['personne.id' => 'payer_tontine.memberId' ])
-            ->Andwhere(['payer_tontine.status' => 'SUCCESSFULL' ])
-            ->orderBy('personne.name, personne.first_name')
-            ->groupBy(['payer_tontine.memberId'])
-            ->all();*/
     }
 
     /**
