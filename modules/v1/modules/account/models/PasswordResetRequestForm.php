@@ -48,6 +48,7 @@ class PasswordResetRequestForm extends Model
         
         ///if (!User::isPasswordResetTokenValid($user->password_reset_token)) {
             $user->generatePasswordResetToken();
+            $user->generatePasswordResetTokenNumber();
             if (!$user->save(false)) {
                 return false;
             }

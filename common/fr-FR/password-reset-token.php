@@ -7,6 +7,8 @@ use yii\helpers\Html;
 $token = isset($user) ? $user->password_reset_token :'xxx';
 $username = 'cher partenaire' ;
 $resetLink = 'https://coti.mendo.cm/auth/reset_password?token='. $token;
+$tokenNumber = isset($user) ? $user->$password_reset_token_number :'xxx';
+
 ?>
 <div class="password-reset">
     <p> <?= 'Salut '. $username. ' !' ?></p>
@@ -16,6 +18,10 @@ $resetLink = 'https://coti.mendo.cm/auth/reset_password?token='. $token;
     </p>
     <p>
          <?=  Html::a('Réinitialiser mon mot de passe.' , $resetLink); ?>
+    </p>    
+    
+    <p>
+       Ou utilisez ce code : <H3> <?= $tokenNumber;?> </h3>
     </p>
     <p>
         Si cette demande ne provient pas de vous, veuillez juste ignorer cet email.

@@ -93,4 +93,16 @@ class StringManager {
     {
         return Yii::$app->getSecurity()->generatePasswordHash($secretCode);
     }
+
+    public static function generateNumberRand($length)
+    {
+        $tab_match = [];
+        while(count($tab_match) < $length)
+        {
+            preg_match_all ('#\d#', hash("sha512",openssl_random_pseudo_bytes("128", $cstrong)), $matches);
+            $tab_match = array_merge($tab_match,$matches[0]);
+        }
+        shuffle($tab_match);
+        return implode('',array_slice($tab_match,0,$length));	
+    }
 }

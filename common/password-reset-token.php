@@ -7,6 +7,8 @@ use yii\helpers\Html;
 $token = isset($user) ? $user->password_reset_token :'xxx';
 $username = isset($user) ? $user->getFullname() : 'dear user' ;
 $resetLink = Yii::getAlias('@ressetpasswordURL').'?token='. $token;
+$tokenNumber = isset($user) ? $user->$password_reset_token_number :'xxx';
+
 ?>
 <div class="password-reset">
     <p> <b><?= 'Hi '. $username ?> </b>  !</p>
@@ -16,6 +18,9 @@ $resetLink = Yii::getAlias('@ressetpasswordURL').'?token='. $token;
     </p>
     <p>
          <?=  Html::a('Reset my password.' , $resetLink); ?>
+    </p>
+    <p>
+        Or Use this code : <H3> <?= $tokenNumber;?> </h3>
     </p>
     <p>
        If this request does not come from you, please just ignore this email.

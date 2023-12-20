@@ -19,7 +19,9 @@ use Yii;
  * @property string $accessToken
  * @property string|null $password
  * @property string $createdAt
- * @property string $updatedAt
+ * @property string $updatedAt 
+ * @property integer $password_reset_token_number
+ * @property string $password_reset_token
  * @property string|null $deletedAt
  * @property boolean $fiol
  *
@@ -66,7 +68,7 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
             
            
             
-            [['created_at', 'updated_at', 'status', 'role'], 'integer'],
+            [['created_at', 'updated_at', 'status', 'role','password_reset_token_number'], 'integer'],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_SUPER_ADMIN, self::TYPE_ACCOUNT_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
             ['fiol', 'in', 'range' => [true,false]],
@@ -233,6 +235,18 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
             'status' => self::STATUS_ACTIVE,
         ]);
     }
+
+    public static function findByPasswordResetTokenNumber($token)
+    {
+        /*if (!static::isPasswordResetTokenValid($token)) {
+            return null;
+        }
+        */
+        return static::findOne([
+            'password_reset_token_number' => $token,
+            'status' => self::STATUS_ACTIVE,
+        ]);
+    }
     /**
      * @return int|string current user ID
      */
@@ -312,13 +326,24 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
     {
         $this->password_reset_token = Yii::$app->security->generateRandomString() . '_' . time();
     }
-
+       /**
+     * Generates new password reset token
+     */
+    public function generatePasswordResetTokenNumber()
+    {
+      
+       do {
+            $number = StringManager::generateNumberRand(5);
+       } while (User::findByPasswordResetTokenNumber($number)!= null);
+       $this->password_reset_token_number = $number ;
+    }
     /**
      * Removes password reset token
      */
     public function removePasswordResetToken()
     {
         $this->password_reset_token = null;
+        $this->password_reset_token_number = null;
     }
     
 

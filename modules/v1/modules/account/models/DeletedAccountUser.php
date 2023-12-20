@@ -19,7 +19,7 @@ use Yii;
  * @property string|null $deletedAt
  * @property string|null $desableAt
  */
-class DeletedAccountUser extends \yii\db\ActiveRecord
+class §DeletedAccountUser extends \yii\db\ActiveRecord
 {
     /**
      * {@inheritdoc}
