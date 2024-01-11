@@ -29,6 +29,18 @@ class ResetPasswordForm extends Model
         }
         return true;
     }
+
+    /**
+     * @param $tokenNumber
+     * @return bool
+     */
+    public function findByPasswordResetTokenNumber($token) {
+        $this->_user = User::findByPasswordResetTokenNumber($token);
+        if (!$this->_user) {
+           RETURN FALSE;
+        }
+        return true;
+    }
     /**
      * @inheritdoc
      */

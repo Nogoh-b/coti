@@ -138,10 +138,12 @@ Yii::setAlias('@now_version_val', 'v2');
 
 // production
 
-/*Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payment/om/makeOMPayment');
-Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payment/momo/makeMOMOPayment');
-Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicash.mendo.cm/payment/momo/check-status');
-Yii::setAlias('@checkStatutpaymentOM', 'https://apicash.mendo.cm/payment/om/check-status');
+/*
+Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payments/om/makeOMPayment');
+Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payments/momo/makeMOMOPayment');
+//Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');
+Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicash.mendo.cm/payments/momo/check-status');
+Yii::setAlias('@checkStatutpaymentOM', 'https://apicash.mendo.cm/payments/om/check-status');
 */
 // dev version
 
