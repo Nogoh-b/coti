@@ -49,7 +49,8 @@ class UserController extends BaseActiveController
                 'login-desable', 
                 'forgot-password',
                 'reset-password-forgot',
-                'set-access-token'
+                'set-access-token',
+                'check-pin-password-forgot'
             ]
         ];
         
@@ -90,6 +91,7 @@ class UserController extends BaseActiveController
                         'login-desable', 
                         'reset-password-forgot',
                         'set-access-token',
+                        'check-pin-password-forgot'
                     ],
                     'allow' => true,
                     'roles' => ['?'],
@@ -177,6 +179,11 @@ class UserController extends BaseActiveController
             ],
             'reset-password-forgot' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\ResetPasswordForgotAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'check-pin-password-forgot' => [
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\CheckPinPasswordForgotAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
