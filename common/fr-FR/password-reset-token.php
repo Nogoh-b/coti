@@ -7,7 +7,7 @@ use yii\helpers\Html;
 $token = isset($user) ? $user->password_reset_token :'xxx';
 $username = 'cher partenaire' ;
 $resetLink = 'https://coti.mendo.cm/auth/reset_password?token='. $token;
-$tokenNumber = isset($user) ? $user->$password_reset_token_number :'xxx';
+$tokenNumber = isset($user) ? $user->password_reset_token_number :'xxx';
 
 ?>
 <div class="password-reset">
