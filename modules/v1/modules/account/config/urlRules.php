@@ -22,6 +22,7 @@ return [
             'OPTIONS,POST update/image' => 'update-image',
             'OPTIONS,GET delete/image' => 'delete-image',
             'OPTIONS,POST reset/password/forgot' => 'reset-password-forgot',
+            'OPTIONS,GET check/pin/password/forgot' => 'check-pin-password-forgot',
             'OPTIONS,GET access/refresh/token' => 'refresh-token',
 
             //...
