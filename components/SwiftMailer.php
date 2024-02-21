@@ -20,7 +20,7 @@ class SwiftMailer
 
         return [
                 'class' => 'Swift_SmtpTransport',
-                'host' => 'vshp1.clo.xelgrp.com',
+                'host' => 'vshp3.clo.xelgrp.com',
                 'username' => $username,
                 'password' => $password,
                 'port' => $ports[$encryption],

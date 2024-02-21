@@ -30,7 +30,7 @@ class CheckPinPasswordForgotAction extends \app\modules\v1\base\BaseAction
         $model = new ResetPasswordForm();
         if(!$model->findByPasswordResetToken($token)  AND !$model->findByPasswordResetTokenNumber($token)){
             //throw new InvalidParamException('Reset token cannot be blank.');
-            $model->addErrors(['Reset token cannot be blank or invalid.']);
+            $model->addErrors(['Token cannot be blank or invalid.']);
             return $model;
         }
         return true;

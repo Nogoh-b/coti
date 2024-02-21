@@ -69,7 +69,7 @@ class StringManager {
         return DateManager::getTimestamp();
     }
     public function randomTokenInteger($length){
-        $number= "0123456789";
+        $number= "123456789";
         return substr(str_shuffle(str_repeat($number, $length)), 0, $length);
     }
     
