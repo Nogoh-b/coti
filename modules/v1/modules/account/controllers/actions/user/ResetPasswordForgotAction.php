@@ -28,8 +28,8 @@ class ResetPasswordForgotAction extends \app\modules\v1\base\BaseAction
     {
         /*@var $model Model*/
         $model = new ResetPasswordForm();
-        if(!$model->findByPasswordResetToken($token) OR !$model->findByPasswordResetTokenNumber($token)){
-            //throw new InvalidParamException('Reset token cannot be blank.');
+        if(!$model->findByPasswordResetToken($token) AND !$model->findByPasswordResetTokenNumber($token)){
+            //throw new Inval.idParamException('Reset token cannot be blank.');
             $model->addErrors(['Reset token cannot be blank or invalid.']);
             return $model;
         }

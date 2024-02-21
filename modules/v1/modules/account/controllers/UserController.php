@@ -183,7 +183,7 @@ class UserController extends BaseActiveController
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-pin-password-forgot' => [
-                'class' => 'app\modules\v2\modules\account\controllers\actions\user\CheckPinPasswordForgotAction',
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\CheckPinPasswordForgotAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
