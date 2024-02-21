@@ -208,7 +208,7 @@ class Associations extends \yii\db\ActiveRecord
      */
     public function getStructures()
     {
-        return $this->hasMany(Association::class, ['parentStructureId' => 'id']);
+        return $this->hasMany(Associations::class, ['parentStructureId' => 'id']);
     }
         /**
      * Gets query for [[CatgoryDocument]].
