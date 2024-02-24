@@ -107,6 +107,9 @@ class Associations extends \yii\db\ActiveRecord
             'type_structure'=>function ($model) {
                 return $model->catgoryDocument ;
             },
+            'categories'=>function ($model) {
+                return $model->categories ;
+            },
             'localisation'=>function ($model) {
                 return $model->district ;
             },
@@ -158,7 +161,8 @@ class Associations extends \yii\db\ActiveRecord
             'members-pending',
             'members-eject',
             'members',
-            'tontines'
+            'tontines',
+            'categories'
         ];
     }
     /**
