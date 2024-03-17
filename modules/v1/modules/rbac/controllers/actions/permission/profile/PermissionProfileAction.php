@@ -17,41 +17,29 @@ class PermissionProfileAction extends \app\modules\v1\base\BaseAction{
          */
 
         //update profile actor
-        $updateProfileUserActor = $auth->createPermission('updateProfileActor');
-        $updateProfileUserActor->description = "Mettre à jour les informations d'un profile actor";
-        $auth->add($updateProfileUserActor);
-
-        //update profile institution
-        $updateProfileUserInstitution = $auth->createPermission('updateProfileInstitution');
-        $updateProfileUserInstitution->description = "Mettre à jour les informations d'un institution";
-        $auth->add($updateProfileUserInstitution);
+        $updateProfileMember = $auth->createPermission('updateProfileMember');
+        $updateProfileMember->description = "Mettre à jour les informations d'un profile actor";
+        $auth->add($updateProfileMember);
 
         // la règle associée
         $ruleOwnProfile = new AuthorProfileRule();
         $auth->add($ruleOwnProfile);
 
-        // ajoute la permission "updateOwnProfileActor" et associe lui la règle
-        $updateOwnProfileActor = $auth->createPermission('updateOwnProfileActor');
-        $updateOwnProfileActor->description = "Mettre à jour un des ses propres profile actor";
-        $updateOwnProfileActor->ruleName = $ruleOwnProfile->name;
-        $auth->add($updateOwnProfileActor);
-
-        // ajoute la permission "updateOwnProfileInstitution" et associe lui la règle
-        $updateOwnProfileInstitution = $auth->createPermission('updateOwnProfileInstitution');
-        $updateOwnProfileInstitution->description = "Mettre à jour un des ses propres profile institution";
-        $updateOwnProfileInstitution->ruleName = $ruleOwnProfile->name;
-        $auth->add($updateOwnProfileInstitution);
+        // ajoute la permission "updateOwnProfileMember" et associe lui la règle
+        $updateOwnProfileMember = $auth->createPermission('updateOwnProfileMember');
+        $updateOwnProfileMember->description = "Mettre à jour un des ses propres profile actor";
+        $updateOwnProfileMember->ruleName = $ruleOwnProfile->name;
+        $auth->add($updateOwnProfileMember);
 
 
-        // "updateOwnProfile" sera ´eutilis depuis "updateProfileActor"
-        $auth->addChild($updateOwnProfileActor, $updateProfileUserActor);
-        $auth->addChild($updateOwnProfileInstitution, $updateProfileUserInstitution);
+
+        // "updateOwnProfile" sera ´eutilis depuis "updateProfileMember"
+        $auth->addChild($updateOwnProfileMember, $updateProfileMember);
 
         /**
-         * Assignment rule to permission actor institution
+         * Assignment rule to permission utilisateur
          */
-        $auth->addChild($auth->getRole(AuthItem::RULE_ACTOR),$updateOwnProfileActor);
-        $auth->addChild($auth->getRole(AuthItem::RULE_INSTITUTION),$updateOwnProfileInstitution);
+        $auth->addChild($auth->getRole(AuthItem::RULE_PERSONNE),$updateOwnProfileMember);
 
 
         return true;

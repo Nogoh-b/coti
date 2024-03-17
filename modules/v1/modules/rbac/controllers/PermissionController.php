@@ -30,12 +30,13 @@ class PermissionController  extends \app\modules\v1\base\BaseActiveController
                 [
                     'actions' => [
                         //'update', 'view', 'delete', 'create', 'index'
-
-                        'collaboration',
+                        'profile',
                         'document',
+                        'image',
+                        'user'
                     ],
                     'allow' => true,
-                    'roles' => [AuthItem::RULE_PERSONN],
+                    'roles' => [AuthItem::RULE_SUP_ADMIN],
                 ],
                 [
                     'actions' => [
@@ -53,8 +54,23 @@ class PermissionController  extends \app\modules\v1\base\BaseActiveController
     {
         $actions = parent::actions();
         $actions += [
+            'profile' => [
+                'class' => 'app\modules\v1\modules\rbac\controllers\actions\permission\profile\PermissionProfileAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
             'document' => [
-                'class' => 'app\modules\v1\modules\rbac\controllers\actions\permission\docs\PermissionDocumentAction',
+                'class' => 'app\modules\v1\modules\rbac\controllers\actions\permission\profile\PermissionDocumentAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'image' => [
+                'class' => 'app\modules\v1\modules\rbac\controllers\actions\permission\profile\PermissionImageAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'user' => [
+                'class' => 'app\modules\v1\modules\rbac\controllers\actions\permission\profile\PermissionUserDataAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

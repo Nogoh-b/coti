@@ -23,7 +23,8 @@ use Yii;
  * @property string|null $totalAmount
  * @property string|null $totalTarget
  * @property int|null $status
- * @property int|null $allPeopleSee
+ * @property int|null $allPeopleSee 
+ * @property int|null $commission
  * @property string|null $dateValidation
  * @property string|null $dateClose
  * @property string $createdAt 
@@ -69,6 +70,7 @@ class Tontines extends \yii\db\ActiveRecord
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
+            ['commission', 'in', 'range' => [0, 1]],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['categoryId'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['categoryId' => 'id']], 
         ];

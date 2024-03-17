@@ -54,6 +54,7 @@ class TontineController extends BaseActiveController
                         'transaction-limit',
                         'member-with-data',
                         'update-visibility',
+                        'update-commision',
                         'commission-projet',
                         'commission-projet-limit',
                         'validate',
@@ -159,6 +160,11 @@ class TontineController extends BaseActiveController
             ],
             'update-visibility' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateVisibilityAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'update-commission' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateCommissionAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

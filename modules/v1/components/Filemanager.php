@@ -283,7 +283,7 @@ class Filemanager {
         $status=self::DeleteFile($path.$nameFile);
         $status=self::DeleteFile($path.$nomFile.'_min_l.jpg');
         $status=self::DeleteFile($path.$nomFile.'_m.jpg');
-        $status=self::DeleteFile($path.$nomFile.'min_m.jpg');
+        $status=self::DeleteFile($path.$nomFile.'_min_m.jpg');
         
         return $status;
     }

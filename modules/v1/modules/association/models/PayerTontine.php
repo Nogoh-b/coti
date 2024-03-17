@@ -48,10 +48,12 @@ use yii\web\NotFoundHttpException;
 class PayerTontine extends ActiveRecord
 {
     const COMMISSION_1000_2000 = 100;
-    const COMMISSION_PLUS_2000 = 3.5;
+    const COMMISSION_PLUS_2000_10000 = 3.5;
+    const COMMISSION_PLUS_10000 = 3;
     const COMMISSION_CASH = 3;
     const COMMISSION_COTI = 0.5;
     const INTERVAL_MIN_PAYMENT = 2000;
+    const INTERVAL_SUP_PAYMENT = 10000;
 
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
@@ -227,13 +229,18 @@ class PayerTontine extends ActiveRecord
     {
         return ($this->amount * self::COMMISSION_CASH) / 100;
     }
+
     public function calculCommission()
     {
-
+        
         if ($this->amount <= self::INTERVAL_MIN_PAYMENT) {
             $this->commission = self::COMMISSION_1000_2000;
-        } else {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_2000) / 100;
+
+        }elseif($this->amount <= self::INTERVAL_SUP_PAYMENT) {
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_2000_10000) / 100;
+            
+        }elseif($this->amount > self::INTERVAL_SUP_PAYMENT) {
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_10000) / 100;
         }
 
         return $this->commission;
@@ -247,7 +254,7 @@ class PayerTontine extends ActiveRecord
             $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentOM');
         } elseif ($this->provider == self::PROVIDER_MOMO) {
 
-            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentMOMO');
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutpaymentMOMO'); 
         } else {
             return false;
         }
@@ -314,12 +321,21 @@ class PayerTontine extends ActiveRecord
 
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
-
-        $params = [
-            'subscriberMsisdn' => (string)$this->number,
-            'amount' => (string)($amountTotal + $commission)
-            //'amount' => (string)$amountTotal
-        ];
+        //vérify if commission from user or structure
+        if($this->tontine->commission == 0){
+        
+            $params = [
+                'subscriberMsisdn' => (string)$this->number,
+                'amount' => (string)($amountTotal + $commission)
+                //'amount' => (string)$amountTotal
+            ];
+        }else{
+            $params = [
+                'subscriberMsisdn' => (string)$this->number,
+                'amount' => (string)$amountTotal
+                //'amount' => (string)$amountTotal
+            ];
+        }
         $tontineModel = Tontines::findById($this->tontineId);
 
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
@@ -346,7 +362,8 @@ class PayerTontine extends ActiveRecord
             $model->memberId = $fiolId;
             $model->externPayId = Yii::$app->user->id;
         }
-        $model->amount = $this->amount;
+        // update fee about project if user can't supported fee 
+        $model->amount = $this->tontine->commission == 0 ? $this->amount : $this->amount - $commission;
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;

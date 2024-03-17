@@ -13,7 +13,7 @@ use Yii;
  * @property int $created_at
  *
  * @property AuthItem $itemName
- * @property User $user
+ * @property User $User
  */
 class AuthAssignment extends \yii\db\ActiveRecord
 {
@@ -80,11 +80,11 @@ class AuthAssignment extends \yii\db\ActiveRecord
     public static function assignAuth($user_id){
         $auth = Yii::$app->authManager;
         $user = User::findOne(['id'=>$user_id]);
-        if(!self::findByUserId($user_id) and $auth !== null){
+        if(!self::findByUserId($user_id) and $auth != null){
             if( $user->role == User::TYPE_ACCOUNT_PERSON){
-                $auth->assign($auth->getRole(AuthItem::RULE_PERSONN),$user_id); // attribution du rôle à actor
-            }elseif( $user->role == User::TYPE_ACCOUNT_ASSOC){
-                $auth->assign($auth->getRole(AuthItem::RULE_ASSOCIATION),$user_id); // attribution du rôle à une association
+                $auth->assign($auth->getRole(AuthItem::RULE_PERSONNE),$user_id); // attribution du rôle à actor
+            }elseif( $user->role == User::TYPE_ACCOUNT_ADMIN){
+                $auth->assign($auth->getRole(AuthItem::RULE_ADMIN),$user_id); // attribution du rôle à une association
             }
         }
         return true;

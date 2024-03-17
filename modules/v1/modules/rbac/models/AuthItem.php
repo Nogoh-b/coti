@@ -27,10 +27,11 @@ use Yii;
 class AuthItem extends \yii\db\ActiveRecord
 {
 
-    const RULE_PERSONN = 'personne';
-    const RULE_ADMIN = 'admin_base';
-    const RULE_ASSOCIATION = 'association';
-    const RULE_USER = 'association';
+    const RULE_PERSONNE = 'member';
+    const RULE_ADMIN = 'admin_base_coti';
+    const RULE_SUP_ADMIN = 'sup_admin_base_coti';
+    const RULE_STRUCTURE = 'structure';
+    const RULE_SUB_STRUCTURE = 'sub_structure';
     /**
      * {@inheritdoc}
      */
@@ -83,7 +84,7 @@ class AuthItem extends \yii\db\ActiveRecord
      */
     public function getUsers()
     {
-        return $this->hasMany(User::className(), ['id' => 'user_id'])->viaTable('auth_assignment', ['item_name' => 'name']);
+        return $this->hasMany(User::className(), ['id' => 'user_account_id'])->viaTable('auth_assignment', ['item_name' => 'name']);
     }
 
     /**

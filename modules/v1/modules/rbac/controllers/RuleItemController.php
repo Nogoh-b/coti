@@ -31,11 +31,10 @@ class RuleItemController  extends \app\modules\v1\base\BaseActiveController
                         //'update', 'view', 'delete', 'create', 'index'
 
                         'auth-item',
-                        'set-auth-item',
                         'index'
                     ],
                     'allow' => true,
-                    'roles' => [AuthItem::RULE_ADMIN],
+                    'roles' => [AuthItem::RULE_SUP_ADMIN],
                 ],
                 [
                     'actions' => [
@@ -55,11 +54,6 @@ class RuleItemController  extends \app\modules\v1\base\BaseActiveController
         $actions += [
             'auth-item' => [
                 'class' => 'app\modules\v1\modules\rbac\controllers\actions\item\AuthItemAction',
-                'modelClass' => $this->modelClass,
-                'checkAccess' => [$this, 'checkAccess'],
-            ],
-            'set-auth-item' => [
-                'class' => 'app\modules\v1\modules\rbac\controllers\actions\item\SetAuthItemAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

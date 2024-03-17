@@ -34,7 +34,7 @@ class RuleController  extends \app\modules\v1\base\BaseActiveController
                         'index'
                     ],
                     'allow' => true,
-                    'roles' => [AuthItem::RULE_ACTOR],
+                    'roles' => [AuthItem::RULE_SUP_ADMIN],
                 ],
                 [
                     'actions' => [
