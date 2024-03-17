@@ -3,8 +3,6 @@
 namespace app\modules\v1\modules\rbac\rules\profile;
 
 use yii\rbac\Rule;
-use app\modules\v1\modules\actors\models\Actor;
-use app\modules\v1\modules\institutions\models\Institution;
 class AuthorProfileRule extends Rule
 {
     public $name = 'isAuthorProfile';

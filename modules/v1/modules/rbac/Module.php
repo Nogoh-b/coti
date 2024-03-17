@@ -7,7 +7,7 @@ namespace app\modules\v1\modules\rbac;
  * @package app\modules\v1\modules\rbac
  * @version v1.0.0
  * @author  hugues cedric ngbwahugues@gmail.com
- * @copyright MendoLearn Ltd
+ * @-
  */
 class Module extends \yii\base\Module
 {
