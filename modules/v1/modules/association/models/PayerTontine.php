@@ -84,12 +84,13 @@ class PayerTontine extends ActiveRecord
             [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['payTokenProvider', 'paymentCode', 'status','number','reference'], 'string', 'max' => 255],
-            [['reference','token','goldToken'], 'string', 'max' => 50],
+            [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
+            [['reference','token','goldToken'], 'string', 'max' => 100],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
-            [['amount'], 'integer', 'max' => 1000000],
+            //[['amount'], 'integer', 'max' => 1000000],
+            [['amount'], 'integer'],
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
             ['gold', 'in', 'range' => [0, 1]],
@@ -322,7 +323,7 @@ class PayerTontine extends ActiveRecord
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
         //vérify if commission from user or structure
-        if($this->tontine->commission == 0){
+        if($this->tontine->commission === 0){
         
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
@@ -363,7 +364,7 @@ class PayerTontine extends ActiveRecord
             $model->externPayId = Yii::$app->user->id;
         }
         // update fee about project if user can't supported fee 
-        $model->amount = $this->tontine->commission == 0 ? $this->amount : $this->amount - $commission;
+        $model->amount = $this->tontine->commission === 0 ? $this->amount : $this->amount - $commission;
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
