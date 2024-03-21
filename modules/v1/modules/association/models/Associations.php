@@ -554,7 +554,7 @@ class Associations extends \yii\db\ActiveRecord
         $projets =  $this->getTontines()->all();
 
         foreach ($projets as $value) {
-            $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
+            $totalGlobal = $totalGlobal + $value->get();
         }
         return ['totalGlobal'=>$totalGlobal,'OMPayement'=>$totalOM,'MOMOPayment'=>$totalMOMO];
     }
@@ -582,8 +582,12 @@ class Associations extends \yii\db\ActiveRecord
         $projets =  $this->getTontines()->all();
 
         foreach ($projets as $value) {
-             $transactionsProject [] = $value->getPayerTontinesSendBankOkLimitDate($date_start_recent, $date_end_recent);
-             
+             //$transactionsProject [] = $value->getPayerTontinesSendBankOkLimitDate($date_start_recent, $date_end_recent);
+             $transactions = $value->getPayerTontinesSendBankOkLimitDate($date_start_recent, $date_end_recent)->all();
+
+            foreach ($transactions as $value1) {
+                $transactionsProject [] = $value1;
+            }
         }
         return $transactionsProject;
     }

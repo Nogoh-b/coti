@@ -438,6 +438,15 @@ class Tontines extends \yii\db\ActiveRecord
         }
         return $totalAmount;
     }
+    public function TotalTransactAmountSendBankOk(){
+        $totalAmount = 0 ;
+        
+        $models = $this->getPayerTontinesSendBankOk()->all();
+        foreach ($models as $value){
+            $totalAmount = $totalAmount + $value->amount;
+        }
+        return $totalAmount;
+    }
 
     public function TotalTransactAmountProvider($provider){
         $totalAmount = 0 ;

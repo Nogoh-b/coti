@@ -17,7 +17,9 @@ return [
             'OPTIONS,GET commissions/limit' => 'commission-structure-limit',
             'OPTIONS,GET commissions/all' => 'commission-all',
             'OPTIONS,GET commissions/all/limit' => 'commission-all-limit',
-            'OPTIONS,GET projet/close/user/{id}' => 'project-close-user'
+            'OPTIONS,GET projet/close/user/{id}' => 'project-close-user' ,
+            'OPTIONS,GET transactions/send/to/bank/limit' => 'send-to-banck-transaction' ,
+            'OPTIONS,GET stats/send/to/bank/limit' => 'send-to-banck-stats' 
             //...
         ],
     ],

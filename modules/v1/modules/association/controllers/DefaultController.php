@@ -55,7 +55,9 @@ class DefaultController extends BaseActiveController
                     'commission-structure',
                     'commission-structure-limit',
                     'commission-all',
-                    'commission-all-limit'
+                    'commission-all-limit',
+                    'send-to-banck-stats',
+                    'send-to-banck-transaction'
                    ],
                        'allow' => true,
                        'roles' => ['@'],
@@ -149,6 +151,17 @@ class DefaultController extends BaseActiveController
            ],
            'project-close-user' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\ProjectCloseUserAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           
+           'send-to-banck-transaction' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\stats\TransactionStructureSendBankAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'send-to-banck-stats' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\stats\StatsStructureSendBankAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
