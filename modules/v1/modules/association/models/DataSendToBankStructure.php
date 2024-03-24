@@ -130,12 +130,16 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
 
     static function setDataBankSUbStrtucture($userId){
         $dataBankStrutureParent = Associations::findOne(['id'=>Yii::$app->user->id])->getDataSendToBankStructure()->one();
+        if($dataBankStrutureParent == null){
+            return true ;
+        }
         $modelBank = new self();
         $modelBank->structureId = $userId ;
         $modelBank->Bank = $dataBankStrutureParent->Bank;
         $modelBank->RIB = $dataBankStrutureParent->RIB;
         $modelBank->status = $dataBankStrutureParent->status;
         $modelBank->save(false);
+        return true ; 
     }
     public function beforeSave($insert)
     {
