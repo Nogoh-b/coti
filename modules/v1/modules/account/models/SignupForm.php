@@ -17,6 +17,7 @@ use app\modules\v1\modules\institutions\models\Institution;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\schoolParams\models\Category;
 use app\components\StringManager;
+use app\modules\v1\modules\association\models\DataSendToBankStructure;
 use app\modules\v1\modules\member\models\Parrainage;
 
 /**
@@ -31,7 +32,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     //--- TYPE ACCOUNT
 
     const TYPE_ACCOUNT_ASSOC = 'association';
-    const TYPE_ACCOUNT_STRUCTURE = 'structure';
+    const TYPE_ACCOUNT_STRUCTURE = 'structure'; 
+    const TYPE_ACCOUNT_SUB_STRUCTURE = 'sub_structure'; 
     const TYPE_ACCOUNT_PERSON = 'member';
     const TYPE_ACCOUNT_ENTERPRISE = 'enterprise';
     const TYPE_ACCOUNT_ADMIN = 'admin';
@@ -260,8 +262,11 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         $this->_userProfile->attributes = $this->attributes;
         $this->_userProfile->id = $this->_user->id;
         if($this->_userProfile->save(false))
-        {
-            
+        { 
+            // save data bank if sub_structure
+            if($this->role == self::TYPE_ACCOUNT_SUB_STRUCTURE){
+                DataSendToBankStructure::setDataBankSUbStrtucture($this->_userProfile->id);
+            }
             return true;
         }        
         $this->_user->delete();        

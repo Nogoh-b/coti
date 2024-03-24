@@ -21,11 +21,9 @@ class SignupSubAssociationAction extends \app\modules\v1\base\BaseAction
         $signupForm = new SignupForm(['scenario'=>SignupForm::SCENARIO_SIGNUP_SUB_ASSOCIATION]);
         $signupForm->attributes =  \Yii::$app->request->post();
         $signupForm->parentStructureId =  \Yii::$app->user->id;
-        $signupForm->role = SignupForm::TYPE_ACCOUNT_STRUCTURE;
+        $signupForm->role = SignupForm::TYPE_ACCOUNT_SUB_STRUCTURE;
         $signupForm->fiol = 0;
         return $signupForm->signup();
     }
-    
-    
     
 }
