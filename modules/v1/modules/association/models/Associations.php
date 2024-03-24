@@ -223,7 +223,7 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Associations::class, ['parentStructureId' => 'id'])->where(['status'=>self::STATUS_PENDING]);
     }
-        /**
+    /**
      * Gets query for [[CatgoryDocument]].
      *
      * @return \yii\db\ActiveQuery

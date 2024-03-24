@@ -13,8 +13,11 @@ class SetValidateMemberAutoAssociationAction extends \app\modules\v1\base\BaseAc
     {
         
         if ($model=Associations::findOne(['id'=>Yii::$app->user->id])){
-            
-            $model->validateMember = $model->validateMember = 1 ? 0 : 1 ;
+            if($model->validateMember == 1){
+				 $model->validateMember = 0 ;
+			}else{
+				 $model->validateMember = 1 ;
+			}
             return  $model->save(false);
         }
         return $this->notFound("This object  not found ". Yii::$app->user->id);
