@@ -212,7 +212,16 @@ class Associations extends \yii\db\ActiveRecord
      */
     public function getStructures()
     {
-        return $this->hasMany(Associations::class, ['parentStructureId' => 'id']);
+        return $this->hasMany(Associations::class, ['parentStructureId' => 'id'])->where(['status'=>self::STATUS_VALIDATE]);
+    }
+    /**
+     * Gets query for [[Association]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getStructuresPending()
+    {
+        return $this->hasMany(Associations::class, ['parentStructureId' => 'id'])->where(['status'=>self::STATUS_PENDING]);
     }
         /**
      * Gets query for [[CatgoryDocument]].
