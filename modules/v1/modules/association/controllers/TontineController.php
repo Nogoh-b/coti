@@ -54,7 +54,7 @@ class TontineController extends BaseActiveController
                         'transaction-limit',
                         'member-with-data',
                         'update-visibility',
-                        'update-commision',
+                        'update-commission',
                         'commission-projet',
                         'commission-projet-limit',
                         'validate',

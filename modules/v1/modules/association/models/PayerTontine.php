@@ -90,7 +90,7 @@ class PayerTontine extends ActiveRecord
             [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
             //[['amount'], 'integer', 'max' => 1000000],
-            [['amount'], 'integer'],
+            [['amount'], 'integer','min' => 100, 'message'=>'Votre montant doit être au moins 100 XAF !'],
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
             ['gold', 'in', 'range' => [0, 1]],
@@ -323,7 +323,7 @@ class PayerTontine extends ActiveRecord
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
         //vérify if commission from user or structure
-        if($this->tontine->commission === 0){
+        if($this->tontine->commission === 1){
         
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
