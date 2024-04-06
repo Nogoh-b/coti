@@ -11,7 +11,8 @@ use Yii;
  *
  * @property int $memberId
  * @property int $projetId
- * @property int $status
+ * @property int $status 
+ * @property int $orderMember 
  * @property string $createdAt
  * @property string|null $updatedAt
  *
@@ -35,14 +36,34 @@ class MemberProjet extends \yii\db\ActiveRecord
     {
         return [
             [['memberId', 'projetId'], 'required'],
-            [['memberId', 'projetId', 'status'], 'integer'],
+            [['memberId', 'projetId', 'status','orderMember'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['memberId', 'projetId'], 'unique', 'targetAttribute' => ['memberId', 'projetId']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['projetId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['projetId' => 'id']],
         ];
     }
+    public function fields()
+    {
 
+        $fields = parent::fields();
+        unset(
+            $fields['memberId'],
+            $fields['externPayId'],
+            $fields['amount'],
+            $fields['statusProduct']
+        );
+        return $fields + [
+            'member' => function ($model) {
+                return $model->member;
+            },
+            'statsAmount' => function ($model) {
+                return [
+                    
+                ];
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -116,6 +137,23 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
         Tontines::SetPrivateMember($projetId);
         return true ; 
+    }
+    static function getData($tontineId, $memberId){
+        return self::findOne(['memberId'=>$memberId,'projetId'=>$tontineId,'status'=>1]);
+    }
+
+    static function permatationMemberOrder($tontineId,$memberId1, $memberId2){
+
+        $memberTontine1 = self::getData($tontineId,$memberId1);
+        $memberTontine2 = self::getData($tontineId,$memberId2);
+        $auxOrder = $memberTontine1->orderMember ;
+        $memberTontine1->orderMember =  $memberTontine2->orderMember;
+        $memberTontine2->orderMember =  $auxOrder;
+        //save permutation order
+        $memberTontine2->save(false);
+        $memberTontine1->save(false);
+
+        return true ;
     }
 
     public function beforeSave($insert)

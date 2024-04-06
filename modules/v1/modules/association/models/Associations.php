@@ -48,6 +48,8 @@ use yii\helpers\ArrayHelper;
  * @property Associations $parentStructure
  * @property Tontines[] $tontines 
  * @property Category[] $categories
+ * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
+ * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines0
  */
 class Associations extends \yii\db\ActiveRecord
 {
@@ -232,6 +234,7 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasOne(CategoryDocument::class, ['id' => 'catgoryDocumentId']);
     }
+    
     /**
      * Gets query for [[AssociationMembers]].
      *
@@ -624,6 +627,25 @@ class Associations extends \yii\db\ActiveRecord
         return $transactionsProject;
     }
     
+    /**
+     * Gets query for [[WantToPayReceiveTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getWantToPayReceiveTontines()
+    {
+        return $this->hasMany(WantToPayReceiveTontine::class, ['parentStructureId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[WantToPayReceiveTontines0]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getWantToPayReceiveTontines0()
+    {
+        return $this->hasMany(WantToPayReceiveTontine::class, ['associationId' => 'id']);
+    }
     public function commissionsMcoti(){
         $commissions = 0 ;
         $transactionsOM = 0 ;

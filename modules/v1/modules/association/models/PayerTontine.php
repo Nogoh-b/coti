@@ -29,8 +29,10 @@ use yii\web\NotFoundHttpException;
  * @property string $token
  * @property int $sendToBank
  * @property int $gold 
+ * @property int $is_pay 
  * @property int $statusProduct
  * @property string|null $dateSendToBank
+ * @property int|null $stepTontineId
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
  * @property string|null $status 1= success
@@ -81,7 +83,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId'], 'integer'],
+            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId','stepTontineId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
@@ -94,6 +96,7 @@ class PayerTontine extends ActiveRecord
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
             ['gold', 'in', 'range' => [0, 1]],
+            ['is_pay', 'in', 'range' => [0, 1]],
             ['statusProduct', 'in', 'range' => [0, 1]],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
@@ -400,14 +403,29 @@ class PayerTontine extends ActiveRecord
     {
 
        // $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
-        $transactionProjet = PayerTontine::findAll(
-                                                    [
-                                                        'status'=> self::PAYMENT_STATUS_SUCCESS,
-                                                        'tontineId'=>$this->tontineId,
-                                                        'memberId'=>$this->memberId,
-                                                        'goldToken'=>null
-                                                    ]
-                                                );
+        // SI c'est projet de tontine à tour de role
+        if($this->tontine->is_tontine == 0){
+            $transactionProjet = PayerTontine::findAll(
+                [
+                    'status'=> self::PAYMENT_STATUS_SUCCESS,
+                    'tontineId'=>$this->tontineId,
+                    'memberId'=>$this->memberId,
+                    'goldToken'=>null
+                ]
+            );
+        }else{
+            // c'est une cotisation effectuée par des personnes en privé
+            $transactionProjet = PayerTontine::findAll(
+                [
+                    'status'=> self::PAYMENT_STATUS_SUCCESS,
+                    'tontineId'=>$this->tontineId,
+                    'memberId'=>$this->memberId,
+                    'is_pay'=>0, // Elle n'a pas encore été payé cette cotisation
+                    'goldToken'=>null
+                ]
+            );
+
+        }
 
         $sum = 0 ;
         foreach($transactionProjet as $value){

@@ -16,8 +16,12 @@ use Yii;
  */
 class BankOperator extends \yii\db\ActiveRecord
 {
-    const NAME_BANK_OPERATOR_OM = 'OM';
-    const NAME_BANK_OPERATOR_MOMO = 'MOMO';
+    const CODE_BANK_OPERATOR_OM = 'OM';
+    const CODE_BANK_OPERATOR_MOMO = 'MOMO';
+    const CODE_BANK_OPERATOR_UBA = 'UBA';
+
+    const NAME_BANK_OPERATOR_OM = 'Orange Money';
+    const NAME_BANK_OPERATOR_MOMO = 'MTN Mobile Money';
     const NAME_BANK_OPERATOR_UBA = 'UBA';
     /**
      * {@inheritdoc}
@@ -36,8 +40,10 @@ class BankOperator extends \yii\db\ActiveRecord
             [['id', 'name', 'code'], 'required'],
             [['id'], 'integer'],
             [['name'], 'string', 'max' => 100],
-            ['name', 'in', 'range' => [self::NAME_BANK_OPERATOR_UBA, self::NAME_BANK_OPERATOR_OM, self::NAME_BANK_OPERATOR_MOMO]],
-            [['code'], 'string', 'max' => 20],
+            [['name'], 'unique'],
+            ['name', 'in', 'range' => [self::CODE_BANK_OPERATOR_MOMO, self::CODE_BANK_OPERATOR_OM, self::CODE_BANK_OPERATOR_UBA]],
+            ['code', 'in', 'range' => [self::NAME_BANK_OPERATOR_UBA, self::NAME_BANK_OPERATOR_OM, self::NAME_BANK_OPERATOR_MOMO]],
+
             [['status'], 'in', 'range' => [0,1]],
             [['id'], 'unique'],
         ];

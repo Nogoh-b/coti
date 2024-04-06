@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\association\models;
 use app\components\DateManager;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
+use linslin\yii2\curl;
 
 /**
  * This is the model class for table "association_members".
@@ -27,6 +28,9 @@ class AssociationMembers extends \yii\db\ActiveRecord
     const STATUS_PENDING=0;
     const STATUS_VALIDATE=1;
     const STATUS_EJECT=2;
+
+
+    const IDENTIFY_STRUCTURE_JERC = 485;
     /**
      * {@inheritdoc}
      */
@@ -128,6 +132,28 @@ class AssociationMembers extends \yii\db\ActiveRecord
         return self::findOne(['associationId'=>$association, 'memberId'=>$member]) ;
     }
 
+    public function afterSave($insert, $changedAttributes)
+    {
+        if($this->association->id == self::IDENTIFY_STRUCTURE_JERC){
+                /// Envoie des données du membres dans leur site web via l'api WordPress
+            $curl = new curl\Curl();
+                $params = [
+                    'subscriberMsisdn' =>22  ,
+                    'amount' =>  22
+                ];
+            $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+                'Accept: */*',
+                'Content-Type' => 'application/json',
+            ])->post($url);
+                
+            $requestPayment = json_decode($data, true);
+            if (!isset($requestPayment['data']['payToken'])) {
+                return  $requestPayment;
+            }
+        }
+        return true ;
+        
+    }
     public function beforeSave($insert)
     {
         // 

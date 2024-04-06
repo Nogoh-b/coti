@@ -44,6 +44,7 @@ use Yii;
  * @property Parrainage $parrainage
  * @property Parrainage[] $parrainages
  * @property PayerEpargne[] $payerEpargnes
+ * @property PayerReceiveTontine[] $payerReceiveTontines
  * @property PayerTontine[] $payerTontines
  * @property ProjetEpargne[] $projets
  * @property SendToBank[] $sendToBank
@@ -365,7 +366,15 @@ class Personne extends \yii\db\ActiveRecord
                                                                                     $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
                                                                                 })->where(['status' =>Tontines::STATUS_CLOSE])->orderBy('name DESC');
     }
-
+      /**
+     * Gets query for [[PayerReceiveTonines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerReceiveTontines()
+    {
+        return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id']);
+    }
     /**
      * Gets query for [[ProjetEpargne]].
      *

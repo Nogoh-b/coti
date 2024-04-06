@@ -2,6 +2,8 @@
 
 namespace app\modules\v1\modules\epargne\models;
 
+use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
 /**
@@ -11,14 +13,16 @@ use Yii;
  * @property int $memberId
  * @property int $bankOperatorId
  * @property int $bankNumber
+ * @property string $nameReceive
  * @property int $status
  * @property string $createdAt
  * @property string|null $updatedAt
  *
  * @property BankOperator $bankOperator
  * @property Personne $member
+ * @property SendToBankEpargne[] $sendToBankEpargnes
  */
-class DataBankOperator extends \yii\db\ActiveRecord
+class DataBankOperator extends ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -34,10 +38,11 @@ class DataBankOperator extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id', 'memberId', 'bankOperatorId', 'bankNumber', 'createdAt'], 'required'],
-            [['id', 'memberId', 'bankOperatorId', 'bankNumber', 'status'], 'integer'],
+            [['memberId', 'bankOperatorId', 'bankNumber', 'nameReceive', 'createdAt'], 'required'],
+            [['memberId', 'bankOperatorId', 'bankNumber', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
-            [['id'], 'unique'],
+            [['nameReceive'], 'string', 'max' => 100],
+            [['status'], 'in', 'range' => [0,1]],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['bankOperatorId'], 'exist', 'skipOnError' => true, 'targetClass' => BankOperator::class, 'targetAttribute' => ['bankOperatorId' => 'id']],
         ];
@@ -53,6 +58,7 @@ class DataBankOperator extends \yii\db\ActiveRecord
             'memberId' => 'Member ID',
             'bankOperatorId' => 'Bank Operator ID',
             'bankNumber' => 'Bank Number',
+            'nameReceive' => 'Name Receive',
             'status' => 'Status',
             'createdAt' => 'Created At',
             'updatedAt' => 'Updated At',
@@ -77,5 +83,15 @@ class DataBankOperator extends \yii\db\ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+
+    /**
+     * Gets query for [[SendToBankEpargnes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSendToBankEpargnes()
+    {
+        return $this->hasMany(SendToBankEpargne::class, ['dataBankOperatorId' => 'id']);
     }
 }
