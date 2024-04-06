@@ -153,3 +153,7 @@ Yii::setAlias('@payementMOMO', 'https://apicashdev.mendo.cm/payments/momo/makeMO
 Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicashdev.mendo.cm/payments/momo/check-status');
 Yii::setAlias('@checkStatutpaymentOM', 'https://apicashdev.mendo.cm/payments/om/check-status');
 
+// URL Withdrawal 
+Yii::setAlias('@Withdrawal', 'https://apicashdev.mendo.cm/withdrawal/disbursement/requestPay');
+Yii::setAlias('@checkStatutWithdrawal', 'https://apicashdev.mendo.cm/payments/om/check-status');
+
