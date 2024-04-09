@@ -2,7 +2,9 @@
 
 namespace app\modules\v1\modules\association\models;
 
+use app\components\DateManager;
 use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\modules\account\models\ContactForm;
 use app\modules\v1\modules\member\models\Personne;
 use linslin\yii2\curl;
 use Yii;
@@ -172,5 +174,60 @@ class PayerReceiveTontine extends ActiveRecord
     public function getTontine()
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
+    }
+    public function validateSendReceiveTontine(){
+        $this->status = 1;
+        // set sendToBank=1 for all transactions about current structure not send before 
+        
+        if($this->save()){
+            $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
+            foreach($transactions as $value){
+                //return $value;
+                $value->sendToBank = 1 ;
+                $value->dateSendToBank = DateManager::dateNowDateTime();
+                $value->save(false) ;
+            }
+            $this->sendEmailVirement();
+        }else{
+            return false ;
+        }
+        return true ;
+    }
+    public function sendEmailPaymentReceive()
+    {
+        $user = $this->dataSendToBank->structure->user ; 
+        $datas = [
+            'structure'=>$this->dataSendToBank->structure->name,
+            'amount'=>$this->amount,
+            'transaction'=>$this->transaction,
+            'dateBegin'=>$this->dateBegin,
+            'dateEnd'=>$this->dateEnd,
+            'bank'=>$this->dataSendToBank->Bank,
+            'rib'=>$this->dataSendToBank->RIB
+        ] ; 
+        
+        $model = new ContactForm();
+        $from = 'noreplyEmail' ;
+        $viewName = 'transaction-send-receive';
+        
+        $model->name = Yii::$app->params['senderName'];
+        $model->email = Yii::$app->params[$from]['username'];;
+        $model->subject = Yii::t('app', 'Your transaction done in  {appId}.', ['appId' => Yii::$app->id]);
+        $model->body = '...';
+        
+        $password = Yii::$app->params[$from]['pass']; 
+        
+        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
+        
+        return $model->contactUsers1($user, $viewName,[],$datas);
+    }
+    public function afterSave($insert, $changedAttributes)
+    {
+        // mise a jour des cotisations effectivement envoyé pour le membre sollicité 
+        // suivant le montant sollicité
+        //Validation de la demande d'envoie des fonds par l'association
+
+        // envoie du mail au beneficiaire et a l'association 
+        return true ; 
     }
 }

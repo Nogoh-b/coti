@@ -30,6 +30,7 @@ use yii\web\NotFoundHttpException;
  * @property int $sendToBank
  * @property int $gold 
  * @property int $is_pay 
+ * @property int $fromTontine 
  * @property int $statusProduct
  * @property string|null $dateSendToBank
  * @property int|null $stepTontineId
@@ -85,7 +86,7 @@ class PayerTontine extends ActiveRecord
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
             [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId','stepTontineId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
-            [['dateSendToBank', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
             [['reference','token','goldToken'], 'string', 'max' => 100],
             [['payTokenProvider', 'paymentCode'], 'unique'],
@@ -97,6 +98,7 @@ class PayerTontine extends ActiveRecord
             [['memberValidatorId'], 'isMemberStructureValidator'],
             ['gold', 'in', 'range' => [0, 1]],
             ['is_pay', 'in', 'range' => [0, 1]],
+            ['fromTontine', 'in', 'range' => [0, 1]],
             ['statusProduct', 'in', 'range' => [0, 1]],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
@@ -524,7 +526,27 @@ class PayerTontine extends ActiveRecord
         }
         return  ['Total'=>$toralAmountSendPending + $toralAmountSendSuccess, 'pending'=>$toralAmountSendPending, 'success'=>$toralAmountSendSuccess];
 
+    } 
+    static function statsGlobalSendReceiveTontine($tontineId=null){
+        if($tontineId!=null){
+            $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS,'is_pay'=>1,'fromTontine'=>1,'tontineId'=>$tontineId]);
+        }else{
+            $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS,'is_pay'=>1,'fromTontine'=>1]);
+        }
+        
+        $toralAmountSendSuccess = 0;
+        $toralAmountSendPending = 0;
+        foreach ($datas as $value){
+            if($value->fromTontine == self::PAYMENT_SEND_TO_BANK_OK && $value->is_pay == self::PAYMENT_SEND_TO_BANK_NO){
+                $toralAmountSendPending = $toralAmountSendPending + $value->amount;
+            }elseif($value->fromTontine == self::PAYMENT_SEND_TO_BANK_OK && $value->is_pay == self::PAYMENT_SEND_TO_BANK_OK){
+                $toralAmountSendSuccess = $toralAmountSendSuccess + $value->amount;
+            }
+        }
+        return  ['Total'=>$toralAmountSendPending + $toralAmountSendSuccess, 'pending'=>$toralAmountSendPending, 'success'=>$toralAmountSendSuccess];
+
     }
+
 
     static function CommissionsMcoti($projet){
        

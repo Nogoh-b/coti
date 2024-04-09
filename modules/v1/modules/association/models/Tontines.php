@@ -27,6 +27,7 @@ use Yii;
  * @property int|null $allPeopleSee 
  * @property int|null $commission
  * @property int|null $is_tontine
+ * @property int|null $amountBreackTontine
  * @property string|null $dateValidation
  * @property string|null $dateClose
  * @property string $createdAt 
@@ -69,11 +70,15 @@ class Tontines extends ActiveRecord
     {
         return [
             [['associationId','name','description','totalAmount','totalTarget','categoryId'], 'required'],
-            [['associationId', 'categoryId','totalAmount','totalTarget'], 'integer'],
+            [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine'], 'integer'],
             [['dateValidation','dateClose', 'createdAt','dateExpired', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
+            ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
+            ['allPeopleSee', 'in', 'range' => [0, 1]],
+            ['commission', 'in', 'range' => [0, 1]],
+            ['is_tontine', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
             ['commission', 'in', 'range' => [0, 1]],
@@ -138,6 +143,12 @@ class Tontines extends ActiveRecord
                     'status'=>false,
                     'amount'=>null
                 ] ;
+            },
+            'tontine_stats'=>function ($model) {
+                if($model->is_tontine==1){
+                    return $model->totalTransactionCotisation();
+                }
+                return null ;
             },
             'count_note_activity'=>function ($model) {
                 return $model->countNoteActivities() ;
@@ -323,7 +334,8 @@ class Tontines extends ActiveRecord
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
-                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,,
+                                                                                        'fromTontine'=>1,
                                                                                         'is_pay'=>1
                                                                                     ])->orderBy("createdAt DESC,reference DESC");
     }
@@ -369,6 +381,7 @@ class Tontines extends ActiveRecord
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_OK,
+                                                                                        'fromTontine'=>0
                                                                                     ])
                                                                                     ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
                                                                                     ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
@@ -380,6 +393,7 @@ class Tontines extends ActiveRecord
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_OK,
+                                                                                        'fromTontine'=>0
                                                                                     ])->orderBy("createdAt DESC");
     }
     
@@ -389,6 +403,7 @@ class Tontines extends ActiveRecord
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'fromTontine'=>0
                                                                                     ])
                                                                                     ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
                                                                                     ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
@@ -400,6 +415,62 @@ class Tontines extends ActiveRecord
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'fromTontine'=>0
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+
+
+    /// Stats about cotisations
+    
+    public function getPayerTontinesSendReceiveOkLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_OK,
+                                                                                        'fromTontine'=>1
+                                                                                    ])
+                                                                                    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                    ->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendReceiveOk()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_OK,
+                                                                                        'fromTontine'=>1
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    
+    public function getPayerTontinesSendReceiveNoLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'fromTontine'=>1
+                                                                                    ])
+                                                                                    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                    ->orderBy("createdAt  DESC");
+    }
+    public function getPayerTontinesSendReceiveNo()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'fromTontine'=>1
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendReceive()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1
                                                                                     ])->orderBy("createdAt DESC");
     }
     public function getProjets()
@@ -541,6 +612,20 @@ class Tontines extends ActiveRecord
             }
         }
         return $totalAmount;
+    }
+      public function totalTransactionCotisation(){
+        $totalTransactions= 0 ;
+        $amountSendToReceive = 0;
+        $amountAvaible = 0;
+        $models = $this->getPayerTontinesSendReceive()->all();
+        foreach ($models as $value){
+            if($value->is_pay == 1){
+                $amountSendToReceive = $amountSendToReceive + $value->amount;
+            }else{
+                $amountAvaible = $amountAvaible + $value->amount;
+            }
+        }
+        return  ['amountAvaible'=>$amountAvaible, 'amountSendToReceive'=>$amountSendToReceive];
     }
     public function UpdateSeeAllMember(){
         if( $this->allPeopleSee != 1){
