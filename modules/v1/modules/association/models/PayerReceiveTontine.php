@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\association\models;
 use app\components\DateManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\account\models\ContactForm;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
 use linslin\yii2\curl;
 use Yii;
@@ -15,7 +16,7 @@ use Yii;
  * @property int $tontineId
  * @property int $memberId
  * @property string $paymentCode
- * @property string $number
+ * @property string $dataBankMemberId
  * @property int $amount
  * @property string $nameReceive
  * @property string $payTokenProvider
@@ -28,6 +29,7 @@ use Yii;
  * @property string|null $updatedAt
  *
  * @property Personne $member
+ * @property DataBankOperator $dataBankMember
  * @property StepTontine $stepTontine
  * @property Tontines $tontine
  */
@@ -54,17 +56,18 @@ class PayerReceiveTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId', 'memberId', 'paymentCode', 'number', 'amount', 'nameReceive', 'payTokenProvider', 'provider', 'token', 'orderMember', 'stepTontineId', 'status', 'createdAt'], 'required'],
+            [['tontineId', 'memberId', 'paymentCode', 'dataBankMemberId', 'amount', 'nameReceive', 'payTokenProvider', 'provider', 'token', 'orderMember', 'stepTontineId', 'status', 'createdAt'], 'required'],
             [['tontineId', 'memberId', 'amount', 'orderMember', 'stepTontineId'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['paymentCode', 'payTokenProvider', 'token'], 'string', 'max' => 200],
-            [['number'], 'string', 'max' => 20],
+            [['dataBankMemberId'], 'string', 'max' => 20],
             [['nameReceive', 'status'], 'string', 'max' => 100],
             [['provider'], 'string', 'max' => 50],
             [['tontineId', 'memberId', 'stepTontineId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'stepTontineId']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
+            [['dataBankMemberId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankMemberId' => 'id']],
         ];
     }
     public function fields()
@@ -89,7 +92,7 @@ class PayerReceiveTontine extends ActiveRecord
             'tontineId' => 'Tontine ID',
             'memberId' => 'Member ID',
             'paymentCode' => 'Payment Code',
-            'number' => 'Number',
+            'dataBankMemberId' => 'dataBankMemberId',
             'amount' => 'Amount',
             'nameReceive' => 'Name Receive',
             'payTokenProvider' => 'Pay Token Provider',
@@ -102,25 +105,22 @@ class PayerReceiveTontine extends ActiveRecord
             'updatedAt' => 'Updated At',
         ];
     }
-    public function buyTontine($fiolId = false, $externPay = false)
+    public function buyReceiveTontine($dateBegin, $dateEnd)
     {
-        $commission = $this->calculCommission();
-        $commissionCoti = $this->calculCommissionCoti();
-        $amountTotal  = $this->amount;
-
+        $this->provider = $this->dataBankMember->BankOperator->code;
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
         $params = [
-            'recieverName' => (string)$this->number,
-            'phoneNumber' => (string)$this->number,
+            'recieverName' => (string)$this->dataBankMemberId,
+            'number' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
             'provider' => (string)$this->provider
-            //'amount' => (string)$amountTotal
         ];
         $tontineModel = Tontines::findById($this->tontineId);
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
             'Accept: */*',
             'Content-Type' => 'application/json',
+            'private-key' => 'xsxs',
         ])->post(Yii::getAlias('@Withdrawal'));
             
         $requestPayment = json_decode($data, true);
@@ -128,23 +128,27 @@ class PayerReceiveTontine extends ActiveRecord
             return  $requestPayment;
         }
 
-        $model = new self();
-        $model->tontineId = $this->tontineId;
-        $model->memberId = Yii::$app->user->id;
-        // update fee about project if user can't supported fee 
-        $model->amount = $this->amount;
-        $model->number = $this->number;
-        $model->payTokenProvider = $requestPayment['data']['payToken'];
-        $model->provider = $this->provider;
-        $model->status = $requestPayment['data']['paymentStatus'];
-        $model->paymentCode = $requestPayment['data']['id'];
+        $this->dataBankMemberId = $this->dataBankMemberId;
+        $this->payTokenProvider = $requestPayment['data']['payToken'];
+        $this->status = $requestPayment['data']['paymentStatus'];
+        $this->paymentCode = $requestPayment['data']['id'];
 
-        if ($model->validate() and $model->save()) {
-
-            return $model;
+        if ($this->validate() and $this->save()) {
+            $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
+        
+            return $this;
         } else {
-            return $model->errors;
+            return $this->errors;
         }
+    }
+     /**
+     * Gets query for [[DataBankMember]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataBankMember()
+    {
+        return $this->hasOne(DataBankOperator::class, ['id' => 'dataBankMemberId']);
     }
     /**
      * Gets query for [[Member]].
@@ -175,35 +179,21 @@ class PayerReceiveTontine extends ActiveRecord
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
     }
-    public function validateSendReceiveTontine(){
-        $this->status = 1;
-        // set sendToBank=1 for all transactions about current structure not send before 
-        
-        if($this->save()){
-            $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
-            foreach($transactions as $value){
-                //return $value;
-                $value->sendToBank = 1 ;
-                $value->dateSendToBank = DateManager::dateNowDateTime();
-                $value->save(false) ;
-            }
-            $this->sendEmailVirement();
-        }else{
-            return false ;
-        }
-        return true ;
-    }
-    public function sendEmailPaymentReceive()
+    public function sendEmailPaymentReceive($dateBegin, $dateEnd)
     {
-        $user = $this->dataSendToBank->structure->user ; 
+        $association = $this->tontine->structure;
+        $member = $this->member;
+        $users[] = $member->user ; 
+        $users[] = $this->association->user ; 
         $datas = [
-            'structure'=>$this->dataSendToBank->structure->name,
+            'structure'=>$association->name,
+            'member'=>$member->first_name . ' '. $member->name ,
             'amount'=>$this->amount,
-            'transaction'=>$this->transaction,
-            'dateBegin'=>$this->dateBegin,
-            'dateEnd'=>$this->dateEnd,
-            'bank'=>$this->dataSendToBank->Bank,
-            'rib'=>$this->dataSendToBank->RIB
+            'bank'=>$this->dataBankMember->BankOperator->name,
+            'rib'=>$this->dataBankMember->bankNumber ,
+            'tontine'=>$this->tontine->name,
+            'dateBegin'=>$dateBegin,
+            'dateEnd'=>$dateEnd
         ] ; 
         
         $model = new ContactForm();
@@ -219,7 +209,11 @@ class PayerReceiveTontine extends ActiveRecord
         
         Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
         
-        return $model->contactUsers1($user, $viewName,[],$datas);
+        return $model->contactUsers($users, $viewName,[],$datas);
+    }
+    static function ifReceivePayment($memberId,$stepTontineId){
+       // $dataBankMember = DataBankOperator::getOneByMember($memberId,$dataBankMemberId)
+        return self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'status'=>self::PAYMENT_STATUS_SUCCESS]);
     }
     public function afterSave($insert, $changedAttributes)
     {

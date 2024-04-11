@@ -2,6 +2,8 @@
 
 namespace app\modules\v1\modules\association\models;
 
+use app\components\DateManager;
+use app\modules\v1\base\ActiveRecord;
 use Yii;
 
 /**
@@ -10,6 +12,7 @@ use Yii;
  * @property int $id
  * @property int $tontineId
  * @property string $start_at
+ * @property string $name
  * @property string $end_at
  * @property int $status
  * @property string $createdAt
@@ -19,7 +22,7 @@ use Yii;
  * @property Tontines $tontine
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
  */
-class StepTontine extends \yii\db\ActiveRecord
+class StepTontine extends ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -35,7 +38,7 @@ class StepTontine extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId', 'start_at', 'end_at', 'createdAt', 'updatedAt'], 'required'],
+            [['tontineId','name', 'start_at', 'end_at'], 'required'],
             [['tontineId', 'status'], 'integer'],
             [['start_at', 'end_at', 'createdAt', 'updatedAt'], 'safe'],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
@@ -77,7 +80,20 @@ class StepTontine extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
     }
-
+    
+    /**
+     * Gets query for [[PayerTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerTontines()
+    {
+        return $this->hasMany(PayerTontine::class, ['stepTontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1
+                                                                                    ])->orderBy("createdAt DESC");
+    }
     /**
      * Gets query for [[WantToPayReceiveTontines]].
      *
@@ -86,5 +102,20 @@ class StepTontine extends \yii\db\ActiveRecord
     public function getWantToPayReceiveTontines()
     {
         return $this->hasMany(WantToPayReceiveTontine::class, ['stepTontineId' => 'id']);
+    }
+    static function getEndModel(){
+        return self::findOne(['status'=>1]);
+    }
+
+    /// ajouter le declencheur afterSave pour mettre l'ancienne phase a status=0
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->createdAt = DateManager::dateNowDateTime();
+        } else {
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

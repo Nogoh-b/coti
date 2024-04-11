@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -142,7 +143,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         return self::findOne(['memberId'=>$memberId,'projetId'=>$tontineId,'status'=>1]);
     }
 
-    static function permatationMemberOrder($tontineId,$memberId1, $memberId2){
+    static function permutationMemberOrder($tontineId,$memberId1, $memberId2){
 
         $memberTontine1 = self::getData($tontineId,$memberId1);
         $memberTontine2 = self::getData($tontineId,$memberId2);
@@ -155,7 +156,20 @@ class MemberProjet extends \yii\db\ActiveRecord
 
         return true ;
     }
-
+    static function getNextMemberCanReceive(){
+        $modelsMembers = self::find()->where(['status'=>1])->orderBy("orderMember ASC")->all();
+        $modelActiveStep = StepTontine::getEndModel();
+        foreach($modelsMembers as $value){
+            if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
+                return [
+                    'member'=>$value->member,
+                    'order'=>$value->orderMember,
+                    'dataBank'=>DataBankOperator::getAllByMember($value->memberId)
+                ];
+            }
+        }
+        
+    }
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {

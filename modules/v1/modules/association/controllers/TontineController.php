@@ -43,6 +43,8 @@ class TontineController extends BaseActiveController
                         'create',
                         'check-status-payment',
                         'get-status-payment',
+                        'order-auto-member',
+                        'permute-member'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -185,6 +187,16 @@ class TontineController extends BaseActiveController
             ],
             'add-member' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\AddMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'order-auto-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\OrganizeOrderAlphaTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'permute-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\PermuteOrderMemberTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

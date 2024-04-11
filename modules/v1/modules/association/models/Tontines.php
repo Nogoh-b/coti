@@ -278,7 +278,7 @@ class Tontines extends ActiveRecord
     {
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('member_projet', ['projetId' => 'id'],function($query) {
                                                                                                                         $query->andOnCondition(['status' =>1]);
-                                                                                                                    })->orderBy("name, first_name ASC");
+                                                                                                                    })->orderBy("name ASC");
     }
     public function setProgrammationOrderReceiveTontine(){
         $memberTontines = $this->personnes;
@@ -322,8 +322,9 @@ class Tontines extends ActiveRecord
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
-                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
-                                                                                    ])->orderBy("createdAt DESC,reference DESC");
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1
+                                                                                    ])->orderBy("createdAt DESC");
     }
     /**
      * Gets query for [[PayerTontines]].
@@ -337,7 +338,7 @@ class Tontines extends ActiveRecord
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,,
                                                                                         'fromTontine'=>1,
                                                                                         'is_pay'=>1
-                                                                                    ])->orderBy("createdAt DESC,reference DESC");
+                                                                                    ])->orderBy("createdAt DESC");
     }
     /**
      * Gets query for [[PayerTontines]].
@@ -478,14 +479,14 @@ class Tontines extends ActiveRecord
         return $this->hasMany(ProjetActiviteStructure::class, ['tontineId' => 'id'])->where(
                                                                                     [
                                                                                         'status'=>1,
-                                                                                    ])->orderBy("name, createdAt DESC");
+                                                                                    ])->orderBy("name ASC");
     }
     public function getProjetsPending()
     {
         return $this->hasMany(ProjetActiviteStructure::class, ['tontineId' => 'id'])->where(
                                                                                     [
                                                                                         'status'=>0,
-                                                                                    ])->orderBy("name, createdAt DESC");
+                                                                                    ])->orderBy("name ASC");
     }
      /**
      * Gets query for [[StepTontines]].
@@ -494,7 +495,7 @@ class Tontines extends ActiveRecord
      */
     public function getStepTontines()
     {
-        return $this->hasMany(StepTontine::class, ['tontineId' => 'id']);
+        return $this->hasMany(StepTontine::class, ['tontineId' => 'id'])->orderBy("name DESC");;
     }
     /**
      * Gets query for [[WantToPayReceiveTontines]].
@@ -574,6 +575,7 @@ class Tontines extends ActiveRecord
         }
         return $totalAmount;
     }
+
     public function TotalTransactAmountNoSendBank(){
         $totalAmount = 0 ;
         
@@ -613,8 +615,7 @@ class Tontines extends ActiveRecord
         }
         return $totalAmount;
     }
-      public function totalTransactionCotisation(){
-        $totalTransactions= 0 ;
+    public function totalTransactionCotisation(){
         $amountSendToReceive = 0;
         $amountAvaible = 0;
         $models = $this->getPayerTontinesSendReceive()->all();
@@ -626,6 +627,39 @@ class Tontines extends ActiveRecord
             }
         }
         return  ['amountAvaible'=>$amountAvaible, 'amountSendToReceive'=>$amountSendToReceive];
+    }
+    public  function statsTransactionsAmountNoSendReceive(){
+        $transactionsOM = 0 ;
+        $transactionsMOMO = 0 ;
+        $amountsMOMO = 0 ;
+        $amountsOM = 0 ;
+
+        $transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
+            
+        foreach ($transactionsProject as $valueTransaction) {
+            if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
+                $transactionsMOMO++;
+                $amountsMOMO = $amountsMOMO + $valueTransaction->amount ;
+            }elseif($valueTransaction->provider == PayerTontine::PROVIDER_OM){
+                $transactionsOM++;
+                $amountsOM = $amountsOM + $valueTransaction->amount ;
+            }
+            
+        }
+        
+        return  [
+            'Transactions'=>[
+                'TransactionsOM'=>$transactionsOM,
+                'TransactionsMOMO'=>$transactionsMOMO,
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO
+            ],
+            'Amounts'=>[
+                'AmountOM'=>$amountsOM,
+                'AmountMOMO'=>$amountsMOMO,
+                'TotalAmount'=>$amountsOM + $amountsMOMO
+            ],
+            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive()
+        ];
     }
     public function UpdateSeeAllMember(){
         if( $this->allPeopleSee != 1){
@@ -648,6 +682,7 @@ class Tontines extends ActiveRecord
     static function isClose($id){
         return self::findOne(['id'=>$id, 'status'=>self::STATUS_CLOSE]) != null ? true : false ; 
     }
+    
     public function beforeSave($insert)
     {
         // 

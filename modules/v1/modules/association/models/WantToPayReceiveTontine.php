@@ -2,8 +2,11 @@
 
 namespace app\modules\v1\modules\association\models;
 
+use app\components\DateManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
+
 use Yii;
 
 /**
@@ -12,16 +15,19 @@ use Yii;
  * @property int $associationId
  * @property int $tontineId
  * @property int $memberId
- * @property int $number
+ * @property int $dataBankMemberId
  * @property int $amount
  * @property int $stepTontineId
  * @property int $status 0 pending, 1= validate, 2= refuse
- * @property string $createdAt
+ * @property string $createdAt 
+ * @property string $dateBegin 
+ * @property string $dateEnd 
  * @property string|null $updatedAt
  *
  * @property Associations $association
  * @property Personne $member
  * @property StepTontine $stepTontine
+ * @property DataBankOperator $dataBankMember
  * @property Tontines $tontine
  */
 class WantToPayReceiveTontine extends ActiveRecord
@@ -40,14 +46,16 @@ class WantToPayReceiveTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['associationId', 'tontineId', 'memberId', 'number', 'amount', 'stepTontineId', 'createdAt'], 'required'],
-            [['associationId', 'tontineId', 'memberId', 'number', 'amount', 'stepTontineId', 'status'], 'integer'],
-            [['createdAt', 'updatedAt'], 'safe'],
+            [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'createdAt'], 'required'],
+            [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'status'], 'integer'],
+            [['dateBegin', 'dateEnd','createdAt', 'updatedAt',''], 'safe'],
             [['associationId', 'tontineId', 'memberId', 'stepTontineId'], 'unique', 'targetAttribute' => ['associationId', 'tontineId', 'memberId', 'stepTontineId']],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
             [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
+            [['dataBankMemberId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankMemberId' => 'id']],
+
         ];
     }
     public function fields()
@@ -80,7 +88,7 @@ class WantToPayReceiveTontine extends ActiveRecord
             'associationId' => 'Association ID',
             'tontineId' => 'Tontine ID',
             'memberId' => 'Member ID',
-            'number' => 'Number',
+            'dataBankMemberId' => 'dataBankMemberId',
             'amount' => 'Amount',
             'stepTontineId' => 'Step Tontine ID',
             'status' => 'Status',
@@ -88,7 +96,38 @@ class WantToPayReceiveTontine extends ActiveRecord
             'updatedAt' => 'Updated At',
         ];
     }
+    
+    public function validateSendReceiveTontine(){
+        $this->status = 1;
+        if($this->save()){
+            $transactions = $this->tontine->getPayerTontinesSendReceiveNoLimitDate($this->dateBegin, $this->dateEnd);
+            foreach($transactions as $value){
+                //return $value;
+                $value->is_pay = 1 ;
+                $value->datePayTontine = DateManager::dateNowDateTime();
+                $value->save(false) ;
+            }
+            return true;
+        }
+        // proceder au transfert des fonds chez le membre beneficiaire
+        $model = new PayerReceiveTontine();
+        $model->tontineId = $this->tontineId ;
+        $model->memberId = $this->memberId ;
+        $model->dataBankMemberId = $this->dataBankMemberId ;
+        $model->stepTontineId = $this->stepTontineId ;
+        $model->amount = $this->amount ;
 
+        return $model->buyReceiveTontine($this->dateBegin, $this->dateEnd);        
+    }
+         /**
+     * Gets query for [[DataBankMember]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataBankMember()
+    {
+        return $this->hasOne(DataBankOperator::class, ['id' => 'dataBankMemberId']);
+    }
     /**
      * Gets query for [[Association]].
      *
@@ -127,5 +166,9 @@ class WantToPayReceiveTontine extends ActiveRecord
     public function getTontine()
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
+    }
+
+    static function getData($structureId, $tontineId, $stepTontineId,$memberId){
+        return self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'tontineId'=>$tontineId,'associationId'=>$structureId]);
     }
 }

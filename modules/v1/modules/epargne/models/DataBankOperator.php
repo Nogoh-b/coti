@@ -2,7 +2,7 @@
 
 namespace app\modules\v1\modules\epargne\models;
 
-use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\modules\association\models\PayerReceiveTontine;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -20,9 +20,10 @@ use Yii;
  *
  * @property BankOperator $bankOperator
  * @property Personne $member
+ * @property PayerReceiveTontine[] $payerReceiveTontines
  * @property SendToBankEpargne[] $sendToBankEpargnes
  */
-class DataBankOperator extends ActiveRecord
+class DataBankOperator extends \yii\db\ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -42,12 +43,23 @@ class DataBankOperator extends ActiveRecord
             [['memberId', 'bankOperatorId', 'bankNumber', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['nameReceive'], 'string', 'max' => 100],
-            [['status'], 'in', 'range' => [0,1]],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['bankOperatorId'], 'exist', 'skipOnError' => true, 'targetClass' => BankOperator::class, 'targetAttribute' => ['bankOperatorId' => 'id']],
         ];
     }
+    public function fields()
+    {
 
+        $fields = parent::fields();
+        return $fields + [
+            'member' => function ($model) {
+                return $model->member;
+            },
+            'dataBank' => function ($model) {
+                return $model->BankOperator;
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -86,6 +98,16 @@ class DataBankOperator extends ActiveRecord
     }
 
     /**
+     * Gets query for [[PayerReceiveTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerReceiveTontines()
+    {
+        return $this->hasMany(PayerReceiveTontine::class, ['dataBankMemberId' => 'id']);
+    }
+
+    /**
      * Gets query for [[SendToBankEpargnes]].
      *
      * @return \yii\db\ActiveQuery
@@ -93,5 +115,11 @@ class DataBankOperator extends ActiveRecord
     public function getSendToBankEpargnes()
     {
         return $this->hasMany(SendToBankEpargne::class, ['dataBankOperatorId' => 'id']);
+    }
+    static function getAllByMember($memberId){
+        return self::findAll(['memberId'=>$memberId,'status'=>1]);
+    }
+    static function getOneByMember($memberId,$dataBankOperatorId){
+        return self::findAll(['memberId'=>$memberId,'dataBankOperatorId'=>$dataBankOperatorId ,'status'=>1]);
     }
 }
