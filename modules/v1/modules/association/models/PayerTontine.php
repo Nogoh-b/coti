@@ -51,11 +51,13 @@ use yii\web\NotFoundHttpException;
 class PayerTontine extends ActiveRecord
 {
     const COMMISSION_1000_2000 = 100;
+    const COMMISSION_MIN_1000 = 50;
     const COMMISSION_PLUS_2000_10000 = 3.5;
     const COMMISSION_PLUS_10000 = 3;
     const COMMISSION_CASH = 3;
     const COMMISSION_COTI = 0.5;
-    const INTERVAL_MIN_PAYMENT = 2000;
+    const INTERVAL_MIN_PAYMENT = 1000;
+    const INTERVAL_MIN_2000_PAYMENT = 2000;
     const INTERVAL_SUP_PAYMENT = 10000;
 
     const PROVIDER_OM = "OM";
@@ -108,6 +110,7 @@ class PayerTontine extends ActiveRecord
             [['memberValidatorId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberValidatorId' => 'id']],
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
+            [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['stepTontineId' => 'id']],
             [['baseStructureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['baseStructureId' => 'id']],
             [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
         ];
@@ -223,7 +226,9 @@ class PayerTontine extends ActiveRecord
     public function calculCommissionCoti()
     {
 
-        if ($this->amount <= self::INTERVAL_MIN_PAYMENT) {
+        if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
+            $this->commission = self::COMMISSION_MIN_1000 - ($this->amount * self::COMMISSION_CASH) / 100;
+        } elseif ($this->amount <= self::INTERVAL_MIN_2000_PAYMENT) {
             $this->commission = self::COMMISSION_1000_2000 - ($this->amount * self::COMMISSION_CASH) / 100;
         } else {
             $this->commission = $this->amount * self::COMMISSION_COTI / 100;
@@ -239,9 +244,12 @@ class PayerTontine extends ActiveRecord
     public function calculCommission()
     {
         
-        if ($this->amount <= self::INTERVAL_MIN_PAYMENT) {
-            $this->commission = self::COMMISSION_1000_2000;
+        if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
+            $this->commission = self::COMMISSION_MIN_1000;
 
+        }elseif($this->amount <= self::INTERVAL_MIN_2000_PAYMENT) {
+            $this->commission =  self::COMMISSION_1000_2000;
+            
         }elseif($this->amount <= self::INTERVAL_SUP_PAYMENT) {
             $this->commission = ($this->amount * self::COMMISSION_PLUS_2000_10000) / 100;
             
