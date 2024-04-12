@@ -4,9 +4,11 @@ use yii\helpers\Html;
 /* @var $this yii\web\View */
 /* @var $user common\models\User */
 
+
 $username = isset($data) ? $data['name'] : 'dear user' ;
-$tokenNumber = isset($user) ? $data['pin'] :'xxx';
-$number = isset($user) ? $data['number'] :'xxx';
+$tokenNumber = isset($data) ? $data['pin'] :'xxx';
+$number = isset($data) ? $data['number'] :'xxx';
+$operator = isset($data) ? $data['operator'] :'xxx';
 
 ?>
 <div class="password-reset">
@@ -17,7 +19,8 @@ $number = isset($user) ? $data['number'] :'xxx';
     </p>
     <p>
          Use this code : <H3> <?= $tokenNumber;?> </h3>
-         FOr the new Number this : <H3> <?= $number;?> </h3>
+         For the new Number this : <H3> <?= $number;?> </h3>
+         Operator Mobile : <H3> <?= $operator;?> </h3>
          
     </p>
     <p>

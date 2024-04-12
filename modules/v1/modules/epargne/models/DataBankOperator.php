@@ -113,6 +113,7 @@ class DataBankOperator extends ActiveRecord
         $data = [
             'name'=>$this->member->first_name. ' ' .$this->member->name,
             'number'=>$this->bankNumber,
+            'operator'=>$this->bankOperator->name,
             'pin'=>$this->pinAccess
         ];
         $model = new ContactForm();
