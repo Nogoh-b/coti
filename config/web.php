@@ -8,7 +8,7 @@ $response = require __DIR__ . '/response.php';
 $i18n = require __DIR__ . '/i18n.php';
 
 $config = [
-    'id' => 'Mendo-coti',
+    'id' => 'Mendo-coti from Mendo co. LLC ',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
     'aliases' => [
