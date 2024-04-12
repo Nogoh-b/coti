@@ -70,4 +70,7 @@ class BankOperator extends \yii\db\ActiveRecord
     {
         return $this->hasMany(DataBankOperator::class, ['bankOperatorId' => 'id']);
     }
+    static function getAllData(){
+        return self::findAll(['status'=>1]);
+    }
 }

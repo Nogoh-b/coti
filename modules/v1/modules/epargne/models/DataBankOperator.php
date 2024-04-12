@@ -2,6 +2,9 @@
 
 namespace app\modules\v1\modules\epargne\models;
 
+use app\components\StringManager;
+use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\modules\account\models\ContactForm;
 use app\modules\v1\modules\association\models\PayerReceiveTontine;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
@@ -12,7 +15,8 @@ use Yii;
  * @property int $id
  * @property int $memberId
  * @property int $bankOperatorId
- * @property int $bankNumber
+ * @property int $pinAccess 
+ * @property int $bankNumber 
  * @property string $nameReceive
  * @property int $status
  * @property string $createdAt
@@ -23,7 +27,7 @@ use Yii;
  * @property PayerReceiveTontine[] $payerReceiveTontines
  * @property SendToBankEpargne[] $sendToBankEpargnes
  */
-class DataBankOperator extends \yii\db\ActiveRecord
+class DataBankOperator extends ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -39,10 +43,11 @@ class DataBankOperator extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'bankOperatorId', 'bankNumber', 'nameReceive', 'createdAt'], 'required'],
-            [['memberId', 'bankOperatorId', 'bankNumber', 'status'], 'integer'],
+            [['memberId', 'bankOperatorId', 'bankNumber', 'nameReceive'], 'required'],
+            [['memberId', 'bankOperatorId', 'bankNumber', 'status','pinAccess'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['nameReceive'], 'string', 'max' => 100],
+            [['memberId', 'bankOperatorId'], 'unique', 'targetAttribute' => ['memberId', 'bankOperatorId']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['bankOperatorId'], 'exist', 'skipOnError' => true, 'targetClass' => BankOperator::class, 'targetAttribute' => ['bankOperatorId' => 'id']],
         ];
@@ -77,6 +82,54 @@ class DataBankOperator extends \yii\db\ActiveRecord
         ];
     }
 
+      /**
+     * Generates new password reset token
+     */
+    public function generateTokenNumber()
+    {
+      
+       do {
+            $number = StringManager::generateNumberRand(5);
+       } while (self::findByPinNumber($number)!= null);
+       $this->pinAccess = $number ;
+       /*if (!$this->save(false)) {
+           return false;
+       }
+       return true ;*/
+    }
+    /**
+     * @param $tokenNumber
+     * @return bool
+     */
+    public function findByPinNumber($token) {
+        return static::findOne([
+            'pinAccess' => $token,
+            'memberId'=>Yii::$app->user->id,
+            'bankOperatorId'=>$this->bankOperatorId
+        ]);
+    }
+    public function sendEmail()
+    {
+        $data = [
+            'name'=>$this->member->first_name. ' ' .$this->member->name,
+            'number'=>$this->bankNumber,
+            'pin'=>$this->pinAccess
+        ];
+        $model = new ContactForm();
+        $from = 'noreplyEmail' ;
+        $viewName = 'update-data-operator-pin';
+        
+        $model->name = Yii::$app->params['senderName'];
+        $model->email = Yii::$app->params[$from]['username'];;
+        $model->subject = Yii::t('app', 'Update your data Bank or operator Mobile to {appId}.', ['appId' => Yii::$app->id]);
+        $model->body = '...';
+        
+        $password = Yii::$app->params[$from]['pass']; 
+        
+        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
+        
+        return $model->contactUsers1($this->member->user, $viewName,[],$data);
+    }
     /**
      * Gets query for [[BankOperator]].
      *
@@ -121,5 +174,31 @@ class DataBankOperator extends \yii\db\ActiveRecord
     }
     static function getOneByMember($memberId,$dataBankOperatorId){
         return self::findAll(['memberId'=>$memberId,'dataBankOperatorId'=>$dataBankOperatorId ,'status'=>1]);
+    }
+
+    public function afterSave($insert, $changedAttributes)
+    {
+        // send pin by mail
+        $this->sendEmail();
+        return true ;
+    }
+    public function beforeValidate()
+    {
+        if($this->isNewRecord){
+            $this->memberId = Yii::$app->user->id ;
+        }
+        return true ;
+    }
+
+    public function beforeSave($insert)
+    {
+        if(!$this->isNewRecord){
+            $this->status = 0 ;
+        }
+        
+        $this->generateTokenNumber();
+
+        return true ;
+        
     }
 }

@@ -36,9 +36,8 @@ class DataBankMemberController extends BaseActiveController
                 [
                     'actions' => [
                         'create',
-                        'update',
-                        'delete',
                         'view',
+                        'check-pin-access-bank'
                         
                     ],
                         'allow' => true,
@@ -53,9 +52,11 @@ class DataBankMemberController extends BaseActiveController
                 ],
                 [
                     'actions' => [
+                        'update',
+                        'delete',
                     ],
                     'allow' => true,
-                    'roles' => ['?'],
+                    'roles' => ['@'],
                 ]
                     
             ],
@@ -84,6 +85,11 @@ class DataBankMemberController extends BaseActiveController
 
             'get' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'check-pin-access-bank' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\bank\CheckPinAccessBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ]
