@@ -6,6 +6,7 @@ use app\components\StringManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\account\models\ContactForm;
 use app\modules\v1\modules\association\models\PayerReceiveTontine;
+use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -82,7 +83,7 @@ class DataBankOperator extends ActiveRecord
         ];
     }
 
-      /**
+    /**
      * Generates new password reset token
      */
     public function generateTokenNumber()
@@ -170,8 +171,30 @@ class DataBankOperator extends ActiveRecord
     {
         return $this->hasMany(SendToBankEpargne::class, ['dataBankOperatorId' => 'id']);
     }
-    static function getAllByMember($memberId){
+    static function getAllByMember($memberId,$amount=null){
+        
+        if($amount != null){
+            $dataProviderReceive = [];
+            $models = self::findAll(['memberId'=>$memberId,'status'=>1]);
+            foreach($models as $value){
+                $amountAll = PayerTontine::find()->where([
+                    'provider'=>$value->BankOperator->code,
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                    'fromTontine'=>1,
+                    'is_pay'=>0
+                ])->sum('amount');
+
+                if($amountAll >= $amount){
+                    unset($value['member']);
+                    $dataProviderReceive[] = $value; 
+                }
+
+            }
+            return  $dataProviderReceive;
+        }
+
         return self::findAll(['memberId'=>$memberId,'status'=>1]);
+
     }
     static function getOneByMember($memberId,$dataBankOperatorId){
         return self::findAll(['memberId'=>$memberId,'dataBankOperatorId'=>$dataBankOperatorId ,'status'=>1]);
