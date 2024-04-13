@@ -156,7 +156,7 @@ class MemberProjet extends \yii\db\ActiveRecord
 
         return true ;
     }
-    static function getNextMemberCanReceive(){
+    static function getNextMemberCanReceive($amount){
         $modelsMembers = self::find()->where(['status'=>1])->orderBy("orderMember ASC")->all();
         $modelActiveStep = StepTontine::getEndModel();
         foreach($modelsMembers as $value){
@@ -164,12 +164,20 @@ class MemberProjet extends \yii\db\ActiveRecord
                 return [
                     'member'=>$value->member,
                     'order'=>$value->orderMember,
-                    'dataBank'=>DataBankOperator::getAllByMember($value->memberId)
+                    'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount)
                 ];
             }
         }
         
     }
+
+   /* public function beforeValidate()
+    {
+        if(self::ifMember($this->memberId,$this->projetId)){
+            return true ;
+        }
+        return true ;
+    }*/
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
