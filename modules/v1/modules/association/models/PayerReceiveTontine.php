@@ -107,6 +107,15 @@ class PayerReceiveTontine extends ActiveRecord
     }
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
+        if ($this->provider == self::PROVIDER_OM) {
+
+            $urlCashDisbursement = Yii::getAlias('@WithdrawalOM'):
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            $urlCashDisbursement = Yii::getAlias('@WithdrawalMOMO');
+        } else {
+            return false;
+        }
         $this->provider = $this->dataBankMember->BankOperator->code;
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
@@ -121,19 +130,18 @@ class PayerReceiveTontine extends ActiveRecord
             'Accept: */*',
             'Content-Type' => 'application/json',
             'private-key' => 'xsxs',
-        ])->post(Yii::getAlias('@Withdrawal'));
+        ])->post($urlCashDisbursement);
             
         $requestPayment = json_decode($data, true);
         if (!isset($requestPayment['data']['payToken'])) {
             return  $requestPayment;
         }
-
-        $this->dataBankMemberId = $this->dataBankMemberId;
         $this->payTokenProvider = $requestPayment['data']['payToken'];
         $this->status = $requestPayment['data']['paymentStatus'];
         $this->paymentCode = $requestPayment['data']['id'];
 
         if ($this->validate() and $this->save()) {
+            //send SMS or Mail 
             $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
         
             return $this;
