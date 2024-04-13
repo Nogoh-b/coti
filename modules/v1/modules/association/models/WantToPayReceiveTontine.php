@@ -6,6 +6,7 @@ use app\components\DateManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
+use app\modules\v1\modules\association\models\PayerTontine;
 
 use Yii;
 
@@ -28,7 +29,8 @@ use Yii;
  * @property Personne $member
  * @property StepTontine $stepTontine
  * @property DataBankOperator $dataBankMember
- * @property Tontines $tontine
+ * @property Tontines $tontine 
+ * @property PayerTontine[] $TontinePaymentReceive
  */
 class WantToPayReceiveTontine extends ActiveRecord
 {
@@ -46,7 +48,7 @@ class WantToPayReceiveTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'createdAt'], 'required'],
+            [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId'], 'required'],
             [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'status'], 'integer'],
             [['dateBegin', 'dateEnd','createdAt', 'updatedAt',''], 'safe'],
             [['associationId', 'tontineId', 'memberId', 'stepTontineId'], 'unique', 'targetAttribute' => ['associationId', 'tontineId', 'memberId', 'stepTontineId']],
@@ -99,9 +101,15 @@ class WantToPayReceiveTontine extends ActiveRecord
     
     public function validateSendReceiveTontine(){
         $this->status = 1;
+        $amount = 0 ;
         if($this->save()){
             $transactions = $this->tontine->getPayerTontinesSendReceiveNoLimitDate($this->dateBegin, $this->dateEnd);
             foreach($transactions as $value){
+                $amount = $amount + $value->amount ;
+                
+                if($amount > $this->amount){
+                    return true ;
+                }
                 //return $value;
                 $value->is_pay = 1 ;
                 $value->datePayTontine = DateManager::dateNowDateTime();
@@ -170,5 +178,18 @@ class WantToPayReceiveTontine extends ActiveRecord
 
     static function getData($structureId, $tontineId, $stepTontineId,$memberId){
         return self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'tontineId'=>$tontineId,'associationId'=>$structureId]);
+    }
+    public function getPayerTontine(){
+        if($this->status == 0){
+            return null;
+        }
+        return $this->tontine->getPayerTontinesSendReceiveOkLimitDate($this->dateBegin,$this->dateEnd);
+    }
+    public function beforeValidate()
+    {
+        if($this->isNewRecord){
+            $this->associationId = Yii::$app->user->id;
+        }
+        return true ;
     }
 }

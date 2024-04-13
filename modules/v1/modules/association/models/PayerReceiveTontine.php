@@ -109,7 +109,7 @@ class PayerReceiveTontine extends ActiveRecord
     {
         if ($this->provider == self::PROVIDER_OM) {
 
-            $urlCashDisbursement = Yii::getAlias('@WithdrawalOM'):
+            $urlCashDisbursement = Yii::getAlias('@WithdrawalOM');
         } elseif ($this->provider == self::PROVIDER_MOMO) {
 
             $urlCashDisbursement = Yii::getAlias('@WithdrawalMOMO');

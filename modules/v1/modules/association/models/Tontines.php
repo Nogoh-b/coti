@@ -335,7 +335,7 @@ class Tontines extends ActiveRecord
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
-                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,,
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'fromTontine'=>1,
                                                                                         'is_pay'=>1
                                                                                     ])->orderBy("createdAt DESC");
@@ -646,7 +646,7 @@ class Tontines extends ActiveRecord
             }
             
         }
-        
+        $TotalAmount = $amountsOM + $amountsMOMO ;
         return  [
             'Transactions'=>[
                 'TransactionsOM'=>$transactionsOM,
@@ -656,9 +656,9 @@ class Tontines extends ActiveRecord
             'Amounts'=>[
                 'AmountOM'=>$amountsOM,
                 'AmountMOMO'=>$amountsMOMO,
-                'TotalAmount'=>$amountsOM + $amountsMOMO
+                'TotalAmount'=>$TotalAmount
             ],
-            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive()
+            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($TotalAmount)
         ];
     }
     public function UpdateSeeAllMember(){

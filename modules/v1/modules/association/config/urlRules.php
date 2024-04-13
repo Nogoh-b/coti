@@ -57,6 +57,8 @@ return [
             'OPTIONS,POST desable/member' => 'desable-member',
             'OPTIONS,POST set/see/all/member/{id}' => 'see-all-member',
             'OPTIONS,GET transactions/pending' => 'transaction-pending',
+            'OPTIONS,GET order/member/auto' => 'order-auto-member',
+            'OPTIONS,POST permute/member' => 'permute-member',
             
 
             //...
@@ -132,5 +134,29 @@ return [
 
             //...
         ],
-    ]
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/want/pay/receive' =>'v1/association/want-pay-receive-tontine'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,POST validate' => 'validate-pay-receive',
+            'OPTIONS,GET stats' => 'stats-pay-receive',
+            'OPTIONS,GET check/before' => 'check-before-init',
+            'OPTIONS,GET payer/tontine' => 'payer-tontine'
+            
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/step' =>'v1/association/step-tontine'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
+    ],
 ];

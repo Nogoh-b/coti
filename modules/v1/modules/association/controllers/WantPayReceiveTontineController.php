@@ -7,7 +7,7 @@ use app\modules\v1\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
-class PayReceiveTontineController extends BaseActiveController
+class WantPayReceiveTontineController extends BaseActiveController
 {
     /**
      * @var string the model classe name. 
@@ -37,7 +37,9 @@ class PayReceiveTontineController extends BaseActiveController
                     'actions' => [
                         'validate-pay-receive',
                         'check-before-init',
-                        'view'
+                        'stats-pay-receive',
+                        'view',
+                        'payer-tontine'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -69,13 +71,23 @@ class PayReceiveTontineController extends BaseActiveController
         $actions = parent::actions();
         
         $actions += [
-            'validste-pay-receive' => [
+            'validate-pay-receive' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ValidateSendToReceiveAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-before-init' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CheckBeforeInitSendAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'stats-pay-receive' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\StatsSendReceiveTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'payer-tontine' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\PayerTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
