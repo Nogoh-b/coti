@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\account\models;
 
+use app\components\StringManager;
 use Yii;
 use yii\base\Model;
 
@@ -60,9 +61,51 @@ class LoginForm extends \app\modules\v1\base\BaseModel
     }
 
     /**
+     * @param $tokenNumber
+     * @return bool
+     */
+    public function findByLoginTokenNumber($token) {
+        $this->_user = User::findByLoginTokenNumber($token);
+        if (!$this->_user) {
+           RETURN FALSE;
+        }
+        return true;
+    }
+      /**
+     * Generates new password reset token
+     */
+    public function generateTokenNumber()
+    {
+      
+       do {
+            $number = StringManager::generateNumberRand(5);
+       } while (User::findByLoginTokenNumber($number)!= null);
+       $user = User::findIdentity(Yii::$app->user->id);
+       $user->login_token_number = $number ;
+       $user->save();
+       $this->sendEmail($number);
+       return true ;
+    }
+
+    /**
      * Logs in a user using the provided username and password.
      * @return bool|string whether the user is logged in successfully
      */
+    public function loginPin($runValidation = true)
+    {
+            $user = $this->getUser();
+        if(Yii::$app->user->login($user, $this->rememberMe ? Yii::$app->params['rememberMeDeadlines'] : 0))
+        {
+            $accessToken= AccessToken::createAccesstoken($user->id);
+            if(!$accessToken){
+                return false;
+            }
+            //$user['auth_key']=AuthToken::refreshAuthToken($user->id);
+            $user['access_token']=$accessToken->token;
+            return $user;
+        }
+        return false;
+    } 
     public function login($runValidation = true)
     {
         if (!$runValidation || $this->validate())
@@ -95,7 +138,7 @@ class LoginForm extends \app\modules\v1\base\BaseModel
                 //$user['auth_key']=AuthToken::refreshAuthToken($user->id);
                 $user['access_token']=$accessToken->token;
                 // desable send delete account
-                $model = DeletedAccountUser::isSendDelete($user['auth_key']) ;
+                $model = §DeletedAccountUser::isSendDelete($user['auth_key']) ;
                  !$model ? false : $model->desableRequest();
                 // Actived account user
                // $user = User::findByEmail($this->username);
@@ -154,7 +197,28 @@ class LoginForm extends \app\modules\v1\base\BaseModel
 
         return $this->_user = $user;
     }
-    protected function sendLoginMail()
+    public function sendEmail($pinAccess)
+    {
+        $data = [
+            'name'=>'Mmeber',
+            'pin'=>$pinAccess
+        ];
+        $model = new ContactForm();
+        $from = 'noreplyEmail' ;
+        $viewName = 'login-pin';
+        
+        $model->name = Yii::$app->params['senderName'];
+        $model->email = Yii::$app->params[$from]['username'];;
+        $model->subject = Yii::t('app', 'Want to login in to {appId}.', ['appId' => Yii::$app->id]);
+        $model->body = '...';
+        
+        $password = Yii::$app->params[$from]['pass']; 
+        
+        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
+        
+        return $model->contactUsers1($this->_user, $viewName,[],$data);
+    }
+    /*protected function sendLoginMail()
     {
         if ($this->_user == null)
             return false;
@@ -173,5 +237,5 @@ class LoginForm extends \app\modules\v1\base\BaseModel
         Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
 
         return $model->contactUsers([$this->_user], $viewName);
-    }
+    }*/
 }
