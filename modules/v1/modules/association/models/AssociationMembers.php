@@ -12,6 +12,7 @@ use linslin\yii2\curl;
  *
  * @property int $memberId
  * @property int $associationId
+ * @property int $export
  * @property string $status 0= pedding
  1= validate
  2= refuse
@@ -46,7 +47,7 @@ class AssociationMembers extends \yii\db\ActiveRecord
     {
         return [
             [['memberId', 'associationId'], 'required'],
-            [['memberId', 'associationId'], 'integer'],
+            [['memberId', 'associationId','export'], 'integer'],
             [['status'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['memberId', 'associationId'], 'unique', 'targetAttribute' => ['memberId', 'associationId'], "message"=>"Votre demande a déjà été envoyée : bien vouloir attendre la validation de votre adhésion à cette association"],
@@ -132,28 +133,6 @@ class AssociationMembers extends \yii\db\ActiveRecord
         return self::findOne(['associationId'=>$association, 'memberId'=>$member]) ;
     }
 
-    public function afterSave($insert, $changedAttributes)
-    {
-        if($this->association->id == self::IDENTIFY_STRUCTURE_JERC){
-                /// Envoie des données du membres dans leur site web via l'api WordPress
-            $curl = new curl\Curl();
-                $params = [
-                    'subscriberMsisdn' =>22  ,
-                    'amount' =>  22
-                ];
-            $data = $curl->setRequestBody(json_encode($params))->setHeaders([
-                'Accept: */*',
-                'Content-Type' => 'application/json',
-            ])->post($url);
-                
-            $requestPayment = json_decode($data, true);
-            if (!isset($requestPayment['data']['payToken'])) {
-                return  $requestPayment;
-            }
-        }
-        return true ;
-        
-    }
     public function beforeSave($insert)
     {
         // 
