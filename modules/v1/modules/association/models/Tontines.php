@@ -267,7 +267,10 @@ class Tontines extends ActiveRecord
      */
     public function getPayerReceiveTontines()
     {
-        return $this->hasMany(PayerReceiveTontine::class, ['tontineId' => 'id']);
+        return $this->hasMany(PayerReceiveTontine::class, ['tontineId' => 'id'])->where(
+            [
+                'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+            ])->orderBy("createdAt DESC");
     }
     /**
      * Gets query for [[Members]].
@@ -323,7 +326,7 @@ class Tontines extends ActiveRecord
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
-                                                                                        'fromTontine'=>1
+                                                                                       
                                                                                     ])->orderBy("createdAt DESC");
     }
     /**
