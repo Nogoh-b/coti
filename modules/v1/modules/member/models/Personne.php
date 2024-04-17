@@ -14,7 +14,12 @@ use app\modules\v1\modules\epargne\models\PayerEpargne;
 use app\modules\v1\modules\epargne\models\EpargneMember;
 use app\modules\v1\modules\epargne\models\ProjetEpargne;
 use app\modules\v1\modules\account\models\User;
+use app\modules\v1\modules\admin\models\Documents;
+use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\NotationProjetActivities;
+use app\modules\v1\modules\association\models\PayerReceiveTontine;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
+use app\modules\v1\modules\epargne\models\DocumentEpargne;
 use Yii;
 
 /**
@@ -373,7 +378,11 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getPayerReceiveTontines()
     {
-        return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id']);
+        return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id'])->where(
+            [
+                'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS
+            ]
+        );
     }
     /**
      * Gets query for [[ProjetEpargne]].
