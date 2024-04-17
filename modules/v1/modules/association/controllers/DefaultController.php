@@ -43,7 +43,8 @@ class DefaultController extends BaseActiveController
                     'visibility',
                     'update',
                     'members',
-                    'project-close-user'
+                    'project-close-user',
+                    'export-member'
                 ],
                     'allow' => true,
                     'roles' => ['@'],
@@ -101,6 +102,11 @@ class DefaultController extends BaseActiveController
            ],
            'validate' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateAssociationAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'export-member' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\ExportMembersAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
