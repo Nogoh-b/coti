@@ -244,6 +244,11 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(AssociationMembers::class, ['associationId' => 'id']);
     }
+    
+    public function getMembersExport()
+    {
+        return $this->hasMany(AssociationMembers::class, ['associationId' => 'id'])->where(['status'=>1,'export'=>0]);
+    }
 
     public function getMembersValidate($status=1)
     {
