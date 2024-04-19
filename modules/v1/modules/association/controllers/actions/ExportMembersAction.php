@@ -15,12 +15,12 @@ class ExportMembersAction extends \app\modules\v1\base\BaseAction
         if($model == null){
             throw new NotFoundHttpException(Yii::t('app', "This Structure doesn't exist  ". $id));
         }
-        $members = $model->getMembersExport();
+        $members = $model->getMembersExport()->all();
 
         if($id == AssociationMembers::IDENTIFY_STRUCTURE_JERC){
             foreach($members as $value){
                 $value->export = 1 ;
-                $value->save();
+                $value->save(false);
             }
         }
         return $members ;
