@@ -50,12 +50,13 @@ use yii\web\NotFoundHttpException;
  */
 class PayerTontine extends ActiveRecord
 {
-    const COMMISSION_1000_2000 = 100;
-    const COMMISSION_MIN_1000 = 50;
-    const COMMISSION_PLUS_2000_10000 = 3.5;
-    const COMMISSION_PLUS_10000 = 3;
+    const COMMISSION_501_2899 = 100;
+    const COMMISSION_MIN_500 = 50;
+    const COMMISSION_PLUS_10001_ = 3.5;
+    const COMMISSION_PLUS_2900_10000 = 3;
     const COMMISSION_CASH = 3;
     const COMMISSION_COTI = 0.5;
+    const COMMISSION_COTI_TONTINE = 0.5;
     const INTERVAL_MIN_PAYMENT = 1000;
     const INTERVAL_MIN_2000_PAYMENT = 2000;
     const INTERVAL_SUP_PAYMENT = 10000;
@@ -70,6 +71,25 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
     const PAYMENT_SEND_TO_BANK_OK = 1;
     const PAYMENT_SEND_TO_BANK_NO = 0;
+
+    const GRILLE_PRICE = [
+        '0'=>[
+            'min'=>100,
+            'max'=>500,
+        ],
+        '1'=>[
+            'min'=>501,
+            'max'=>2800,
+        ],
+        '2'=>[
+            'min'=>2900,
+            'max'=>10000,
+        ],
+        '3'=>[
+            'min'=>10000,
+        ],
+
+    ];
     /**
      * {@inheritdoc}
      */
@@ -227,9 +247,9 @@ class PayerTontine extends ActiveRecord
     {
 
         if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
-            $this->commission = self::COMMISSION_MIN_1000 - ($this->amount * self::COMMISSION_CASH) / 100;
+            $this->commission = self::COMMISSION_MIN_500 - ($this->amount * self::COMMISSION_CASH) / 100;
         } elseif ($this->amount <= self::INTERVAL_MIN_2000_PAYMENT) {
-            $this->commission = self::COMMISSION_1000_2000 - ($this->amount * self::COMMISSION_CASH) / 100;
+            $this->commission = self::COMMISSION_501_2899 - ($this->amount * self::COMMISSION_CASH) / 100;
         } else {
             $this->commission = $this->amount * self::COMMISSION_COTI / 100;
         }
@@ -244,17 +264,30 @@ class PayerTontine extends ActiveRecord
     public function calculCommission()
     {
         
-        if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
-            $this->commission = self::COMMISSION_MIN_1000;
+       /* if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
+            $this->commission = self::COMMISSION_MIN_500;
 
         }elseif($this->amount <= self::INTERVAL_MIN_2000_PAYMENT) {
-            $this->commission =  self::COMMISSION_1000_2000;
+            $this->commission =  self::COMMISSION_501_2899;
             
         }elseif($this->amount <= self::INTERVAL_SUP_PAYMENT) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_2000_10000) / 100;
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
             
         }elseif($this->amount > self::INTERVAL_SUP_PAYMENT) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_10000) / 100;
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100;
+        }
+        */
+        
+        if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
+            $this->commission = self::COMMISSION_MIN_500;
+
+        }elseif ($this->amount >= self::GRILLE_PRICE[1]['min'] && $this->amount <= self::GRILLE_PRICE[1]['max']) {
+            $this->commission =  self::COMMISSION_501_2899;
+            
+        }elseif ($this->amount >= self::GRILLE_PRICE[2]['min'] && $this->amount <= self::GRILLE_PRICE[2]['max']) {
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100;            
+        }elseif ($this->amount > self::GRILLE_PRICE[3]['min'] ) {
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
         }
 
         return $this->commission;
@@ -337,11 +370,14 @@ class PayerTontine extends ActiveRecord
         $curl = new curl\Curl();
         //vérify if commission from user or structure
         if($this->tontine->commission === 1){
-        
+            if($this->tontine->is_tontine == 1){
+                $amount = $amountTotal + $commission + ($amountTotal*self::COMMISSION_COTI_TONTINE)/100 ;
+            }else{
+                $amount = $amountTotal + $commission ;
+            }
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)($amountTotal + $commission)
-                //'amount' => (string)$amountTotal
+                'amount' => (string)($amount)
             ];
         }else{
             $params = [
