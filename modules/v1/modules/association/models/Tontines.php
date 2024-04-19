@@ -159,9 +159,13 @@ class Tontines extends ActiveRecord
             'allPeopleSee'=>function ($model) {
                 return $model->allPeopleSee ;
             },
+            'last_step' => function ($model) {
+                return $model->getLastStepTontines()->one() ;
+            },
             'image' => function ($model) {
                 return $model->getImages() ;
             },
+            
             'Url' =>function(){
                 return [
                     'Base'=> Yii::getAlias('@PathFilesOutSend'),
@@ -491,15 +495,24 @@ class Tontines extends ActiveRecord
                                                                                         'status'=>0,
                                                                                     ])->orderBy("name ASC");
     }
-     /**
-     * Gets query for [[StepTontines]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getStepTontines()
-    {
-        return $this->hasMany(StepTontine::class, ['tontineId' => 'id'])->orderBy("name DESC");;
-    }
+    /**
+    * Gets query for [[StepTontines]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function getStepTontines()
+   {
+       return $this->hasMany(StepTontine::class, ['tontineId' => 'id'])->orderBy("name DESC");;
+   }
+   /**
+   * Gets query for [[StepTontines]].
+   *
+   * @return \yii\db\ActiveQuery
+   */
+  public function getLastStepTontines()
+  {
+      return $this->hasMany(StepTontine::class, ['tontineId' => 'id'])->where(['status'=>1])->limit(1);;
+  }
     /**
      * Gets query for [[WantToPayReceiveTontines]].
      *
@@ -661,7 +674,7 @@ class Tontines extends ActiveRecord
                 'AmountMOMO'=>$amountsMOMO,
                 'TotalAmount'=>$TotalAmount
             ],
-            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($TotalAmount)
+            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id,$TotalAmount)
         ];
     }
     public function UpdateSeeAllMember(){
@@ -690,6 +703,12 @@ class Tontines extends ActiveRecord
     {
         // 
         if($this->isNewRecord){
+            
+            if($this->is_tontine==1){
+                $this->visibility =  1;
+                $this->allPeopleSee =  0;
+                $this->commission = 1;
+            }
             $this->createdAt = DateManager::dateNowDateTime();
             
         }else{
