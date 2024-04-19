@@ -37,6 +37,7 @@ class StepTontineController extends BaseActiveController
                     'actions' => [
                         'get',
                         'create',
+                        
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -45,6 +46,7 @@ class StepTontineController extends BaseActiveController
                     'actions' => [
                         'update',
                         'view',
+                        'close-step'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -70,7 +72,6 @@ class StepTontineController extends BaseActiveController
                 
         return $behaviors;
     }
-    
     public function actions()
     {
         $actions = parent::actions();
@@ -80,7 +81,12 @@ class StepTontineController extends BaseActiveController
                 'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
-            ]
+            ],
+            'close-step' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CloseStepAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
         ];
 
         return $actions;

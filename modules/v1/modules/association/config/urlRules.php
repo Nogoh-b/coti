@@ -156,6 +156,7 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,GET close/{id}' => 'close-step'
 
             //...
         ],
