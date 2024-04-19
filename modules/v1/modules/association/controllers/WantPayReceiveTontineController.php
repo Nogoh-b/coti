@@ -39,7 +39,8 @@ class WantPayReceiveTontineController extends BaseActiveController
                         'check-before-init',
                         'stats-pay-receive',
                         'view',
-                        'payer-tontine'
+                        'payer-tontine',
+                        'create'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
