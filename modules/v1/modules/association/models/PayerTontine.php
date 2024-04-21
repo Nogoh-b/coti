@@ -52,13 +52,13 @@ class PayerTontine extends ActiveRecord
 {
     const COMMISSION_501_2899 = 100;
     const COMMISSION_MIN_500 = 50;
-    const COMMISSION_PLUS_10001_ = 3.5;
-    const COMMISSION_PLUS_2900_10000 = 3;
+    const COMMISSION_PLUS_10001_ = 3;
+    const COMMISSION_PLUS_2900_10000 = 3.5;
     const COMMISSION_CASH = 3;
     const COMMISSION_COTI = 0.5;
     const COMMISSION_COTI_TONTINE = 0.5;
     const INTERVAL_MIN_PAYMENT = 1000;
-    const INTERVAL_MIN_2000_PAYMENT = 2000;
+    const INTERVAL_MIN_2899_PAYMENT = 2899;
     const INTERVAL_SUP_PAYMENT = 10000;
 
     const PROVIDER_OM = "OM";
@@ -76,17 +76,25 @@ class PayerTontine extends ActiveRecord
         '0'=>[
             'min'=>100,
             'max'=>500,
+            'price'=>50,
+            'percent'=>null
         ],
         '1'=>[
             'min'=>501,
             'max'=>2800,
+            'price'=>100,
+            'percent'=>null
         ],
         '2'=>[
             'min'=>2900,
             'max'=>10000,
+            'price'=>null,
+            'percent'=>3.5
         ],
         '3'=>[
             'min'=>10000,
+            'price'=>null,
+            'percent'=>3
         ],
 
     ];
@@ -248,7 +256,7 @@ class PayerTontine extends ActiveRecord
 
         if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
             $this->commission = self::COMMISSION_MIN_500 - ($this->amount * self::COMMISSION_CASH) / 100;
-        } elseif ($this->amount <= self::INTERVAL_MIN_2000_PAYMENT) {
+        } elseif ($this->amount <= self::INTERVAL_MIN_2899_PAYMENT) {
             $this->commission = self::COMMISSION_501_2899 - ($this->amount * self::COMMISSION_CASH) / 100;
         } else {
             $this->commission = $this->amount * self::COMMISSION_COTI / 100;
@@ -267,7 +275,7 @@ class PayerTontine extends ActiveRecord
        /* if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
             $this->commission = self::COMMISSION_MIN_500;
 
-        }elseif($this->amount <= self::INTERVAL_MIN_2000_PAYMENT) {
+        }elseif($this->amount <= self::INTERVAL_MIN_2899_PAYMENT) {
             $this->commission =  self::COMMISSION_501_2899;
             
         }elseif($this->amount <= self::INTERVAL_SUP_PAYMENT) {
@@ -279,15 +287,21 @@ class PayerTontine extends ActiveRecord
         */
         
         if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
-            $this->commission = self::COMMISSION_MIN_500;
+            //$this->commission = self::COMMISSION_MIN_500;
+            $this->commission = self::GRILLE_PRICE[0]['price'];
+
 
         }elseif ($this->amount >= self::GRILLE_PRICE[1]['min'] && $this->amount <= self::GRILLE_PRICE[1]['max']) {
-            $this->commission =  self::COMMISSION_501_2899;
+            //$this->commission =  self::COMMISSION_501_2899;
+            $this->commission =self::GRILLE_PRICE[1]['price'];
             
         }elseif ($this->amount >= self::GRILLE_PRICE[2]['min'] && $this->amount <= self::GRILLE_PRICE[2]['max']) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100;            
+           // $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100; 
+           $this->commission = ($this->amount * self::GRILLE_PRICE[2]['percent']) / 100;
         }elseif ($this->amount > self::GRILLE_PRICE[3]['min'] ) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
+            //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
+            $this->commission = ($this->amount * self::GRILLE_PRICE[3]['percent']) / 100;
+
         }
 
         return $this->commission;
