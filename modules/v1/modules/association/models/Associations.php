@@ -124,7 +124,10 @@ class Associations extends \yii\db\ActiveRecord
             },
             'statPayment'=>function ($model) {
                 if(!Yii::$app->user->isGuest){
+                    if(Yii::$app->user->id == $this->id OR Yii::$app->user->identity->role == User::TYPE_ACCOUNT_ADMIN OR  Yii::$app->user->identity->role == User::TYPE_ACCOUNT_SUPER_ADMIN ){
                         return $model->getStats();
+                    }
+                        
                 }
                 return null;
                 
@@ -492,6 +495,7 @@ class Associations extends \yii\db\ActiveRecord
         $totalGlobal = 0 ;
         $totalMOMOGlobal = 0 ;
         $totalOMGlobal = 0 ;
+        $totalSendToBank = 0;
         $tontines =  $this->getTontines()->all();
 
         foreach ($tontines as $value) {
@@ -499,7 +503,19 @@ class Associations extends \yii\db\ActiveRecord
             $totalMOMOGlobal = $totalMOMOGlobal + $value->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
             $totalOMGlobal = $totalOMGlobal + $value->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
         }
-        return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
+        $sendToBank = $this->getSendToBankSuccess()->all();
+        foreach($sendToBank as $value){
+            $totalSendToBank =  $totalSendToBank + $value->amount ;
+        }
+        return [
+            'globalPayment'=>$totalGlobal,
+            'OMPayement'=>$totalOMGlobal,
+            'MOMOPayment'=>$totalMOMOGlobal,
+            'SendTobank'=>[
+                'totalAmountSendTobank'=>$totalSendToBank,
+                'lastSendToBank'=>$value
+            ]
+        ];
     }
 
     public  function statsTransactionsAmountSendToBankLimitDate($date_start_recent, $date_end_recent){
