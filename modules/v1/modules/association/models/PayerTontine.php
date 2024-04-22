@@ -427,7 +427,7 @@ class PayerTontine extends ActiveRecord
             $model->externPayId = Yii::$app->user->id;
         }
         // update fee about project if user can't supported fee 
-        $model->amount = $this->tontine->commission === 0 ? $this->amount : $this->amount - $commission;
+        $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
