@@ -378,11 +378,22 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getPayerReceiveTontines()
     {
-        return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id'])->where(
-            [
-                'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS
-            ]
-        );
+        if(isset($_GET['tontineId'])){
+
+            return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id'])->where(
+                [
+                    'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS,
+                    'tontineId'=>$_GET['tontineId']
+                ]
+            );
+        }else{
+
+            return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id'])->where(
+                [
+                    'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS
+                ]
+            );
+        }
     }
     /**
      * Gets query for [[ProjetEpargne]].

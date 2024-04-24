@@ -72,6 +72,16 @@ return [
             //...
         ],
     ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/bank/operator' =>'v1/epargne/bank-operator'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
+    ],
     
         
 ];

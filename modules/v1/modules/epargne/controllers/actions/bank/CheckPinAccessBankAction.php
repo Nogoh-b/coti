@@ -16,6 +16,7 @@ class CheckPinAccessBankAction extends \app\modules\v1\base\BaseAction
             return $model;
         }
         $model->status = 1 ;
+        $model->pinAccess = NULL ;
 
         return  $model->save();
     }

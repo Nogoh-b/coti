@@ -8,6 +8,7 @@ use app\modules\v1\modules\account\models\ContactForm;
 use app\modules\v1\modules\association\models\PayerReceiveTontine;
 use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\member\models\Personne;
+use app\components\DateManager;
 use Yii;
 
 /**
@@ -218,6 +219,8 @@ class DataBankOperator extends ActiveRecord
     {
         if(!$this->isNewRecord){
             $this->status = 0 ;
+        }else{
+            $this->createdAt = DateManager::dateNowDateTime();
         }
         
         $this->generateTokenNumber();
