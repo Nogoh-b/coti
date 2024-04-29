@@ -146,7 +146,10 @@ class Tontines extends ActiveRecord
             },
             'tontine_stats'=>function ($model) {
                 if($model->is_tontine==1){
-                    return $model->totalTransactionCotisation();
+                    return  [
+                        'global'=>$model->totalTransactionCotisation(),
+                        'current'=>$model->totalTransactionCotisationCurrent()
+                    ];
                 }
                 return null ;
             },
@@ -481,6 +484,27 @@ class Tontines extends ActiveRecord
                                                                                         'fromTontine'=>1
                                                                                     ])->orderBy("createdAt DESC");
     }
+    public function getPayerTontinesSendReceiveStepNoPay($stepId)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'stepTontineId'=>$stepId
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendReceiveStepMemberNoPay($stepId,$memberId)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'stepTontineId'=>$stepId,
+                                                                                        'memberReceiveTontineId'=>$memberId
+                                                                                    ])->orderBy("createdAt DESC");
+    }
     public function getProjets()
     {
         return $this->hasMany(ProjetActiviteStructure::class, ['tontineId' => 'id'])->where(
@@ -634,6 +658,7 @@ class Tontines extends ActiveRecord
     public function totalTransactionCotisation(){
         $amountSendToReceive = 0;
         $amountAvaible = 0;
+        $lastStep = $this->getLastStepTontines()->one();
         $models = $this->getPayerTontinesSendReceive()->all();
         foreach ($models as $value){
             if($value->is_pay == 1){
@@ -643,6 +668,17 @@ class Tontines extends ActiveRecord
             }
         }
         return  ['amountAvaible'=>$amountAvaible, 'amountSendToReceive'=>$amountSendToReceive];
+    }
+    public function totalTransactionCotisationCurrent(){
+        $amountAvaible = 0;
+        $lastStep = $this->getLastStepTontines()->one();
+        $member = MemberProjet::getNextMember($this->id);
+        $models = $this->getPayerTontinesSendReceiveStepMemberNoPay($lastStep->id,$member->id)->all();
+        foreach ($models as $value){
+            $amountAvaible = $amountAvaible + $value->amount;
+            
+        }
+        return  ['amountAvaible'=>$amountAvaible, 'reste'=> $this->$amountAvaible - $amountAvaible];
     }
     public  function statsTransactionsAmountNoSendReceive(){
         $transactionsOM = 0 ;
@@ -703,7 +739,9 @@ class Tontines extends ActiveRecord
     {
         // 
         if($this->isNewRecord){
-            
+            if($this->association->catgoryDocumentId == Associations::CODE_ASSOCIATION_TYPE_TONTINE ){
+                $this->is_tontine==1 ;
+            }
             if($this->is_tontine==1){
                 $this->visibility =  1;
                 $this->allPeopleSee =  0;

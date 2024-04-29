@@ -20,7 +20,8 @@ use yii\web\NotFoundHttpException;
  * @property int $baseStructureId 
  * @property int $memberValidatorId 
  * @property string $goldToken 
- * @property int $externPayId
+ * @property int $externPayId 
+ * @property int|null $memberReceiveTontineId
  * @property int $amount
  * @property int $commission
  * @property int $commissionCash
@@ -114,7 +115,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId','stepTontineId'], 'integer'],
+            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
@@ -135,6 +136,7 @@ class PayerTontine extends ActiveRecord
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'payTokenProvider', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['memberReceiveTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberReceiveTontineId' => 'id']],
             [['memberValidatorId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberValidatorId' => 'id']],
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
@@ -426,6 +428,10 @@ class PayerTontine extends ActiveRecord
             $model->memberId = $fiolId;
             $model->externPayId = Yii::$app->user->id;
         }
+        if($this->tontine->is_tontine = 1){
+            $this->memberReceiveTontineId = MemberProjet::getNextMember($this->tontineId)->id;
+        }
+
         // update fee about project if user can't supported fee 
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
         $model->commission = $commissionCoti;

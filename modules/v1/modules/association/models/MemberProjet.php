@@ -12,13 +12,14 @@ use Yii;
  *
  * @property int $memberId
  * @property int $projetId
+ * @property int $stepTonineId 
  * @property int $status 
  * @property int $orderMember 
  * @property string $createdAt
  * @property string|null $updatedAt
  *
  * @property Personne $member
- * @property Tontines $projet
+ * @property Tontines $projet 
  */
 class MemberProjet extends \yii\db\ActiveRecord
 {
@@ -98,6 +99,7 @@ class MemberProjet extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Tontines::class, ['id' => 'projetId']);
     }
+   
     static function memberExist($memberId,$projetId){
         return self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]) != null ? true : false ;
     }
@@ -166,6 +168,16 @@ class MemberProjet extends \yii\db\ActiveRecord
                     'order'=>$value->orderMember,
                     'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount)
                 ];
+            }
+        }
+        
+    }
+    static function getNextMember($tontineId){
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
+        $modelActiveStep = StepTontine::getEndModel();
+        foreach($modelsMembers as $value){
+            if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
+                return $value->member ;
             }
         }
         

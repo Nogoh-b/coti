@@ -59,7 +59,8 @@ return [
             'OPTIONS,POST set/see/all/member/{id}' => 'see-all-member',
             'OPTIONS,GET transactions/pending' => 'transaction-pending',
             'OPTIONS,GET order/member/auto' => 'order-auto-member',
-            'OPTIONS,POST permute/member' => 'permute-member',
+            'OPTIONS,POST permute/member' => 'permute-member', 
+            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation'
             
 
             //...

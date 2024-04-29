@@ -57,6 +57,7 @@ class Associations extends \yii\db\ActiveRecord
     
     const STATUS_PENDING=0;
     const STATUS_VALIDATE=1;
+    const CODE_ASSOCIATION_TYPE_TONTINE = 17;
     /**
      * {@inheritdoc}
      */
