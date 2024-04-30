@@ -63,7 +63,7 @@ class DataBankOperator extends ActiveRecord
                 return $model->member;
             },
             'dataBank' => function ($model) {
-                return $model->BankOperator;
+                return $model->bankOperator;
             }
         ];
     }
@@ -87,12 +87,12 @@ class DataBankOperator extends ActiveRecord
     /**
      * Generates new password reset token
      */
-    public function generateTokenNumber()
+    public function generateTokenNumber($bankOperator,$status)
     {
       
        do {
             $number = StringManager::generateNumberRand(5);
-       } while (self::findByPinNumber($number)!= null);
+       } while (self::findByPinNumber($number,$bankOperator,$status)!= null);
        $this->pinAccess = $number ;
        /*if (!$this->save(false)) {
            return false;
@@ -103,11 +103,19 @@ class DataBankOperator extends ActiveRecord
      * @param $tokenNumber
      * @return bool
      */
-    public function findByPinNumber($token) {
+    public function findByPinNumber($token,$bankOperatorId,$status) {
         return static::findOne([
             'pinAccess' => $token,
             'memberId'=>Yii::$app->user->id,
-            'bankOperatorId'=>$this->bankOperatorId
+            'bankOperatorId'=>$bankOperatorId,
+            'status'=>$status
+        ]);
+    }
+    static function findByStatus($bankOperatorId,$status) {
+        return static::findOne([
+            'memberId'=>Yii::$app->user->id,
+            'bankOperatorId'=>$bankOperatorId,
+            'status'=>$status
         ]);
     }
     public function sendEmail()
@@ -217,14 +225,13 @@ class DataBankOperator extends ActiveRecord
 
     public function beforeSave($insert)
     {
-        if(!$this->isNewRecord){
+        if($this->isNewRecord){
             $this->status = 0 ;
+            $this->generateTokenNumber($this->bankOperatorId,1);
         }else{
             $this->createdAt = DateManager::dateNowDateTime();
         }
         
-        $this->generateTokenNumber();
-
         return true ;
         
     }

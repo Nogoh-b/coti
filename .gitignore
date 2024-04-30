@@ -10,6 +10,8 @@ nbproject
 .settings
 .env
 
+*.zip
+*.rar
 # windows thumbnail cache
 Thumbs.db
 
