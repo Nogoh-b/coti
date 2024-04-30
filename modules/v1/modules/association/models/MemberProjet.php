@@ -59,10 +59,8 @@ class MemberProjet extends \yii\db\ActiveRecord
             'member' => function ($model) {
                 return $model->member;
             },
-            'statsAmount' => function ($model) {
-                return [
-                    
-                ];
+            'stats' => function ($model) {
+                return $model->projet->totalAmountMemberCotisationCurrent($model->memberId);
             }
         ];
     }
@@ -174,12 +172,20 @@ class MemberProjet extends \yii\db\ActiveRecord
     }
     static function getNextMember($tontineId){
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
+        if( $modelsMembers==null){
+            return null ;
+        }
         $modelActiveStep = StepTontine::getEndModel();
+
+        if($modelActiveStep == null){
+            return null ;
+        }
         foreach($modelsMembers as $value){
             if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
                 return $value->member ;
             }
         }
+        return null ;
         
     }
 

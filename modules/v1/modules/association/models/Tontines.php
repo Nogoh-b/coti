@@ -505,6 +505,16 @@ class Tontines extends ActiveRecord
                                                                                         'memberReceiveTontineId'=>$memberId
                                                                                     ])->orderBy("createdAt DESC");
     }
+    public function getPayerTontinesSendReceiveStepOneMember($memberId)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1,
+                                                                                       // 'stepTontineId'=>$stepId,
+                                                                                        'memberId'=>$memberId
+                                                                                    ])->orderBy("createdAt DESC");
+    }
     public function getProjets()
     {
         return $this->hasMany(ProjetActiviteStructure::class, ['tontineId' => 'id'])->where(
@@ -673,12 +683,36 @@ class Tontines extends ActiveRecord
         $amountAvaible = 0;
         $lastStep = $this->getLastStepTontines()->one();
         $member = MemberProjet::getNextMember($this->id);
+
+        if($member == null && $lastStep == null){
+            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null];
+        }
         $models = $this->getPayerTontinesSendReceiveStepMemberNoPay($lastStep->id,$member->id)->all();
         foreach ($models as $value){
             $amountAvaible = $amountAvaible + $value->amount;
             
         }
-        return  ['amountAvaible'=>$amountAvaible, 'reste'=> $this->$amountAvaible - $amountAvaible];
+        return  [
+            'amountAvaible'=>$amountAvaible, 
+            'reste'=> $this->totalTarget - $amountAvaible,
+            'nextReceiveMember'=> $member
+        ];
+    }
+    
+    public function totalAmountMemberCotisationCurrent($member){
+        $amountAvaible = 0;
+        $amountAvaibleSendPay = 0;
+        $models = $this->getPayerTontinesSendReceiveStepOneMember($member)->all();
+        foreach ($models as $value){
+            if($value->is_pa ==PayerTontine::PAYMENT_SEND_TO_BANK_NO){
+                $amountAvaibleSendPay = $amountAvaibleSendPay + $value->amount;
+            }else{
+                $amountAvaible = $amountAvaible + $value->amount;
+            }
+           
+            
+        }
+        return  ['amountAvaible'=>$amountAvaible, 'SendPay'=> $amountAvaibleSendPay];
     }
     public  function statsTransactionsAmountNoSendReceive(){
         $transactionsOM = 0 ;
