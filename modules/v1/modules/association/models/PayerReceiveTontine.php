@@ -105,6 +105,7 @@ class PayerReceiveTontine extends ActiveRecord
             'updatedAt' => 'Updated At',
         ];
     }
+
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
         if ($this->provider == self::PROVIDER_OM) {
@@ -125,7 +126,7 @@ class PayerReceiveTontine extends ActiveRecord
             'amount' => (string)$this->amount,
             'provider' => (string)$this->provider
         ];
-        $tontineModel = Tontines::findById($this->tontineId);
+        //$tontineModel = Tontines::findById($this->tontineId);
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
             'Accept: */*',
             'Content-Type' => 'application/json',

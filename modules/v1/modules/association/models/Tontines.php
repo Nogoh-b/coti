@@ -162,9 +162,6 @@ class Tontines extends ActiveRecord
             'allPeopleSee'=>function ($model) {
                 return $model->allPeopleSee ;
             },
-            'last_step' => function ($model) {
-                return $model->getLastStepTontines()->one() ;
-            },
             'image' => function ($model) {
                 return $model->getImages() ;
             },
@@ -668,7 +665,6 @@ class Tontines extends ActiveRecord
     public function totalTransactionCotisation(){
         $amountSendToReceive = 0;
         $amountAvaible = 0;
-        $lastStep = $this->getLastStepTontines()->one();
         $models = $this->getPayerTontinesSendReceive()->all();
         foreach ($models as $value){
             if($value->is_pay == 1){
@@ -685,7 +681,7 @@ class Tontines extends ActiveRecord
         $member = MemberProjet::getNextMember($this->id);
 
         if($member == null && $lastStep == null){
-            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null];
+            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>$lastStep];
         }
         $models = $this->getPayerTontinesSendReceiveStepMemberNoPay($lastStep->id,$member->id)->all();
         foreach ($models as $value){
@@ -704,7 +700,7 @@ class Tontines extends ActiveRecord
         $amountAvaibleSendPay = 0;
         $models = $this->getPayerTontinesSendReceiveStepOneMember($member)->all();
         foreach ($models as $value){
-            if($value->is_pa ==PayerTontine::PAYMENT_SEND_TO_BANK_NO){
+            if($value->is_pay ==PayerTontine::PAYMENT_SEND_TO_BANK_NO){
                 $amountAvaibleSendPay = $amountAvaibleSendPay + $value->amount;
             }else{
                 $amountAvaible = $amountAvaible + $value->amount;

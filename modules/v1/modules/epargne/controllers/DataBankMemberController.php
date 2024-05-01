@@ -51,7 +51,7 @@ class DataBankMemberController extends BaseActiveController
                         'roles' => ['@'],
                 ],
                 [
-                    'actions' => [
+                    'actions' => [ // Only it is for the current member connected
                         'update',
                         'delete',
                     ],
