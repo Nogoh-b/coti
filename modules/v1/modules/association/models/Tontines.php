@@ -680,8 +680,8 @@ class Tontines extends ActiveRecord
         $lastStep = $this->getLastStepTontines()->one();
         $member = MemberProjet::getNextMember($this->id);
 
-        if($member == null && $lastStep == null){
-            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>$lastStep];
+        if($member == null OR $lastStep == null){
+            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>null];
         }
         $models = $this->getPayerTontinesSendReceiveStepMemberNoPay($lastStep->id,$member->id)->all();
         foreach ($models as $value){
