@@ -115,7 +115,6 @@ class WantToPayReceiveTontine extends ActiveRecord
                 $value->datePayTontine = DateManager::dateNowDateTime();
                 $value->save(false) ;
             }
-            return true;
         }
         // proceder au transfert des fonds chez le membre beneficiaire
         $model = new PayerReceiveTontine();

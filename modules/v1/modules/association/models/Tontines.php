@@ -253,7 +253,7 @@ class Tontines extends ActiveRecord
      */
     public function getMemberProjets()
     {
-        return $this->hasMany(MemberProjet::class, ['projetId' => 'id'])->where(['status'=>1])->orderBy("orderMember DESC");
+        return $this->hasMany(MemberProjet::class, ['projetId' => 'id'])->where(['status'=>1])->orderBy("orderMember ASC");
     }
     /**
      * Gets query for [[MemberProjets]].
@@ -262,7 +262,7 @@ class Tontines extends ActiveRecord
      */
     public function getMemberProjetsDesable()
     {
-        return $this->hasMany(MemberProjet::class, ['projetId' => 'id'])->where(['status'=>0])->orderBy("orderMember DESC");
+        return $this->hasMany(MemberProjet::class, ['projetId' => 'id'])->where(['status'=>0])->orderBy("orderMember ASC");
     }
       /**
      * Gets query for [[PayerReceiveTonines]].
@@ -502,13 +502,13 @@ class Tontines extends ActiveRecord
                                                                                         'memberReceiveTontineId'=>$memberId
                                                                                     ])->orderBy("createdAt DESC");
     }
-    public function getPayerTontinesSendReceiveStepOneMember($memberId)
+    public function getPayerTontinesSendReceiveStepOneMember($stepId,$memberId)
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'fromTontine'=>1,
-                                                                                       // 'stepTontineId'=>$stepId,
+                                                                                        'stepTontineId'=>$stepId,
                                                                                         'memberId'=>$memberId
                                                                                     ])->orderBy("createdAt DESC");
     }
@@ -683,30 +683,34 @@ class Tontines extends ActiveRecord
         if($member == null OR $lastStep == null){
             return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>null];
         }
-        $models = $this->getPayerTontinesSendReceiveStepMemberNoPay($lastStep->id,$member->id)->all();
+        $models = $this->getPayerTontinesSendReceiveStepNoPay($lastStep->id)->all();
         foreach ($models as $value){
             $amountAvaible = $amountAvaible + $value->amount;
             
         }
         return  [
             'amountAvaible'=>$amountAvaible, 
-            'reste'=> $this->totalTarget - $amountAvaible,
-            'nextReceiveMember'=> $member
+            'reste'=> $this->totalAmount - $amountAvaible,
+            'nextReceiveMember'=> $member,
+            'step'=>$lastStep
         ];
     }
     
     public function totalAmountMemberCotisationCurrent($member){
         $amountAvaible = 0;
         $amountAvaibleSendPay = 0;
-        $models = $this->getPayerTontinesSendReceiveStepOneMember($member)->all();
-        foreach ($models as $value){
-            if($value->is_pay ==PayerTontine::PAYMENT_SEND_TO_BANK_NO){
-                $amountAvaibleSendPay = $amountAvaibleSendPay + $value->amount;
-            }else{
-                $amountAvaible = $amountAvaible + $value->amount;
+        $lastStep = $this->getLastStepTontines()->one();
+        if($lastStep != null){
+            $models = $this->getPayerTontinesSendReceiveStepOneMember($lastStep->id,$member)->all();
+            foreach ($models as $value){
+                if($value->is_pay ==PayerTontine::PAYMENT_SEND_TO_BANK_OK){
+                    $amountAvaibleSendPay = $amountAvaibleSendPay + $value->amount;
+                }else{
+                    $amountAvaible = $amountAvaible + $value->amount;
+                }
+                  
             }
-           
-            
+
         }
         return  ['amountAvaible'=>$amountAvaible, 'SendPay'=> $amountAvaibleSendPay];
     }
@@ -770,7 +774,7 @@ class Tontines extends ActiveRecord
         // 
         if($this->isNewRecord){
             if($this->association->catgoryDocumentId == Associations::CODE_ASSOCIATION_TYPE_TONTINE ){
-                $this->is_tontine==1 ;
+                $this->is_tontine=1 ;
             }
             if($this->is_tontine==1){
                 $this->visibility =  1;

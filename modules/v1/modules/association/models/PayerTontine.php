@@ -398,8 +398,8 @@ class PayerTontine extends ActiveRecord
         }else{
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)$amountTotal
-                //'amount' => (string)$amountTotal
+                'amount' => (string)$amountTotal,
+                //'public-key' => 'xsxs',
             ];
         }
         $tontineModel = Tontines::findById($this->tontineId);
@@ -429,7 +429,9 @@ class PayerTontine extends ActiveRecord
             $model->externPayId = Yii::$app->user->id;
         }
         if($this->tontine->is_tontine = 1){
-            $this->memberReceiveTontineId = MemberProjet::getNextMember($this->tontineId)->id;
+            $member = MemberProjet::getNextMember($this->tontineId);
+            $model->memberReceiveTontineId = $member == NULL ? NULL : $member->id ;
+            $model->fromTontine = 1;
         }
 
         // update fee about project if user can't supported fee 
@@ -437,6 +439,7 @@ class PayerTontine extends ActiveRecord
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
+        $model->stepTontineId = $this->tontine->getLastStepTontines()->one()->id;
         $model->payTokenProvider = $requestPayment['data']['payToken'];
         $model->provider = $this->provider;
         $model->status = $requestPayment['data']['paymentStatus'];

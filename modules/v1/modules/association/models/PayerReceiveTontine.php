@@ -124,13 +124,13 @@ class PayerReceiveTontine extends ActiveRecord
             'recieverName' => (string)$this->dataBankMemberId,
             'number' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
-            'provider' => (string)$this->provider
+            'provider' => (string)$this->provider,
+            'private-key' => 'xsxs',
         ];
         //$tontineModel = Tontines::findById($this->tontineId);
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
             'Accept: */*',
-            'Content-Type' => 'application/json',
-            'private-key' => 'xsxs',
+            'Content-Type' => 'application/json'
         ])->post($urlCashDisbursement);
             
         $requestPayment = json_decode($data, true);
