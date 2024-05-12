@@ -60,7 +60,8 @@ return [
             'OPTIONS,GET transactions/pending' => 'transaction-pending',
             'OPTIONS,GET order/member/auto' => 'order-auto-member',
             'OPTIONS,POST permute/member' => 'permute-member', 
-            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation'
+            'OPTIONS,GET start/cotisation/{id}' => 'start-cotisation', 
+            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation',
             
 
             //...
@@ -144,7 +145,7 @@ return [
         'extraPatterns' => [
             'OPTIONS,POST validate' => 'validate-pay-receive',
             'OPTIONS,GET stats' => 'stats-pay-receive',
-            'OPTIONS,GET check/before' => 'check-before-init',
+            'OPTIONS,GET check/before/{id}' => 'check-before-init',
             'OPTIONS,GET payer/tontine' => 'payer-tontine'
             
 
