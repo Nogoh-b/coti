@@ -117,6 +117,12 @@ class MemberProjet extends \yii\db\ActiveRecord
        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
        if($model != null and $model->status != 1){
             $model->status = 1 ;
+            $lastMember = self::getLastMemberCanReceive($projetId);
+            if($lastMember != null){
+                $model->orderMember = $lastMember->orderMember + 1;
+            }else{
+                $model->orderMember =1 ;
+            }
             return $model->save() ? true : false ;
        }
        return false ; 
@@ -144,7 +150,7 @@ class MemberProjet extends \yii\db\ActiveRecord
     }
 
     static function permutationMemberOrder($tontineId,$memberId1, $memberId2){
-
+        
         $memberTontine1 = self::getData($tontineId,$memberId1);
         $memberTontine2 = self::getData($tontineId,$memberId2);
         $auxOrder = $memberTontine1->orderMember ;
@@ -152,7 +158,6 @@ class MemberProjet extends \yii\db\ActiveRecord
         $memberTontine2->orderMember =  $auxOrder;
         //save permutation order
         $memberTontine2->save(false);
-        $memberTontine1->save(false);
 
         return true ;
     }
@@ -164,10 +169,24 @@ class MemberProjet extends \yii\db\ActiveRecord
                 return [
                     'member'=>$value->member,
                     'order'=>$value->orderMember,
-                    'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount)
+                    'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
+                    'step'=>$modelActiveStep
                 ];
             }
         }
+        
+    }
+    static function getLastMemberCanReceive($tontineId){
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember DESC")->all();
+         if($modelsMembers != null){
+            foreach($modelsMembers as $value){
+                if($value->orderMember != null){
+                    return $value;
+                }
+            }
+
+         }
+         return null ;
         
     }
     static function getNextMember($tontineId){
@@ -199,7 +218,13 @@ class MemberProjet extends \yii\db\ActiveRecord
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
+            $lastMember = self::getLastMemberCanReceive($this->projetId);
             $this->createdAt = DateManager::dateNowDateTime();
+            if($lastMember != null){
+                $this->orderMember = $lastMember->orderMember + 1;
+            }else{
+                $this->orderMember =1 ;
+            }
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }
