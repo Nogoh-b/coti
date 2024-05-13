@@ -155,7 +155,7 @@ return [
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/tontine/step' =>'v1/association/step-tontine'],
-        'except' => ['delete'],
+       // 'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,GET close/{id}' => 'close-step'

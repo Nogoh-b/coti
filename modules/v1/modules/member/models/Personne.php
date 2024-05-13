@@ -414,7 +414,7 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getDataBankOperator()
     {
-        return $this->hasMany(DataBankOperator::class, ['memberId' => 'id'])->where(['status'=>1]);
+        return $this->hasMany(DataBankOperator::class, ['memberId' => 'id']);
     }
     /**
      * Gets query for [[DataBankOperator]].

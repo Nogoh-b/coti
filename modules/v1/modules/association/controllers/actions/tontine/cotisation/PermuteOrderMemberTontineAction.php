@@ -12,8 +12,8 @@ class PermuteOrderMemberTontineAction extends \app\modules\v1\base\BaseAction
     public function run($id,$memberId1, $memberId2)
     {
         $tontine = Tontines::findOne(['id'=>$id]);
-        if($tontine!= null){
-            MemberProjet::permutationMemberOrder($id,$memberId1, $memberId2);
+        if($tontine!= null and MemberProjet::findOne(['memberId'=>$memberId1,'projetId'=>$id,'status'=>1])!=null and MemberProjet::findOne(['memberId'=>$memberId2,'projetId'=>$id,'status'=>1]) != null){
+            return MemberProjet::permutationMemberOrder($id,$memberId1, $memberId2);
         }
         return $this->notFound("This ressources don't exist : id, memberId1, memberId2");
         

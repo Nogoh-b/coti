@@ -499,6 +499,7 @@ class Tontines extends ActiveRecord
                                                                                         'fromTontine'=>1,
                                                                                         'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                         'stepTontineId'=>$stepId,
+                                                                                        'memberId'=>Yii::$app->user->id,
                                                                                         'memberReceiveTontineId'=>$memberId
                                                                                     ])->orderBy("createdAt DESC");
     }
@@ -773,9 +774,9 @@ class Tontines extends ActiveRecord
     {
         // 
         if($this->isNewRecord){
-            if($this->association->catgoryDocumentId == Associations::CODE_ASSOCIATION_TYPE_TONTINE ){
+            /*if($this->association->catgoryDocumentId === Associations::CODE_ASSOCIATION_TYPE_TONTINE ){
                 $this->is_tontine=1 ;
-            }
+            }*/
             if($this->is_tontine==1){
                 $this->visibility =  1;
                 $this->allPeopleSee =  0;

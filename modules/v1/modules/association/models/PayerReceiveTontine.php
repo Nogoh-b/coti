@@ -121,11 +121,11 @@ class PayerReceiveTontine extends ActiveRecord
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
         $params = [
-            'recieverName' => (string)$this->dataBankMemberId,
+            'recieverName' => (string)$this->dataBankMember->nameReceive,
             'number' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
             'provider' => (string)$this->provider,
-            'private-key' => 'xsxs',
+            //'private-key' => 'xsxs',
         ];
         //$tontineModel = Tontines::findById($this->tontineId);
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([

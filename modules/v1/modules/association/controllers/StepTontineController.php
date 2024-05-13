@@ -46,7 +46,8 @@ class StepTontineController extends BaseActiveController
                     'actions' => [
                         'update',
                         'view',
-                        'close-step'
+                        'close-step',
+                        'delete'
                     ],
                         'allow' => true,
                         'roles' => ['@'],

@@ -61,6 +61,7 @@ class TontineController extends BaseActiveController
                         'commission-projet-limit',
                         'validate',
                         'close',
+                        'start-cotisation',
                         'add-member',
                         'desable-member',
                         'see-all-member',
@@ -195,7 +196,12 @@ class TontineController extends BaseActiveController
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\OrganizeOrderAlphaTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
-            ],
+            ], 
+            'start-cotisation' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\StartCotisationAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ], 
             'permute-member' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\PermuteOrderMemberTontineAction',
                 'modelClass' => $this->modelClass,

@@ -140,7 +140,7 @@ class PayerTontine extends ActiveRecord
             [['memberValidatorId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberValidatorId' => 'id']],
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
-            [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['stepTontineId' => 'id']],
+            [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
             [['baseStructureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['baseStructureId' => 'id']],
             [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
         ];
@@ -428,10 +428,13 @@ class PayerTontine extends ActiveRecord
             $model->memberId = $fiolId;
             $model->externPayId = Yii::$app->user->id;
         }
-        if($this->tontine->is_tontine = 1){
+        
+        if($this->tontine->is_tontine == 1){
+            $stepTontine = $this->tontine->getLastStepTontines()->one();
             $member = MemberProjet::getNextMember($this->tontineId);
-            $model->memberReceiveTontineId = $member == NULL ? NULL : $member->id ;
+            $model->memberReceiveTontineId =  $member->id ;
             $model->fromTontine = 1;
+            $model->stepTontineId = $stepTontine->id;
         }
 
         // update fee about project if user can't supported fee 
@@ -439,13 +442,12 @@ class PayerTontine extends ActiveRecord
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
-        $model->stepTontineId = $this->tontine->getLastStepTontines()->one()->id;
         $model->payTokenProvider = $requestPayment['data']['payToken'];
         $model->provider = $this->provider;
         $model->status = $requestPayment['data']['paymentStatus'];
         $model->paymentCode = $requestPayment['data']['id'];
 
-        if ($model->validate() and $model->save()) {
+        if ($model->validate() and $model->save(false)) {
 
             return $model;
         } else {
