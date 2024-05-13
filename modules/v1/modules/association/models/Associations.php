@@ -48,6 +48,8 @@ use yii\helpers\ArrayHelper;
  * @property Associations $parentStructure
  * @property Tontines[] $tontines 
  * @property Category[] $categories
+ * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
+ * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines0
  */
 class Associations extends \yii\db\ActiveRecord
 {
@@ -55,6 +57,7 @@ class Associations extends \yii\db\ActiveRecord
     
     const STATUS_PENDING=0;
     const STATUS_VALIDATE=1;
+    const CODE_ASSOCIATION_TYPE_TONTINE = 17;
     /**
      * {@inheritdoc}
      */
@@ -122,7 +125,10 @@ class Associations extends \yii\db\ActiveRecord
             },
             'statPayment'=>function ($model) {
                 if(!Yii::$app->user->isGuest){
+                    if(Yii::$app->user->id == $this->id OR Yii::$app->user->identity->role == User::TYPE_ACCOUNT_ADMIN OR  Yii::$app->user->identity->role == User::TYPE_ACCOUNT_SUPER_ADMIN ){
                         return $model->getStats();
+                    }
+                        
                 }
                 return null;
                 
@@ -212,9 +218,18 @@ class Associations extends \yii\db\ActiveRecord
      */
     public function getStructures()
     {
-        return $this->hasMany(Associations::class, ['parentStructureId' => 'id']);
+        return $this->hasMany(Associations::class, ['parentStructureId' => 'id'])->where(['status'=>self::STATUS_VALIDATE]);
     }
-        /**
+    /**
+     * Gets query for [[Association]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getStructuresPending()
+    {
+        return $this->hasMany(Associations::class, ['parentStructureId' => 'id'])->where(['status'=>self::STATUS_PENDING]);
+    }
+    /**
      * Gets query for [[CatgoryDocument]].
      *
      * @return \yii\db\ActiveQuery
@@ -223,6 +238,7 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasOne(CategoryDocument::class, ['id' => 'catgoryDocumentId']);
     }
+    
     /**
      * Gets query for [[AssociationMembers]].
      *
@@ -231,6 +247,11 @@ class Associations extends \yii\db\ActiveRecord
     public function getMembers()
     {
         return $this->hasMany(AssociationMembers::class, ['associationId' => 'id']);
+    }
+    
+    public function getMembersExport()
+    {
+        return $this->hasMany(AssociationMembers::class, ['associationId' => 'id'])->where(['status'=>1,'export'=>0]);
     }
 
     public function getMembersValidate($status=1)
@@ -288,6 +309,14 @@ class Associations extends \yii\db\ActiveRecord
     }
     
     public function getMembersAll()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
+                                                        ['associationId' => 'id'],
+                                                        function($query) {
+                                                            $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
+                                                        })->orderBy('name, first_name ASC');
+    }
+    public function getMembersAllExport()
     {
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
                                                         ['associationId' => 'id'],
@@ -467,6 +496,7 @@ class Associations extends \yii\db\ActiveRecord
         $totalGlobal = 0 ;
         $totalMOMOGlobal = 0 ;
         $totalOMGlobal = 0 ;
+        $totalSendToBank = 0;
         $tontines =  $this->getTontines()->all();
 
         foreach ($tontines as $value) {
@@ -474,7 +504,19 @@ class Associations extends \yii\db\ActiveRecord
             $totalMOMOGlobal = $totalMOMOGlobal + $value->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
             $totalOMGlobal = $totalOMGlobal + $value->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
         }
-        return ['globalPayment'=>$totalGlobal,'OMPayement'=>$totalOMGlobal,'MOMOPayment'=>$totalMOMOGlobal];
+        $sendToBank = $this->getSendToBankSuccess()->all();
+        foreach($sendToBank as $value){
+            $totalSendToBank =  $totalSendToBank + $value->amount ;
+        }
+        return [
+            'globalPayment'=>$totalGlobal,
+            'OMPayement'=>$totalOMGlobal,
+            'MOMOPayment'=>$totalMOMOGlobal,
+            'SendTobank'=>[
+                'totalAmountSendTobank'=>$totalSendToBank,
+                'lastSendToBank'=>$value
+            ]
+        ];
     }
 
     public  function statsTransactionsAmountSendToBankLimitDate($date_start_recent, $date_end_recent){
@@ -615,6 +657,25 @@ class Associations extends \yii\db\ActiveRecord
         return $transactionsProject;
     }
     
+    /**
+     * Gets query for [[WantToPayReceiveTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getWantToPayReceiveTontines()
+    {
+        return $this->hasMany(WantToPayReceiveTontine::class, ['parentStructureId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[WantToPayReceiveTontines0]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getWantToPayReceiveTontines0()
+    {
+        return $this->hasMany(WantToPayReceiveTontine::class, ['associationId' => 'id']);
+    }
     public function commissionsMcoti(){
         $commissions = 0 ;
         $transactionsOM = 0 ;

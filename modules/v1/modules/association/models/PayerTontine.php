@@ -20,7 +20,8 @@ use yii\web\NotFoundHttpException;
  * @property int $baseStructureId 
  * @property int $memberValidatorId 
  * @property string $goldToken 
- * @property int $externPayId
+ * @property int $externPayId 
+ * @property int|null $memberReceiveTontineId
  * @property int $amount
  * @property int $commission
  * @property int $commissionCash
@@ -29,8 +30,11 @@ use yii\web\NotFoundHttpException;
  * @property string $token
  * @property int $sendToBank
  * @property int $gold 
+ * @property int $is_pay 
+ * @property int $fromTontine 
  * @property int $statusProduct
  * @property string|null $dateSendToBank
+ * @property int|null $stepTontineId
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
  * @property string|null $status 1= success
@@ -47,12 +51,15 @@ use yii\web\NotFoundHttpException;
  */
 class PayerTontine extends ActiveRecord
 {
-    const COMMISSION_1000_2000 = 100;
-    const COMMISSION_PLUS_2000_10000 = 3.5;
-    const COMMISSION_PLUS_10000 = 3;
+    const COMMISSION_501_2899 = 100;
+    const COMMISSION_MIN_500 = 50;
+    const COMMISSION_PLUS_10001_ = 3;
+    const COMMISSION_PLUS_2900_10000 = 3.5;
     const COMMISSION_CASH = 3;
     const COMMISSION_COTI = 0.5;
-    const INTERVAL_MIN_PAYMENT = 2000;
+    const COMMISSION_COTI_TONTINE = 0.5;
+    const INTERVAL_MIN_PAYMENT = 1000;
+    const INTERVAL_MIN_2899_PAYMENT = 2899;
     const INTERVAL_SUP_PAYMENT = 10000;
 
     const PROVIDER_OM = "OM";
@@ -65,6 +72,33 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
     const PAYMENT_SEND_TO_BANK_OK = 1;
     const PAYMENT_SEND_TO_BANK_NO = 0;
+
+    const GRILLE_PRICE = [
+        '0'=>[
+            'min'=>100,
+            'max'=>500,
+            'price'=>50,
+            'percent'=>null
+        ],
+        '1'=>[
+            'min'=>501,
+            'max'=>2800,
+            'price'=>100,
+            'percent'=>null
+        ],
+        '2'=>[
+            'min'=>2900,
+            'max'=>10000,
+            'price'=>null,
+            'percent'=>3.5
+        ],
+        '3'=>[
+            'min'=>10000,
+            'price'=>null,
+            'percent'=>3
+        ],
+
+    ];
     /**
      * {@inheritdoc}
      */
@@ -81,28 +115,32 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId'], 'integer'],
+            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
-            [['dateSendToBank', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
             [['reference','token','goldToken'], 'string', 'max' => 100],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
             //[['amount'], 'integer', 'max' => 1000000],
-            [['amount'], 'integer'],
+            [['amount'], 'integer','min' => 100, 'message'=>'Votre montant doit être au moins 100 XAF !'],
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
             ['gold', 'in', 'range' => [0, 1]],
+            ['is_pay', 'in', 'range' => [0, 1]],
+            ['fromTontine', 'in', 'range' => [0, 1]],
             ['statusProduct', 'in', 'range' => [0, 1]],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'payTokenProvider', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['memberReceiveTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberReceiveTontineId' => 'id']],
             [['memberValidatorId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberValidatorId' => 'id']],
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
+            [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
             [['baseStructureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['baseStructureId' => 'id']],
             [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
         ];
@@ -218,8 +256,10 @@ class PayerTontine extends ActiveRecord
     public function calculCommissionCoti()
     {
 
-        if ($this->amount <= self::INTERVAL_MIN_PAYMENT) {
-            $this->commission = self::COMMISSION_1000_2000 - ($this->amount * self::COMMISSION_CASH) / 100;
+        if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
+            $this->commission = self::COMMISSION_MIN_500 - ($this->amount * self::COMMISSION_CASH) / 100;
+        } elseif ($this->amount <= self::INTERVAL_MIN_2899_PAYMENT) {
+            $this->commission = self::COMMISSION_501_2899 - ($this->amount * self::COMMISSION_CASH) / 100;
         } else {
             $this->commission = $this->amount * self::COMMISSION_COTI / 100;
         }
@@ -234,14 +274,36 @@ class PayerTontine extends ActiveRecord
     public function calculCommission()
     {
         
-        if ($this->amount <= self::INTERVAL_MIN_PAYMENT) {
-            $this->commission = self::COMMISSION_1000_2000;
+       /* if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
+            $this->commission = self::COMMISSION_MIN_500;
 
+        }elseif($this->amount <= self::INTERVAL_MIN_2899_PAYMENT) {
+            $this->commission =  self::COMMISSION_501_2899;
+            
         }elseif($this->amount <= self::INTERVAL_SUP_PAYMENT) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_2000_10000) / 100;
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
             
         }elseif($this->amount > self::INTERVAL_SUP_PAYMENT) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_10000) / 100;
+            $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100;
+        }
+        */
+        
+        if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
+            //$this->commission = self::COMMISSION_MIN_500;
+            $this->commission = self::GRILLE_PRICE[0]['price'];
+
+
+        }elseif ($this->amount >= self::GRILLE_PRICE[1]['min'] && $this->amount <= self::GRILLE_PRICE[1]['max']) {
+            //$this->commission =  self::COMMISSION_501_2899;
+            $this->commission =self::GRILLE_PRICE[1]['price'];
+            
+        }elseif ($this->amount >= self::GRILLE_PRICE[2]['min'] && $this->amount <= self::GRILLE_PRICE[2]['max']) {
+           // $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100; 
+           $this->commission = ($this->amount * self::GRILLE_PRICE[2]['percent']) / 100;
+        }elseif ($this->amount > self::GRILLE_PRICE[3]['min'] ) {
+            //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
+            $this->commission = ($this->amount * self::GRILLE_PRICE[3]['percent']) / 100;
+
         }
 
         return $this->commission;
@@ -323,18 +385,21 @@ class PayerTontine extends ActiveRecord
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
         //vérify if commission from user or structure
-        if($this->tontine->commission === 0){
-        
+        if($this->tontine->commission === 1){
+            if($this->tontine->is_tontine == 1){
+                $amount = $amountTotal + $commission + ($amountTotal*self::COMMISSION_COTI_TONTINE)/100 ;
+            }else{
+                $amount = $amountTotal + $commission ;
+            }
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)($amountTotal + $commission)
-                //'amount' => (string)$amountTotal
+                'amount' => (string)($amount)
             ];
         }else{
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)$amountTotal
-                //'amount' => (string)$amountTotal
+                'amount' => (string)$amountTotal,
+                //'public-key' => 'xsxs',
             ];
         }
         $tontineModel = Tontines::findById($this->tontineId);
@@ -363,8 +428,17 @@ class PayerTontine extends ActiveRecord
             $model->memberId = $fiolId;
             $model->externPayId = Yii::$app->user->id;
         }
+        
+        if($this->tontine->is_tontine == 1){
+            $stepTontine = $this->tontine->getLastStepTontines()->one();
+            $member = MemberProjet::getNextMember($this->tontineId);
+            $model->memberReceiveTontineId =  $member->id ;
+            $model->fromTontine = 1;
+            $model->stepTontineId = $stepTontine->id;
+        }
+
         // update fee about project if user can't supported fee 
-        $model->amount = $this->tontine->commission === 0 ? $this->amount : $this->amount - $commission;
+        $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
@@ -373,7 +447,7 @@ class PayerTontine extends ActiveRecord
         $model->status = $requestPayment['data']['paymentStatus'];
         $model->paymentCode = $requestPayment['data']['id'];
 
-        if ($model->validate() and $model->save()) {
+        if ($model->validate() and $model->save(false)) {
 
             return $model;
         } else {
@@ -400,14 +474,29 @@ class PayerTontine extends ActiveRecord
     {
 
        // $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
-        $transactionProjet = PayerTontine::findAll(
-                                                    [
-                                                        'status'=> self::PAYMENT_STATUS_SUCCESS,
-                                                        'tontineId'=>$this->tontineId,
-                                                        'memberId'=>$this->memberId,
-                                                        'goldToken'=>null
-                                                    ]
-                                                );
+        // SI c'est projet de tontine à tour de role
+        if($this->tontine->is_tontine == 0){
+            $transactionProjet = PayerTontine::findAll(
+                [
+                    'status'=> self::PAYMENT_STATUS_SUCCESS,
+                    'tontineId'=>$this->tontineId,
+                    'memberId'=>$this->memberId,
+                    'goldToken'=>null
+                ]
+            );
+        }else{
+            // c'est une cotisation effectuée par des personnes en privé
+            $transactionProjet = PayerTontine::findAll(
+                [
+                    'status'=> self::PAYMENT_STATUS_SUCCESS,
+                    'tontineId'=>$this->tontineId,
+                    'memberId'=>$this->memberId,
+                    'is_pay'=>0, // Elle n'a pas encore été payé cette cotisation
+                    'goldToken'=>null
+                ]
+            );
+
+        }
 
         $sum = 0 ;
         foreach($transactionProjet as $value){
@@ -506,7 +595,27 @@ class PayerTontine extends ActiveRecord
         }
         return  ['Total'=>$toralAmountSendPending + $toralAmountSendSuccess, 'pending'=>$toralAmountSendPending, 'success'=>$toralAmountSendSuccess];
 
+    } 
+    static function statsGlobalSendReceiveTontine($tontineId=null){
+        if($tontineId!=null){
+            $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS,'is_pay'=>1,'fromTontine'=>1,'tontineId'=>$tontineId]);
+        }else{
+            $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS,'is_pay'=>1,'fromTontine'=>1]);
+        }
+        
+        $toralAmountSendSuccess = 0;
+        $toralAmountSendPending = 0;
+        foreach ($datas as $value){
+            if($value->fromTontine == self::PAYMENT_SEND_TO_BANK_OK && $value->is_pay == self::PAYMENT_SEND_TO_BANK_NO){
+                $toralAmountSendPending = $toralAmountSendPending + $value->amount;
+            }elseif($value->fromTontine == self::PAYMENT_SEND_TO_BANK_OK && $value->is_pay == self::PAYMENT_SEND_TO_BANK_OK){
+                $toralAmountSendSuccess = $toralAmountSendSuccess + $value->amount;
+            }
+        }
+        return  ['Total'=>$toralAmountSendPending + $toralAmountSendSuccess, 'pending'=>$toralAmountSendPending, 'success'=>$toralAmountSendSuccess];
+
     }
+
 
     static function CommissionsMcoti($projet){
        

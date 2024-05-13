@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\association\controllers\actions;
 
 use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v1\modules\association\models\MemberProjet;
 use Yii;
 use linslin\yii2\curl;
 //use Curl\Curl;
@@ -15,6 +16,9 @@ class PayerTontineAction extends \app\modules\v1\base\BaseAction
         $model->attributes =  \Yii::$app->request->post();
         
         if($model->validate()){
+            if($model->tontine->is_tontine == 1 && MemberProjet::getNextMember($model->tontineId)== null){
+                return $this->Unauthorize("This tontine not have members about the next round : Config the new step or members please !");
+            }
             // verify if is member in current Project/tontine before make payment else send unAuthorize exception
             return $model->buyTontine(false,$externPay);
         } 

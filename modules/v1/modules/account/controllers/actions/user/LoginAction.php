@@ -17,6 +17,7 @@ class LoginAction extends \app\modules\v1\base\BaseAction
         
         if ($model->validate())
         {
+            
            $user = $model->login();
             if (!$user) {
                 // envoie du mail

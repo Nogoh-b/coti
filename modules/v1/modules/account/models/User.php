@@ -247,6 +247,13 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
             'status' => self::STATUS_ACTIVE,
         ]);
     }
+    public static function findByLoginTokenNumber($token)
+    {
+        return static::findOne([
+            'login_token_number' => $token,
+            'status' => self::STATUS_ACTIVE,
+        ]);
+    }
     /**
      * @return int|string current user ID
      */

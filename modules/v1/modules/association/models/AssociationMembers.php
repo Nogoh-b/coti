@@ -5,12 +5,14 @@ namespace app\modules\v1\modules\association\models;
 use app\components\DateManager;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
+use linslin\yii2\curl;
 
 /**
  * This is the model class for table "association_members".
  *
  * @property int $memberId
  * @property int $associationId
+ * @property int $export
  * @property string $status 0= pedding
  1= validate
  2= refuse
@@ -27,6 +29,9 @@ class AssociationMembers extends \yii\db\ActiveRecord
     const STATUS_PENDING=0;
     const STATUS_VALIDATE=1;
     const STATUS_EJECT=2;
+
+
+    const IDENTIFY_STRUCTURE_JERC = 485;
     /**
      * {@inheritdoc}
      */
@@ -42,7 +47,7 @@ class AssociationMembers extends \yii\db\ActiveRecord
     {
         return [
             [['memberId', 'associationId'], 'required'],
-            [['memberId', 'associationId'], 'integer'],
+            [['memberId', 'associationId','export'], 'integer'],
             [['status'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['memberId', 'associationId'], 'unique', 'targetAttribute' => ['memberId', 'associationId'], "message"=>"Votre demande a déjà été envoyée : bien vouloir attendre la validation de votre adhésion à cette association"],

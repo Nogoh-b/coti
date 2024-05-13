@@ -43,6 +43,8 @@ class TontineController extends BaseActiveController
                         'create',
                         'check-status-payment',
                         'get-status-payment',
+                        'order-auto-member',
+                        'permute-member'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -54,15 +56,17 @@ class TontineController extends BaseActiveController
                         'transaction-limit',
                         'member-with-data',
                         'update-visibility',
-                        'update-commision',
+                        'update-commission',
                         'commission-projet',
                         'commission-projet-limit',
                         'validate',
                         'close',
+                        'start-cotisation',
                         'add-member',
                         'desable-member',
                         'see-all-member',
-                        'transaction-pending'
+                        'transaction-pending',
+                        'transaction-member-cotisation'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -185,6 +189,26 @@ class TontineController extends BaseActiveController
             ],
             'add-member' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\AddMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'order-auto-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\OrganizeOrderAlphaTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ], 
+            'start-cotisation' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\StartCotisationAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ], 
+            'permute-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\PermuteOrderMemberTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'transaction-member-cotisation' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\GetTransactionMemberCotisationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -14,13 +14,20 @@ use app\modules\v1\modules\epargne\models\PayerEpargne;
 use app\modules\v1\modules\epargne\models\EpargneMember;
 use app\modules\v1\modules\epargne\models\ProjetEpargne;
 use app\modules\v1\modules\account\models\User;
+use app\modules\v1\modules\admin\models\Documents;
+use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\NotationProjetActivities;
+use app\modules\v1\modules\association\models\PayerReceiveTontine;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
+use app\modules\v1\modules\epargne\models\DocumentEpargne;
+use app\modules\v1\modules\location\models\Country;
 use Yii;
 
 /**
  * This is the model class for table "personne".
  *
- * @property int $id
+ * @property int $id 
+ * @property int $countryId
  * @property string|null $birth_day
  * @property string|null $name
  * @property string|null $birth_day
@@ -44,6 +51,7 @@ use Yii;
  * @property Parrainage $parrainage
  * @property Parrainage[] $parrainages
  * @property PayerEpargne[] $payerEpargnes
+ * @property PayerReceiveTontine[] $payerReceiveTontines
  * @property PayerTontine[] $payerTontines
  * @property ProjetEpargne[] $projets
  * @property SendToBank[] $sendToBank
@@ -68,7 +76,7 @@ class Personne extends \yii\db\ActiveRecord
     {
         return [
             [['id','first_name', 'name', 'gender', 'phone1'], 'required'],
-            [['id'], 'integer'],
+            [['id','countryId'], 'integer'],
             [['birth_day', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['first_name', 'name', 'gender','code', 'residence'], 'string', 'max' => 255],
             [[ 'phone1', 'phone2'], 'string', 'max' => 50],
@@ -76,6 +84,7 @@ class Personne extends \yii\db\ActiveRecord
             [['phone1'], 'unique'],
             [['phone2'], 'unique'],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
+            [['countryId'], 'exist', 'skipOnError' => true, 'targetClass' => Country::class, 'targetAttribute' => ['countryId' => 'id']],
         ];
     }
     public function fields() {
@@ -365,7 +374,30 @@ class Personne extends \yii\db\ActiveRecord
                                                                                     $query->andOnCondition(['status' =>PayerTontine::PAYMENT_STATUS_SUCCESS]);
                                                                                 })->where(['status' =>Tontines::STATUS_CLOSE])->orderBy('name DESC');
     }
+      /**
+     * Gets query for [[PayerReceiveTonines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerReceiveTontines()
+    {
+        if(isset($_GET['tontineId'])){
 
+            return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id'])->where(
+                [
+                    'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS,
+                    'tontineId'=>$_GET['tontineId']
+                ]
+            );
+        }else{
+
+            return $this->hasMany(PayerReceiveTontine::class, ['memberId' => 'id'])->where(
+                [
+                    'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS
+                ]
+            );
+        }
+    }
     /**
      * Gets query for [[ProjetEpargne]].
      *
@@ -383,6 +415,15 @@ class Personne extends \yii\db\ActiveRecord
     public function getDataBankOperator()
     {
         return $this->hasMany(DataBankOperator::class, ['memberId' => 'id']);
+    }
+    /**
+     * Gets query for [[DataBankOperator]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataBankOperatorPending()
+    {
+        return $this->hasMany(DataBankOperator::class, ['memberId' => 'id'])->where(['status'=>0]);
     }
 
     /**

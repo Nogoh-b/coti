@@ -10,8 +10,6 @@ use yii\web\ServerErrorHttpException;
 
 use app\modules\v1\modules\account\models\User;
 use app\modules\v1\modules\account\models\LoginForm;
-use app\modules\v1\modules\location\models\District;
-use app\modules\v1\modules\actors\models\Actor;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\institutions\models\Institution;
 use app\modules\v1\modules\member\models\Personne;
@@ -61,6 +59,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     public $role;
     public $status;
     public $fiol;
+    public $parentStructureId;
     
     private $_user = null;
     private $_userProfile = null;
@@ -75,7 +74,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             [['name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER_PARRAIN],
             [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
             [['email','password','phone1', 'name', 'districtId','parentStructureId'], 'required', 'on' => self::SCENARIO_SIGNUP_SUB_ASSOCIATION],
-            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
+            ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_STRUCTURE, self::TYPE_ACCOUNT_SUB_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
             [['email','name','first_name','birth_day'], 'string', 'max' => 255],
             ['fiol', 'in', 'range' => [0,1]],

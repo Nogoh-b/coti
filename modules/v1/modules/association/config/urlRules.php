@@ -19,7 +19,8 @@ return [
             'OPTIONS,GET commissions/all/limit' => 'commission-all-limit',
             'OPTIONS,GET projet/close/user/{id}' => 'project-close-user' ,
             'OPTIONS,GET transactions/send/to/bank/limit' => 'send-to-banck-transaction' ,
-            'OPTIONS,GET stats/send/to/bank/limit' => 'send-to-banck-stats' 
+            'OPTIONS,GET stats/send/to/bank/limit' => 'send-to-banck-stats' ,
+            'OPTIONS,GET export/members/{id}' => 'export-member' 
             //...
         ],
     ],
@@ -57,6 +58,10 @@ return [
             'OPTIONS,POST desable/member' => 'desable-member',
             'OPTIONS,POST set/see/all/member/{id}' => 'see-all-member',
             'OPTIONS,GET transactions/pending' => 'transaction-pending',
+            'OPTIONS,GET order/member/auto' => 'order-auto-member',
+            'OPTIONS,POST permute/member' => 'permute-member', 
+            'OPTIONS,GET start/cotisation/{id}' => 'start-cotisation', 
+            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation',
             
 
             //...
@@ -132,5 +137,30 @@ return [
 
             //...
         ],
-    ]
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/want/pay/receive' =>'v1/association/want-pay-receive-tontine'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,POST validate' => 'validate-pay-receive',
+            'OPTIONS,GET stats' => 'stats-pay-receive',
+            'OPTIONS,GET check/before/{id}' => 'check-before-init',
+            'OPTIONS,GET payer/tontine' => 'payer-tontine'
+            
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/step' =>'v1/association/step-tontine'],
+       // 'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,GET close/{id}' => 'close-step'
+
+            //...
+        ],
+    ],
 ];

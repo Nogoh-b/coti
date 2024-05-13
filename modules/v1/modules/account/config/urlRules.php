@@ -11,6 +11,7 @@ return [
             'OPTIONS,POST member/signup' => 'signup-member' ,
             'OPTIONS,POST member/fiol/signup' => 'signup-member-fiol' ,
             'OPTIONS,POST login' => 'login',
+            'OPTIONS,POST login/pin' => 'login-pin',
             'OPTIONS,POST login/desable' => 'login-desable',
             'OPTIONS,POST,GET logout' => 'logout',
             'OPTIONS,POST forgot/password' => 'forgot-password',
@@ -23,6 +24,7 @@ return [
             'OPTIONS,GET delete/image' => 'delete-image',
             'OPTIONS,POST reset/password/forgot' => 'reset-password-forgot',
             'OPTIONS,GET check/pin/password/forgot' => 'check-pin-password-forgot',
+            'OPTIONS,GET check/pin/login' => 'check-pin-login',
             'OPTIONS,GET access/refresh/token' => 'refresh-token',
 
             //...

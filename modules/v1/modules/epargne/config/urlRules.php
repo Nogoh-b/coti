@@ -52,6 +52,36 @@ return [
             //...
         ],
     ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/data/bank' =>'v1/epargne/data-bank-operator'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/data/bank/member' =>'v1/epargne/data-bank-member'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET check/pin' => 'check-pin-access-bank',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/bank/operator' =>'v1/epargne/bank-operator'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
+    ],
     
         
 ];

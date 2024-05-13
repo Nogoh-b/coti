@@ -46,11 +46,13 @@ class UserController extends BaseActiveController
                 'signup-association', 
                 'signup-member', 
                 'login',
+                'login-pin',
                 'login-desable', 
                 'forgot-password',
                 'reset-password-forgot',
                 'set-access-token',
-                'check-pin-password-forgot'
+                'check-pin-password-forgot',
+                'check-pin-login'
             ]
         ];
         
@@ -114,6 +116,11 @@ class UserController extends BaseActiveController
         $actions += [
             'login' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\LoginAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'login-pin' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\LoginPinAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
@@ -184,6 +191,11 @@ class UserController extends BaseActiveController
             ],
             'check-pin-password-forgot' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\CheckPinPasswordForgotAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'check-pin-login' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\CheckPinLoginAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
