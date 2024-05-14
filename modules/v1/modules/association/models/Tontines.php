@@ -545,15 +545,33 @@ class Tontines extends ActiveRecord
   {
       return $this->hasMany(StepTontine::class, ['tontineId' => 'id'])->where(['status'=>1])->limit(1);;
   }
-    /**
-     * Gets query for [[WantToPayReceiveTontines]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getWantToPayReceiveTontines()
-    {
-        return $this->hasMany(WantToPayReceiveTontine::class, ['tontineId' => 'id']);
-    }
+  /**
+   * Gets query for [[WantToPayReceiveTontines]].
+   *
+   * @return \yii\db\ActiveQuery
+   */
+  public function getWantToPayReceiveTontines()
+  {
+      return $this->hasMany(WantToPayReceiveTontine::class, ['tontineId' => 'id']);
+  }
+  /**
+   * Gets query for [[WantToPayReceiveTontines]].
+   *
+   * @return \yii\db\ActiveQuery
+   */
+  public function getWantToPayReceiveTontinesPending()
+  {
+      return $this->hasMany(WantToPayReceiveTontine::class, ['tontineId' => 'id'])->where(['status'=>0])->orderBy('createdAt DESC');
+  }
+  /**
+   * Gets query for [[WantToPayReceiveTontines]].
+   *
+   * @return \yii\db\ActiveQuery
+   */
+  public function getWantToPayReceiveTontinesValidate()
+  {
+      return $this->hasMany(WantToPayReceiveTontine::class, ['tontineId' => 'id'])->where(['status'=>1])->orderBy('createdAt DESC');
+  }
     public function countNoteActivities()
     {
         $activities = $this->getProjets()->all();
