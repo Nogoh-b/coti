@@ -158,6 +158,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         $memberTontine2->orderMember =  $auxOrder;
         //save permutation order
         $memberTontine2->save(false);
+        $memberTontine1->save(false);
 
         return true ;
     }
