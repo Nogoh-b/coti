@@ -17,7 +17,8 @@ class StartCotisationAction extends \app\modules\v1\base\BaseAction
         $countMember = $model->getMemberProjets()->count();
         if($countMember > 0){
             $model->totalTarget =  $model->totalAmount * $countMember ;
-            if($model->save()){
+            $model->is_open = 0 ;
+            if($model->save(false)){
                 return true ;
             }
 
