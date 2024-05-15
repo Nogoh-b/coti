@@ -24,6 +24,7 @@ use Yii;
  * @property string|null $totalAmount
  * @property string|null $totalTarget
  * @property int|null $status
+ * @property int|null $is_open
  * @property int|null $allPeopleSee 
  * @property int|null $commission
  * @property int|null $is_tontine
@@ -78,6 +79,7 @@ class Tontines extends ActiveRecord
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
             ['commission', 'in', 'range' => [0, 1]],
+            ['is_open', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['is_tontine', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
@@ -499,8 +501,23 @@ class Tontines extends ActiveRecord
                                                                                         'fromTontine'=>1,
                                                                                         'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                         'stepTontineId'=>$stepId,
-                                                                                        'memberId'=>Yii::$app->user->id,
+                                                                                       // 'memberId'=>Yii::$app->user->id,
                                                                                         'memberReceiveTontineId'=>$memberId
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendReceiveStepMemberNoPayCurrent()
+    {
+        
+        $lastStep = $this->getLastStepTontines()->one();
+        $member = MemberProjet::getNextMember($this->id);
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'stepTontineId'=>$lastStep->id,
+                                                                                       // 'memberId'=>Yii::$app->user->id,
+                                                                                        'memberReceiveTontineId'=>$member->id
                                                                                     ])->orderBy("createdAt DESC");
     }
     public function getPayerTontinesSendReceiveStepOneMember($stepId,$memberId)
@@ -702,7 +719,7 @@ class Tontines extends ActiveRecord
         if($member == null OR $lastStep == null){
             return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>null];
         }
-        $models = $this->getPayerTontinesSendReceiveStepNoPay($lastStep->id)->all();
+        $models = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrent()->all();
         foreach ($models as $value){
             $amountAvaible = $amountAvaible + $value->amount;
             
@@ -711,7 +728,8 @@ class Tontines extends ActiveRecord
             'amountAvaible'=>$amountAvaible, 
             'reste'=> $this->totalAmount - $amountAvaible,
             'nextReceiveMember'=> $member,
-            'step'=>$lastStep
+            'step'=>$lastStep,
+            'countMember'=>$this->getMemberProjets()->count()
         ];
     }
     
