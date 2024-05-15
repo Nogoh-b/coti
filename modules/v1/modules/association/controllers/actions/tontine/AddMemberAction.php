@@ -10,7 +10,12 @@ class AddMemberAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
-        if ($model=Tontines::findOne(['id'=>$id])){
+        $model=Tontines::findOne(['id'=>$id]);
+        if ($model != null ){
+            if ($model->is_open == 0 ){
+                return $this->Unauthorize("Cotisation has start, wait the second step please ! ");
+            }
+        
             // Get date ids come from post method arrow
             //$request = Yii::$app->request;
             //$datas =$request->getRawBody();
