@@ -224,8 +224,24 @@ class PayerReceiveTontine extends ActiveRecord
        // $dataBankMember = DataBankOperator::getOneByMember($memberId,$dataBankMemberId)
         return self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'status'=>self::PAYMENT_STATUS_SUCCESS]);
     }
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->createdAt = DateManager::dateNowDateTime();
+        } else {
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
     public function afterSave($insert, $changedAttributes)
     {
+        if($this->isNewRecord){
+            if($this->memberId == MemberProjet::getLastMemberCanReceive($this->tontineId)->id){
+                $this->stepTontine->status = 0 ;
+                $this->stepTontine->save();
+            }
+        }
         // mise a jour des cotisations effectivement envoyé pour le membre sollicité 
         // suivant le montant sollicité
         //Validation de la demande d'envoie des fonds par l'association
