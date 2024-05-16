@@ -122,9 +122,10 @@ class PayerReceiveTontine extends ActiveRecord
         $curl = new curl\Curl();
         $params = [
             'recieverName' => (string)$this->dataBankMember->nameReceive,
-            'number' => (string)$this->dataBankMember->bankNumber,
+            'phoneNumber' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
-            'provider' => (string)$this->provider,
+            'provider' => (string)$this->provider
+            //'callBackUrl' => Yii::getAlias('@callBackTransaction')
             //'private-key' => 'xsxs',
         ];
         //$tontineModel = Tontines::findById($this->tontineId);
@@ -149,6 +150,48 @@ class PayerReceiveTontine extends ActiveRecord
         } else {
             return $this->errors;
         }
+    }
+    public function checkStatusPayment($codePaymenCash, $provider = null)
+    {
+
+        if ($this->provider == self::PROVIDER_OM) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutWithdrawalOM');
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutWithdrawalMOMO'); 
+        } else {
+            return false;
+        }
+        // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        $curl = new curl\Curl();
+
+
+        $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
+        //return $urlCashPayer.'/'.$codePaymenCash;
+        $requestStatusPayment = json_decode($data, true);
+        //return $requestStatusPayment['data']['paymentStatus'];
+        if($requestStatusPayment !=null ){
+            if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+                // the payment is done
+                return $this->updateStatus();
+            } else {
+                $this->status = $requestStatusPayment['data']['paymentStatus'];
+                return $this->save() ? $this->status : $this->errors;
+            }
+        }
+        return $this->errors;
+    }
+    public function  updateStatus()
+    {
+
+       
+        if($this->status != self::PAYMENT_STATUS_SUCCESS){
+            $this->status = self::PAYMENT_STATUS_SUCCESS;
+            return $this->save();
+        }
+        return true ; 
+        
     }
      /**
      * Gets query for [[DataBankMember]].
