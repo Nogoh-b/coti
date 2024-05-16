@@ -142,7 +142,7 @@ return [
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/tontine/want/pay/receive' =>'v1/association/want-pay-receive-tontine'],
-        'except' => ['delete'],
+        'except' => ['delete','update'],
         'extraPatterns' => [
             'OPTIONS,POST validate' => 'validate-pay-receive',
             'OPTIONS,GET stats' => 'stats-pay-receive',
