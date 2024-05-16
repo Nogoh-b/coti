@@ -61,7 +61,8 @@ return [
             'OPTIONS,GET order/member/auto' => 'order-auto-member',
             'OPTIONS,POST permute/member' => 'permute-member', 
             'OPTIONS,GET start/cotisation/{id}' => 'start-cotisation', 
-            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation',
+            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation', 
+            'OPTIONS,POST call/back/transaction' => 'call-back-transaction'
             
 
             //...

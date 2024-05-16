@@ -156,5 +156,9 @@ Yii::setAlias('@checkStatutpaymentOM', 'https://apicashdev.mendo.cm/payments/om/
 // URL Withdrawal 
 Yii::setAlias('@WithdrawalOM', 'https://apicashdev.mendo.cm/withdrawal/disbursement/requestPay');
 Yii::setAlias('@WithdrawalMOMO', 'https://apicashdev.mendo.cm/withdrawal/disbursement/momo/requestPay');
-Yii::setAlias('@checkStatutWithdrawal', 'https://apicashdev.mendo.cm/payments/om/check-status');
+Yii::setAlias('@checkStatutWithdrawalOM', 'https://apicashdev.mendo.cm/disbursement/om/check-status');
+Yii::setAlias('@checkStatutWithdrawalMOMO', 'https://apicashdev.mendo.cm/disbursement/momo/check-status');
+
+
+Yii::setAlias('@callBackTransaction', '@UrlApplication/v1/associations/tontine/call/back/transaction');
 

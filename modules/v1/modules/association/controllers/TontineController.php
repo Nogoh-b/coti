@@ -28,6 +28,7 @@ class TontineController extends BaseActiveController
             'optional' => [
 				'get',
                 'view',
+                'call-back-transaction'
                 
             ]
         ];
@@ -83,6 +84,7 @@ class TontineController extends BaseActiveController
                     'actions' => [
                         'get',
                         'view',
+                        'call-back-transaction'
                     ],
                     'allow' => true,
                     'roles' => ['?','@'],
@@ -224,6 +226,11 @@ class TontineController extends BaseActiveController
             ],
             'transaction-pending' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionPendingAllAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'call-back-transaction' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\CallBackTransactionTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
