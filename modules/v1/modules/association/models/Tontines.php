@@ -160,9 +160,9 @@ class Tontines extends ActiveRecord
             },
             'validate_clause_cotisation'=>function ($model) {
                 if($model->is_tontine==1){
-                    $member = MemberProjet::ifMember(Yii::$app->user->id,$model->id);
+                    $member = MemberProjet::memberExistValidate(Yii::$app->user->id,$model->id);
                     if($member != null){
-                        return $model->clause == 1 ? true : false ;
+                        return $member->clause === 1 ? true : false ;
                     }
                 }
                 return null ;

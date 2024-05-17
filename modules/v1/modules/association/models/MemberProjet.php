@@ -103,6 +103,9 @@ class MemberProjet extends \yii\db\ActiveRecord
     static function memberExist($memberId,$projetId){
         return self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]) != null ? true : false ;
     }
+    static function memberExistValidate($memberId,$projetId){
+        return self::findOne(['memberId'=>$memberId,'projetId'=>$projetId,'status'=>1]);
+    }
     static function ifMember($memberId,$projetId){
         return self::findOne(['memberId'=>$memberId,'projetId'=>$projetId,'status'=>1]) != null ? true : false ;
     }
