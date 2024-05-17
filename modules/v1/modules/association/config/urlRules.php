@@ -56,6 +56,7 @@ return [
             'OPTIONS,GET commissions/limit' => 'commission-projet-limit',
             'OPTIONS,POST add/member/{id}' => 'add-member',
             'OPTIONS,POST desable/member' => 'desable-member',
+            'OPTIONS,POST cotisation/validate/clause/{id}' => 'validate-clause',
             'OPTIONS,POST set/see/all/member/{id}' => 'see-all-member',
             'OPTIONS,GET transactions/pending' => 'transaction-pending',
             'OPTIONS,GET order/member/auto' => 'order-auto-member',

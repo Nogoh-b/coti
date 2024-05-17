@@ -67,7 +67,8 @@ class TontineController extends BaseActiveController
                         'desable-member',
                         'see-all-member',
                         'transaction-pending',
-                        'transaction-member-cotisation'
+                        'transaction-member-cotisation',
+                        'validate-clause'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -211,6 +212,11 @@ class TontineController extends BaseActiveController
             ],
             'transaction-member-cotisation' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\GetTransactionMemberCotisationAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'validate-clause' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ValidateClauseAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
