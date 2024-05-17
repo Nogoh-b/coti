@@ -148,10 +148,22 @@ class Tontines extends ActiveRecord
             },
             'tontine_stats'=>function ($model) {
                 if($model->is_tontine==1){
+                    /*if(MemberProjet::ifMember(Yii::$app->user->id,$model->id)!= null OR $model->associationId == Yii::$app->user->id){
+                         
+                    }*/
                     return  [
                         'global'=>$model->totalTransactionCotisation(),
                         'current'=>$model->totalTransactionCotisationCurrent()
                     ];
+                }
+                return null ;
+            },
+            'validate_clause_cotisation'=>function ($model) {
+                if($model->is_tontine==1){
+                    $member = MemberProjet::ifMember(Yii::$app->user->id,$model->id);
+                    if($member != null){
+                        return $model->clause == 1 ? true : false ;
+                    }
                 }
                 return null ;
             },
@@ -520,6 +532,19 @@ class Tontines extends ActiveRecord
                                                                                         'memberReceiveTontineId'=>$member->id
                                                                                     ])->orderBy("createdAt DESC");
     }
+    public function getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($lastStep,$member)
+    {
+        
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'stepTontineId'=>$lastStep,
+                                                                                       // 'memberId'=>Yii::$app->user->id,
+                                                                                        'memberReceiveTontineId'=>$member
+                                                                                    ])->orderBy("createdAt DESC");
+    }
     
     public function getPayerTontinesSendReceiveStepOneMember()
     {
@@ -736,7 +761,7 @@ class Tontines extends ActiveRecord
         if($member == null OR $lastStep == null){
             return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>null];
         }
-        $models = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrent()->all();
+        $models = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($lastStep->id,$member->id)->all();
         foreach ($models as $value){
             $amountAvaible = $amountAvaible + $value->amount;
             
@@ -773,8 +798,9 @@ class Tontines extends ActiveRecord
         $transactionsMOMO = 0 ;
         $amountsMOMO = 0 ;
         $amountsOM = 0 ;
-
-        $transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
+        
+        //$transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
+        $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrent()->all();
             
         foreach ($transactionsProject as $valueTransaction) {
             if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){

@@ -14,8 +14,10 @@ use Yii;
  * @property int $projetId
  * @property int $stepTonineId 
  * @property int $status 
+ * @property int $clause 
  * @property int $orderMember 
- * @property string $createdAt
+ * @property string $createdAt 
+ * @property string $dateValidateClause
  * @property string|null $updatedAt
  *
  * @property Personne $member
@@ -38,8 +40,8 @@ class MemberProjet extends \yii\db\ActiveRecord
     {
         return [
             [['memberId', 'projetId'], 'required'],
-            [['memberId', 'projetId', 'status','orderMember'], 'integer'],
-            [['createdAt', 'updatedAt'], 'safe'],
+            [['memberId', 'projetId', 'status','orderMember','clause'], 'integer'],
+            [['createdAt', 'updatedAt','dateValidateClause'], 'safe'],
             [['memberId', 'projetId'], 'unique', 'targetAttribute' => ['memberId', 'projetId']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['projetId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['projetId' => 'id']],
@@ -109,6 +111,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
         if($model != null){
              $model->status = 0 ;
+             $model->clause = 0 ;
              return $model->save() ? true : false ;
         }
         return false ; 
