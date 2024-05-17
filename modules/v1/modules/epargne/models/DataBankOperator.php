@@ -187,7 +187,7 @@ class DataBankOperator extends ActiveRecord
             $models = self::findAll(['memberId'=>$memberId,'status'=>1]);
             foreach($models as $value){
                 $amountAll = PayerTontine::find()->where([
-                    'provider'=>$value->BankOperator->code,
+                    'provider'=>$value->bankOperator->code,
                     'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                     'fromTontine'=>1,
                     'is_pay'=>0
