@@ -191,4 +191,15 @@ class WantToPayReceiveTontine extends ActiveRecord
         }
         return true ;
     }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
 }
