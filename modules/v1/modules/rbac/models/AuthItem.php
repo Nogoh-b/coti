@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\rbac\models;
 
+use app\components\DateManager;
 use app\modules\v1\modules\account\models\User;
 use Yii;
 
@@ -125,5 +126,16 @@ class AuthItem extends \yii\db\ActiveRecord
     public function getParents()
     {
         return $this->hasMany(AuthItem::className(), ['name' => 'parent'])->viaTable('auth_item_child', ['child' => 'name']);
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->created_at = DateManager::dateNowDateTime();
+        }else{
+            $this->updated_at = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\rbac\models;
 
+use app\components\DateManager;
 use Yii;
 
 /**
@@ -57,5 +58,16 @@ class AuthRule extends \yii\db\ActiveRecord
     public function getAuthItems()
     {
         return $this->hasMany(AuthItem::className(), ['rule_name' => 'name']);
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->created_at = DateManager::dateNowDateTime();
+        }else{
+            $this->updated_at = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

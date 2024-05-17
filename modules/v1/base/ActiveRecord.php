@@ -30,11 +30,11 @@ class ActiveRecord extends \yii\db\ActiveRecord
         $date = \app\components\DateManager::dateNowDateTime();
         if($this->hasProperty('updatedAt'))
         {
-            $this->updated_at = $date;
+            $this->updatedAt = $date;
         }  
         if($this->hasProperty('createdAt') && $this->isNewRecord)
         {
-            $this->created_at = $date;
+            $this->createdAt = $date;
         }
         return true;
     }
