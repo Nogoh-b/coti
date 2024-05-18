@@ -123,8 +123,8 @@ class PayerTontine extends ActiveRecord
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
-            //[['amount'], 'integer', 'max' => 1000000],
-            [['amount'], 'integer','min' => 100, 'message'=>'Votre montant doit être au moins 100 XAF !'],
+            [['amount'], 'integer'],
+            //[['amount'], 'integer','min' => 100, 'message'=>'Votre montant doit être au moins 100 XAF !'],
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
             ['gold', 'in', 'range' => [0, 1]],
@@ -274,19 +274,6 @@ class PayerTontine extends ActiveRecord
     public function calculCommission()
     {
         
-       /* if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
-            $this->commission = self::COMMISSION_MIN_500;
-
-        }elseif($this->amount <= self::INTERVAL_MIN_2899_PAYMENT) {
-            $this->commission =  self::COMMISSION_501_2899;
-            
-        }elseif($this->amount <= self::INTERVAL_SUP_PAYMENT) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
-            
-        }elseif($this->amount > self::INTERVAL_SUP_PAYMENT) {
-            $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100;
-        }
-        */
         
         if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
             //$this->commission = self::COMMISSION_MIN_500;
