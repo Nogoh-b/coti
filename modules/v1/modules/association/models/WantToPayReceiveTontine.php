@@ -200,6 +200,21 @@ class WantToPayReceiveTontine extends ActiveRecord
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
+            
+            $dataTransactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPayCurrentSuccess()->all();
+            $dataTransactionsCount = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPayCurrentSuccess()->count();
+           
+            $cpt = 1;
+            foreach($dataTransactions as $value){
+                if($cpt==1){
+                    $this->dateEnd = $value->createdAt;
+
+                }elseif($cpt == $dataTransactionsCount){
+                    $this->dateBegin = $value->createdAt;
+                }
+                $cpt++ ;
+            }
+
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
         }

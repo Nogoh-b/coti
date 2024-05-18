@@ -154,10 +154,15 @@ Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicashdev.mendo.cm/payments/m
 Yii::setAlias('@checkStatutpaymentOM', 'https://apicashdev.mendo.cm/payments/om/check-status');
 
 // URL Withdrawal 
-Yii::setAlias('@WithdrawalOM', 'https://apicashdev.mendo.cm/withdrawal/disbursement/requestPay');
-Yii::setAlias('@WithdrawalMOMO', 'https://apicashdev.mendo.cm/withdrawal/disbursement/momo/requestPay');
+Yii::setAlias('@WithdrawalUrl', 'https://apicashdev.mendo.cm/withdrawal/disbursement/requestPay');
 Yii::setAlias('@checkStatutWithdrawalOM', 'https://apicashdev.mendo.cm/disbursement/om/check-status');
 Yii::setAlias('@checkStatutWithdrawalMOMO', 'https://apicashdev.mendo.cm/disbursement/momo/check-status');
+
+Yii::setAlias('@getTokenCashDisbursment', 'https://apicashdev.mendo.cm/withdrawal/disbursement/token' );
+
+//KEY CUSTOMER AND SECRET KEY
+Yii::setAlias('@customerKeyDisbursement', '5aa29e90-09e4-4183-8aa3-8d4ece1fef2a' );
+Yii::setAlias('@customerSecretDisbursement', 'a7d8cf578145ea76c635e47d978ccf8763b13989' );
 
 
 Yii::setAlias('@callBackTransaction', '@UrlApplication/v1/associations/tontine/call/back/transaction');

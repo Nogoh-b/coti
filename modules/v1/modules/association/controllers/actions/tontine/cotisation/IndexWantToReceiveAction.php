@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\tontine\cotisation;
+namespace app\modules\v1\modules\association\controllers\actions\tontine\cotisation;
 
 use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
 use Yii;

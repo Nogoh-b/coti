@@ -523,6 +523,29 @@ class Tontines extends ActiveRecord
         $lastStep = $this->getLastStepTontines()->one();
         $member = MemberProjet::getNextMember($this->id);
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+            [
+                'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                'fromTontine'=>1,
+                'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                'stepTontineId'=>$lastStep->id,
+                'memberId'=>Yii::$app->user->id,
+                'memberReceiveTontineId'=>$member->id
+            ])->orWhere(
+                [
+                    'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                    'fromTontine'=>1,
+                    'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                    'stepTontineId'=>$lastStep->id,
+                    'memberId'=>Yii::$app->user->id,
+                    'memberReceiveTontineId'=>$member->id
+                ])->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendReceiveStepMemberNoPayCurrentSuccess()
+    {
+        
+        $lastStep = $this->getLastStepTontines()->one();
+        $member = MemberProjet::getNextMember($this->id);
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'fromTontine'=>1,
@@ -541,7 +564,19 @@ class Tontines extends ActiveRecord
                                                                                         'fromTontine'=>1,
                                                                                         'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                         'stepTontineId'=>$lastStep,
-                                                                                       // 'memberId'=>Yii::$app->user->id,
+                                                                                        'memberId'=>Yii::$app->user->id,
+                                                                                        'memberReceiveTontineId'=>$member
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesSendReceiveStepAllNoPayCurrentParam($lastStep,$member)
+    {
+        
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1,
+                                                                                        'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
+                                                                                        'stepTontineId'=>$lastStep,
                                                                                         'memberReceiveTontineId'=>$member
                                                                                     ])->orderBy("createdAt DESC");
     }
@@ -564,11 +599,14 @@ class Tontines extends ActiveRecord
     }
     public function getPayerTontinesSendReceiveStepOneMemberParam($stepId,$memberId)
     {
+        $member = MemberProjet::getNextMember($this->id);
+
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                 [
                     'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                     'fromTontine'=>1,
                     'stepTontineId'=>$stepId,
+                    'memberReceiveTontineId'=>$member->id,
                     'memberId'=>$memberId
                 ])->orderBy("createdAt DESC");
     }
@@ -755,23 +793,32 @@ class Tontines extends ActiveRecord
     }
     public function totalTransactionCotisationCurrent(){
         $amountAvaible = 0;
+        $amountAvaibleGlobal = 0;
         $lastStep = $this->getLastStepTontines()->one();
         $member = MemberProjet::getNextMember($this->id);
+        $countMember = $this->getMemberProjets()->count();
 
         if($member == null OR $lastStep == null){
-            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>null];
+            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>null,'countMember'=>$countMember];
         }
         $models = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($lastStep->id,$member->id)->all();
+        
         foreach ($models as $value){
             $amountAvaible = $amountAvaible + $value->amount;
             
         }
+        $modelsAll = $this->getPayerTontinesSendReceiveStepAllNoPayCurrentParam($lastStep->id,$member->id)->all();
+        foreach ($modelsAll as $value){
+            $amountAvaibleGlobal = $amountAvaibleGlobal + $value->amount;
+            
+        }
         return  [
             'amountAvaible'=>$amountAvaible, 
+            'amountAvaibleGlobal'=>$amountAvaibleGlobal, 
             'reste'=> $this->totalAmount - $amountAvaible,
             'nextReceiveMember'=> $member,
             'step'=>$lastStep,
-            'countMember'=>$this->getMemberProjets()->count()
+            'countMember'=>$countMember
         ];
     }
     
@@ -800,7 +847,7 @@ class Tontines extends ActiveRecord
         $amountsOM = 0 ;
         
         //$transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
-        $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrent()->all();
+        $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentSuccess()->all();
             
         foreach ($transactionsProject as $valueTransaction) {
             if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
