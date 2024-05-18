@@ -108,15 +108,10 @@ class PayerReceiveTontine extends ActiveRecord
 
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
-        if ($this->provider == self::PROVIDER_OM) {
 
-            $urlCashDisbursement = Yii::getAlias('@WithdrawalOM');
-        } elseif ($this->provider == self::PROVIDER_MOMO) {
+        //get Token Disbursement
+        $dataToken = $this->getTokenDisbursement();
 
-            $urlCashDisbursement = Yii::getAlias('@WithdrawalMOMO');
-        } else {
-            return false;
-        }
         $this->provider = $this->dataBankMember->BankOperator->code;
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
@@ -124,15 +119,15 @@ class PayerReceiveTontine extends ActiveRecord
             'recieverName' => (string)$this->dataBankMember->nameReceive,
             'phoneNumber' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
-            'provider' => (string)$this->provider
-            //'callBackUrl' => Yii::getAlias('@callBackTransaction')
-            //'private-key' => 'xsxs',
+            'provider' => (string)$this->provider,
+            'urlNotify' => Yii::getAlias('@callBackTransaction')
         ];
-        //$tontineModel = Tontines::findById($this->tontineId);
+
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
             'Accept: */*',
-            'Content-Type' => 'application/json'
-        ])->post($urlCashDisbursement);
+            'Content-Type' => 'application/json',
+            'Authorization: Bearer '.$dataToken['access_token']
+        ])->post(Yii::getAlias('@WithdrawalUrl'));
             
         $requestPayment = json_decode($data, true);
         if (!isset($requestPayment['data']['payToken'])) {
@@ -151,6 +146,26 @@ class PayerReceiveTontine extends ActiveRecord
             return $this->errors;
         }
     }
+
+    public function getTokenDisbursement()
+    {
+
+        $curl = new curl\Curl();
+        $params = [
+            'customerKey' => Yii::getAlias('@customerKeyDisbursement'),
+            'customerSecret' => Yii::getAlias('@customerSecretDisbursement'),
+        ];
+
+        //$tontineModel = Tontines::findById($this->tontineId);
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+        ])->post(Yii::getAlias('@getTokenCashDisbursment'));
+
+        return  json_decode($data, true);
+          
+    }
+
     public function checkStatusPayment($codePaymenCash, $provider = null)
     {
 
