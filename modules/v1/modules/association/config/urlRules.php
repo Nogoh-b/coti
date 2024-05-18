@@ -56,12 +56,14 @@ return [
             'OPTIONS,GET commissions/limit' => 'commission-projet-limit',
             'OPTIONS,POST add/member/{id}' => 'add-member',
             'OPTIONS,POST desable/member' => 'desable-member',
+            'OPTIONS,POST cotisation/validate/clause/{id}' => 'validate-clause',
             'OPTIONS,POST set/see/all/member/{id}' => 'see-all-member',
             'OPTIONS,GET transactions/pending' => 'transaction-pending',
             'OPTIONS,GET order/member/auto' => 'order-auto-member',
             'OPTIONS,POST permute/member' => 'permute-member', 
             'OPTIONS,GET start/cotisation/{id}' => 'start-cotisation', 
-            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation',
+            'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation', 
+            'OPTIONS,POST call/back/transaction' => 'call-back-transaction'
             
 
             //...
@@ -141,7 +143,7 @@ return [
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/tontine/want/pay/receive' =>'v1/association/want-pay-receive-tontine'],
-        'except' => ['delete'],
+        'except' => ['delete','update'],
         'extraPatterns' => [
             'OPTIONS,POST validate' => 'validate-pay-receive',
             'OPTIONS,GET stats' => 'stats-pay-receive',

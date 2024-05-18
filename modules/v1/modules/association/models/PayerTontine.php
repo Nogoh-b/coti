@@ -394,11 +394,13 @@ class PayerTontine extends ActiveRecord
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
                 'amount' => (string)($amount)
+                //'callBackUrl' => Yii::getAlias('@callBackTransaction')
             ];
         }else{
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
                 'amount' => (string)$amountTotal,
+               // 'callBackUrl' => Yii::getAlias('@callBackTransaction')
                 //'public-key' => 'xsxs',
             ];
         }

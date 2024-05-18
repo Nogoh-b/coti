@@ -115,6 +115,8 @@ class StepTontine extends ActiveRecord
     {
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
+            $this->tontine->is_open = 1 ;
+            $this->tontine->save();
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }

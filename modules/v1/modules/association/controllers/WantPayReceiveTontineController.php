@@ -35,7 +35,6 @@ class WantPayReceiveTontineController extends BaseActiveController
             'rules' => [
                 [
                     'actions' => [
-                        'validate-pay-receive',
                         'check-before-init',
                         'stats-pay-receive',
                         'view',
@@ -43,15 +42,17 @@ class WantPayReceiveTontineController extends BaseActiveController
                         'create'
                     ],
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => ['@'], // Only Associations or Tontine
                 ],
                 [
                     'actions' => [
                         'index',
                         'view',
+                        'validate-pay-receive',
+                        'stats-pay-receive',
                     ],
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => ['@'], //Only admin
                 ],
                 [
                     'actions' => [
@@ -70,7 +71,8 @@ class WantPayReceiveTontineController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();
-        
+        $actions['index']['class'] = 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\IndexWantToReceiveAction';
+ 
         $actions += [
             'validate-pay-receive' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ValidateSendToReceiveAction',

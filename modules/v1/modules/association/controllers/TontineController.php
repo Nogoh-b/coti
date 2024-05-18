@@ -28,6 +28,7 @@ class TontineController extends BaseActiveController
             'optional' => [
 				'get',
                 'view',
+                'call-back-transaction'
                 
             ]
         ];
@@ -66,7 +67,8 @@ class TontineController extends BaseActiveController
                         'desable-member',
                         'see-all-member',
                         'transaction-pending',
-                        'transaction-member-cotisation'
+                        'transaction-member-cotisation',
+                        'validate-clause'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -83,6 +85,7 @@ class TontineController extends BaseActiveController
                     'actions' => [
                         'get',
                         'view',
+                        'call-back-transaction'
                     ],
                     'allow' => true,
                     'roles' => ['?','@'],
@@ -212,6 +215,11 @@ class TontineController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
+            'validate-clause' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ValidateClauseAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
             'desable-member' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\DesableMemberAction',
                 'modelClass' => $this->modelClass,
@@ -224,6 +232,11 @@ class TontineController extends BaseActiveController
             ],
             'transaction-pending' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionPendingAllAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'call-back-transaction' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\CallBackTransactionTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

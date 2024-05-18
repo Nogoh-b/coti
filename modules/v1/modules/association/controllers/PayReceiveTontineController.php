@@ -12,7 +12,7 @@ class PayReceiveTontineController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\WantToPayReceiveTontine';
+    public $modelClass = 'app\modules\v1\modules\association\models\PayerReceiveTontine';
     
 /**
  * 
