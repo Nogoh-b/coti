@@ -68,6 +68,7 @@ class WantToPayReceiveTontine extends ActiveRecord
             $fields['memberId'],
             $fields['associationId'],
             $fields['stepTontineId'],
+            $fields['dataBankMemberId'],
         );
         return $fields + [
             'member' => function ($model) {
@@ -78,6 +79,9 @@ class WantToPayReceiveTontine extends ActiveRecord
             },
             'stepTontine' => function ($model) {
                 return $model->stepTontine;
+            },
+            'dataBankMember' => function ($model) {
+                return $model->dataBankMember;
             }
         ];
     }
