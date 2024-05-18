@@ -14,11 +14,11 @@ $operator = isset($data) ? $data['operator'] :'xxx';
 <div class="password-reset">
     <p> <?= 'Salut '. $username. ' !' ?></p>
     <p>
-        Vous recevez ce mail suite à une demande de la mise à jour de votre numéro mobile money de reception de vos différents fonds, venant de M-coti. 
-        Si cette demande provient effectivement de vous, veuillez cliquer sur le lien ci-dessous pour continuer l'opération.
+        Vous recevez ce mail suite à une demande de mise à jour de votre numéro mobile money pour la reception de vos différents fonds, venant de M-coti. 
+        Si cette demande provient effectivement de vous,
     </p>
     <p>
-        Utilisez ce code pour confirme : <H3> <?= $tokenNumber;?> </h3>
+        Utilisez ce code pour confirmer : <H3> <?= $tokenNumber;?> </h3>
         Numero concerné : <H3> <?= $number;?> </h3>
         Opérateur concerné : <H3> <?= $operator;?> </h3>
     </p>
