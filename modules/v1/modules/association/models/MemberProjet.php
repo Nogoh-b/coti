@@ -181,6 +181,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                 ];
             }
         }
+        return null ;
         
     }
     static function getLastMemberCanReceive($tontineId){

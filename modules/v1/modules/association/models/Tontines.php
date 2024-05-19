@@ -781,6 +781,10 @@ class Tontines extends ActiveRecord
     public function totalTransactionCotisation(){
         $amountSendToReceive = 0;
         $amountAvaible = 0;
+        $providerMOMO = 0;
+        $providerOM = 0;
+        $providerOMTransaction = 0;
+        $providerMOMOTransaction = 0;
         $models = $this->getPayerTontinesSendReceive()->all();
         foreach ($models as $value){
             if($value->is_pay == 1){
@@ -788,35 +792,91 @@ class Tontines extends ActiveRecord
             }else{
                 $amountAvaible = $amountAvaible + $value->amount;
             }
+            if($value->provider == PayerTontine::PROVIDER_MOMO){
+                $providerMOMO = $providerMOMO + $value->amount;
+                $providerMOMOTransaction++;
+            }else if($value->provider == PayerTontine::PROVIDER_OM){
+                $providerOM = $providerOM + $value->amount;
+                $providerMOMOTransaction++;
+            }
         }
-        return  ['amountAvaible'=>$amountAvaible, 'amountSendToReceive'=>$amountSendToReceive];
+        return  [
+                    
+                    'OMGlobal'=> [
+                        'amount'=>$providerOM,
+                        'transaction'=>$providerOMTransaction
+                    ],
+                    'MOMOGlobal'=> [
+                        'amount'=>$providerMOMO,
+                        'transaction'=>$providerMOMOTransaction
+                    ],
+                    'amountAvailable'=>$amountAvaible, 
+                    'amountSendToReceive'=>$amountSendToReceive
+                ];
     }
     public function totalTransactionCotisationCurrent(){
         $amountAvaible = 0;
         $amountAvaibleGlobal = 0;
         $lastStep = $this->getLastStepTontines()->one();
-        $member = MemberProjet::getNextMember($this->id);
+        //$member = MemberProjet::getNextMember($this->id);
+        $memberRecieve= MemberProjet::getNextMemberCanReceive($this->id,0);
         $countMember = $this->getMemberProjets()->count();
 
-        if($member == null OR $lastStep == null){
-            return  ['amountAvaible'=>0, 'reste'=> 0,'nextReceiveMember'=>null,'step'=>null,'countMember'=>$countMember];
+        if($memberRecieve == null OR $lastStep == null){
+            return  [
+                
+            'OMGlobal'=> [
+                'amount'=>0,
+                'transaction'=>0
+            ],
+            'MOMOGlobal'=> [
+                'amount'=>0,
+                'transaction'=>0
+            ],
+                'amountAvailable'=>0, 
+                'reste'=> 0,
+                'amountAvailableGlobal'=>0,
+                'nextReceiveMember'=>null,
+                'step'=>null,
+                'countMember'=>$countMember
+            ];
         }
-        $models = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($lastStep->id,$member->id)->all();
+        $models = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($lastStep->id,$memberRecieve['member']->id)->all();
         
         foreach ($models as $value){
             $amountAvaible = $amountAvaible + $value->amount;
             
         }
-        $modelsAll = $this->getPayerTontinesSendReceiveStepAllNoPayCurrentParam($lastStep->id,$member->id)->all();
+        $providerMOMO = 0 ;
+        $providerMOMOTransaction = 0 ;
+        $providerOMTransaction = 0;
+        $providerOM = 0;
+        $modelsAll = $this->getPayerTontinesSendReceiveStepAllNoPayCurrentParam($lastStep->id,$memberRecieve['member']->id)->all();
         foreach ($modelsAll as $value){
             $amountAvaibleGlobal = $amountAvaibleGlobal + $value->amount;
+            if($value->provider == PayerTontine::PROVIDER_MOMO){
+                $providerMOMO = $providerMOMO + $value->amount;
+                $providerMOMOTransaction++ ;
+            }else if($value->provider == PayerTontine::PROVIDER_OM){
+                $providerOM = $providerOM + $value->amount;
+                $providerOMTransaction++;
+            }
             
         }
         return  [
-            'amountAvaible'=>$amountAvaible, 
-            'amountAvaibleGlobal'=>$amountAvaibleGlobal, 
+            'OMGlobal'=> [
+                'amount'=>$providerOM,
+                'transaction'=>$providerOMTransaction
+            ],
+            'MOMOGlobal'=> [
+                'amount'=>$providerMOMO,
+                'transaction'=>$providerMOMOTransaction
+            ],
+            'amountAvailable'=>$amountAvaible, 
+            'amountAvailableGlobal'=>$amountAvaibleGlobal, 
             'reste'=> $this->totalAmount - $amountAvaible,
-            'nextReceiveMember'=> $member,
+            'nextReceiveMember'=> $memberRecieve['member'],
+            'OrderMember'=> $memberRecieve['order'],
             'step'=>$lastStep,
             'countMember'=>$countMember
         ];
@@ -838,7 +898,7 @@ class Tontines extends ActiveRecord
             }
 
         }
-        return  ['amountAvaible'=>$amountAvaible, 'SendPay'=> $amountAvaibleSendPay];
+        return  ['amountAvailable'=>$amountAvaible, 'SendPay'=> $amountAvaibleSendPay];
     }
     public  function statsTransactionsAmountNoSendReceive(){
         $transactionsOM = 0 ;
