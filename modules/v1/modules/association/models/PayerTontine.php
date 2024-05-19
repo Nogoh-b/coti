@@ -380,17 +380,18 @@ class PayerTontine extends ActiveRecord
             }
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)($amount)
-                //'callBackUrl' => Yii::getAlias('@callBackTransaction')
+                'amount' => (string)round($amount, 0),
+               'callBackUrl' => Yii::getAlias('@callBackTransaction')
             ];
         }else{
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)$amountTotal,
-               // 'callBackUrl' => Yii::getAlias('@callBackTransaction')
+                'amount' => (string)round($amount, 0),
+                'callBackUrl' => Yii::getAlias('@callBackTransaction')
                 //'public-key' => 'xsxs',
             ];
         }
+		
         $tontineModel = Tontines::findById($this->tontineId);
 
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
