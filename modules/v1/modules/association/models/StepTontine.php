@@ -91,6 +91,14 @@ class StepTontine extends ActiveRecord
      */
     public function getPayerTontines()
     {
+        if(isset($_GET['memberId'])){
+            return $this->hasMany(PayerTontine::class, ['stepTontineId' => 'id'])->where(
+                [
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                    'memberReceiveTontineId'=>$_GET['memberId'],
+                    'fromTontine'=>1
+                ])->orderBy("createdAt DESC");
+        }
         return $this->hasMany(PayerTontine::class, ['stepTontineId' => 'id'])->where(
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
