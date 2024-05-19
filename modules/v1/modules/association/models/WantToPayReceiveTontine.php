@@ -112,7 +112,7 @@ class WantToPayReceiveTontine extends ActiveRecord
                 $amount = $amount + $value->amount ;
                 
                 if($amount > $this->amount){
-                    return true ;
+                    return false ;
                 }
                 //return $value;
                 $value->is_pay = 1 ;
