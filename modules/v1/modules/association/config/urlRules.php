@@ -113,6 +113,7 @@ return [
             'OPTIONS,POST validate/{id}' => 'validate',
             'OPTIONS,GET get/type' => 'get-type',
             'OPTIONS,GET get/type/one' => 'get-type-one',
+            'OPTIONS,GET {id}/<ressource>' => 'get',
 
             //...
         ],
@@ -148,7 +149,8 @@ return [
             'OPTIONS,POST validate' => 'validate-pay-receive',
             'OPTIONS,GET stats' => 'stats-pay-receive',
             'OPTIONS,GET check/before/{id}' => 'check-before-init',
-            'OPTIONS,GET payer/tontine' => 'payer-tontine'
+            'OPTIONS,GET payer/tontine' => 'payer-tontine',
+            'OPTIONS,GET {id}/<ressource>' => 'get',
             
 
             //...
@@ -160,7 +162,8 @@ return [
        // 'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
-            'OPTIONS,GET close/{id}' => 'close-step'
+            'OPTIONS,GET close/{id}' => 'close-step',
+            'OPTIONS,GET {id}/<ressource>' => 'get',
 
             //...
         ],

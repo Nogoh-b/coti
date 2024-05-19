@@ -39,7 +39,8 @@ class WantPayReceiveTontineController extends BaseActiveController
                         'stats-pay-receive',
                         'view',
                         'payer-tontine',
-                        'create'
+                        'create',
+                        'get'
                     ],
                         'allow' => true,
                         'roles' => ['@'], // Only Associations or Tontine
@@ -50,6 +51,7 @@ class WantPayReceiveTontineController extends BaseActiveController
                         'view',
                         'validate-pay-receive',
                         'stats-pay-receive',
+                        'get'
                     ],
                         'allow' => true,
                         'roles' => ['@'], //Only admin
@@ -74,6 +76,11 @@ class WantPayReceiveTontineController extends BaseActiveController
         $actions['index']['class'] = 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\IndexWantToReceiveAction';
  
         $actions += [
+            'get' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
             'validate-pay-receive' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ValidateSendToReceiveAction',
                 'modelClass' => $this->modelClass,
