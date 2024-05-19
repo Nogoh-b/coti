@@ -136,29 +136,21 @@ Yii::setAlias('@now_version_key', 'v2');
 Yii::setAlias('@now_version_val', 'v2');
 
 
-// production
 
-/*
-Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payments/om/makeOMPayment');
-Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payments/momo/makeMOMOPayment');
-//Yii::setAlias('@checkStatutpayment', 'https://apicash.mendo.cm/payment/check-status');
-Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicash.mendo.cm/payments/momo/check-status');
-Yii::setAlias('@checkStatutpaymentOM', 'https://apicash.mendo.cm/payments/om/check-status');
-*/
 // dev version
 
 Yii::setAlias('@codeCashEpargne', '15ee2dbe-07e7-416c-a749-15ee1b5f0de5');
-Yii::setAlias('@payementOM', 'https://apicash.mendo.cm/payments/om/makeOMPayment');
-Yii::setAlias('@payementMOMO', 'https://apicash.mendo.cm/payments/momo/makeMOMOPayment');
-Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicash.mendo.cm/payments/momo/check-status');
-Yii::setAlias('@checkStatutpaymentOM', 'https://apicash.mendo.cm/payments/om/check-status');
+Yii::setAlias('@payementOM', 'https://apicashdev.mendo.cm/payments/om/makeOMPayment');
+Yii::setAlias('@payementMOMO', 'https://apicashdev.mendo.cm/payments/momo/makeMOMOPayment');
+Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicashdev.mendo.cm/payments/momo/check-status');
+Yii::setAlias('@checkStatutpaymentOM', 'https://apicashdev.mendo.cm/payments/om/check-status');
 
 // URL Withdrawal 
-Yii::setAlias('@WithdrawalUrl', 'https://apicash.mendo.cm/withdrawal/disbursement/requestPay');
-Yii::setAlias('@checkStatutWithdrawalOM', 'https://apicash.mendo.cm/disbursement/om/check-status');
-Yii::setAlias('@checkStatutWithdrawalMOMO', 'https://apicash.mendo.cm/disbursement/momo/check-status');
+Yii::setAlias('@WithdrawalUrl', 'https://apicashdev.mendo.cm/withdrawal/disbursement/requestPay');
+Yii::setAlias('@checkStatutWithdrawalOM', 'https://apicashdev.mendo.cm/disbursement/om/check-status');
+Yii::setAlias('@checkStatutWithdrawalMOMO', 'https://apicashdev.mendo.cm/disbursement/momo/check-status');
 
-Yii::setAlias('@getTokenCashDisbursment', 'https://apicash.mendo.cm/withdrawal/disbursement/token' );
+Yii::setAlias('@getTokenCashDisbursment', 'https://apicashdev.mendo.cm/withdrawal/disbursement/token' );
 
 //KEY CUSTOMER AND SECRET KEY
 Yii::setAlias('@customerKeyDisbursement', '5aa29e90-09e4-4183-8aa3-8d4ece1fef2a' );
