@@ -236,7 +236,15 @@ class Tontines extends ActiveRecord
     {
         $model = $this->hasOne(Associations::class, ['id' => 'associationId'])->one();
         return ['id'=>$model->id,'name'=>$model->name];
-    }
+    }  /**
+    * Gets query for [[Association]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function getAssociationUser()
+   {
+       return $this->hasOne(Associations::class, ['id' => 'associationId'])->one();
+   }
     /**
     * Gets query for [[Category]].
     *
