@@ -19,8 +19,7 @@ if(isset($data) and $data!=null){
      <strong><?php echo $datas_set['bank']; ?> </strong> pour l'activité de <strong><?php echo $datas_set['tontine']; ?> </strong>.</p>
      <strong>Dans le compte de M./Mme <?php echo $datas_set['member']; ?> </strong>.</p>
     <p>Les transactions virées vont du <strong><?php echo $datas_set['dateBegin']; ?> </strong> au
-     <strong><?php echo $datas_set['dateEnd']; ?></strong>, elles représentent <strong><?php echo $datas_set['transaction']; ?></strong> 
-     transactions pendant cette période.</p>
+     <strong><?php echo $datas_set['dateEnd']; ?></strong>.</p>
 
     <p>Nous vous remercions pour votre confiance.</p>
 

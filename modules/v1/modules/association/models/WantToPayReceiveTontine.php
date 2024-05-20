@@ -104,22 +104,12 @@ class WantToPayReceiveTontine extends ActiveRecord
     }
     
     public function validateSendReceiveTontine(){
-        $this->status = 1;
-        $amount = 0 ;
-        if($this->save()){
-            $transactions = $this->tontine->getPayerTontinesSendReceiveNoLimitDate($this->dateBegin, $this->dateEnd);
-            foreach($transactions as $value){
-                $amount = $amount + $value->amount ;
-                
-                if($amount > $this->amount){
-                    return false ;
-                }
-                //return $value;
-                $value->is_pay = 1 ;
-                $value->datePayTontine = DateManager::dateNowDateTime();
-                $value->save(false) ;
-            }
+        if($this->status ==1){
+            return false ;
         }
+        $this->status = 1;
+        $this->save();
+   
         // proceder au transfert des fonds chez le membre beneficiaire
         $model = new PayerReceiveTontine();
         $model->tontineId = $this->tontineId ;

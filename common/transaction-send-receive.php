@@ -19,8 +19,7 @@ if(isset($data) and $data!=null){
      <strong><?php echo $datas_set['bank']; ?> </strong> for the activity of <strong><?php echo $datas_set['tontine']; ?> </strong>.</p>
      <strong>In Mr/Mrs' account <?php echo $datas_set['member']; ?> </strong>.</p>
     <p>Transactions transferred go from <strong><?php echo $datas_set['dateBegin']; ?> </strong> to
-     <strong><?php echo $datas_set['dateEnd']; ?></strong>, they represent <strong><?php echo $datas_set['transaction']; ?></strong>
-     transactions during this period.</p>
+     <strong><?php echo $datas_set['dateEnd']; ?></strong></p>
 
     <p>We thank you for your trust.</p>
 

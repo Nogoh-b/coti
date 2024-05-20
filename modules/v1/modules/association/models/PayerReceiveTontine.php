@@ -7,6 +7,7 @@ use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\account\models\ContactForm;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
+use app\components\StringManager;
 use linslin\yii2\curl;
 use Yii;
 
@@ -56,11 +57,10 @@ class PayerReceiveTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId', 'memberId', 'paymentCode', 'dataBankMemberId', 'amount', 'nameReceive', 'payTokenProvider', 'provider', 'token', 'orderMember', 'stepTontineId', 'status', 'createdAt'], 'required'],
-            [['tontineId', 'memberId', 'amount', 'orderMember', 'stepTontineId'], 'integer'],
+            [['tontineId', 'memberId', 'paymentCode', 'dataBankMemberId', 'amount', 'nameReceive', 'payTokenProvider', 'provider', 'stepTontineId', 'status'], 'required'],
+            [['tontineId', 'memberId', 'amount', 'orderMember', 'stepTontineId','dataBankMemberId'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['paymentCode', 'payTokenProvider', 'token'], 'string', 'max' => 200],
-            [['dataBankMemberId'], 'string', 'max' => 20],
             [['nameReceive', 'status'], 'string', 'max' => 100],
             [['provider'], 'string', 'max' => 50],
             [['tontineId', 'memberId', 'stepTontineId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'stepTontineId']],
@@ -111,8 +111,8 @@ class PayerReceiveTontine extends ActiveRecord
 
         //get Token Disbursement
         $dataToken = $this->getTokenDisbursement();
-
-        $this->provider = $this->dataBankMember->BankOperator->code;
+		//return $dataToken;
+        $this->provider = $this->dataBankMember->bankOperator->code;
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();
         $params = [
@@ -122,21 +122,27 @@ class PayerReceiveTontine extends ActiveRecord
             'provider' => (string)$this->provider,
             'urlNotify' => Yii::getAlias('@callBackTransaction')
         ];
-
+		//return $params ;
+		//return 'Bearer '.$dataToken['access_token'];
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
             'Accept: */*',
             'Content-Type' => 'application/json',
-            'Authorization: Bearer '.$dataToken['access_token']
+            'Authorization'=> 'Bearer '.$dataToken['access_token']
         ])->post(Yii::getAlias('@WithdrawalUrl'));
             
         $requestPayment = json_decode($data, true);
+		//return $requestPayment ;
         if (!isset($requestPayment['data']['payToken'])) {
             return  $requestPayment;
         }
         $this->payTokenProvider = $requestPayment['data']['payToken'];
         $this->status = $requestPayment['data']['paymentStatus'];
         $this->paymentCode = $requestPayment['data']['id'];
-
+        $this->nameReceive = $this->dataBankMember->nameReceive;
+        //$this->orderMember = $requestPayment['data']['id'];
+        $this->dataBankMemberId = $this->dataBankMember->id;
+		
+			
         if ($this->validate() and $this->save()) {
             //send SMS or Mail 
             $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
@@ -248,15 +254,15 @@ class PayerReceiveTontine extends ActiveRecord
     }
     public function sendEmailPaymentReceive($dateBegin, $dateEnd)
     {
-        $association = $this->tontine->structure;
+        $association = $this->tontine->association;
         $member = $this->member;
-        $users[] = $member->user ; 
-        $users[] = $this->association->user ; 
-        $datas = [
-            'structure'=>$association->name,
+        $users = $member->user ; 
+        //$users[] = $association->getAssociationUser() ; 
+        $data = [
+            'structure'=>$association['name'],
             'member'=>$member->first_name . ' '. $member->name ,
             'amount'=>$this->amount,
-            'bank'=>$this->dataBankMember->BankOperator->name,
+            'bank'=>$this->dataBankMember->bankOperator->name,
             'rib'=>$this->dataBankMember->bankNumber ,
             'tontine'=>$this->tontine->name,
             'dateBegin'=>$dateBegin,
@@ -268,7 +274,7 @@ class PayerReceiveTontine extends ActiveRecord
         $viewName = 'transaction-send-receive';
         
         $model->name = Yii::$app->params['senderName'];
-        $model->email = Yii::$app->params[$from]['username'];;
+        $model->email = Yii::$app->params[$from]['username'];
         $model->subject = Yii::t('app', 'Your transaction done in  {appId}.', ['appId' => Yii::$app->id]);
         $model->body = '...';
         
@@ -276,7 +282,7 @@ class PayerReceiveTontine extends ActiveRecord
         
         Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
         
-        return $model->contactUsers($users, $viewName,[],$datas);
+        return $model->contactUsers1($users, $viewName,[],$data);
     }
     static function ifReceivePayment($memberId,$stepTontineId){
        // $dataBankMember = DataBankOperator::getOneByMember($memberId,$dataBankMemberId)
@@ -286,6 +292,7 @@ class PayerReceiveTontine extends ActiveRecord
     {
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
+			$this->token = StringManager::setToken();
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }
@@ -298,6 +305,14 @@ class PayerReceiveTontine extends ActiveRecord
             if($this->memberId == MemberProjet::getLastMemberCanReceive($this->tontineId)->id){
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
+            }
+            if($this->save()){
+                $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId)->all();
+                foreach($transactions as $value){
+                    $value->is_pay = 1 ;
+                    $value->datePayTontine = DateManager::dateNowDateTime();
+                    $value->save(false) ;
+                }
             }
         }
         // mise a jour des cotisations effectivement envoyé pour le membre sollicité 
