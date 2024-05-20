@@ -17,7 +17,8 @@ use Yii;
  * @property int $tontineId
  * @property int $memberId
  * @property string $paymentCode
- * @property string $dataBankMemberId
+ * @property int $dataBankMemberId 
+ * @property int $wantToPayReceiveTontineId
  * @property int $amount
  * @property string $nameReceive
  * @property string $payTokenProvider
@@ -31,6 +32,7 @@ use Yii;
  *
  * @property Personne $member
  * @property DataBankOperator $dataBankMember
+ * @property WantToPayReceiveTontine $wantToPayReceiveTontine
  * @property StepTontine $stepTontine
  * @property Tontines $tontine
  */
@@ -57,7 +59,7 @@ class PayerReceiveTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId', 'memberId', 'paymentCode', 'dataBankMemberId', 'amount', 'nameReceive', 'payTokenProvider', 'provider', 'stepTontineId', 'status'], 'required'],
+            [['tontineId', 'memberId', 'paymentCode', 'dataBankMemberId', 'amount', 'nameReceive', 'payTokenProvider', 'provider', 'stepTontineId', 'status','wantToPayReceiveTontineId'], 'required'],
             [['tontineId', 'memberId', 'amount', 'orderMember', 'stepTontineId','dataBankMemberId'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['paymentCode', 'payTokenProvider', 'token'], 'string', 'max' => 200],
@@ -68,6 +70,8 @@ class PayerReceiveTontine extends ActiveRecord
             [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
             [['dataBankMemberId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankMemberId' => 'id']],
+            [['wantToPayReceiveTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => WantToPayReceiveTontine::class, 'targetAttribute' => ['wantToPayReceiveTontineId' => 'id']],
+
         ];
     }
     public function fields()
@@ -108,6 +112,9 @@ class PayerReceiveTontine extends ActiveRecord
 
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
+        if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
+            return false;
+        }
 
         //get Token Disbursement
         $dataToken = $this->getTokenDisbursement();
@@ -224,6 +231,15 @@ class PayerReceiveTontine extends ActiveRecord
         return $this->hasOne(DataBankOperator::class, ['id' => 'dataBankMemberId']);
     }
     /**
+    * Gets query for [[WantToPayReceiveTontine]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function getWantToPayReceiveTontine()
+   {
+       return $this->hasOne(WantToPayReceiveTontine::class, ['id' => 'wantToPayReceiveTontineId']);
+   }
+    /**
      * Gets query for [[Member]].
      *
      * @return \yii\db\ActiveQuery
@@ -251,6 +267,15 @@ class PayerReceiveTontine extends ActiveRecord
     public function getTontine()
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
+    }
+    static function ifExist($tontine,$step,$member){
+        return self::findOne(
+            [
+                'tontineId'=>$tontine,
+                'stepTontineId'=>$tontine,
+                'memberId'=>$member
+            ]
+        ) != null ? true : false ;
     }
     public function sendEmailPaymentReceive($dateBegin, $dateEnd)
     {
@@ -314,6 +339,8 @@ class PayerReceiveTontine extends ActiveRecord
                     $value->save(false) ;
                 }
             }
+            $this->wantToPayReceiveTontine->status = 1;
+            $this->wantToPayReceiveTontine->save();
         }
         // mise a jour des cotisations effectivement envoyé pour le membre sollicité 
         // suivant le montant sollicité
