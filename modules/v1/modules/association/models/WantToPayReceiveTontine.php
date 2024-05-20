@@ -50,7 +50,7 @@ class WantToPayReceiveTontine extends ActiveRecord
         return [
             [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId'], 'required'],
             [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'status'], 'integer'],
-            [['dateBegin', 'dateEnd','createdAt', 'updatedAt',''], 'safe'],
+            [['dateBegin', 'dateEnd','createdAt', 'updatedAt'], 'safe'],
             [['associationId', 'tontineId', 'memberId', 'stepTontineId'], 'unique', 'targetAttribute' => ['associationId', 'tontineId', 'memberId', 'stepTontineId']],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
@@ -104,11 +104,7 @@ class WantToPayReceiveTontine extends ActiveRecord
     }
     
     public function validateSendReceiveTontine(){
-        if($this->status ==1){
-            return false ;
-        }
-        $this->status = 1;
-        $this->save();
+       
    
         // proceder au transfert des fonds chez le membre beneficiaire
         $model = new PayerReceiveTontine();
@@ -117,6 +113,7 @@ class WantToPayReceiveTontine extends ActiveRecord
         $model->dataBankMemberId = $this->dataBankMemberId ;
         $model->stepTontineId = $this->stepTontineId ;
         $model->amount = $this->amount ;
+        $model->wantToPayReceiveTontineId = $this->id ;
 
         return $model->buyReceiveTontine($this->dateBegin, $this->dateEnd);        
     }
