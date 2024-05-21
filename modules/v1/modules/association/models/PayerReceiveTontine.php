@@ -319,16 +319,7 @@ class PayerReceiveTontine extends ActiveRecord
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
 			$this->token = StringManager::setToken();
-        } else {
-            $this->updatedAt = DateManager::dateNowDateTime();
-        }
-
-        return true;
-    }
-    public function afterSave($insert, $changedAttributes)
-    {
-        if($this->isNewRecord){
-            if($this->memberId == MemberProjet::getLastMemberCanReceive($this->tontineId)->id){
+            if($this->memberId == MemberProjet::getLastMemberCanReceive($this->tontineId)->memberId){
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
             }
@@ -341,12 +332,11 @@ class PayerReceiveTontine extends ActiveRecord
             }
             $this->wantToPayReceiveTontine->status = 1;
             $this->wantToPayReceiveTontine->save(false);
+        } else {
+            $this->updatedAt = DateManager::dateNowDateTime();
         }
-        // mise a jour des cotisations effectivement envoyé pour le membre sollicité 
-        // suivant le montant sollicité
-        //Validation de la demande d'envoie des fonds par l'association
 
-        // envoie du mail au beneficiaire et a l'association 
-        return true ; 
+        return true;
     }
+    
 }
