@@ -146,7 +146,7 @@ return [
         'controller' => ['v1/associations/tontine/want/pay/receive' =>'v1/association/want-pay-receive-tontine'],
         'except' => ['delete','update'],
         'extraPatterns' => [
-            'OPTIONS,POST validate/{id}' => 'validate-pay-receive',
+            'OPTIONS,POST validate' => 'validate-pay-receive',
             'OPTIONS,GET stats' => 'stats-pay-receive',
             'OPTIONS,GET check/before/{id}' => 'check-before-init',
             'OPTIONS,GET payer/tontine' => 'payer-tontine',
