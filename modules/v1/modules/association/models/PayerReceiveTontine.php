@@ -332,13 +332,12 @@ class PayerReceiveTontine extends ActiveRecord
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
             }
-            if($this->save()){
-                $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId)->all();
-                foreach($transactions as $value){
-                    $value->is_pay = 1 ;
-                    $value->datePayTontine = DateManager::dateNowDateTime();
-                    $value->save(false) ;
-                }
+           
+            $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId)->all();
+            foreach($transactions as $value){
+                $value->is_pay = 1 ;
+                $value->datePayTontine = DateManager::dateNowDateTime();
+                $value->save(false) ;
             }
             $this->wantToPayReceiveTontine->status = 1;
             $this->wantToPayReceiveTontine->save(false);
