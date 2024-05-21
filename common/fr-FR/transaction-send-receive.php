@@ -12,12 +12,12 @@ if(isset($data) and $data!=null){
 
 <div class="container">
     <h1>Résumé du Virement</h1>
-    <p>Chers partenaires, <?php echo $datas_set['structure']; ?> </p>
+    <p>Cher partenaire, <?php echo $datas_set['member']; ?> </p>
     
     <p>Nous venons d'effectuer un virement d'une somme de <strong><?php echo $datas_set['amount']; ?> FCFA </strong> 
-    dans votre compte  <strong><?php echo $datas_set['rib']; ?> </strong> de 
+    dans votre numéro  <strong><?php echo $datas_set['rib']; ?> </strong> de 
      <strong><?php echo $datas_set['bank']; ?> </strong> pour l'activité de <strong><?php echo $datas_set['tontine']; ?> </strong>.</p>
-     <strong>Dans le compte de M./Mme <?php echo $datas_set['member']; ?> </strong>.</p>
+     <strong>de la structure : <?php echo $datas_set['structure']; ?> </strong>.</p>
     <p>Les transactions virées vont du <strong><?php echo $datas_set['dateBegin']; ?> </strong> au
      <strong><?php echo $datas_set['dateEnd']; ?></strong>.</p>
 

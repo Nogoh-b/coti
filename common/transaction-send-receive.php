@@ -12,12 +12,12 @@ if(isset($data) and $data!=null){
 
 <div class="container">
 <h1>Transfer Summary</h1>
-    <p>Dear partners, <?php echo $datas_set['structure']; ?> </p>
+    <p>Dear partners, <?php echo $datas_set['member']; ?> </p>
     
     <p>We have just made a transfer of a sum of <strong><?php echo $datas_set['amount']; ?> FCFA </strong>
-    in your account <strong><?php echo $datas_set['rib']; ?> </strong> of
+    in your mumber  <strong><?php echo $datas_set['rib']; ?> </strong> of
      <strong><?php echo $datas_set['bank']; ?> </strong> for the activity of <strong><?php echo $datas_set['tontine']; ?> </strong>.</p>
-     <strong>In Mr/Mrs' account <?php echo $datas_set['member']; ?> </strong>.</p>
+     <strong>of the structure : <?php echo $datas_set['structure']; ?> </strong>.</p>
     <p>Transactions transferred go from <strong><?php echo $datas_set['dateBegin']; ?> </strong> to
      <strong><?php echo $datas_set['dateEnd']; ?></strong></p>
 
