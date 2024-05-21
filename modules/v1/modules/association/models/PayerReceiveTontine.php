@@ -272,7 +272,7 @@ class PayerReceiveTontine extends ActiveRecord
         return self::findOne(
             [
                 'tontineId'=>$tontine,
-                'stepTontineId'=>$tontine,
+                'stepTontineId'=>$step,
                 'memberId'=>$member
             ]
         ) != null ? true : false ;
@@ -340,7 +340,7 @@ class PayerReceiveTontine extends ActiveRecord
                 }
             }
             $this->wantToPayReceiveTontine->status = 1;
-            $this->wantToPayReceiveTontine->save();
+            $this->wantToPayReceiveTontine->save(false);
         }
         // mise a jour des cotisations effectivement envoyé pour le membre sollicité 
         // suivant le montant sollicité
