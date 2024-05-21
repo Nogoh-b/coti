@@ -10,6 +10,7 @@ use app\modules\v1\modules\member\models\Personne;
 use app\components\StringManager;
 use linslin\yii2\curl;
 use Yii;
+use yii\web\ForbiddenHttpException;
 
 /**
  * This is the model class for table "payer_Receive_Tontine".
@@ -113,7 +114,7 @@ class PayerReceiveTontine extends ActiveRecord
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
         if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
-            return false;
+            return throw new ForbiddenHttpException('You are not allow to perform this action.');
         }
 
         //get Token Disbursement
