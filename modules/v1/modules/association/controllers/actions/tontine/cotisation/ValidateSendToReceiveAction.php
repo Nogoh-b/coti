@@ -9,9 +9,13 @@ class ValidateSendToReceiveAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
+
         // validate 
         $data = WantToPayReceiveTontine::findOne(['id'=>$id]);
         if($data != NULL){
+            if($data->status == 1){
+               return $this->Unauthorize();
+            }
             return $data->validateSendReceiveTontine();
         }
 
