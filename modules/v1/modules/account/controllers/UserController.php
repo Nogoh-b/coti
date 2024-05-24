@@ -80,6 +80,7 @@ class UserController extends BaseActiveController
                     'actions' => [
                         'set-official',
                         'unset-official',
+                        'signup-admin', 
                     ],
                         'allow' => true,
                         'roles' => [AuthItem::RULE_ADMIN],
@@ -156,6 +157,11 @@ class UserController extends BaseActiveController
             ],
             'signup-member-fiol' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupMemberFiolAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'signup-admin' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupAdminAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

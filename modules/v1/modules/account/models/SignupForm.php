@@ -26,6 +26,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     //---- USER STATUS
     const STATUS_DELETED = 0;
     const STATUS_ACTIVE = 10;
+    //---- ADMIN CREATED STATUS
+    const ADMIN_SIGNUP_YES = 0;
 
     //--- TYPE ACCOUNT
 
@@ -34,7 +36,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     const TYPE_ACCOUNT_SUB_STRUCTURE = 'sub_structure'; 
     const TYPE_ACCOUNT_PERSON = 'member';
     const TYPE_ACCOUNT_ENTERPRISE = 'enterprise';
-    const TYPE_ACCOUNT_ADMIN = 'admin';
+    const TYPE_ACCOUNT_ADMIN = 'admin_coti';
     
     //--- TYPE SCENARIO
     const SCENARIO_SIGNUP_MEMBER = 'member';
@@ -72,6 +74,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         return [
             [['email', 'password', 'name', 'first_name', 'birth_day', 'gender','phone1'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
             [['name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER_PARRAIN],
+            [['email', 'password'], 'required', 'on' => self::SCENARIO_SIGNUP_ADMIN],
             [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
             [['email','password','phone1', 'name', 'districtId','parentStructureId'], 'required', 'on' => self::SCENARIO_SIGNUP_SUB_ASSOCIATION],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_STRUCTURE, self::TYPE_ACCOUNT_SUB_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
@@ -99,6 +102,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             self::SCENARIO_SIGNUP_MEMBER => ['email','phone1', 'password', 'name', 'first_name', 'birth_day', 'gender'],
             self::SCENARIO_SIGNUP_MEMBER_PARRAIN => ['phone1', 'name', 'first_name', 'birth_day', 'gender'],
             self::SCENARIO_SIGNUP_ASSOCIATION => ['email','phone1','password', 'name', 'districtId'],
+            self::SCENARIO_SIGNUP_ADMIN => ['email','password'],
             self::SCENARIO_SIGNUP_SUB_ASSOCIATION => ['email','phone1','password', 'name', 'districtId','parentStructureId']
         ];
         

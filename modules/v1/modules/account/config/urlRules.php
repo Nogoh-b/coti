@@ -9,6 +9,7 @@ return [
             'OPTIONS,POST association/signup' => 'signup-association' ,
             'OPTIONS,POST sub/association/signup' => 'signup-sub-association' ,
             'OPTIONS,POST member/signup' => 'signup-member' ,
+            'OPTIONS,POST admin/signup' => 'signup-admin' ,
             'OPTIONS,POST member/fiol/signup' => 'signup-member-fiol' ,
             'OPTIONS,POST login' => 'login',
             'OPTIONS,POST login/pin' => 'login-pin',
