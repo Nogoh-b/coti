@@ -83,7 +83,8 @@ class UserController extends BaseActiveController
                         'signup-admin', 
                     ],
                         'allow' => true,
-                        'roles' => [AuthItem::RULE_ADMIN],
+                        //'roles' => [AuthItem::RULE_ADMIN],
+                        'roles' => ['@'],
                 ],
                 [
                     'actions' => [

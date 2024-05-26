@@ -262,6 +262,10 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     
     protected function createUserProfile()
     {
+     
+        if($this->role == self::TYPE_ACCOUNT_ADMIN){
+            return true;
+        }
         $this->_userProfile->attributes = $this->attributes;
         $this->_userProfile->id = $this->_user->id;
         if($this->_userProfile->save(false))
