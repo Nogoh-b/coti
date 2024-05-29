@@ -468,7 +468,7 @@ class PayerTontine extends ActiveRecord
         
     }
     static function ifGolExist($tontine,$member){
-        return self::findOne(['tontineId'=>$tontine,'memberId'=>$member,'gold'=>1,'']) != null ? true : false;
+        return self::findOne(['tontineId'=>$tontine,'memberId'=>$member,'gold'=>1]) != null ? true : false;
     }
 
     public function  updateGold()
@@ -476,7 +476,7 @@ class PayerTontine extends ActiveRecord
 
        // $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
         // SI c'est projet de tontine à tour de role
-        if($this->tontine->is_tontine == 0){
+        ///if($this->tontine->is_tontine == 0){
             $transactionProjet = PayerTontine::findAll(
                 [
                     'status'=> self::PAYMENT_STATUS_SUCCESS,
@@ -485,7 +485,7 @@ class PayerTontine extends ActiveRecord
                     'goldToken'=>null
                 ]
             );
-        }else{
+       /* }else{
             // c'est une cotisation effectuée par des personnes en privé
             $transactionProjet = PayerTontine::findAll(
                 [
@@ -497,13 +497,14 @@ class PayerTontine extends ActiveRecord
                 ]
             );
 
-        }
+        }*/
 
         $sum = 0 ;
         foreach($transactionProjet as $value){
             $sum = $sum + $value->amount ;
         }
-        if($sum >= $this->tontine->totalAmount and !self::ifGolExist($this->tontineId,$this->memberId)){
+        //if($sum >= $this->tontine->totalAmount and !self::ifGolExist($this->tontineId,$this->memberId)){
+        if($sum >= $this->tontine->totalAmount){
             $this->gold = 1;
             if($this->save()){
                 $this->setAllGoldToken() ;
