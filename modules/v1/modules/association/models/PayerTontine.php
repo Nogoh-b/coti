@@ -331,7 +331,7 @@ class PayerTontine extends ActiveRecord
         $requestStatusPayment = json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment !=null ){
-            if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+            if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
                 // the payment is done
                 return $this->updateStatus();
             } else {
@@ -357,13 +357,14 @@ class PayerTontine extends ActiveRecord
 
         $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
         $requestStatusPayment = json_decode($data, true);
-        if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+        if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
             // the payment is done
             return $this->updateStatus() ? $this : $this->errors;
         } else {
             $this->status = $requestStatusPayment['data']['paymentStatus'];
             return $this->save() ? $this : $this->errors;
         }
+
     }
     public function buyTontine($fiolId = false, $externPay = false)
     {
@@ -385,7 +386,13 @@ class PayerTontine extends ActiveRecord
         //vérify if commission from user or structure
         if($this->tontine->commission === 1){
             if($this->tontine->is_tontine == 1){
-                $amount = $amountTotal + $commission + ($amountTotal*self::COMMISSION_COTI_TONTINE)/100 ;
+                $commissionCotiTon = ($amountTotal*self::COMMISSION_COTI_TONTINE)/100;
+                if($commissionCotiTon<1){
+                    $commissionCotiTon = 1;
+
+                }
+                $amount = $amountTotal + $commission + $commissionCotiTon ;
+
             }else{
                 $amount = $amountTotal + $commission ;
             }
@@ -498,18 +505,21 @@ class PayerTontine extends ActiveRecord
             );
 
         }*/
-
-        $sum = 0 ;
-        foreach($transactionProjet as $value){
-            $sum = $sum + $value->amount ;
-        }
-        //if($sum >= $this->tontine->totalAmount and !self::ifGolExist($this->tontineId,$this->memberId)){
-        if($sum >= $this->tontine->totalAmount){
-            $this->gold = 1;
-            if($this->save()){
-                $this->setAllGoldToken() ;
+        if($transactionProjet!= null){
+             $sum = 0 ;
+            foreach($transactionProjet as $value){
+                $sum = $sum + $value->amount ;
             }
+            //if($sum >= $this->tontine->totalAmount and !self::ifGolExist($this->tontineId,$this->memberId)){
+            if($sum >= $this->tontine->totalAmount){
+                $this->gold = 1;
+                if($this->save(false)){
+                    $this->setAllGoldToken() ;
+                }
+            }
+
         }
+       
         return true ;
     }
 
