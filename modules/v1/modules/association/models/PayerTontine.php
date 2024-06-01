@@ -55,7 +55,7 @@ class PayerTontine extends ActiveRecord
     const COMMISSION_MIN_500 = 50;
     const COMMISSION_PLUS_10001_ = 3;
     const COMMISSION_PLUS_2900_10000 = 3.5;
-    const COMMISSION_CASH = 3;
+    const COMMISSION_CASH = 1.5;
     const COMMISSION_COTI = 0.5;
     const COMMISSION_COTI_TONTINE = 0.3;
     const INTERVAL_MIN_PAYMENT = 1000;
@@ -262,16 +262,16 @@ class PayerTontine extends ActiveRecord
 
     public function calculCommissionCoti()
     {
-
+        /*
         if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
             $this->commission = self::COMMISSION_MIN_500 - ($this->amount * self::COMMISSION_CASH) / 100;
         } elseif ($this->amount <= self::INTERVAL_MIN_2899_PAYMENT) {
             $this->commission = self::COMMISSION_501_2899 - ($this->amount * self::COMMISSION_CASH) / 100;
         } else {
             $this->commission = $this->amount * self::COMMISSION_COTI / 100;
-        }
+        }*/
 
-        return $this->commission;
+        return $this->commission = $this->calculCommission();
     }
     public function calculCommissionCash()
     {
@@ -369,7 +369,8 @@ class PayerTontine extends ActiveRecord
     public function buyTontine($fiolId = false, $externPay = false)
     {
         $commission = $this->calculCommission();
-        $commissionCoti = $this->calculCommissionCoti();
+      //  $commissionCoti = $this->calculCommissionCoti();
+        $commissionCoti = $commission;
         $amountTotal  = $this->amount;
         if ($this->provider == self::PROVIDER_OM) {
 

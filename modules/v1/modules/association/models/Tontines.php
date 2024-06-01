@@ -147,7 +147,7 @@ class Tontines extends ActiveRecord
                 ] ;
             },
             'tontine_stats'=>function ($model) {
-                if($model->is_tontine==1){
+                if($model->is_tontine==1 and MemberProjet::memberExistValidate(Yii::$app->user->id,$model->id)!= null){
                     /*if(MemberProjet::ifMember(Yii::$app->user->id,$model->id)!= null OR $model->associationId == Yii::$app->user->id){
                          
                     }*/
