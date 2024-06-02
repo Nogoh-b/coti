@@ -280,7 +280,9 @@ class PayerTontine extends ActiveRecord
 
     public function calculCommission()
     {
-        
+        if($this->tontineId == 52){
+            return ceil($this->amount/5000) * 500 ;
+        }
         
         if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
             //$this->commission = self::COMMISSION_MIN_500;
