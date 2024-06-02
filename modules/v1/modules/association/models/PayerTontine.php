@@ -470,7 +470,8 @@ class PayerTontine extends ActiveRecord
        
         if($this->status != self::PAYMENT_STATUS_SUCCESS){
             $this->status = self::PAYMENT_STATUS_SUCCESS;
-            return $this->save() ? $this->updateGold() : false;
+            return $this->save() ;
+            //return $this->save() ? $this->updateGold() : false;
         }
         return true ; 
         
