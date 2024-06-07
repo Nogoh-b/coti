@@ -82,6 +82,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             [['email','name','first_name','birth_day'], 'string', 'max' => 255],
             ['fiol', 'in', 'range' => [0,1]],
             //['email', 'emailExist', 'message' => "This email address doesn't exist."],
+            ['phone1', 'phoneExist'],
             ['email', 'trim'],
             ['email', 'email'],
             ['gender', 'string', 'max' => 1],
@@ -89,7 +90,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
            // ['sex', 'in', 'range' => [Personne::SEX_ACTOR_FEMALE, Personne::SEX_ACTOR_MALE]],
             
             ['email', 'unique', 'targetClass' => 'app\modules\v1\modules\account\models\User', 'message' => 'This email address has already been taken.'],
-            ['phone1', 'unique', 'targetClass' => 'app\modules\v1\modules\member\models\Personne', 'message' => 'This phone number has already been taken.'],
+           // ['phone1', 'unique', 'targetClass' => 'app\modules\v1\modules\member\models\Personne', 'message' => 'This phone number has already been taken.'],
     
             ['password', 'string', 'min' => 6, 'message' => 'Passwor must contant minimum six char .'],
         ];
@@ -127,6 +128,13 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         //Check if email is valid and exist
         if(!$mail->check($this->email)){
             $this->addError($attribute, 'This email address doesn\'t exist.');
+        }
+    }
+
+    public function phoneExist($attribute){
+        // Initialize library class
+        if(Personne::findOne(['phine1'=>$attribute])!=null OR Associations::findOne(['phine1'=>$attribute])!=null ){
+            $this->addError($attribute, 'This phone number has already been taken.');
         }
     }
 
