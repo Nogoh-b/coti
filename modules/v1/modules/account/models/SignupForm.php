@@ -103,7 +103,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         $scenarios += [
             self::SCENARIO_SIGNUP_MEMBER => ['email','phone1', 'password', 'name', 'first_name', 'birth_day', 'gender'],
             self::SCENARIO_SIGNUP_MEMBER_PARRAIN => ['phone1', 'name', 'first_name', 'birth_day', 'gender'],
-            self::SCENARIO_SIGNUP_ASSOCIATION => ['email','phone1','password', 'name', 'districtId'],
+            self::SCENARIO_SIGNUP_ASSOCIATION => ['email','phone1','password', 'name', 'districtId','catgoryDocumentId','description'],
             self::SCENARIO_SIGNUP_ADMIN => ['email','password'],
             self::SCENARIO_SIGNUP_SUB_ASSOCIATION => ['email','phone1','password', 'name', 'districtId','parentStructureId']
         ];
