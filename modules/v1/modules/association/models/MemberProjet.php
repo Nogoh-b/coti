@@ -170,7 +170,7 @@ class MemberProjet extends \yii\db\ActiveRecord
     }
     static function getNextMemberCanReceive($tontineId,$amount){
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
-        $modelActiveStep = StepTontine::getEndModel();
+        $modelActiveStep = StepTontine::getEndModel($tontineId);
         foreach($modelsMembers as $value){
             if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
                 return [
@@ -202,7 +202,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         if( $modelsMembers==null){
             return null ;
         }
-        $modelActiveStep = StepTontine::getEndModel();
+        $modelActiveStep = StepTontine::getEndModel($tontineId);
 
         if($modelActiveStep == null){
             return null ;

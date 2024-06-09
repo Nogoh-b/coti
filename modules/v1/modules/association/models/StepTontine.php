@@ -114,8 +114,8 @@ class StepTontine extends ActiveRecord
     {
         return $this->hasMany(WantToPayReceiveTontine::class, ['stepTontineId' => 'id']);
     }
-    static function getEndModel(){
-        return self::findOne(['status'=>1]);
+    static function getEndModel($tontineId){
+        return self::findOne(['status'=>1,'tontineId'=>$tontineId]);
     }
 
     /// ajouter le declencheur afterSave pour mettre l'ancienne phase a status=0
