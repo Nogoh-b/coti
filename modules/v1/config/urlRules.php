@@ -11,6 +11,7 @@ $admin = require __DIR__ . '/../modules/admin/config/urlRules.php';
 $member = require __DIR__ . '/../modules/member/config/urlRules.php';
 $epargne = require __DIR__ . '/../modules/epargne/config/urlRules.php';
 $apps = require __DIR__ . '/../modules/apps/config/urlRules.php';
+$ads = require __DIR__ . '/../modules/ads/config/urlRules.php';
 
 $urlRules =[
     [
@@ -34,5 +35,6 @@ return ArrayHelper::merge(
     $admin,
     $member,
     $epargne,
-    $apps
+    $apps,
+    $ads
 );

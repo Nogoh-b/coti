@@ -28,4 +28,7 @@ return [
     'apps' => [
         'class' => 'app\modules\v1\modules\apps\Module',
     ],
+    'ads' => [
+        'class' => 'app\modules\v1\modules\ads\Module',
+    ],
 ];
