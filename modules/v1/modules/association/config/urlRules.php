@@ -15,6 +15,7 @@ return [
             'OPTIONS,GET members/get' => 'members' ,
             'OPTIONS,GET commissions/{id}' => 'commission-structure',
             'OPTIONS,GET commissions/limit' => 'commission-structure-limit',
+            'OPTIONS,GET commissions/grille' => 'commission-grille',
             'OPTIONS,GET commissions/all' => 'commission-all',
             'OPTIONS,GET commissions/all/limit' => 'commission-all-limit',
             'OPTIONS,GET projet/close/user/{id}' => 'project-close-user' ,

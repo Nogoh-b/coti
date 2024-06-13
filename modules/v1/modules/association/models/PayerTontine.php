@@ -105,6 +105,58 @@ class PayerTontine extends ActiveRecord
             'percent'=>1.9
         ],
 
+    ]; 
+    const NEW_GRILLE_PRICE_TONTINE = [
+        '0'=>[
+            'min'=>100,
+            'max'=>500,
+            'price'=>25,
+            'percent'=>null
+        ],
+        '1'=>[
+            'min'=>501,
+            'max'=>2000,
+            'price'=>45,
+            'percent'=>null
+        ],
+        '2'=>[
+            'min'=>2001,
+            'max'=>40000,
+            'price'=>null,
+            'percent'=>0.0023
+        ],
+        '3'=>[
+            'min'=>40001,
+            'price'=>null,
+            'percent'=>0.0022
+        ],
+
+    ];
+    const NEW_GRILLE_PRICE_PROJET = [
+        '0'=>[
+            'min'=>100,
+            'max'=>500,
+            'price'=>20,
+            'percent'=>null
+        ],
+        '1'=>[
+            'min'=>501,
+            'max'=>2000,
+            'price'=>40,
+            'percent'=>null
+        ],
+        '2'=>[
+            'min'=>2001,
+            'max'=>40000,
+            'price'=>null,
+            'percent'=>0.0021
+        ],
+        '3'=>[
+            'min'=>40001,
+            'price'=>null,
+            'percent'=>0.0018
+        ],
+
     ];
     /**
      * {@inheritdoc}
@@ -283,29 +335,67 @@ class PayerTontine extends ActiveRecord
         if($this->tontineId == 52){
             return ceil($this->amount/5000) * 500 ;
         }
-        
-        if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
-            //$this->commission = self::COMMISSION_MIN_500;
-            $this->commission = self::GRILLE_PRICE[0]['price'];
-
-
-        }elseif ($this->amount >= self::GRILLE_PRICE[1]['min'] && $this->amount <= self::GRILLE_PRICE[1]['max']) {
-            //$this->commission =  self::COMMISSION_501_2899;
-            $this->commission =self::GRILLE_PRICE[1]['price'];
+        if($this->fromTontine === 1){
             
-        }elseif ($this->amount >= self::GRILLE_PRICE[2]['min'] && $this->amount <= self::GRILLE_PRICE[2]['max']) {
-            // $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100; 
-            $this->commission = ($this->amount * self::GRILLE_PRICE[2]['percent']) / 100;
-         }elseif ($this->amount >= self::GRILLE_PRICE[3]['min'] && $this->amount <= self::GRILLE_PRICE[3]['max']) {
-            //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
-            $this->commission = ($this->amount * self::GRILLE_PRICE[3]['percent']) / 100;
+            if ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[0]['max']) {
+                
+                $this->commission = self::NEW_GRILLE_PRICE_TONTINE[0]['price'];
 
-        }elseif ($this->amount >= self::GRILLE_PRICE[4]['min'] ) {
-            //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
-            $this->commission = ($this->amount * self::GRILLE_PRICE[4]['percent']) / 100;
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[1]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[1]['max']) {
+                
+                $this->commission =self::NEW_GRILLE_PRICE_TONTINE[1]['price'];
 
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[2]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[2]['max']) {
+                
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_TONTINE[2]['percent']);
+
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[3]['min'] ) {
+                
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_TONTINE[3]['percent']);
+
+            }
+        }else{
+            if ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[0]['max']) {
+                
+                $this->commission = self::NEW_GRILLE_PRICE_PROJET[0]['price'];
+
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[1]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[1]['max']) {
+                
+                $this->commission =self::NEW_GRILLE_PRICE_PROJET[1]['price'];
+
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[2]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[2]['max']) {
+                
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[2]['percent']);
+
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[3]['min'] ) {
+                
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[3]['percent']);
+                
+            }
         }
+       /* 
+        if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
+                //$this->commission = self::COMMISSION_MIN_500;
+                $this->commission = self::GRILLE_PRICE[0]['price'];
 
+
+            }elseif ($this->amount >= self::GRILLE_PRICE[1]['min'] && $this->amount <= self::GRILLE_PRICE[1]['max']) {
+                //$this->commission =  self::COMMISSION_501_2899;
+                $this->commission =self::GRILLE_PRICE[1]['price'];
+                
+            }elseif ($this->amount >= self::GRILLE_PRICE[2]['min'] && $this->amount <= self::GRILLE_PRICE[2]['max']) {
+                // $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100; 
+                $this->commission = ($this->amount * self::GRILLE_PRICE[2]['percent']) / 100;
+            }elseif ($this->amount >= self::GRILLE_PRICE[3]['min'] && $this->amount <= self::GRILLE_PRICE[3]['max']) {
+                //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
+                $this->commission = ($this->amount * self::GRILLE_PRICE[3]['percent']) / 100;
+
+            }elseif ($this->amount >= self::GRILLE_PRICE[4]['min'] ) {
+                //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
+                $this->commission = ($this->amount * self::GRILLE_PRICE[4]['percent']) / 100;
+
+            }
+        */
         return $this->commission;
     }
 

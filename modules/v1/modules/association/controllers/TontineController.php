@@ -28,7 +28,8 @@ class TontineController extends BaseActiveController
             'optional' => [
 				'get',
                 'view',
-                'call-back-transaction'
+                'call-back-transaction',
+                'commission-grille'
                 
             ]
         ];
@@ -59,6 +60,7 @@ class TontineController extends BaseActiveController
                         'update-visibility',
                         'update-commission',
                         'commission-projet',
+                        'commission-grille',
                         'commission-projet-limit',
                         'validate',
                         'close',
@@ -85,6 +87,7 @@ class TontineController extends BaseActiveController
                     'actions' => [
                         'get',
                         'view',
+                        'commission-grille',
                         'call-back-transaction'
                     ],
                     'allow' => true,
@@ -182,6 +185,11 @@ class TontineController extends BaseActiveController
             ],
             'commission-projet-limit' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionProjetLimitAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'commission-grille' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissioGrilleAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
