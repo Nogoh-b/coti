@@ -453,6 +453,7 @@ class PayerTontine extends ActiveRecord
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
+        $model->reference = $this->reference;
         $model->payTokenProvider = $requestPayment['data']['payToken'];
         $model->provider = $this->provider;
         $model->status = $requestPayment['data']['paymentStatus'];

@@ -310,6 +310,14 @@ class Associations extends \yii\db\ActiveRecord
     
     public function getMembersAll()
     {
+        if(isset($_GET['date'])){
+            return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
+                                                        ['associationId' => 'id'],
+                                                        function($query) {
+                                                            $query->andOnCondition(['status' =>AssociationMembers::STATUS_VALIDATE]);
+                                                            $query->orderBy('createdAt DESC');
+                                                        });
+        }
         return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('association_members',
                                                         ['associationId' => 'id'],
                                                         function($query) {
