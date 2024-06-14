@@ -123,12 +123,12 @@ class PayerTontine extends ActiveRecord
             'min'=>2001,
             'max'=>40000,
             'price'=>null,
-            'percent'=>0.0023
+            'percent'=>0.023
         ],
         '3'=>[
             'min'=>40001,
             'price'=>null,
-            'percent'=>0.0022
+            'percent'=>0.022
         ],
 
     ];
@@ -149,12 +149,12 @@ class PayerTontine extends ActiveRecord
             'min'=>2001,
             'max'=>40000,
             'price'=>null,
-            'percent'=>0.0021
+            'percent'=>0.021
         ],
         '3'=>[
             'min'=>40001,
             'price'=>null,
-            'percent'=>0.0018
+            'percent'=>0.018
         ],
 
     ];
