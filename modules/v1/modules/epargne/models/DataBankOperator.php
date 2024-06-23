@@ -9,6 +9,7 @@ use app\modules\v1\modules\association\models\PayerReceiveTontine;
 use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
+use Faker\Provider\Uuid;
 use Yii;
 
 /**
@@ -219,6 +220,11 @@ class DataBankOperator extends ActiveRecord
     {
         if($this->isNewRecord){
             $this->memberId = Yii::$app->user->id ;
+            if($this->bankOperator->code == BankOperator::CODE_BANK_OPERATOR_WALLET){
+                $this->nameReceive = $this->member->name .' '.  $this->member->first_name ; 
+                $this->bankNumber = Uuid::numerify() ;
+                $this->status = 1 ;
+            }
         }
         return true ;
     }
@@ -227,9 +233,12 @@ class DataBankOperator extends ActiveRecord
     {
         if($this->isNewRecord){
             $this->status = 0 ;
-            $this->generateTokenNumber($this->bankOperatorId,1);
-        }else{
+            if($this->bankOperator->code != BankOperator::CODE_BANK_OPERATOR_WALLET){
+                $this->generateTokenNumber($this->bankOperatorId,1);
+            }
             $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
         }
         
         return true ;

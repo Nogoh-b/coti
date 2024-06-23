@@ -19,6 +19,7 @@ use Yii;
 class BankOperator extends ActiveRecord
 {
     const CODE_BANK_OPERATOR_OM = 'OM';
+    const CODE_BANK_OPERATOR_WALLET = 'WALLET';
     const CODE_BANK_OPERATOR_MOMO = 'MOMO';
     const CODE_BANK_OPERATOR_UBA = 'UBA';
 
