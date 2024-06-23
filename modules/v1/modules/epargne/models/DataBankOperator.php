@@ -183,6 +183,7 @@ class DataBankOperator extends ActiveRecord
     }
     static function getAllByMember($memberId,$amount=null){
         
+        $canReceive = 0 ;
         if($amount != null){
             $dataProviderReceive = [];
             $models = self::findAll(['memberId'=>$memberId,'status'=>1]);
@@ -193,12 +194,38 @@ class DataBankOperator extends ActiveRecord
                     'fromTontine'=>1,
                     'is_pay'=>0
                 ])->sum('amount');
-
+                
                 if($amountAll >= $amount){
                     unset($value['member']);
                     $dataProviderReceive[] = $value; 
+                    $canReceive = 1;
                 }
 
+            }
+            // Les tonines n'ont pas encore atteind ce montant sur cet operateur,
+            if($canReceive == 0){
+                foreach($models as $value){
+                    // ON doit payer avec les ressources des projets sans impacter les montants a virer aux structure le moment venu
+                    $amountAll = PayerTontine::find()->where([
+                        'provider'=>$value->bankOperator->code,
+                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                        'fromTontine'=>0,
+                        'sendToBank'=>0
+                    ])->sum('amount');
+                    
+                    if($amountAll >= $amount){
+                        unset($value['member']);
+                        $dataProviderReceive[] = $value; 
+                        $canReceive = 1;
+                    }
+    
+                }
+                $amountAll = PayerTontine::find()->where([
+                    'provider'=>$value->bankOperator->code,
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                    'sendToBank'=>0
+                ])->sum('amount');
+                
             }
             return  $dataProviderReceive;
         }
