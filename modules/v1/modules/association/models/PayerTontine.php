@@ -478,7 +478,7 @@ class PayerTontine extends ActiveRecord
         $curl = new curl\Curl();
         //vérify if commission from user or structure
         if($this->tontine->commission === 1){
-            if($this->tontine->is_tontine == 1){
+            /*if($this->tontine->is_tontine == 1){
                 $commissionCotiTon = ($amountTotal*self::COMMISSION_COTI_TONTINE)/100;
                 if($commissionCotiTon<1){
                     $commissionCotiTon = 1;
@@ -488,7 +488,8 @@ class PayerTontine extends ActiveRecord
 
             }else{
                 $amount = $amountTotal + $commission ;
-            }
+            }*/
+            $amount = $amountTotal + $commission ;
             $params = [
                 'subscriberMsisdn' => (string)$this->number,
                 'amount' => (string)round($amount, 0),
