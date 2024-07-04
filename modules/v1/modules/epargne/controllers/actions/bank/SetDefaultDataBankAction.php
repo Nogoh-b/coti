@@ -16,8 +16,21 @@ class SetDefaultDataBankAction extends \app\modules\v1\base\BaseAction
         if($model=== null){
             return $this->notFound("This id is invalid or not valid !");
         }
+        //desable all databank operator WHERE DEFAULT =1
+        DataBankOperator::updateAll([
+                'status'=> 1,
+                'dataDefault'=>1,
+                'memberId'=>Yii::$app->user->id,
+            ], 
+            'dataDefault=0'
+        );
         $model->dataDefault = 1 ;
-        return  $model->save(false);
+        if($model->save(false)){
+            // send mail to information
+            //
+            return true;
+        }
+        return $this->serverError();
     }
       
     

@@ -241,7 +241,10 @@ class DataBankOperator extends ActiveRecord
     public function afterSave($insert, $changedAttributes)
     {
         // send pin by mail
-        $this->sendEmail();
+       // $this->sendEmail();
+       if($this->isNewRecord){
+            $this->sendEmail();
+        }
         return true ;
     }
     public function beforeValidate()
