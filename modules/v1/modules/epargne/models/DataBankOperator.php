@@ -19,7 +19,8 @@ use Yii;
  * @property int $memberId
  * @property int $bankOperatorId
  * @property int $pinAccess 
- * @property int $bankNumber 
+ * @property int $bankNumber
+ * @property int $dataDefault
  * @property string $nameReceive
  * @property int $status
  * @property string $createdAt
@@ -47,7 +48,7 @@ class DataBankOperator extends ActiveRecord
     {
         return [
             [['memberId', 'bankOperatorId', 'bankNumber', 'nameReceive'], 'required'],
-            [['memberId', 'bankOperatorId', 'bankNumber', 'status','pinAccess'], 'integer'],
+            [['memberId', 'bankOperatorId', 'bankNumber', 'status','dataDefault','pinAccess'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['nameReceive'], 'string', 'max' => 100],
             [['memberId', 'bankOperatorId'], 'unique', 'targetAttribute' => ['memberId', 'bankOperatorId']],
@@ -186,7 +187,7 @@ class DataBankOperator extends ActiveRecord
         $canReceive = 0 ;
         if($amount != null){
             $dataProviderReceive = [];
-            $models = self::findAll(['memberId'=>$memberId,'status'=>1]);
+            $models = self::find()->where(['memberId'=>$memberId,'status'=>1])->orderBy('dataDefault DESC');
             foreach($models as $value){
                 $amountAll = PayerTontine::find()->where([
                     'provider'=>$value->bankOperator->code,

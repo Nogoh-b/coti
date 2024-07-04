@@ -67,7 +67,8 @@ return [
         'controller' => ['v1/epargne/data/bank/member' =>'v1/epargne/data-bank-member'],
         
         'extraPatterns' => [
-            'OPTIONS,GET check/pin' => 'check-pin-access-bank',
+            'OPTIONS,GET check/pin' => 'check-pin-access-bank', 
+            'OPTIONS,GET set/default/{id}' => 'set-default-data'
 
             //...
         ],

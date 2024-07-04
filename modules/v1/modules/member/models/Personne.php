@@ -58,6 +58,7 @@ use Yii;
  * @property NotationProjetActivities[] $notationProjetActivities
  * @property ProjetActiviteStructure[] $projetActiviteStructures
  * @property ProjetActiviteStructure[] $projetActivities
+ * @property DataBankOperator[] $dataBankOperators
  */
 class Personne extends \yii\db\ActiveRecord
 {
@@ -174,7 +175,17 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(DocumentEpargne::class, ['memberId' => 'id']);
     }
+    
 
+    /**
+     * Gets query for [[DataBankOperators]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataBankOperators()
+    {
+        return $this->hasMany(DataBankOperator::class, ['memberId' => 'id']);
+    }
     /**
      * Gets query for [[Documents]].
      *

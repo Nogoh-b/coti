@@ -37,7 +37,8 @@ class DataBankMemberController extends BaseActiveController
                     'actions' => [
                         'create',
                         'view',
-                        'check-pin-access-bank'
+                        'check-pin-access-bank',
+                        'set-default-data'
                         
                     ],
                         'allow' => true,
@@ -90,6 +91,11 @@ class DataBankMemberController extends BaseActiveController
             ],
             'check-pin-access-bank' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\bank\CheckPinAccessBankAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'set-default-data' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\bank\SetDefaultDataBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ]
