@@ -505,6 +505,7 @@ class Associations extends \yii\db\ActiveRecord
         $totalMOMOGlobal = 0 ;
         $totalOMGlobal = 0 ;
         $totalSendToBank = 0;
+        $lastSend = null;
         $tontines =  $this->getTontines()->all();
 
         foreach ($tontines as $value) {
@@ -515,6 +516,7 @@ class Associations extends \yii\db\ActiveRecord
         $sendToBank = $this->getSendToBankSuccess()->all();
         foreach($sendToBank as $value){
             $totalSendToBank =  $totalSendToBank + $value->amount ;
+            $lastSend = $value ;
         }
         return [
             'globalPayment'=>$totalGlobal,
@@ -522,7 +524,7 @@ class Associations extends \yii\db\ActiveRecord
             'MOMOPayment'=>$totalMOMOGlobal,
             'SendTobank'=>[
                 'totalAmountSendTobank'=>$totalSendToBank,
-                'lastSendToBank'=>$value
+                'lastSendToBank'=>$lastSend
             ]
         ];
     }
