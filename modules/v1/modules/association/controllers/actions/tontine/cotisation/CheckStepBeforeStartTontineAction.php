@@ -17,15 +17,7 @@ class CheckStepBeforeStartTontineAction extends \app\modules\v1\base\BaseAction
 
         }
 
-        //get Member in this projet
-        $members = $model->getMemberProjets()->count();
-         
-
-        return [
-            'NUMBER_MEMBER_TOTAL'=> $members,
-            'NUMBER_MEMBER_BY_STEP'=> $number,
-            'NUMBER_STEP'=> ceil($members/$number)
-        ];
+        return $model->checkNumberRoundByStep($number);
 
     }
 }

@@ -964,6 +964,16 @@ class Tontines extends ActiveRecord
         return self::findOne(['id'=>$id, 'status'=>self::STATUS_CLOSE]) != null ? true : false ; 
     }
     
+    public function checkNumberRoundByStep($number){
+        //get Member in this projet
+        $members = $this->getMemberProjets()->count();
+         
+        return [
+            'NUMBER_MEMBER_TOTAL'=> $members,
+            'NUMBER_MEMBER_BY_STEP'=> $number,
+            'NUMBER_ROUND_BY_STEP'=> ceil($members/$number)
+        ];
+    }
     public function beforeSave($insert)
     {
         // 
