@@ -83,7 +83,7 @@ class StepTontineController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
-            'close-step' => [
+            'close-step' => [ 
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CloseStepAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
