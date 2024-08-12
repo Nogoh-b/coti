@@ -31,7 +31,9 @@ use yii\web\NotFoundHttpException;
  * @property int $sendToBank
  * @property int $gold 
  * @property int $is_pay 
- * @property int $fromTontine 
+ * @property int $fromTontine  
+ * @property int $parentPaymentToken
+ * @property int $isParent
  * @property int $statusProduct
  * @property string|null $dateSendToBank
  * @property int|null $stepTontineId
@@ -174,7 +176,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId','memberValidatorId', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId'], 'integer'],
+            [['tontineId','baseStructureId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
@@ -569,6 +571,36 @@ class PayerTontine extends ActiveRecord
             return $model->errors;
         }
     }
+    public function setTransactionTontine($stepId,$amount,$memberReceive)
+    {
+        $model = new self();
+        $model->tontineId = $this->tontineId;
+        
+        if($this->tontine->is_tontine == 1){
+            $model->memberReceiveTontineId =  $memberReceive;
+            $model->fromTontine = 1;
+            $model->stepTontineId = $stepId;
+        }
+        $model->externPayId = $this->externPayId;
+        $model->memberId = $this->memberId;
+        // update fee about project if user can't supported fee 
+        $model->amount = $amount;
+        $model->commission = 0;
+        $model->commissionCash = 0;
+        $model->number = $this->number;
+        $model->reference = $this->reference;
+        $model->payTokenProvider = null;
+        $model->provider = $this->provider;
+        $model->status = self::PAYMENT_STATUS_SUCCESS;
+        $model->paymentCode = StringManager::setToken();
+
+        if ($model->validate() and $model->save(false)) {
+
+            return $model;
+        } else {
+            return $model->errors;
+        }
+    }
 
     public function  updateStatus()
     {
@@ -576,12 +608,56 @@ class PayerTontine extends ActiveRecord
        
         if($this->status != self::PAYMENT_STATUS_SUCCESS){
             $this->status = self::PAYMENT_STATUS_SUCCESS;
-            return $this->save() ;
+            if($this->save()){
+                if($this->isParent == 1 ){
+                    // it is a parent payment then set de subpayment in other member
+                    // get all members for this transaction
+                    $this->initAllChildPaiement();
+                }
+            }
             //return $this->save() ? $this->updateGold() : false;
         }
         return true ; 
         
     }
+    public function initAllChildPaiement(){
+        // Get current Order Member 
+         $orderCurrentMember = MemberProjet::getNextOrderMember($this->tontineId) ;
+        // list all members can receive transaction
+        $listMembers = MemberProjet::getMemberCanReceive($this->tontineId,$orderCurrentMember);
+
+        // get current step 
+        // Create all transaction member by member
+        $amount = $this->amount ;
+
+        foreach ($listMembers as $value) {
+            // get data amount stats 
+            $amountMemberCurrent = $this->tontine->statsTransactionsAmountNoSendReceiveByOne($this->stepTontineId,$value['member']);
+            
+           //get amount available for current member
+            // verify if the amount is valid
+            // verify if member don't have already amount completed
+            if($amountMemberCurrent < $this->tontine->totalAmount){
+                
+                if($amount >= $this->tontine->totalAmount){
+                    $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
+                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member']);
+                    $amount = $amount - $currentAmount ;
+                }else{
+                    
+                    $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
+                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member']);
+                    $amount = 0 ;
+                }
+            }
+            return true ;
+            
+        }
+        
+
+        return true ;
+    }
+
     static function ifGolExist($tontine,$member){
         return self::findOne(['tontineId'=>$tontine,'memberId'=>$member,'gold'=>1]) != null ? true : false;
     }

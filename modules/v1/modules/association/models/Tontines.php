@@ -942,6 +942,19 @@ class Tontines extends ActiveRecord
             'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id,$TotalAmount)
         ];
     }
+    public  function statsTransactionsAmountNoSendReceiveByOne($stepId,$memberId){
+        
+        $amountAvaible = 0 ;
+        
+        //$transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
+        $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($stepId,$memberId)->all();
+            
+        foreach ($transactionsProject as $valueTransaction) {
+            
+            $amountAvaible = $amountAvaible + $valueTransaction->amount ;
+        }
+        return $amountAvaible ;
+    }
     public function UpdateSeeAllMember(){
         if( $this->allPeopleSee != 1){
             

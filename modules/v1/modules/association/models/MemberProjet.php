@@ -187,6 +187,76 @@ class MemberProjet extends \yii\db\ActiveRecord
         return null ;
         
     }
+
+    static function getNextManyMemberCanReceive($tontineId,$amount,$orderMember){
+
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
+        $modelActiveStep = StepTontine::getEndModel($tontineId);
+        if($modelActiveStep != null){
+            $datas = [];
+            $cpt = 0 ;
+            foreach($modelsMembers as $value){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$orderMember) == null){
+                    $cpt ++ ;
+                    $datas[] = [
+                        'member'=>$value->member,
+                        'order'=>$value->orderMember,
+                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
+                        'step'=>$modelActiveStep
+                    ];
+                }
+                if($cpt ==  $modelActiveStep->numberByRound){
+                    return $datas ;
+                }
+            }
+        
+        }
+        return null ;
+        
+    }
+    static function getMemberCanReceive($tontineId,$orderMember){
+
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
+        $modelActiveStep = StepTontine::getEndModel($tontineId);
+        if($modelActiveStep != null){
+            $datas = [];
+            $cpt = 0 ;
+            foreach($modelsMembers as $value){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$orderMember) == null){
+                    $cpt ++ ;
+                    $datas[] = [
+                        'member'=>$value->member->id,
+                        'step'=>$modelActiveStep
+                    ];
+                }
+                if($cpt ==  $modelActiveStep->numberByRound){
+                    return $datas ;
+                }
+            }
+        
+        }
+        return null ;
+        
+    }
+    static function getNextOrderMember($tontineId){
+
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
+        $modelActiveStep = StepTontine::getEndModel($tontineId);
+        if($modelActiveStep != null){
+            $datas = [];
+            $cpt = 0 ;
+            foreach($modelsMembers as $value){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
+                    
+                    return $value->orderMember;
+                }
+            }
+        
+        }
+        return null ;
+        
+    }
+
     static function getLastMemberCanReceive($tontineId){
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember DESC")->all();
          if($modelsMembers != null){

@@ -311,9 +311,10 @@ class PayerReceiveTontine extends ActiveRecord
         $model->contactUsers1($users, $viewName,[],$data);
         $model->contactUsers1($association->user, $viewName,[],$data);
     }
-    static function ifReceivePayment($memberId,$stepTontineId){
+    static function ifReceivePayment($memberId,$stepTontineId,$orderMember=null){
        // $dataBankMember = DataBankOperator::getOneByMember($memberId,$dataBankMemberId)
-        return self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId]);
+
+        return $orderMember ==null ? self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId]) : self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'orderMember'=>$orderMember]);
     }
     public function beforeSave($insert)
     {
