@@ -55,7 +55,7 @@ return [
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/epargne/data/bank' =>'v1/epargne/data-bank-operator'],
-        
+        'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
 
