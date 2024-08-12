@@ -464,6 +464,18 @@ class PayerTontine extends ActiveRecord
       //  $commissionCoti = $this->calculCommissionCoti();
         $commissionCoti = $commission;
         $amountTotal  = $this->amount;
+        /*if(preg_match(Yii::getAlias('@payementOMNumber'), '"'.$this->number.'"')){
+            
+            $urlCashPayer = Yii::getAlias('@payementOM');
+            $this->provider = self::PROVIDER_OM;
+        }elseif(preg_match(Yii::getAlias('@payementMOMONumber'), $this->number)){
+            
+            $urlCashPayer = Yii::getAlias('@payementMOMO');
+            $this->provider = self::PROVIDER_MOMO ;
+        }else{
+            return false ;
+        }*/
+
         if ($this->provider == self::PROVIDER_OM) {
 
             $urlCashPayer = Yii::getAlias('@payementOM');
