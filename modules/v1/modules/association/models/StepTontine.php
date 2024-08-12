@@ -14,7 +14,8 @@ use Yii;
  * @property string $start_at
  * @property string $name
  * @property string $end_at
- * @property int $status
+ * @property int $status 
+ * @property int $numberByRound
  * @property string $createdAt
  * @property string $updatedAt
  *
@@ -38,8 +39,8 @@ class StepTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId','name', 'start_at', 'end_at'], 'required'],
-            [['tontineId', 'status'], 'integer'],
+            [['tontineId','name','numberByRound' ,'start_at', 'end_at'], 'required'],
+            [['tontineId', 'status','numberByRound'], 'integer'],
             [['start_at', 'end_at', 'createdAt', 'updatedAt'], 'safe'],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
         ];
