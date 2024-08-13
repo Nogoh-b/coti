@@ -312,12 +312,22 @@ class Tontines extends ActiveRecord
     }
     public function setProgrammationOrderReceiveTontine(){
         $memberTontines = $this->personnes;
+        $modelActiveStep = StepTontine::getEndModel($this->id);
         $order = 1 ; 
+        $cpt = $modelActiveStep->numberByRound;
+        
         foreach($memberTontines as $value){
             $modelmemberTontine = MemberProjet::getData($this->id, $value->id);
-            $modelmemberTontine->orderMember = $order;
-            $order++;
-            $modelmemberTontine->save(false);
+            if($cpt <= $modelActiveStep->numberByRound and $cpt >0 ){
+                
+                $modelmemberTontine->orderMember = $order;
+               
+                $cpt -- ;
+                $modelmemberTontine->save(false);
+            }else{
+                $cpt = $modelActiveStep->numberByRound;
+                $order++;
+            }
         }
         return true ;
     }
