@@ -585,6 +585,7 @@ class PayerTontine extends ActiveRecord
         $model->memberId = $this->memberId;
         // update fee about project if user can't supported fee 
         $model->amount = $amount;
+        $model->parentPaymentToken = $this->payTokenProvider;
         $model->commission = 0;
         $model->commissionCash = 0;
         $model->number = $this->number;

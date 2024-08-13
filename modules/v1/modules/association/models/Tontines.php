@@ -7,6 +7,7 @@ use app\components\ImageManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\components\Filemanager;
 use app\modules\v1\modules\account\models\Image;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -942,6 +943,60 @@ class Tontines extends ActiveRecord
             'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id,$TotalAmount)
         ];
     }
+    public  function statsManyTransactionsAmountNoSendReceive(){
+     
+
+        //get the list of all member can received 
+        // get all trasaction for current member
+        // add data stats
+        //send all
+        $orderCurrent =  MemberProjet::getNextOrderMember($this->id);
+
+        $listMembersCanReceive = MemberProjet::getNextManyMemberCanReceive($this->id,$orderCurrent);
+        $modelActiveStep = StepTontine::getEndModel($this->id);
+
+        $data = [] ;
+        foreach ($listMembersCanReceive as $value) {
+            $transactionsOM = 0 ;
+            $transactionsMOMO = 0 ;
+            $amountsMOMO = 0 ;
+            $amountsOM = 0 ;
+            
+            $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($modelActiveStep->id,$value['member']->id)->all();
+        
+            foreach ($transactionsProject as $valueTransaction) {
+                if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
+                    $transactionsMOMO++;
+                    $amountsMOMO = $amountsMOMO + $valueTransaction->amount ;
+                }elseif($valueTransaction->provider == PayerTontine::PROVIDER_OM){
+                    $transactionsOM++;
+                    $amountsOM = $amountsOM + $valueTransaction->amount ;
+                }
+                
+            }
+            $TotalAmount = $amountsOM + $amountsMOMO ;
+            $datas[]=  [
+                'Transactions'=>[
+                    'TransactionsOM'=>$transactionsOM,
+                    'TransactionsMOMO'=>$transactionsMOMO,
+                    'TotalTransactions'=>$transactionsOM + $transactionsMOMO
+                ],
+                'Amounts'=>[
+                    'AmountOM'=>$amountsOM,
+                    'AmountMOMO'=>$amountsMOMO,
+                    'TotalAmount'=>$TotalAmount
+                ],
+                'DataMemberReceive'=>[
+                    'member'=>$value['member'],
+                    'order'=>$orderCurrent,
+                    'dataBank'=>DataBankOperator::getAllByMember($value['member']->id,$TotalAmount),
+                    'step'=>$modelActiveStep
+                ]
+            ];
+        }
+        return $datas;
+    }
+
     public  function statsTransactionsAmountNoSendReceiveByOne($stepId,$memberId){
         
         $amountAvaible = 0 ;

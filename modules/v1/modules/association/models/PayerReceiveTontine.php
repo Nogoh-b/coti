@@ -322,6 +322,7 @@ class PayerReceiveTontine extends ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
 			$this->token = StringManager::setToken();
             if($this->memberId == MemberProjet::getLastMemberCanReceive($this->tontineId)->memberId){
+                //if it is the last member in this round, desable current step
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
             }

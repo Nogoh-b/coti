@@ -187,8 +187,12 @@ class MemberProjet extends \yii\db\ActiveRecord
         return null ;
         
     }
+    static function getDataBankMemberCanReceive($memberId,$amount){
+       return  DataBankOperator::getAllByMember($memberId,$amount);
+        
+    }
 
-    static function getNextManyMemberCanReceive($tontineId,$amount,$orderMember){
+    static function getNextManyMemberCanReceive($tontineId,$orderMember){
 
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
         $modelActiveStep = StepTontine::getEndModel($tontineId);
@@ -201,7 +205,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                     $datas[] = [
                         'member'=>$value->member,
                         'order'=>$value->orderMember,
-                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
+                       // 'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
                         'step'=>$modelActiveStep
                     ];
                 }
@@ -269,6 +273,22 @@ class MemberProjet extends \yii\db\ActiveRecord
          }
          return null ;
         
+    }    
+    static function getLastManyMemberCanReceive($tontineId,$orderMember){
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId,'orderMember'=>$orderMember])->orderBy("orderMember DESC")->all();
+         if($modelsMembers != null){
+            $cpt = 0 ;
+            $datas = [];
+            foreach($modelsMembers as $value){
+                if($value->orderMember != null){
+                     $cpt ++ ;
+                }
+            }
+            return $cpt;
+
+         }
+         return null ;
+        
     }
     static function getNextMember($tontineId){
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
@@ -288,7 +308,33 @@ class MemberProjet extends \yii\db\ActiveRecord
         return null ;
         
     }
+    public function setOrderIsNewMember(){
+        $modelActiveStep = StepTontine::getEndModel($this->projetId);
+        //if($modelActiveStep->numberByRound >1){
+            // verify if current steptontine have many payment by round
+            // if it is ok, set the group order members
+            // get the last group member orders
+            $orderCurrent =  self::getNextOrderMember($this->projetId);
+            $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$orderCurrent);
 
+            if($orderCurrent != null and $lastCountMember < $modelActiveStep->numberByRound){
+                $this->orderMember = $orderCurrent ;
+            }elseif($orderCurrent != null and $lastCountMember == $modelActiveStep->numberByRound){
+                $this->orderMember = $orderCurrent + 1 ;
+            }elseif($orderCurrent==null){
+                $this->orderMember = 1;
+            }
+
+       /* }else{ 
+            // It is just one round in this active step
+            $lastMember = self::getLastMemberCanReceive($this->projetId);
+            if($lastMember != null){
+                $this->orderMember = $lastMember->orderMember + 1;
+            }else{
+                $this->orderMember =1 ;
+            }
+        }*/
+    }
    /* public function beforeValidate()
     {
         if(self::ifMember($this->memberId,$this->projetId)){
@@ -299,13 +345,9 @@ class MemberProjet extends \yii\db\ActiveRecord
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
-            $lastMember = self::getLastMemberCanReceive($this->projetId);
+            $this->setOrderIsNewMember();
             $this->createdAt = DateManager::dateNowDateTime();
-            if($lastMember != null){
-                $this->orderMember = $lastMember->orderMember + 1;
-            }else{
-                $this->orderMember =1 ;
-            }
+            
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }
