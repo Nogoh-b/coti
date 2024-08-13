@@ -31,4 +31,7 @@ return [
     'ads' => [
         'class' => 'app\modules\v1\modules\ads\Module',
     ],
+    'wallet' => [
+            'class' => 'app\modules\v1\modules\wallet\Module',
+    ],
 ];
