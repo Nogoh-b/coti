@@ -51,6 +51,7 @@ return [
             'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
             'OPTIONS,GET member/with/data/{id}' => 'member-with-data',
             'OPTIONS,POST update/visibility/{id}' => 'update-visibility',
+            'OPTIONS,POST can/pay/other/{id}' => 'can-pay-other',
             'OPTIONS,POST update/commission/{id}' => 'update-commission',
             'OPTIONS,GET commissions/{id}' => 'commission-projet',
             'OPTIONS,GET commissions/limit' => 'commission-projet-limit',

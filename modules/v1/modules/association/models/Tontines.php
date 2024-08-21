@@ -29,6 +29,7 @@ use Yii;
  * @property int|null $allPeopleSee 
  * @property int|null $commission
  * @property int|null $is_tontine
+ * @property int|null $can_pay_other
  * @property int|null $amountBreackTontine
  * @property string|null $dateValidation
  * @property string|null $dateClose
@@ -77,6 +78,7 @@ class Tontines extends ActiveRecord
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
+            ['can_pay_other', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
             ['commission', 'in', 'range' => [0, 1]],
