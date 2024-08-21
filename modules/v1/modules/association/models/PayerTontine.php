@@ -73,6 +73,9 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_STATUS_EXPIRED = "EXPIRED"; 
     const PAYMENT_STATUS_FAILED = "FAILED"; 
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
+    const PAYMENT_STATUS_INIT = "INIT";
+    const PAYMENT_STATUS_ERROR = "ERROR";
+    const PAYMENT_STATUS_CANCELLED = "CANCELLED";
     const PAYMENT_SEND_TO_BANK_OK = 1;
     const PAYMENT_SEND_TO_BANK_NO = 0;
 
@@ -194,7 +197,7 @@ class PayerTontine extends ActiveRecord
             ['statusProduct', 'in', 'range' => [0, 1]],
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
-            ['status', 'in', 'range' => [self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_FAILED, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
+            ['status', 'in', 'range' => [self::PAYMENT_STATUS_ERROR, self::PAYMENT_STATUS_CANCELLED,::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_ERROR,self::PAYMENT_STATUS_INIT,self::PAYMENT_STATUS_FAILED, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'payTokenProvider', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'payTokenProvider']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['memberReceiveTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberReceiveTontineId' => 'id']],
