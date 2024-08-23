@@ -325,6 +325,9 @@ class PayerReceiveTontine extends ActiveRecord
                 //if it is the last member in this round, desable current step
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
+                // init open to add new member
+                $this->tontine->is_open = 1 ;
+                $this->tontine->save();
             }
            
             $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId)->all();
