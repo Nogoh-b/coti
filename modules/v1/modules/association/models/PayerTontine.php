@@ -340,7 +340,7 @@ class PayerTontine extends ActiveRecord
         if($this->tontineId == 52){
             return ceil($this->amount/5000) * 500 ;
         }
-        if($this->fromTontine === 1){
+        if($this->tontine->is_tontine === 1){
             
             if ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[0]['max']) {
                 

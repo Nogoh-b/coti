@@ -39,7 +39,7 @@ class StepTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId','name','numberByRound' ,'start_at', 'end_at'], 'required'],
+            [['tontineId','name' ,'start_at', 'end_at'], 'required'],
             [['tontineId', 'status','numberByRound'], 'integer'],
             [['start_at', 'end_at', 'createdAt', 'updatedAt'], 'safe'],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
@@ -118,14 +118,21 @@ class StepTontine extends ActiveRecord
     static function getEndModel($tontineId){
         return self::findOne(['status'=>1,'tontineId'=>$tontineId]);
     }
-
+    
+    public function beforeValidate()
+    {
+        if ($this->isNewRecord) {
+            $this->numberByRound = 1 ;
+        } 
+        return true ;
+    }
     /// ajouter le declencheur afterSave pour mettre l'ancienne phase a status=0
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
             $this->tontine->is_open = 1 ;
-            $this->tontine->save();
+            $this->tontine->save(false);
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }
