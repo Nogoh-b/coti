@@ -18,9 +18,12 @@ use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\NotationProjetActivities;
 use app\modules\v1\modules\association\models\PayerReceiveTontine;
+use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\epargne\models\DocumentEpargne;
+use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\location\models\Country;
+use app\modules\v1\modules\wallet\models\Wallet;
 use Yii;
 
 /**
@@ -59,6 +62,9 @@ use Yii;
  * @property ProjetActiviteStructure[] $projetActiviteStructures
  * @property ProjetActiviteStructure[] $projetActivities
  * @property DataBankOperator[] $dataBankOperators
+ * @property TransactionDepositLoans[] $transactionDepositLoans
+ * @property Wallet[] $wallets
+ * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
  */
 class Personne extends \yii\db\ActiveRecord
 {
@@ -483,6 +489,35 @@ class Personne extends \yii\db\ActiveRecord
   {
     return NotationProjetActivities::findOne(['MemberId'=>$this->id,'ProjetActivityId'=>$activityId]) ;
   }
+   /**
+     * Gets query for [[TransactionDepositLoans]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTransactionDepositLoans()
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['memberId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Wallets]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getWallets()
+    {
+        return $this->hasMany(Wallet::class, ['memberId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[WantToPayReceiveTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getWantToPayReceiveTontines()
+    {
+        return $this->hasMany(WantToPayReceiveTontine::class, ['memberId' => 'id']);
+    }
     /**
      *   STATS PROJETS
      */

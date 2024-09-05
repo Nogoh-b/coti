@@ -8,7 +8,9 @@ use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\components\Filemanager;
 use app\modules\v1\modules\account\models\Image;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
+use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\wallet\models\WalletTransaction;
 use Yii;
 
 /**
@@ -33,6 +35,8 @@ use Yii;
  * @property int|null $amountBreackTontine
  * @property string|null $dateValidation
  * @property string|null $dateClose
+ * @property int|null $expressLoansAmount
+ * @property int|null $type 0=standard, 1=tontine, 2=loans, 3=deposit
  * @property string $createdAt 
  * @property string $dateExpired 
  * @property string $updatedAt
@@ -48,6 +52,7 @@ use Yii;
  * @property ProjetActiviteStructure[] $projetActiviteStructures
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
  * @property Category $category
+ * @property TransactionDepositLoans[] $transactionDepositLoans
  */
 class Tontines extends ActiveRecord
 {
@@ -58,6 +63,10 @@ class Tontines extends ActiveRecord
     const STATUS_CLOSE=2;
     const STATUS_VISIBILITY_NO=0;
     const STATUS_VISIBILITY_YES=1;
+    const TYPE_PROJET_STANDARD = 0;
+    const TYPE_PROJET_TONTINE = 1;
+    const TYPE_PROJET_LOANS = 2;
+    const TYPE_PROJET_DEPOSIT = 3;
     /**
      * {@inheritdoc}
      */
@@ -73,7 +82,7 @@ class Tontines extends ActiveRecord
     {
         return [
             [['associationId','name','description','totalAmount','totalTarget','categoryId'], 'required'],
-            [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine'], 'integer'],
+            [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine', 'expressLoansAmount'], 'integer'],
             [['dateValidation','dateClose', 'createdAt','dateExpired', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
@@ -82,6 +91,7 @@ class Tontines extends ActiveRecord
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
             ['commission', 'in', 'range' => [0, 1]],
+            ['type', 'in', 'range' => [self::TYPE_PROJET_DEPOSIT, self::TYPE_PROJET_LOANS,self::TYPE_PROJET_STANDARD,self::TYPE_PROJET_TONTINE]],
             ['is_open', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['is_tontine', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
@@ -312,6 +322,30 @@ class Tontines extends ActiveRecord
                                                                                                                         $query->andOnCondition(['status' =>1]);
                                                                                                                     })->orderBy("name ASC");
     }
+
+
+    /**
+     * Gets query for [[TransactionDepositLoans]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTransactionDepositLoans()
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[WalletTransactions]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getWalletTransactions()
+    {
+        return $this->hasMany(WalletTransaction::class, ['tontineId' => 'id']);
+    }
+
+    
+
     public function setProgrammationOrderReceiveTontine(){
         $memberTontines = $this->personnes;
         $modelActiveStep = StepTontine::getEndModel($this->id);
