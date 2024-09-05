@@ -34,4 +34,7 @@ return [
     'wallet' => [
             'class' => 'app\modules\v1\modules\wallet\Module',
     ],
+    'loans' => [
+            'class' => 'app\modules\v1\modules\loans\Module',
+    ],
 ];
