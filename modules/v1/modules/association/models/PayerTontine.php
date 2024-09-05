@@ -54,6 +54,7 @@ use yii\web\NotFoundHttpException;
 class PayerTontine extends ActiveRecord
 {
     const COMMISSION_501_2899 = 100;
+    const COMMISSION_KNY_GROUP = 0.03;
     const COMMISSION_MIN_500 = 50;
     const COMMISSION_PLUS_10001_ = 3;
     const COMMISSION_PLUS_2900_10000 = 3.5;
@@ -78,6 +79,7 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_STATUS_CANCELLED = "CANCELLED";
     const PAYMENT_SEND_TO_BANK_OK = 1;
     const PAYMENT_SEND_TO_BANK_NO = 0;
+    const KNY_GROUPE_ID = 809;
 
     const GRILLE_PRICE = [
         '0'=>[
@@ -360,7 +362,11 @@ class PayerTontine extends ActiveRecord
 
             }
         }else{
-            if ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[0]['max']) {
+            if($this->tontine->associationId == self::KNY_GROUPE_ID){
+                
+                $this->commission = $this->amount * self::COMMISSION_KNY_GROUP ;
+
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[0]['max']) {
                 
                 $this->commission = self::NEW_GRILLE_PRICE_PROJET[0]['price'];
 
@@ -432,7 +438,7 @@ class PayerTontine extends ActiveRecord
                 // the payment is done
                 return $this->updateStatus();
             } else {
-                $this->status = $requestStatusPayment['data']['paymentStatus'];
+                $this->status = $requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_ERROR  ;
                 return $this->save() ? $this->status : $this->errors;
             }
         }
@@ -529,7 +535,9 @@ class PayerTontine extends ActiveRecord
         ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
             
         $requestPayment = json_decode($data, true);
-        if (!isset($requestPayment['data']['payToken'])) {
+
+        if (!isset($requestPayment['data']['payToken']) OR $requestPayment['statusCode'] == 406 ) {
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
             return  $requestPayment;
         }
 
@@ -568,9 +576,12 @@ class PayerTontine extends ActiveRecord
         $model->paymentCode = $requestPayment['data']['id'];
 
         if ($model->validate() and $model->save(false)) {
-
             return $model;
         } else {
+            
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($model->errors,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',"cash",',FILE_APPEND); 
+
             return $model->errors;
         }
     }
