@@ -262,11 +262,12 @@ class DataBankOperator extends ActiveRecord
 
     public function beforeSave($insert)
     {
+
+        $this->status = 0 ;
+        if($this->bankOperator->code != BankOperator::CODE_BANK_OPERATOR_WALLET){
+            $this->generateTokenNumber($this->bankOperatorId,1);
+        }
         if($this->isNewRecord){
-            $this->status = 0 ;
-            if($this->bankOperator->code != BankOperator::CODE_BANK_OPERATOR_WALLET){
-                $this->generateTokenNumber($this->bankOperatorId,1);
-            }
             $this->createdAt = DateManager::dateNowDateTime();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
