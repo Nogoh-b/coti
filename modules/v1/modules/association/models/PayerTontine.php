@@ -7,6 +7,7 @@ use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
 use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use linslin\yii2\curl;
 use Yii;
 use yii\web\NotFoundHttpException;
@@ -35,6 +36,7 @@ use yii\web\NotFoundHttpException;
  * @property int $parentPaymentToken
  * @property int $isParent
  * @property int $statusProduct
+ * @property int|null $depositLoansId
  * @property string|null $dateSendToBank
  * @property int|null $stepTontineId
  * @property string $provider OM, MOMO
@@ -49,7 +51,10 @@ use yii\web\NotFoundHttpException;
  *
  * @property Personne $member
  * @property Personne $parent
+ * @property Associations $baseStructure
  * @property Tontines $tontine
+ * @property Personne $memberValidator
+ * @property TransactionDepositLoans $depositLoans
  */
 class PayerTontine extends ActiveRecord
 {
@@ -179,9 +184,9 @@ class PayerTontine extends ActiveRecord
     public function rules()
     {
         return [
-            [['tontineId', 'paymentCode', 'memberId', 'number', 'amount', 'commission', 'payTokenProvider', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
+            [['tontineId', 'memberId', 'number', 'amount', 'commission', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId'], 'integer'],
+            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
@@ -209,6 +214,7 @@ class PayerTontine extends ActiveRecord
             [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
             [['baseStructureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['baseStructureId' => 'id']],
             [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
+            [['depositLoansId'], 'exist', 'skipOnError' => true, 'targetClass' => TransactionDepositLoans::class, 'targetAttribute' => ['depositLoansId' => 'id']],
         ];
     }
     public function isClose()
@@ -317,19 +323,29 @@ class PayerTontine extends ActiveRecord
     {
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
     }
+        /**
+     * Gets query for [[BaseStructure]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getBaseStructure()
+    {
+        return $this->hasOne(Associations::class, ['id' => 'baseStructureId']);
+    }
 
+    /**
+     * Gets query for [[DepositLoans]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDepositLoans()
+    {
+        return $this->hasOne(TransactionDepositLoans::class, ['id' => 'depositLoansId']);
+    }
 
     public function calculCommissionCoti()
     {
-        /*
-        if ($this->amount < self::INTERVAL_MIN_PAYMENT) {
-            $this->commission = self::COMMISSION_MIN_500 - ($this->amount * self::COMMISSION_CASH) / 100;
-        } elseif ($this->amount <= self::INTERVAL_MIN_2899_PAYMENT) {
-            $this->commission = self::COMMISSION_501_2899 - ($this->amount * self::COMMISSION_CASH) / 100;
-        } else {
-            $this->commission = $this->amount * self::COMMISSION_COTI / 100;
-        }*/
-
+       
         return $this->commission = $this->calculCommission();
     }
     public function calculCommissionCash()
@@ -384,29 +400,6 @@ class PayerTontine extends ActiveRecord
                 
             }
         }
-       /* 
-        if ($this->amount >= self::GRILLE_PRICE[0]['min'] && $this->amount <= self::GRILLE_PRICE[0]['max']) {
-                //$this->commission = self::COMMISSION_MIN_500;
-                $this->commission = self::GRILLE_PRICE[0]['price'];
-
-
-            }elseif ($this->amount >= self::GRILLE_PRICE[1]['min'] && $this->amount <= self::GRILLE_PRICE[1]['max']) {
-                //$this->commission =  self::COMMISSION_501_2899;
-                $this->commission =self::GRILLE_PRICE[1]['price'];
-                
-            }elseif ($this->amount >= self::GRILLE_PRICE[2]['min'] && $this->amount <= self::GRILLE_PRICE[2]['max']) {
-                // $this->commission = ($this->amount * self::COMMISSION_PLUS_2900_10000) / 100; 
-                $this->commission = ($this->amount * self::GRILLE_PRICE[2]['percent']) / 100;
-            }elseif ($this->amount >= self::GRILLE_PRICE[3]['min'] && $this->amount <= self::GRILLE_PRICE[3]['max']) {
-                //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
-                $this->commission = ($this->amount * self::GRILLE_PRICE[3]['percent']) / 100;
-
-            }elseif ($this->amount >= self::GRILLE_PRICE[4]['min'] ) {
-                //$this->commission = ($this->amount * self::COMMISSION_PLUS_10001_) / 100;
-                $this->commission = ($this->amount * self::GRILLE_PRICE[4]['percent']) / 100;
-
-            }
-        */
         return $this->commission;
     }
 
@@ -438,7 +431,7 @@ class PayerTontine extends ActiveRecord
                 // the payment is done
                 return $this->updateStatus();
             } else {
-                $this->status = $requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_ERROR  ;
+                $this->status = $requestStatusPayment['data']['paymentStatus']  ;
                 return $this->save() ? $this->status : $this->errors;
             }
         }
@@ -472,21 +465,8 @@ class PayerTontine extends ActiveRecord
     public function buyTontine($fiolId = false, $externPay = false)
     {
         $commission = $this->calculCommission();
-      //  $commissionCoti = $this->calculCommissionCoti();
         $commissionCoti = $commission;
         $amountTotal  = $this->amount;
-        /*if(preg_match(Yii::getAlias('@payementOMNumber'), '"'.$this->number.'"')){
-            
-            $urlCashPayer = Yii::getAlias('@payementOM');
-            $this->provider = self::PROVIDER_OM;
-        }elseif(preg_match(Yii::getAlias('@payementMOMONumber'), $this->number)){
-            
-            $urlCashPayer = Yii::getAlias('@payementMOMO');
-            $this->provider = self::PROVIDER_MOMO ;
-        }else{
-            return false ;
-        }*/
-
         if ($this->provider == self::PROVIDER_OM) {
 
             $urlCashPayer = Yii::getAlias('@payementOM');
@@ -497,49 +477,7 @@ class PayerTontine extends ActiveRecord
             return false;
         }
 
-        // curl to Mendo-cash for buy service about this tontine
-        $curl = new curl\Curl();
-        //vérify if commission from user or structure
-        if($this->tontine->commission === 1){
-            /*if($this->tontine->is_tontine == 1){
-                $commissionCotiTon = ($amountTotal*self::COMMISSION_COTI_TONTINE)/100;
-                if($commissionCotiTon<1){
-                    $commissionCotiTon = 1;
-
-                }
-                $amount = $amountTotal + $commission + $commissionCotiTon ;
-
-            }else{
-                $amount = $amountTotal + $commission ;
-            }*/
-            $amount = $amountTotal + $commission ;
-            $params = [
-                'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)round($amount, 0),
-               'callBackUrl' => Yii::getAlias('@callBackTransaction')
-            ];
-        }else{
-            $params = [
-                'subscriberMsisdn' => (string)$this->number,
-                'amount' => (string)round($amountTotal, 0),
-                'callBackUrl' => Yii::getAlias('@callBackTransaction')
-                //'public-key' => 'xsxs',
-            ];
-        }
-		
         $tontineModel = Tontines::findById($this->tontineId);
-
-        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
-            'Accept: */*',
-            'Content-Type' => 'application/json',
-        ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
-            
-        $requestPayment = json_decode($data, true);
-
-        if (!isset($requestPayment['data']['payToken']) OR $requestPayment['statusCode'] == 406 ) {
-            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
-            return  $requestPayment;
-        }
 
         $model = new self();
         $model->tontineId = $this->tontineId;
@@ -570,12 +508,49 @@ class PayerTontine extends ActiveRecord
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
         $model->reference = $this->reference;
-        $model->payTokenProvider = $requestPayment['data']['payToken'];
         $model->provider = $this->provider;
-        $model->status = $requestPayment['data']['paymentStatus'];
-        $model->paymentCode = $requestPayment['data']['id'];
+        $model->status = self::PAYMENT_STATUS_PENDING;
 
         if ($model->validate() and $model->save(false)) {
+            // curl to Mendo-cash for buy service about this tontine
+            $curl = new curl\Curl();
+            //vérify if commission from user or structure
+            if($this->tontine->commission === 1){
+                
+                $amount = $amountTotal + $commission ;
+                $params = [
+                    'subscriberMsisdn' => (string)$this->number,
+                    'amount' => (string)round($amount, 0),
+                'callBackUrl' => Yii::getAlias('@callBackTransaction'),
+                'externalId' => $this->token
+                ];
+            }else{
+                $params = [
+                    'subscriberMsisdn' => (string)$this->number,
+                    'amount' => (string)round($amountTotal, 0),
+                    'callBackUrl' => Yii::getAlias('@callBackTransaction'),
+                    'externalId' => $this->token
+                    //'public-key' => 'xsxs',
+                ];
+            }
+		
+            $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+                'Accept: */*',
+                'Content-Type' => 'application/json',
+            ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
+                
+            $requestPayment = json_decode($data, true);
+
+            if (!isset($requestPayment['data']['payToken']) OR $requestPayment['statusCode'] == 406 ) {
+                file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
+                
+            }else{
+                $model->payTokenProvider = $requestPayment['data']['payToken'];
+                $model->provider = $this->provider;
+                $model->status = $requestPayment['data']['paymentStatus'];
+                $model->paymentCode = $requestPayment['data']['id'];
+                $model->save(false);    
+            }
             return $model;
         } else {
             

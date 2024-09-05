@@ -11,7 +11,7 @@ class CheckStatusPaymentAction extends \app\modules\v1\base\BaseAction
 {
     public function run($paymentCode)
     {
-         $modelPayment =  PayerTontine::findOne(['paymentCode'=>$paymentCode]);
+         $modelPayment =  PayerTontine::find()->where(['paymentCode'=>$paymentCode])->orWhere(['token'=>$paymentCode])->one();
         if($modelPayment != null){
             return $modelPayment->checkStatusPayment($paymentCode); 
         }else{return $this->notFound("This Token or code cash doesn't exist");
