@@ -811,17 +811,27 @@ class Associations extends \yii\db\ActiveRecord
     public function getStatsLoans(){
         //get all payment loans plus get all deposit 
         $amountAvaibleGlobal = 0;
+        $statsLoanDeposit =0;
         $projetDeposit = $this->getTontines()->where(['type'=>Tontines::TYPE_PROJET_DEPOSIT])->orderBy('createdAt DESC')->one();
-        $projetDepositPaymentAmount = $projetDeposit->getPayerTontines()->sum('amount');
-        $sendTobankAmount = $this->getSendToBank()->sum('amount');
-
-        $TransactionDepositLoans = $this->getTransactionDepositLoans()->all();
-        foreach ($TransactionDepositLoans as $value) {
-            $statsLoanDeposit =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amount');
-            /*if(isset($stats['Amounts'])){
-                $amountAvaibleGlobal = $amountAvaibleGlobal + $statsLoanDeposit['Amounts']['TotalAmount']; 
-            }  */
+        if($projetDeposit==null){
+            $projetDepositPaymentAmount =0;
+        }else{
+            $projetDepositPaymentAmount = $projetDeposit->getPayerTontines()->sum('amount');
         }
+
+        $sendTobankAmount = $this->getSendToBank()->sum('amount');
+        $TransactionDepositLoans = $this->getTransactionDepositLoans()->all();
+
+        if($TransactionDepositLoans!=null){
+            
+            foreach ($TransactionDepositLoans as $value) {
+                $statsLoanDeposit =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amount');
+                /*if(isset($stats['Amounts'])){
+                    $amountAvaibleGlobal = $amountAvaibleGlobal + $statsLoanDeposit['Amounts']['TotalAmount']; 
+                }  */
+            }
+        }
+        
         $totalDeposit = $statsLoanDeposit + $projetDepositPaymentAmount;
        return [
         'Deposit'=>$projetDepositPaymentAmount,
