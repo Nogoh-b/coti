@@ -519,17 +519,17 @@ class PayerTontine extends ActiveRecord
                 
                 $amount = $amountTotal + $commission ;
                 $params = [
-                    'subscriberMsisdn' => (string)$this->number,
+                    'subscriberMsisdn' => (string)$model->number,
                     'amount' => (string)round($amount, 0),
                 'callBackUrl' => Yii::getAlias('@callBackTransaction'),
-                'externalId' => $this->token
+                'externalId' => $model->token
                 ];
             }else{
                 $params = [
-                    'subscriberMsisdn' => (string)$this->number,
+                    'subscriberMsisdn' => (string)$model->number,
                     'amount' => (string)round($amountTotal, 0),
                     'callBackUrl' => Yii::getAlias('@callBackTransaction'),
-                    'externalId' => $this->token
+                    'externalId' => $model->token
                     //'public-key' => 'xsxs',
                 ];
             }
@@ -553,10 +553,7 @@ class PayerTontine extends ActiveRecord
             }
             return $model;
         } else {
-            
             file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($model->errors,JSON_PRETTY_PRINT).',',FILE_APPEND); 
-            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',"cash",',FILE_APPEND); 
-
             return $model->errors;
         }
     }
