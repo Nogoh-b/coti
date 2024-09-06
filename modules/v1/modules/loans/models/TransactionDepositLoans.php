@@ -2,6 +2,13 @@
 
 namespace app\modules\v1\modules\loans\models;
 
+use app\components\DateManager;
+use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
+use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
 /**
@@ -32,7 +39,7 @@ use Yii;
  * @property Tontines $project
  * @property Associations $structure
  */
-class TransactionDepositLoans extends \yii\db\ActiveRecord
+class TransactionDepositLoans extends  ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -136,5 +143,16 @@ class TransactionDepositLoans extends \yii\db\ActiveRecord
     public function getStructure()
     {
         return $this->hasOne(Associations::class, ['id' => 'structureId']);
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

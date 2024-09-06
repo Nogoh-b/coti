@@ -2,6 +2,8 @@
 
 namespace app\modules\v1\modules\loans\models;
 
+use app\components\DateManager;
+use app\modules\v1\base\ActiveRecord;
 use Yii;
 
 /**
@@ -15,7 +17,7 @@ use Yii;
  * @property string $createdAt
  * @property string|null $updatedAt
  */
-class Commission extends \yii\db\ActiveRecord
+class Commission extends ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -53,5 +55,16 @@ class Commission extends \yii\db\ActiveRecord
             'createdAt' => 'Created At',
             'updatedAt' => 'Updated At',
         ];
+    }
+    public function beforeSave($insert)
+    {
+        // 
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

@@ -36,7 +36,7 @@ class SendToBankStructure extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['amount', 'dateBegin', 'dateEnd', 'dataSendToBankId'], 'required'],
+            [['amount', 'dataSendToBankId'], 'required'],
             [['amount', 'transaction', 'status', 'dataSendToBankId'], 'integer'],
             [['dateBegin', 'dateEnd', 'createdAt', 'updatedAt'], 'safe'],
             [['dataSendToBankId'], 'exist', 'skipOnError' => true, 'targetClass' => DataSendToBankStructure::class, 'targetAttribute' => ['dataSendToBankId' => 'structureId']],

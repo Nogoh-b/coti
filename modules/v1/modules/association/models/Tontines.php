@@ -35,7 +35,9 @@ use Yii;
  * @property int|null $amountBreackTontine
  * @property string|null $dateValidation
  * @property string|null $dateClose
- * @property int|null $expressLoansAmount
+ * @property int|null $expressLoansAmount 
+ * @property int|null $penalitiesLoansAmount
+ * @property int|null $amountLoans
  * @property int|null $type 0=standard, 1=tontine, 2=loans, 3=deposit
  * @property string $createdAt 
  * @property string $dateExpired 
@@ -82,7 +84,7 @@ class Tontines extends ActiveRecord
     {
         return [
             [['associationId','name','description','totalAmount','totalTarget','categoryId'], 'required'],
-            [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine', 'expressLoansAmount'], 'integer'],
+            [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine', 'expressLoansAmount','penalitiesLoansAmount','amountLoans'], 'integer'],
             [['dateValidation','dateClose', 'createdAt','dateExpired', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
@@ -114,6 +116,11 @@ class Tontines extends ActiveRecord
             $fields['allPeopleSee'],
             $fields['totalTarget'],
             $fields['tontineId'],
+            $fields['categoryId'],
+            $fields['amountLoans'],
+            $fields['penalitiesLoansAmount'],
+            $fields['expressLoansAmount'],
+            $fields['type'],
             $fields['image'],
         );
         return $fields +[
@@ -122,6 +129,18 @@ class Tontines extends ActiveRecord
             },
             'totalTarget'=>function ($model) {
                 return (integer)$model->totalTarget;
+            },
+            'amountLoans'=>function ($model) {
+                return (integer)$model->amountLoans;
+            },
+            'penalitiesLoansAmount'=>function ($model) {
+                return (integer)$model->penalitiesLoansAmount;
+            },
+            'expressLoansAmount'=>function ($model) {
+                return (integer)$model->expressLoansAmount;
+            },
+            'type'=>function ($model) {
+                return (integer)$model->type;
             },
             'categorie'=>function ($model) {
                 return $model->category;
