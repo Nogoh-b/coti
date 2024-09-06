@@ -185,11 +185,24 @@ class TransactionDepositLoans extends  ActiveRecord
         $transactionsMOMO = 0 ;
         $amountsMOMO = 0 ;
         $amountsOM = 0 ;
+        $commission =0;
         
         $transactionsProject = $this->getPayerTontines()->all();
         
         if($transactionsProject== NULL){
-                return [];
+            return  [
+                'Transactions'=>[
+                    'TransactionsOM'=>0,
+                    'TransactionsMOMO'=>0,
+                    'TotalTransactions'=>0,
+                    'commissions'=>0,
+                ],
+                'Amounts'=>[
+                    'AmountOM'=>0,
+                    'AmountMOMO'=>0,
+                    'TotalAmount'=>0
+                ]
+            ];
         }
         foreach ($transactionsProject as $valueTransaction) {
             if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
@@ -201,13 +214,18 @@ class TransactionDepositLoans extends  ActiveRecord
             }
             
         }
+        
         $TotalAmount = $amountsOM + $amountsMOMO ;
 
+        if($TotalAmount > $this->project->amountLoans){
+            $commission = $commission + ($TotalAmount - $this->project->amountLoans); 
+        }
         return  [
             'Transactions'=>[
                 'TransactionsOM'=>$transactionsOM,
                 'TransactionsMOMO'=>$transactionsMOMO,
-                'TotalTransactions'=>$transactionsOM + $transactionsMOMO
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO,
+                'commissions'=>$commission
             ],
             'Amounts'=>[
                 'AmountOM'=>$amountsOM,
