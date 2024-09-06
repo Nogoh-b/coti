@@ -399,7 +399,7 @@ class TransactionDepositLoans extends  ActiveRecord
 			
         if ($this->validate() and $this->save()) {
             //send SMS or Mail 
-            $this->sendEmail(true); 
+            $this->sendEmail(); 
         
             return $this;
         } else {
