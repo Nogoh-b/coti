@@ -327,7 +327,7 @@ class PayerReceiveTontine extends ActiveRecord
                 $this->stepTontine->save();
                 // init open to add new member
                 $this->tontine->is_open = 1 ;
-                $this->tontine->save();
+                $this->tontine->save(false);
             }
            
             $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId)->all();

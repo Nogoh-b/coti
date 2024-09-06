@@ -23,7 +23,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/loans/deposit' =>'v1/loans/transaction-deposit-loans'],
+        'controller' => ['v1/loans/deposit' =>'v1/loans/deposit-loans'],
         'except' => ['create','delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',

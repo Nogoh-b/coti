@@ -179,15 +179,26 @@ class Tontines extends ActiveRecord
                 ] ;
             },
             'tontine_stats'=>function ($model) {
-               // if($model->is_tontine==1 and MemberProjet::memberExistValidate(Yii::$app->user->id,$model->id)!= null){
-                    /*if(MemberProjet::ifMember(Yii::$app->user->id,$model->id)!= null OR $model->associationId == Yii::$app->user->id){
-                         
-                    }*/
+                if($model->is_tontine==1 ){
+                    //if(MemberProjet::memberExistValidate(Yii::$app->user->id,$model->id)!= null OR $model->associationId == Yii::$app->user->id){
+                        /*if(MemberProjet::ifMember(Yii::$app->user->id,$model->id)!= null OR $model->associationId == Yii::$app->user->id){
+                            
+                        }*/
+                        return  [
+                            'global'=>$model->totalTransactionCotisation(),
+                            'current'=>$model->totalTransactionCotisationCurrent()
+                        ];
+                    //}
+                }
+                return null ;
+            },
+            'loans_stats'=>function ($model) {
+                if($model->type==2 ){
                     return  [
-                        'global'=>$model->totalTransactionCotisation(),
-                        'current'=>$model->totalTransactionCotisationCurrent()
+                        'global'=>$model->totalTransactionLoans(),
+                        'current'=>$model->totalTransactionLoansCurrent()
                     ];
-               // }
+                }
                 return null ;
             },
             'validate_clause_cotisation'=>function ($model) {
@@ -350,7 +361,32 @@ class Tontines extends ActiveRecord
      */
     public function getTransactionDepositLoans()
     {
-        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id']);
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->orderBy("createdAt DESC");;;
+    } /**
+    * Gets query for [[TransactionDepositLoans]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function getTransactionDepositLoansSuccess()
+   {
+       return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
+           [
+               //'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+               'statusloans'=>1
+           ])->orderBy("createdAt DESC");;;
+   }
+    /**
+     * Gets query for [[TransactionDepositLoans]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTransactionDepositLoansPending()
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
+            [
+                'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                'statusloans'=>0
+            ])->orderBy("createdAt DESC");;
     }
 
     /**
@@ -654,7 +690,7 @@ class Tontines extends ActiveRecord
                                                                                         'memberReceiveTontineId'=>$member
                                                                                     ])->orderBy("createdAt DESC");
     }
-    
+
     public function getPayerTontinesSendReceiveStepOneMember()
     {
         //can add filter member contributed for memberId received
@@ -876,17 +912,17 @@ class Tontines extends ActiveRecord
         }
         return  [
                     
-                    'OMGlobal'=> [
-                        'amount'=>$providerOM,
-                        'transaction'=>$providerOMTransaction
-                    ],
-                    'MOMOGlobal'=> [
-                        'amount'=>$providerMOMO,
-                        'transaction'=>$providerMOMOTransaction
-                    ],
-                    'amountAvailable'=>$amountAvaible, 
-                    'amountSendToReceive'=>$amountSendToReceive
-                ];
+            'OMGlobal'=> [
+                'amount'=>$providerOM,
+                'transaction'=>$providerOMTransaction
+            ],
+            'MOMOGlobal'=> [
+                'amount'=>$providerMOMO,
+                'transaction'=>$providerMOMOTransaction
+            ],
+            'amountAvailable'=>$amountAvaible, 
+            'amountSendToReceive'=>$amountSendToReceive
+        ];
     }
     public function totalTransactionCotisationCurrent(){
         $amountAvaible = 0;
@@ -955,7 +991,73 @@ class Tontines extends ActiveRecord
             'countMember'=>$countMember
         ];
     }
-    
+    public function totalTransactionLoans(){
+        $amountAvaible = 0;
+        $providerMOMO = 0;
+        $providerOM = 0;
+        $providerOMTransaction = 0;
+        $providerMOMOTransaction = 0;
+        $commission = 0 ; 
+        $models = $this->getTransactionDepositLoans()->all();
+        foreach ($models as $value){
+            $amountAvaible = $amountAvaible + $value->amount;
+            $commission = $commission + ($value->amount - $this->amountLoans);     
+            if($value->provider == PayerTontine::PROVIDER_MOMO){
+                $providerMOMO = $providerMOMO + $value->amount;
+                $providerMOMOTransaction++;
+            }else if($value->provider == PayerTontine::PROVIDER_OM){
+                $providerOM = $providerOM + $value->amount;
+                $providerMOMOTransaction++;
+            }
+        }
+        return  [
+                    
+            'OMGlobal'=> [
+                'amount'=>$providerOM,
+                'transaction'=>$providerOMTransaction
+            ],
+            'MOMOGlobal'=> [
+                'amount'=>$providerMOMO,
+                'transaction'=>$providerMOMOTransaction
+            ],
+            'amountAvailable'=>$amountAvaible,
+            'commission'=>$commission
+        ];
+    }
+
+    public function totalTransactionLoansCurrent(){
+        $amountAvaibleGlobal = 0;
+        $providerMOMO = 0 ;
+        $providerMOMOTransaction = 0 ;
+        $providerOMTransaction = 0;
+        $providerOM = 0;
+        $commission = 0 ; 
+        $modelsDepositLoans = $this->getTransactionDepositLoans()->all();
+
+        foreach ($modelsDepositLoans as $valueDepositLoans){
+            
+            $stats = $valueDepositLoans->getStatsLoansDeposit();
+            $amountAvaibleGlobal = $amountAvaibleGlobal + $stats['Amounts']['TotalAmount'];
+            $providerMOMO = $providerMOMO + $stats['Amounts']['AmountMOMO'] ;
+            $providerMOMOTransaction = $providerMOMOTransaction + $stats['Transactions']['TransactionsMOMO'] ;
+            $providerOMTransaction = $providerOMTransaction + $stats['Transactions']['TransactionsOM'];
+            $providerOM = $providerOM + $stats['Amounts']['AmountOM'];
+            $commission = $commission + ($stats['Amounts']['TotalAmount'] - $this->amountLoans);     
+
+        }
+        return  [
+            'OMGlobal'=> [
+                'amount'=>$providerOM,
+                'transaction'=>$providerOMTransaction
+            ],
+            'MOMOGlobal'=> [
+                'amount'=>$providerMOMO,
+                'transaction'=>$providerMOMOTransaction
+            ],
+            'amountAvailableGlobal'=>$amountAvaibleGlobal, 
+            'commission'=> $commission
+        ];
+    }
     public function totalAmountMemberCotisationCurrent($member){
         $amountAvaible = 0;
         $amountAvaibleSendPay = 0;

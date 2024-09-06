@@ -3,12 +3,16 @@
 namespace app\modules\v1\modules\loans\models;
 
 use app\components\DateManager;
+use app\components\StringManager;
+use app\models\ContactForm;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\association\models\Tontines;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
+use linslin\yii2\curl;
 use Yii;
 
 /**
@@ -20,9 +24,10 @@ use Yii;
  * @property int $projectId
  * @property int $dataBankMemberId
  * @property int $amount
- * @property int $status
+ * @property string $status
  * @property string $startedAt
- * @property string $endedAt
+ * @property string $endedAt 
+ * @property int $statusloans
  * @property string $token
  * @property string $number
  * @property string|null $paymentCode
@@ -41,6 +46,14 @@ use Yii;
  */
 class TransactionDepositLoans extends  ActiveRecord
 {
+
+
+    const PROVIDER_OM = "OM";
+    const PROVIDER_MOMO = "MOMO";
+
+    const PAYMENT_STATUS_PENDING = "PENDING";
+    const PAYMENT_STATUS_EXPIRED = "EXPIRED";
+    const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
     /**
      * {@inheritdoc}
      */
@@ -55,16 +68,44 @@ class TransactionDepositLoans extends  ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status', 'startedAt', 'endedAt', 'token', 'number', 'nameReceive', 'provider', 'OtpToken', 'createdAt'], 'required'],
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status'], 'integer'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status','statusloans', 'startedAt', 'endedAt', 'number', 'nameReceive', 'provider', 'OtpToken', 'createdAt'], 'required'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans'], 'integer'],
             [['startedAt', 'endedAt', 'createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
-            [['number', 'provider', 'OtpToken'], 'string', 'max' => 45],
+            [['number', 'provider', 'OtpToken','status'], 'string', 'max' => 45],
             [['nameReceive'], 'string', 'max' => 50],
             [['dataBankMemberId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankMemberId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['projectId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['projectId' => 'id']],
             [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
+        ];
+    }
+    public function fields()
+    {
+
+        $fields = parent::fields();
+        unset(
+            $fields['memberId'],
+            $fields['dataBankMemberId'],
+            $fields['amount'],
+            $fields['projectId']
+        );
+        return $fields + [
+            'amount' => function ($model) {
+                return (int)$model->amount;
+            },
+            'member' => function ($model) {
+                return $model->member;
+            },
+            'projet'=>function ($model) {
+                return [
+                            'id'=>$model->projectId,
+                            'name'=>$model->project->name,
+                        ];
+            },
+            'stats'=>function($model){
+                return $model->getStatsLoansDeposit();
+            },
         ];
     }
 
@@ -122,9 +163,57 @@ class TransactionDepositLoans extends  ActiveRecord
      */
     public function getPayerTontines()
     {
-        return $this->hasMany(PayerTontine::class, ['depositLoansId' => 'id']);
+        return $this->hasMany(PayerTontine::class, ['depositLoansId' => 'id'])->where(
+            [
+                'status'=>self::PAYMENT_STATUS_PENDING,
+            ])->orderBy("createdAt DESC");
+        
     }
+    public function getPayerTontinesPending()
+    {
+        return $this->hasMany(PayerTontine::class, ['depositLoansId' => 'id'])->where(
+            [
+                'status'=>self::PAYMENT_STATUS_SUCCESS,
+            ])->orderBy("createdAt DESC");
+        
+    }
+    public  function getStatsLoansDeposit(){
+        $transactionsOM = 0 ;
+        $transactionsMOMO = 0 ;
+        $amountsMOMO = 0 ;
+        $amountsOM = 0 ;
+        
+        $transactionsProject = $this->getPayerTontines()->all();
+        
+        if($transactionsProject== NULL){
+                return [];
+        }
+        foreach ($transactionsProject as $valueTransaction) {
+            if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
+                $transactionsMOMO++;
+                $amountsMOMO = $amountsMOMO + $valueTransaction->amount ;
+            }elseif($valueTransaction->provider == PayerTontine::PROVIDER_OM){
+                $transactionsOM++;
+                $amountsOM = $amountsOM + $valueTransaction->amount ;
+            }
+            
+        }
+        $TotalAmount = $amountsOM + $amountsMOMO ;
 
+        return  [
+            'Transactions'=>[
+                'TransactionsOM'=>$transactionsOM,
+                'TransactionsMOMO'=>$transactionsMOMO,
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO
+            ],
+            'Amounts'=>[
+                'AmountOM'=>$amountsOM,
+                'AmountMOMO'=>$amountsMOMO,
+                'TotalAmount'=>$TotalAmount
+            ]
+        ];
+    }
+ 
     /**
      * Gets query for [[Project]].
      *
@@ -144,15 +233,203 @@ class TransactionDepositLoans extends  ActiveRecord
     {
         return $this->hasOne(Associations::class, ['id' => 'structureId']);
     }
+
+    /**
+     * @param $tokenNumber
+     * @return bool
+     */
+    public function findByPinNumber($OtpToken,$status) {
+        return static::findOne([
+            'OtpToken' => $OtpToken,
+            'status'=>$status
+        ]);
+    }
+
+    public function generateTokenNumber()
+    {
+      
+       do {
+            $OtpToken = StringManager::generateNumberRand(5);
+       } while (self::findByPinNumber($OtpToken,1)!= null);
+       $this->OtpToken = $OtpToken ;
+    }
+    public function sendEmail($deposit=false)
+    {
+        $data = [
+            'name'=>$this->structure->name,
+            'projet'=>$this->project->name,
+            'member'=>$this->member->first_name . ' '. $this->member->name ,
+            'amount'=>$this->amount,
+            'provider'=>$this->dataBankMember->bankOperator->name,
+            'number'=>$this->dataBankMember->bankNumber ,
+            'tontine'=>$this->tontine->name,
+            'dateBegin'=>$this->startedAt,
+            'dateEnd'=>$this->endedAt,
+            'pin'=>$this->OtpToken,
+            'deposit'=>$deposit
+        ];
+        $model = new ContactForm();
+        $from = 'noreplyEmail' ;
+        //$viewName = !$deposit ? 'validate-deposit-loans-pending' : 'validate-deposit-loans-ok';
+        $viewName = 'validate-deposit-loans-ok';
+        
+        $model->name = Yii::$app->params['senderName'];
+        $model->email = Yii::$app->params[$from]['username'];
+        $model->subject = Yii::t('app', 'Validate your Deposit of loans action to {appId}.', ['appId' => Yii::$app->id]);
+        $model->body = '...';
+        
+        $password = Yii::$app->params[$from]['pass']; 
+        
+        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
+        $model->contactUsers1($this->structure->user, $viewName,[],$data);
+        $model->contactUsers1($this->member->user, $viewName,[],$data);
+        return true ;
+
+        /*if(!$deposit){
+            $model->contactUsers1($this->structure->user, $viewName,[],$data);
+        }else{
+            $model->contactUsers1($this->structure->user, $viewName,[],$data);
+            $model->contactUsers1($this->member->user, $viewName,[],$data);
+
+        }*/
+    }
+    public function getTokenDisbursement()
+    {
+
+        $curl = new curl\Curl();
+        $params = [
+            'customerKey' => Yii::getAlias('@customerKeyDisbursement'),
+            'customerSecret' => Yii::getAlias('@customerSecretDisbursement'),
+        ];
+
+        //$tontineModel = Tontines::findById($this->tontineId);
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+        ])->post(Yii::getAlias('@getTokenCashDisbursment'));
+
+        return  json_decode($data, true);
+          
+    }
+
+    public function checkStatusPayment($codePaymenCash, $provider = null)
+    {
+
+        if ($this->provider == self::PROVIDER_OM) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutWithdrawalOM');
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            $urlCashPayerStatus = Yii::getAlias('@checkStatutWithdrawalMOMO'); 
+        } else {
+            return false;
+        }
+        // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
+        $curl = new curl\Curl();
+
+
+        $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
+        //return $urlCashPayer.'/'.$codePaymenCash;
+        $requestStatusPayment = json_decode($data, true);
+        //return $requestStatusPayment['data']['paymentStatus'];
+        if($requestStatusPayment !=null ){
+            if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+                // the payment is done
+                return $this->updateStatus();
+            } else {
+                $this->status = $requestStatusPayment['data']['paymentStatus'];
+                return $this->save() ? $this->status : $this->errors;
+            }
+        }
+        return $this->errors;
+    }
+    public function  updateStatus()
+    {
+
+       
+        if($this->status != self::PAYMENT_STATUS_SUCCESS){
+            $this->status = self::PAYMENT_STATUS_SUCCESS;
+            return $this->save();
+        }
+        return true ; 
+        
+    }
+    public function sendLoans()
+    {
+        
+
+        //get Token Disbursement
+        $dataToken = $this->getTokenDisbursement();
+		//return $dataToken;
+        $this->provider = $this->dataBankMember->bankOperator->code;
+        // curl to Mendo-cash for buy service about this tontine
+        $curl = new curl\Curl();
+        $params = [
+            'recieverName' => (string)$this->dataBankMember->nameReceive,
+            'phoneNumber' => (string)$this->dataBankMember->bankNumber,
+            'amount' => (string)$this->amount,
+            'provider' => (string)$this->provider,
+            'urlNotify' => Yii::getAlias('@callBackTransaction')
+        ];
+        
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+            'Authorization'=> 'Bearer '.$dataToken['access_token']
+        ])->post(Yii::getAlias('@WithdrawalUrl'));
+            
+        $requestPayment = json_decode($data, true);
+        if (!isset($requestPayment['data']['payToken'])) {
+            return  $requestPayment;
+        }
+        $this->payTokenProvider = $requestPayment['data']['payToken'];
+        $this->status = $requestPayment['data']['paymentStatus'];
+        $this->paymentCode = $requestPayment['data']['id'];
+        $this->nameReceive = $this->dataBankMember->nameReceive;
+        $this->dataBankMemberId = $this->dataBankMember->id;
+		
+			
+        if ($this->validate() and $this->save()) {
+            //send SMS or Mail 
+            $this->sendEmail(true); 
+        
+            return $this;
+        } else {
+            return $this->errors;
+        }
+    }
+   /* public function afterSave($insert, $changedAttributes)
+    {
+        // send pin by mail
+        
+       if($this->isNewRecord){
+        }else{
+            // if validate token, send money 
+            if($this->OtpToken == NULL and $this->status == 1){
+                // Make deposit loans now
+
+            }
+
+        }
+        return true ;
+    }*/
     public function beforeSave($insert)
     {
+        if(!MemberProjet::ifMember($this->memberId,$this->projectId)){
+            return false;
+        }
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
+            $this->token = StringManager::setToken();
+            $this->generateTokenNumber();
+            $this->sendLoans();
+            
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
+            
         }
-
-        return true;
+        
+        return true ;
     }
 }
