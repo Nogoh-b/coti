@@ -76,7 +76,7 @@ class DepositLoansController extends BaseActiveController
         $actions = parent::actions();
 
         // disable the "delete" and "create" actions
-        unset($actions['index'], $actions['update']);
+        unset($actions['update']);
         
         $actions += [
             'validate' => [

@@ -47,7 +47,7 @@ use Yii;
  * @property DocumentEpargne[] $documentEpargnes
  * @property Documents[] $documents
  * @property EpargneMember $epargneMember
- * @property User $id0
+ * @property User $user
  * @property Personne[] $memberFiols
  * @property Personne[] $memberParrains
  * @property MemberProjet[] $memberProjets
@@ -249,7 +249,7 @@ class Personne extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[Id0]].
+     * Gets query for [[User]].
      *
      * @return \yii\db\ActiveQuery
      */

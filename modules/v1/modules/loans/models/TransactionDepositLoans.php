@@ -253,20 +253,21 @@ class TransactionDepositLoans extends  ActiveRecord
        } while (self::findByPinNumber($OtpToken,1)!= null);
        $this->OtpToken = $OtpToken ;
     }
-    public function sendEmail($deposit=false)
+    public function sendEmail()
     {
         $data = [
             'name'=>$this->structure->name,
             'projet'=>$this->project->name,
             'member'=>$this->member->first_name . ' '. $this->member->name ,
             'amount'=>$this->amount,
+            'email'=>$this->member->user->email,
+            'amountLoans'=>$this->project->amountLoans,
             'provider'=>$this->dataBankMember->bankOperator->name,
             'number'=>$this->dataBankMember->bankNumber ,
-            'tontine'=>$this->tontine->name,
+            'projet'=>$this->project->name,
             'dateBegin'=>$this->startedAt,
             'dateEnd'=>$this->endedAt,
             'pin'=>$this->OtpToken,
-            'deposit'=>$deposit
         ];
         $model = new ContactForm();
         $from = 'noreplyEmail' ;
