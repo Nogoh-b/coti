@@ -764,6 +764,8 @@ class PayerTontine extends ActiveRecord
         return self::findAll([
             'sendToBank'=> self::PAYMENT_SEND_TO_BANK_OK,
             'status'=> self::PAYMENT_STATUS_SUCCESS,
+            'fromTontine'=>0,
+            'depositLoansId'=>null
         ]);
     }
     
@@ -771,12 +773,14 @@ class PayerTontine extends ActiveRecord
         return self::findAll([
             'sendToBank'=> self::PAYMENT_SEND_TO_BANK_NO,
             'status'=> self::PAYMENT_STATUS_SUCCESS,
+            'fromTontine'=>0,
+            'depositLoansId'=>null
         ]);
     }
 
     static function statsGlobalSendBank(){
 
-        $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS]);
+        $datas= self::findAll([ 'status'=> self::PAYMENT_STATUS_SUCCESS,'fromTontine'=>0,'depositLoansId'=>null]);
         $toralAmountSendSuccess = 0;
         $toralAmountSendPending = 0;
         foreach ($datas as $value){

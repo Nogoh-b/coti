@@ -455,6 +455,16 @@ class Associations extends \yii\db\ActiveRecord
                                                                                         ]
                                                                                     )->orderBy('createdAt DESC');
     }
+    public function getPayerTontinesLoans()
+    {
+        return $this->hasMany(PayerTontine::class, ['associationId' => 'id'])->where(
+                                                                                        [
+                                                                                            'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                            'gold'=>1,
+                                                                                            'statusProduct'=>0
+                                                                                        ]
+                                                                                    )->orderBy('createdAt DESC');
+    }
 
     public function getPayerTontinesReady()
     {
@@ -770,6 +780,17 @@ class Associations extends \yii\db\ActiveRecord
         // association
         $query = "SELECT * FROM ". Associations::tableName()." where catgoryDocumentId=".$category." and name LIKE :key  ORDER BY name ASC LIMIT ".Yii::getAlias('@LimitResultSearch');
         return  Associations::findBySql($query, [':key' =>'%'.$key.'%']);
+    }
+
+    public function getSoldeLoans(){
+        //get all payment loans plus get all deposit 
+        $TransactionDepositLoans = $this->getTransactionDepositLoans()->all();
+        foreach ($TransactionDepositLoans as $value) {
+            # code...
+        }
+        // get all refun 
+        //Make soustraction 
+        return true;
     }
 
     public function beforeSave($insert)

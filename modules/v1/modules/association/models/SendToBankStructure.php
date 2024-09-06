@@ -97,11 +97,11 @@ class SendToBankStructure extends \yii\db\ActiveRecord
         return $this->hasOne(Associations::class, ['id' => 'dataSendToBankId']);
     }
 
-    public function validateSendToBank($date_start_recent, $date_end_recent){
+    public function validateSendToBank($date_start_recent=null, $date_end_recent=null){
         $this->status = 1;
         // set sendToBank=1 for all transactions about current structure not send before 
-        
-        if($this->save()){
+        $this->save();
+        if($date_start_recent != null){
             $transactions = $this->getStructure()->one()->getTransactionsNoSendToBankLimitDate($date_start_recent, $date_end_recent);
             foreach($transactions as $value){
                 //return $value;
