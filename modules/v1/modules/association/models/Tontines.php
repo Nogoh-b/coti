@@ -1044,15 +1044,16 @@ class Tontines extends ActiveRecord
         foreach ($modelsDepositLoans as $valueDepositLoans){
             
             $stats = $valueDepositLoans->getStatsLoansDeposit();
-            $amountAvaibleGlobal = $amountAvaibleGlobal + $stats['Amounts']['TotalAmount'];
-            $providerMOMO = $providerMOMO + $stats['Amounts']['AmountMOMO'] ;
-            $providerMOMOTransaction = $providerMOMOTransaction + $stats['Transactions']['TransactionsMOMO'] ;
-            $providerOMTransaction = $providerOMTransaction + $stats['Transactions']['TransactionsOM'];
-            $providerOM = $providerOM + $stats['Amounts']['AmountOM'];
-            if($stats['Amounts']['TotalAmount'] > $this->amountLoans){
-                $commission = $commission + ($stats['Amounts']['TotalAmount'] - $this->amountLoans);
+            if(isset($stats['Amounts'])){
+                $amountAvaibleGlobal = $amountAvaibleGlobal + $stats['Amounts']['TotalAmount'];
+                $providerMOMO = $providerMOMO + $stats['Amounts']['AmountMOMO'] ;
+                $providerMOMOTransaction = $providerMOMOTransaction + $stats['Transactions']['TransactionsMOMO'] ;
+                $providerOMTransaction = $providerOMTransaction + $stats['Transactions']['TransactionsOM'];
+                $providerOM = $providerOM + $stats['Amounts']['AmountOM'];
+                if($stats['Amounts']['TotalAmount'] > $this->amountLoans){
+                    $commission = $commission + ($stats['Amounts']['TotalAmount'] - $this->amountLoans);
+                }
             }
-                 
 
         }
         return  [
