@@ -361,7 +361,7 @@ class Tontines extends ActiveRecord
      */
     public function getTransactionDepositLoans()
     {
-        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->orderBy("createdAt DESC");
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->orderBy("createdAt DESC");;;
     } /**
     * Gets query for [[TransactionDepositLoans]].
     *
@@ -373,7 +373,7 @@ class Tontines extends ActiveRecord
            [
                //'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                'statusloans'=>1
-           ])->orderBy("createdAt DESC");
+           ])->orderBy("createdAt DESC");;;
    }
     /**
      * Gets query for [[TransactionDepositLoans]].
@@ -386,7 +386,7 @@ class Tontines extends ActiveRecord
             [
                 //'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
                 'statusloans'=>0
-            ])->orderBy("createdAt DESC");
+            ])->orderBy("createdAt DESC");;
     }
 
     /**
@@ -1005,7 +1005,10 @@ class Tontines extends ActiveRecord
         $models = $this->getTransactionDepositLoans()->all();
         foreach ($models as $value){
             $amountAvaible = $amountAvaible + $value->amount;
-            $commission = $commission + ($value->amount - $this->amountLoans);     
+            if($value->amount > $this->amountLoans){
+                $commission = $commission + ($value->amount - $this->amountLoans); 
+            }
+               
             if($value->provider == PayerTontine::PROVIDER_MOMO){
                 $providerMOMO = $providerMOMO + $value->amount;
                 $providerMOMOTransaction++;
@@ -1041,17 +1044,15 @@ class Tontines extends ActiveRecord
         foreach ($modelsDepositLoans as $valueDepositLoans){
             
             $stats = $valueDepositLoans->getStatsLoansDeposit();
-
-            if(isset($stats['Amounts']) and isset($stats['Transactions'])){
-                
-                $amountAvaibleGlobal = $amountAvaibleGlobal + $stats['Amounts']['TotalAmount'];
-                $providerMOMO = $providerMOMO + $stats['Amounts']['AmountMOMO'] ;
-                $providerMOMOTransaction = $providerMOMOTransaction + $stats['Transactions']['TransactionsMOMO'] ;
-                $providerOMTransaction = $providerOMTransaction + $stats['Transactions']['TransactionsOM'];
-                $providerOM = $providerOM + $stats['Amounts']['AmountOM'];
-                $commission = $commission + ($stats['Amounts']['TotalAmount'] - $this->amountLoans); 
-
-            }    
+            $amountAvaibleGlobal = $amountAvaibleGlobal + $stats['Amounts']['TotalAmount'];
+            $providerMOMO = $providerMOMO + $stats['Amounts']['AmountMOMO'] ;
+            $providerMOMOTransaction = $providerMOMOTransaction + $stats['Transactions']['TransactionsMOMO'] ;
+            $providerOMTransaction = $providerOMTransaction + $stats['Transactions']['TransactionsOM'];
+            $providerOM = $providerOM + $stats['Amounts']['AmountOM'];
+            if($stats['Amounts']['TotalAmount'] > $this->amountLoans){
+                $commission = $commission + ($stats['Amounts']['TotalAmount'] - $this->amountLoans);
+            }
+                 
 
         }
         return  [

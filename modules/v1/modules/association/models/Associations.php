@@ -146,7 +146,7 @@ class Associations extends \yii\db\ActiveRecord
                 return null;
             },
             'statsSoldeLoans'=>function ($model) {
-                if($model->role == 'entreprise'){
+                if($model->user->role == 'entreprise'){
                     return $model->getStatsLoans() ;
 
                 }
