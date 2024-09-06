@@ -424,7 +424,8 @@ class TransactionDepositLoans extends  ActiveRecord
     }*/
     public function beforeSave($insert)
     {
-        if(!MemberProjet::ifMember($this->memberId,$this->projectId) OR self::ifCurrentLoansDeposit($this->memberId)){
+        // Just for the rule RBAC
+        if(!MemberProjet::ifMember($this->memberId,$this->projectId) OR self::ifCurrentLoansDeposit($this->memberId) OR $this->structure->getSoldeLoans() < $this->amount){
             return false;
         }
         // 
