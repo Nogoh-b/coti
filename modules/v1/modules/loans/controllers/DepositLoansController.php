@@ -36,7 +36,8 @@ class DepositLoansController extends BaseActiveController
                 [
                     'actions' => [
                         'create',
-                        'validate'
+                        'validate',
+                        'get'
                         
                     ],
                         'allow' => true,
@@ -82,6 +83,11 @@ class DepositLoansController extends BaseActiveController
             'validate' => [
                 'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\ValideOtpLoansAction',
                 'modelClass' => $this->modelClass
+            ],
+            'get' => [
+                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
             ],
         ];
 

@@ -165,7 +165,7 @@ class TransactionDepositLoans extends  ActiveRecord
     {
         return $this->hasMany(PayerTontine::class, ['depositLoansId' => 'id'])->where(
             [
-                'status'=>self::PAYMENT_STATUS_PENDING,
+                'status'=>self::PAYMENT_STATUS_SUCCESS,
             ])->orderBy("createdAt DESC");
         
     }
@@ -173,7 +173,7 @@ class TransactionDepositLoans extends  ActiveRecord
     {
         return $this->hasMany(PayerTontine::class, ['depositLoansId' => 'id'])->where(
             [
-                'status'=>self::PAYMENT_STATUS_SUCCESS,
+                'status'=>self::PAYMENT_STATUS_PENDING,
             ])->orderBy("createdAt DESC");
         
     }
