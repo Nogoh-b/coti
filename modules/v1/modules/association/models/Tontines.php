@@ -373,7 +373,7 @@ class Tontines extends ActiveRecord
            [
                //'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                'statusloans'=>1
-           ])->orderBy("createdAt DESC");;;
+           ])->orderBy("createdAt DESC");
    }
     /**
      * Gets query for [[TransactionDepositLoans]].
@@ -386,7 +386,7 @@ class Tontines extends ActiveRecord
             [
                 //'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
                 'statusloans'=>0
-            ])->orderBy("createdAt DESC");;
+            ])->orderBy("createdAt DESC");
     }
 
     /**

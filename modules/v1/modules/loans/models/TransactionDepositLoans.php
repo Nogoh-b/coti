@@ -68,7 +68,7 @@ class TransactionDepositLoans extends  ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status','statusloans', 'startedAt', 'endedAt', 'number', 'nameReceive', 'provider'], 'required'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'startedAt', 'endedAt', 'number', 'nameReceive', 'provider'], 'required'],
             [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans'], 'integer'],
             [['startedAt', 'endedAt', 'createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
@@ -95,7 +95,10 @@ class TransactionDepositLoans extends  ActiveRecord
                 return (int)$model->amount;
             },
             'member' => function ($model) {
-                return $model->member;
+                return [
+                         'member'=> $model->member,
+                         'dataBank'=> $model->member->getDataBankOperatorSuccess()->all()
+                        ];
             },
             'projet'=>function ($model) {
                 return [
@@ -393,10 +396,8 @@ class TransactionDepositLoans extends  ActiveRecord
         $this->payTokenProvider = $requestPayment['data']['payToken'];
         $this->status = $requestPayment['data']['paymentStatus'];
         $this->paymentCode = $requestPayment['data']['id'];
-        $this->nameReceive = $this->dataBankMember->nameReceive;
-        $this->dataBankMemberId = $this->dataBankMember->id;
-		
-			
+		$this->statusloans = 0;
+
         if ($this->validate() and $this->save()) {
             //send SMS or Mail 
             $this->sendEmail(); 
