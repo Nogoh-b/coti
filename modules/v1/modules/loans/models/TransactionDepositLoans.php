@@ -68,7 +68,7 @@ class TransactionDepositLoans extends  ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status','statusloans', 'startedAt', 'endedAt', 'number', 'nameReceive', 'provider', 'OtpToken', 'createdAt'], 'required'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status','statusloans', 'startedAt', 'endedAt', 'number', 'nameReceive', 'provider'], 'required'],
             [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans'], 'integer'],
             [['startedAt', 'endedAt', 'createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
@@ -244,6 +244,13 @@ class TransactionDepositLoans extends  ActiveRecord
             'status'=>$status
         ]);
     }
+    
+    public function ifCurrentLoansDeposit($member) {
+        return static::findOne([
+            'memberId' => $member,
+            'statusloans'=>0
+        ]);
+    }
 
     public function generateTokenNumber()
     {
@@ -416,14 +423,14 @@ class TransactionDepositLoans extends  ActiveRecord
     }*/
     public function beforeSave($insert)
     {
-        if(!MemberProjet::ifMember($this->memberId,$this->projectId)){
+        if(!MemberProjet::ifMember($this->memberId,$this->projectId) OR self::ifCurrentLoansDeposit($this->memberId)){
             return false;
         }
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
             $this->token = StringManager::setToken();
-            $this->generateTokenNumber();
+            //$this->generateTokenNumber();
             $this->sendLoans();
             
         }else{

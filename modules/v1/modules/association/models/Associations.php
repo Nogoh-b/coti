@@ -10,6 +10,8 @@ use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\modules\location\models\District;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\admin\models\CategoryDocument;
+use app\modules\v1\modules\loans\models\Commission;
+use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use Yii;
 use yii\helpers\ArrayHelper;
 
@@ -36,6 +38,7 @@ use yii\helpers\ArrayHelper;
  * @property string $updatedAt
  * @property string|null $deletedAt
  *
+ * @property Commission[] $commissions
  * @property AssociationDocuments[] $associationDocuments
  * @property AssociationMembers[] $associationMembers
  * @property District $district
@@ -50,6 +53,7 @@ use yii\helpers\ArrayHelper;
  * @property Category[] $categories
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines0
+ * @property TransactionDepositLoans[] $transactionDepositLoans
  */
 class Associations extends \yii\db\ActiveRecord
 {
@@ -268,7 +272,24 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(AssociationMembers::class, ['associationId' => 'id'])->where(['status'=>$status]);
     }
-
+    /**
+       * Gets query for [[Commissions]].
+       *
+       * @return \yii\db\ActiveQuery
+       */
+      public function getCommissions()
+      {
+          return $this->hasMany(Commission::class, ['associationId' => 'id']);
+      }
+      /**
+         * Gets query for [[Commissions]].
+         *
+         * @return \yii\db\ActiveQuery
+         */
+        public function getCurrentCommissions($type)
+        {
+            return $this->hasMany(Commission::class, ['associationId' => 'id'])->where(['status'=>1,''])->orderBy('DESC createdAt')->one();
+        }
     /**
      * Gets query for [[District]].
      *
@@ -686,6 +707,16 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(WantToPayReceiveTontine::class, ['associationId' => 'id']);
     }
+    /**
+     * Gets query for [[TransactionDepositLoans]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTransactionDepositLoans()
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['structureId' => 'id']);
+    }
+
     public function commissionsMcoti(){
         $commissions = 0 ;
         $transactionsOM = 0 ;

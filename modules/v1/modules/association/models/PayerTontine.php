@@ -7,6 +7,7 @@ use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
 use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use linslin\yii2\curl;
 use Yii;
@@ -355,9 +356,17 @@ class PayerTontine extends ActiveRecord
 
     public function calculCommission()
     {
-        if($this->tontineId == 52){
-            return ceil($this->amount/5000) * 500 ;
+
+        if($this->depositLoansId != NULL){
+             $this->commission = ($this->amount * $this->tontine->association->getCurrentCommissions(Commission::TYPE_COMMISSION_COLLECTION)->valeur);
+             return $this->commission;
+        }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
+             $this->commission = ($this->amount * $this->tontine->association->getCurrentCommissions(Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
+             return $this->commission;
         }
+       /* if($this->tontineId == 52){
+            return ceil($this->amount/5000) * 500 ;
+        }*/
         if($this->tontine->is_tontine === 1){
             
             if ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[0]['max']) {
@@ -525,6 +534,7 @@ class PayerTontine extends ActiveRecord
                 'externalId' => $model->token
                 ];
             }else{
+                
                 $params = [
                     'subscriberMsisdn' => (string)$model->number,
                     'amount' => (string)round($amountTotal, 0),
@@ -908,6 +918,19 @@ class PayerTontine extends ActiveRecord
         }
 
         return true;
+    }
+
+    public function afterSave($insert, $changedAttributes)
+    {
+        if($this->depositLoansId !=NULL){
+            $totalAmountCollect = $this->member->getPayerTontines()->where(['depositLoansId'=>$this->depositLoansId])->sum('amount');
+            if($totalAmountCollect >= $this->depositLoans->amount){
+                $this->depositLoans->statusloans = 1 ;
+                $this->depositLoans->save(false) ;
+            }
+
+        }
+        return true ;
     }
     
 }

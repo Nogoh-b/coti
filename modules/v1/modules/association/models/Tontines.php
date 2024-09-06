@@ -384,7 +384,7 @@ class Tontines extends ActiveRecord
     {
         return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
             [
-                'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                //'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
                 'statusloans'=>0
             ])->orderBy("createdAt DESC");;
     }
@@ -991,6 +991,10 @@ class Tontines extends ActiveRecord
             'countMember'=>$countMember
         ];
     }
+
+
+    //// ABOUT LOANS 
+    
     public function totalTransactionLoans(){
         $amountAvaible = 0;
         $providerMOMO = 0;

@@ -13,12 +13,17 @@ use Yii;
  * @property int $associationId
  * @property float $valeur
  * @property int $status
+ * @property int $type
  * @property string|null $otpToken
  * @property string $createdAt
  * @property string|null $updatedAt
  */
 class Commission extends ActiveRecord
 {
+
+    const TYPE_COMMISSION_DEPOSIT = 1;
+    const TYPE_COMMISSION_COLLECTION = 0;
+
     /**
      * {@inheritdoc}
      */
@@ -34,7 +39,7 @@ class Commission extends ActiveRecord
     {
         return [
             [['associationId', 'createdAt'], 'required'],
-            [['associationId', 'status'], 'integer'],
+            [['associationId', 'status','type'], 'integer'],
             [['valeur'], 'number'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['otpToken'], 'string', 'max' => 10],
