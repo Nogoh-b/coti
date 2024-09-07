@@ -529,7 +529,7 @@ class PayerTontine extends ActiveRecord
         $model->provider = $this->provider;
         $model->status = self::PAYMENT_STATUS_PENDING;
         $model->token = (string)StringManager::setToken();
-        $model->depositLoansId = 1;
+        //$model->depositLoansId = 1;
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
             $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($this->memberId,$this->tontineId);
             
@@ -946,13 +946,16 @@ class PayerTontine extends ActiveRecord
 
     public function afterSave($insert, $changedAttributes)
     {
-        if($this->depositLoansId !=NULL){
-            $totalAmountCollect = $this->member->getPayerTontinesLoan($this->depositLoansId)->sum('amount');
-            if($totalAmountCollect >= $this->depositLoans->amount){
-                $this->depositLoans->statusloans = 1 ;
-                $this->depositLoans->save(false) ;
+        if($this->depositLoansId !=null){
+            $collectPayment = $this->member->getPayerTontinesLoans($this->depositLoansId);
+            if($collectPayment != null){
+                $totalAmountCollect = $collectPayment->sum('amount');
+                
+                if($totalAmountCollect >= $this->depositLoans->amount){
+                    $this->depositLoans->statusloans = 1 ;
+                    $this->depositLoans->save(false) ;
+                }
             }
-
         }
         return true ;
     }
