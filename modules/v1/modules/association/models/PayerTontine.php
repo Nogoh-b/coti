@@ -436,11 +436,16 @@ class PayerTontine extends ActiveRecord
         $requestStatusPayment = json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment !=null ){
+            if($this->payTokenProvider == NULL){
+                $this->payTokenProvider = $requestStatusPayment['data']['payToken'];
+                $this->paymentCode = $requestStatusPayment['data']['id'];
+            }
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
                 // the payment is done
                 return $this->updateStatus();
             } else {
                 $this->status = $requestStatusPayment['data']['paymentStatus']  ;
+                
                 return $this->save() ? $this->status : $this->errors;
             }
         }
@@ -473,10 +478,7 @@ class PayerTontine extends ActiveRecord
     }
     public function buyTontine($fiolId = false, $externPay = false)
     {
-        $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($this->memberId,$this->tontineId);
-        if($modelLoans != null){
-            $this->depositLoansId = $modelLoans->id;
-        }
+        
         $commission = $this->calculCommission();
         $commissionCoti = $commission;
         $amountTotal  = $this->amount;
@@ -524,7 +526,13 @@ class PayerTontine extends ActiveRecord
         $model->provider = $this->provider;
         $model->status = self::PAYMENT_STATUS_PENDING;
         $model->token = (string)StringManager::setToken();
-
+        
+        if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
+            $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($this->memberId,$this->tontineId);
+            if($modelLoans != null){
+                $model->depositLoansId = $modelLoans->id;
+            }
+       }
         if ($model->validate() and $model->save(false)) {
             // curl to Mendo-cash for buy service about this tontine
             $curl = new curl\Curl();
