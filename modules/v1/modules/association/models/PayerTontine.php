@@ -252,6 +252,9 @@ class PayerTontine extends ActiveRecord
             'tontine'=>function ($model) {
                 return $model->tontine;
             },
+            'depositLoansId'=>function ($model) {
+                return $model->depositLoansId;
+            },
             'dataGold'=>function($model){
                 return $model->getGoldTokenChildren();
             },
@@ -526,11 +529,16 @@ class PayerTontine extends ActiveRecord
         $model->provider = $this->provider;
         $model->status = self::PAYMENT_STATUS_PENDING;
         $model->token = (string)StringManager::setToken();
-        
+        $model->depositLoansId = 1;
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
             $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($this->memberId,$this->tontineId);
+            
             if($modelLoans != null){
                 $model->depositLoansId = $modelLoans->id;
+            }else{
+                $model->addError('depositLoansId','depositLoansId Can not be Blank');
+                file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($model->errors,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+                return $model->errors;
             }
        }
         if ($model->validate() and $model->save(false)) {
@@ -939,7 +947,7 @@ class PayerTontine extends ActiveRecord
     public function afterSave($insert, $changedAttributes)
     {
         if($this->depositLoansId !=NULL){
-            $totalAmountCollect = $this->member->getPayerTontines()->where(['depositLoansId'=>$this->depositLoansId])->sum('amount');
+            $totalAmountCollect = $this->member->getPayerTontinesLoan($this->depositLoansId)->sum('amount');
             if($totalAmountCollect >= $this->depositLoans->amount){
                 $this->depositLoans->statusloans = 1 ;
                 $this->depositLoans->save(false) ;

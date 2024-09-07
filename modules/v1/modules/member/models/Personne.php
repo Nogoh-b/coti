@@ -317,6 +317,7 @@ class Personne extends \yii\db\ActiveRecord
         }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
     }*/
+    
     public function getPayerTontines($tontineId=null)
     {
         if($tontineId != null){
@@ -324,7 +325,10 @@ class Personne extends \yii\db\ActiveRecord
         }
         return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');
     }
-
+    public function getPayerTontinesLoans($loansTransactionId)
+    {
+        return $this->hasMany(PayerTontine::class, ['memberId' => 'id'])->where(['status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,'depositLoansId'=>$loansTransactionId]);
+    }
        /**
      * Gets query for [[PayerTontines0]].
      *
