@@ -527,8 +527,8 @@ class PayerTontine extends ActiveRecord
         $model->number = $this->number;
         $model->reference = $this->reference;
         $model->provider = $this->provider;
-        $model->payTokenProvider = StringManager::setToken();
-        $model->paymentCode = StringManager::setToken();
+        $model->payTokenProvider = (string)StringManager::setToken();
+        $model->paymentCode = (string)StringManager::setToken();
         $model->status = self::PAYMENT_STATUS_PENDING;
         $model->token = (string)StringManager::setToken();
         //$model->depositLoansId = 1;
