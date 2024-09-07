@@ -359,10 +359,10 @@ class PayerTontine extends ActiveRecord
 
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
              $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_COLLECTION)->valeur);
-             return $this->commission;
+             return round($this->commission, 0);
         }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
              $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
-             return $this->commission;
+             return round($this->commission, 0);
         }
        /* if($this->tontineId == 52){
             return ceil($this->amount/5000) * 500 ;
