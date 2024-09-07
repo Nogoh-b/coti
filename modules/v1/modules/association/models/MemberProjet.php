@@ -62,7 +62,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                 return $model->member;
             },
             'dataOperator'=>function ($model) {
-                return $model->member->getDataBankOperatorSuccess();
+                return $model->member->getDataBankOperatorSuccess()->all();
             },
             'stats' => function ($model) {
                 return $model->projet->totalAmountMemberCotisationCurrent($model->memberId);
@@ -147,7 +147,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                     $model = new MemberProjet();
                     $model->memberId = $value ;
                     $model->projetId = $projetId ;
-                    $model->save();
+                    $model->save(false);
                 }
             }
         }
