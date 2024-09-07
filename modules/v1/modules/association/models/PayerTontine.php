@@ -519,7 +519,7 @@ class PayerTontine extends ActiveRecord
         $model->reference = $this->reference;
         $model->provider = $this->provider;
         $model->status = self::PAYMENT_STATUS_PENDING;
-        $model->token = StringManager::setToken();
+        $model->token = (string)StringManager::setToken();
 
         if ($model->validate() and $model->save(false)) {
             // curl to Mendo-cash for buy service about this tontine
