@@ -527,6 +527,8 @@ class PayerTontine extends ActiveRecord
         $model->number = $this->number;
         $model->reference = $this->reference;
         $model->provider = $this->provider;
+        $model->payTokenProvider = StringManager::setToken();
+        $model->paymentCode = StringManager::setToken();
         $model->status = self::PAYMENT_STATUS_PENDING;
         $model->token = (string)StringManager::setToken();
         //$model->depositLoansId = 1;
@@ -551,8 +553,8 @@ class PayerTontine extends ActiveRecord
                 $params = [
                     'subscriberMsisdn' => (string)$model->number,
                     'amount' => (string)round($amount, 0),
-                'callBackUrl' => Yii::getAlias('@callBackTransaction'),
-                'externalId' => $model->token
+                    'callBackUrl' => Yii::getAlias('@callBackTransaction'),
+                    'externalId' => $model->token
                 ];
             }else{
                 
