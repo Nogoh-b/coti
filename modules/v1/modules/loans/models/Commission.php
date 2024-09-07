@@ -45,7 +45,27 @@ class Commission extends ActiveRecord
             [['otpToken'], 'string', 'max' => 10],
         ];
     }
+    public function fields()
+    {
 
+        $fields = parent::fields();
+        unset(
+            $fields['valeur'],
+            $fields['status'],
+            $fields['type']
+        );
+        return $fields + [
+            'valeur' => function ($model) {
+                return (int)$model->valeur;
+            },
+            'type' => function ($model) {
+                return (integer)$model->type;
+            },
+            'status'=>function ($model) {
+                return (integer)$model->status;
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */

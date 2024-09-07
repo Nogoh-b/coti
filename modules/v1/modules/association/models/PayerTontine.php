@@ -357,7 +357,7 @@ class PayerTontine extends ActiveRecord
     public function calculCommission()
     {
 
-        if($this->depositLoansId != NULL){
+        if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
              $this->commission = ($this->amount * $this->tontine->association->getCurrentCommissions(Commission::TYPE_COMMISSION_COLLECTION)->valeur);
              return $this->commission;
         }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
