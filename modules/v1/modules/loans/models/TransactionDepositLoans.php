@@ -275,7 +275,7 @@ class TransactionDepositLoans extends  ActiveRecord
     static function ifExistLoansDeposit($member,$project) {
         return static::findOne([
             'memberId' => $member,
-            'projectId' => $projet,
+            'projectId' => $project,
             'statusloans'=>0
         ]);
     }
