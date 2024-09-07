@@ -57,6 +57,7 @@ return [
             'OPTIONS,GET commissions/limit' => 'commission-projet-limit',
             'OPTIONS,GET commissions/grille' => 'commission-grille',
             'OPTIONS,POST add/member/{id}' => 'add-member',
+            'OPTIONS,POST set/token' => 'set-token',
             'OPTIONS,POST desable/member' => 'desable-member',
             'OPTIONS,POST cotisation/validate/clause/{id}' => 'validate-clause',
             'OPTIONS,POST set/see/all/member/{id}' => 'see-all-member',
