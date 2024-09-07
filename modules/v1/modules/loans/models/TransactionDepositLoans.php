@@ -272,6 +272,13 @@ class TransactionDepositLoans extends  ActiveRecord
             'statusloans'=>0
         ]);
     }
+    static function ifExistLoansDeposit($member,$project) {
+        return static::findOne([
+            'memberId' => $member,
+            'projectId' => $projet,
+            'statusloans'=>0
+        ]);
+    }
 
     public function generateTokenNumber()
     {

@@ -473,6 +473,10 @@ class PayerTontine extends ActiveRecord
     }
     public function buyTontine($fiolId = false, $externPay = false)
     {
+        $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($this->memberId,$this->tontineId);
+        if($modelLoans != null){
+            $this->depositLoansId = $modelLoans->id;
+        }
         $commission = $this->calculCommission();
         $commissionCoti = $commission;
         $amountTotal  = $this->amount;
@@ -525,7 +529,7 @@ class PayerTontine extends ActiveRecord
             // curl to Mendo-cash for buy service about this tontine
             $curl = new curl\Curl();
             //vérify if commission from user or structure
-            if($this->tontine->commission === 1){
+            if($this->tontine->commission == 1){
                 
                 $amount = $amountTotal + $commission ;
                 $params = [

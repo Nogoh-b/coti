@@ -38,7 +38,7 @@ class Commission extends ActiveRecord
     public function rules()
     {
         return [
-            [['associationId', 'createdAt'], 'required'],
+            [['associationId','valeur'], 'required'],
             [['associationId', 'status','type'], 'integer'],
             [['valeur'], 'number'],
             [['createdAt', 'updatedAt'], 'safe'],
