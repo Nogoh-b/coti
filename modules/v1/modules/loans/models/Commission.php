@@ -81,6 +81,9 @@ class Commission extends ActiveRecord
             'updatedAt' => 'Updated At',
         ];
     }
+    static function getElement($structureId, $type){
+        return self::findOne(['status'=>1,'type'=>$type,'associationId'=>$structureId]);
+    }
     public function beforeSave($insert)
     {
         // 
