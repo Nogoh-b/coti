@@ -21,6 +21,20 @@ class DateManager {
     public static function dateNowDateTime($format ="") {
         return ($format == "") ? date("Y-m-d H:i:s") : date($format);
     }
+    public static function diffDayBetweenDate($dateStart, $dateEnd){
+        // Date de début et de fin dynamiques, par exemple venant d'un formulaire ou d'une base de données
+        $dateDebut = new DateTime($dateStart); // Format attendu : YYYY-MM-DD
+        $dateFin = new DateTime($dateEnd);
+
+        // Calculer la différence entre les deux dates
+        $difference = $dateDebut->diff($dateFin);
+
+        // Afficher la différence en jours
+        return $difference->days;
+    }
+    public static function dateNowDate($format ="") {
+        return ($format == "") ? date("Y-m-d") : date($format);
+    }
     public static function ExplodeDateTimeNow($dateTime){
         $dateTimeArrayExplode= explode(' ',$dateTime);
         return [$dateTimeArrayExplode[0],$dateTimeArrayExplode[1]];

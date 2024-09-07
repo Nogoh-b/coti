@@ -390,6 +390,15 @@ class TransactionDepositLoans extends  ActiveRecord
         return true ; 
         
     }
+    public function verifyPenalities(){
+        //Get de end date about loans 
+        $EndDate = $this->endedAt ;
+        $currentDate = DateManager::dateNowDate();
+        // make de opération about the number days between the end day and the current day
+        // if the number > 1 and it is the first, calculate penality and set the data
+        // if the number > 1 and it is other test, calculate penality and set the data
+        return true ;
+    }
     public function sendLoans()
     {
         
