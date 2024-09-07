@@ -295,7 +295,7 @@ class Associations extends \yii\db\ActiveRecord
          */
         public function getCurrentCommissions($type)
         {
-            return $this->hasMany(Commission::class, ['associationId' => 'id'])->where(['status'=>1,''])->orderBy('DESC createdAt')->one();
+            return $this->hasMany(Commission::class, ['associationId' => 'id'])->where(['status'=>1,'type'=>$type])->orderBy('createdAt DESC')->one();
         }
     /**
      * Gets query for [[District]].
