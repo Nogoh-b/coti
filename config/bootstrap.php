@@ -153,8 +153,8 @@ Yii::setAlias('@checkStatutWithdrawalMOMO', 'https://apicashdev.mendo.cm/disburs
 Yii::setAlias('@getTokenCashDisbursment', 'https://apicashdev.mendo.cm/withdrawal/disbursement/token' );
 
 //KEY CUSTOMER AND SECRET KEY
-Yii::setAlias('@customerKeyDisbursement', '5aa29e90-09e4-4183-8aa3-8d4ece1fef2a' );
-Yii::setAlias('@customerSecretDisbursement', 'a7d8cf578145ea76c635e47d978ccf8763b13989' );
+Yii::setAlias('@customerKeyDisbursement', 'c4fb20e6-b1ec-48d5-ba20-a9a0313d5e6f' );
+Yii::setAlias('@customerSecretDisbursement', '1221c00a50ba1a8c3d4a691c4311f8bb8a387881' );
 
 // Number by provider 
 

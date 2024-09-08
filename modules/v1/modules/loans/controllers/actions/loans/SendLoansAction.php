@@ -16,8 +16,14 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         $model->load(Yii::$app->getRequest()->getBodyParams(), '');
         
         $model->token = StringManager::setToken();
-        if(!MemberProjet::ifMember($model->memberId,$model->projectId) OR TransactionDepositLoans::ifCurrentLoansDeposit($model->memberId) OR $model->structure->getSoldeLoans() < $model->amount){
-            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : It have loans current !');
+        if(!MemberProjet::ifMember($model->memberId,$model->projectId) ){
+            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Member does not member in this project!');
+        }
+        if(!TransactionDepositLoans::ifCurrentLoansDeposit($model->memberId) ){
+            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : This member have loans current !');
+        }
+        if($model->structure->getSoldeLoans() < $model->amount){
+            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
         }
         if ($model->validate() and $model->save())
         {
