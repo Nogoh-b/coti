@@ -1,10 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\cotisation;
+namespace app\modules\v1\modules\loans\controllers\actions\loans;
 
 use app\components\StringManager;
 use Yii;
-use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 
 class SendLoansAction extends \app\modules\v1\base\BaseAction
