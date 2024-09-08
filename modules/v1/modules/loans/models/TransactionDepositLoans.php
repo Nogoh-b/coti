@@ -68,11 +68,11 @@ class TransactionDepositLoans extends  ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'startedAt', 'endedAt', 'number', 'nameReceive', 'provider'], 'required'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'startedAt', 'endedAt', 'nameReceive', 'provider'], 'required'],
             [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans'], 'integer'],
             [['startedAt', 'endedAt', 'createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
-            [['number', 'provider', 'OtpToken','status'], 'string', 'max' => 45],
+            [['provider', 'OtpToken','status'], 'string', 'max' => 45],
             [['nameReceive'], 'string', 'max' => 50],
             [['dataBankMemberId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankMemberId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
@@ -97,7 +97,7 @@ class TransactionDepositLoans extends  ActiveRecord
             'member' => function ($model) {
                 return [
                          'member'=> $model->member,
-                         'dataBank'=> $model->member->getDataBankOperatorSuccess()->all()
+                         'dataBank'=> $model->dataBankMember
                         ];
             },
             'projet'=>function ($model) {
@@ -347,7 +347,24 @@ class TransactionDepositLoans extends  ActiveRecord
         return  json_decode($data, true);
           
     }
+    static function getTokenDisbursementTest()
+    {
 
+        $curl = new curl\Curl();
+        $params = [
+            'customerKey' => Yii::getAlias('@customerKeyDisbursement'),
+            'customerSecret' => Yii::getAlias('@customerSecretDisbursement'),
+        ];
+
+        //$tontineModel = Tontines::findById($this->tontineId);
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+        ])->post(Yii::getAlias('@getTokenCashDisbursment'));
+
+        return  json_decode($data, true);
+          
+    }
     public function checkStatusPayment($codePaymenCash, $provider = null)
     {
 
@@ -433,7 +450,7 @@ class TransactionDepositLoans extends  ActiveRecord
         $this->status = $requestPayment['data']['paymentStatus'];
         $this->paymentCode = $requestPayment['data']['id'];
 		$this->statusloans = 0;
-
+        return $requestPayment;
         /*if ($this->validate() and $this->save()) {
             //send SMS or Mail 
             $this->sendEmail(); 
