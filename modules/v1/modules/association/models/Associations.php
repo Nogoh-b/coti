@@ -796,7 +796,7 @@ class Associations extends \yii\db\ActiveRecord
     public function getSoldeLoans(){
         //get all payment loans plus get all deposit 
         $amountAvaibleGlobal = 0;
-        $projetDeposit = $this->getTontines()->where(['type'=>Tontines::TYPE_PROJET_DEPOSIT])->orderBy('DESC createdAt')->one();
+        $projetDeposit = $this->getTontines()->where(['type'=>Tontines::TYPE_PROJET_DEPOSIT])->orderBy('createdAt DESC')->one();
         $projetDepositPaymentAmount = $projetDeposit->getPayerTontines()->sum('amount');
         $sendTobankAmount = $this->getSendToBank()->sum('amount');
 

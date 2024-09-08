@@ -519,7 +519,9 @@ class PayerTontine extends ActiveRecord
             $model->fromTontine = 1;
             $model->stepTontineId = $stepTontine->id;
         }
-
+        if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
+            $model->memberId = $model->tontine->association->member;
+        }
         // update fee about project if user can't supported fee 
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
         $model->commission = $commissionCoti;
