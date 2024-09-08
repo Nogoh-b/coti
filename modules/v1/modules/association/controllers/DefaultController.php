@@ -74,7 +74,8 @@ class DefaultController extends BaseActiveController
                     'index',
                     'get',
                     'view',
-                    'search'
+                    'search',
+                    'data-bank'
                     
                    ],
                    'allow' => true,
@@ -168,6 +169,11 @@ class DefaultController extends BaseActiveController
            ],
            'send-to-banck-stats' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\stats\StatsStructureSendBankAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'data-bank' => [
+               'class' => 'app\modules\v1\modules\association\controllers\actions\databank\GetDataBankAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

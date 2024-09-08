@@ -7,7 +7,8 @@ return [
         'except' => ['create','delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
-            'OPTIONS,POST validate' => 'validate' , 
+            'OPTIONS,POST validate' => 'validate' ,             
+            'OPTIONS,GET data/bank/{id}' => 'data-bank',
             'OPTIONS,POST public/visibility' => 'visibility' , 
             'OPTIONS,POST set/validate/auto/members' => 'set-validate-auto-member' , 
             'OPTIONS,GET pending' => 'pending' ,

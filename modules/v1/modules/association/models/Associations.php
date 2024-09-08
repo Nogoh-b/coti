@@ -125,9 +125,6 @@ class Associations extends \yii\db\ActiveRecord
             'count_tontine'=>function ($model) {
                 return (integer)$model->getTontines()->count() ;
             },
-            'member'=>function ($model) {
-                return (integer)$model->member ;
-            },
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
             },
@@ -142,12 +139,12 @@ class Associations extends \yii\db\ActiveRecord
                 
             },
             'dataBank'=>function ($model) {
-                if(!Yii::$app->user->isGuest){
-                    if(Yii::$app->user->identity->role == 'admin'){
-                        return $model->getDataSendToBankStructure();
-                    }
-                }
-                return null;
+                //if(!Yii::$app->user->isGuest){
+                    //if(Yii::$app->user->identity->role == 'admin'){
+                        return $model->getDataSendToBankStructure()->one();
+                   // }
+               // }
+                //return null;
             },
             'statsSoldeLoans'=>function ($model) {
                 if($model->user->role == 'entreprise'){
