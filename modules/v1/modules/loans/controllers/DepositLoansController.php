@@ -37,7 +37,8 @@ class DepositLoansController extends BaseActiveController
                     'actions' => [
                         'create',
                         'validate',
-                        'get'
+                        'get',
+                        'send-loans'
                         
                     ],
                         'allow' => true,
@@ -75,13 +76,17 @@ class DepositLoansController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();
-        $actions['create']['class'] = 'app\modules\v1\modules\loans\controllers\actions\loans\SendLoansAction';
+        //$actions['create']['class'] = 'app\modules\v1\modules\loans\controllers\actions\loans\SendLoansAction';
         // disable the "delete" and "create" actions
         unset($actions['update']);
         
         $actions += [
             'validate' => [
                 'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\ValideOtpLoansAction',
+                'modelClass' => $this->modelClass
+            ],
+            'send-loans' => [
+                'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\SendLoansAction',
                 'modelClass' => $this->modelClass
             ],
             'get' => [

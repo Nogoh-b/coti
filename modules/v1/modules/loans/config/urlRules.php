@@ -27,7 +27,8 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
-            'OPTIONS,POST validate' => 'validate' , 
+            'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,POST send/loans' => 'send-loans'
             //...
         ],
     ],
