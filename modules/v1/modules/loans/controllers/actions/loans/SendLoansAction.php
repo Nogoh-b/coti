@@ -20,6 +20,6 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
             return  $model->sendLoans(); 
         }
          
-        $this->serverError();
+        $model->errors();
     }
 }
