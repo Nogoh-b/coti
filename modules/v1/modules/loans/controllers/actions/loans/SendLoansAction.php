@@ -27,6 +27,9 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         if($model->structure->getSoldeLoans() < $model->amount){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
         }
+        if($model->project->totalAmount < $model->amount){
+            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Amount can not grandtess than main amount loans !');
+        }
 
         if ($model->validate() and $model->save())
         {
