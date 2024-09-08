@@ -20,6 +20,7 @@ use yii\helpers\ArrayHelper;
  *
  * @property int $id
  * @property int|null $districtId
+ * @property int|null $member
  * @property int|null $parentStructureId
  * @property string|null $name
  * @property string|null $description
@@ -77,7 +78,7 @@ class Associations extends \yii\db\ActiveRecord
     {
         return [
             [['id', 'districtId', 'name'], 'required'],
-            [['id', 'districtId', 'parentStructureId', 'status','validateMember'], 'integer'],
+            [['id', 'districtId', 'parentStructureId', 'status','validateMember','member'], 'integer'],
             [['description','objectif'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['name', 'code', 'phone1', 'phone2', 'logo'], 'string', 'max' => 255],
@@ -123,6 +124,9 @@ class Associations extends \yii\db\ActiveRecord
 
             'count_tontine'=>function ($model) {
                 return (integer)$model->getTontines()->count() ;
+            },
+            'member'=>function ($model) {
+                return (integer)$model->member ;
             },
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
