@@ -266,7 +266,7 @@ class TransactionDepositLoans extends  ActiveRecord
         ]);
     }
     
-    public function ifCurrentLoansDeposit($member) {
+    static function ifCurrentLoansDeposit($member) {
         return self::findOne([
             'memberId' => $member,
             'statusloans'=>0
@@ -414,7 +414,7 @@ class TransactionDepositLoans extends  ActiveRecord
             'phoneNumber' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
             'provider' => (string)$this->provider,
-            'externalId' => (string)$this->token,
+            //'externalId' => (string)$this->token,
             'urlNotify' => Yii::getAlias('@callBackTransaction')
         ];
         
@@ -426,6 +426,7 @@ class TransactionDepositLoans extends  ActiveRecord
             
         $requestPayment = json_decode($data, true);
         if (!isset($requestPayment['data']['payToken'])) {
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
             return  $requestPayment;
         }
         $this->payTokenProvider = $requestPayment['data']['payToken'];
@@ -433,20 +434,21 @@ class TransactionDepositLoans extends  ActiveRecord
         $this->paymentCode = $requestPayment['data']['id'];
 		$this->statusloans = 0;
 
-        if ($this->validate() and $this->save()) {
+        /*if ($this->validate() and $this->save()) {
             //send SMS or Mail 
             $this->sendEmail(); 
         
             return $this;
         } else {
             return $this->errors;
-        }
+        }*/
     }
-   /* public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes)
     {
         // send pin by mail
         
        if($this->isNewRecord){
+            $this->sendEmail();
         }else{
             // if validate token, send money 
             if($this->OtpToken == NULL and $this->status == 1){
@@ -456,18 +458,16 @@ class TransactionDepositLoans extends  ActiveRecord
 
         }
         return true ;
-    }*/
+    }
     public function beforeSave($insert)
     {
         // Just for the rule RBAC
-        if(!MemberProjet::ifMember($this->memberId,$this->projectId) OR self::ifCurrentLoansDeposit($this->memberId) OR $this->structure->getSoldeLoans() < $this->amount){
-            return false;
-        }
+        
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
             //$this->generateTokenNumber();
-            
+            $this->sendLoans();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
             
