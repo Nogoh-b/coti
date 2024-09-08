@@ -128,6 +128,7 @@ class PayerReceiveTontine extends ActiveRecord
             'phoneNumber' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
             'provider' => (string)$this->provider,
+            'externalId' => (string)$this->token,
             'urlNotify' => Yii::getAlias('@callBackTransaction')
         ];
 		//return $params ;
