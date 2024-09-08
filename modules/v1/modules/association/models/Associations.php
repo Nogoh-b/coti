@@ -12,6 +12,8 @@ use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\admin\models\CategoryDocument;
 use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v1\modules\salary\models\SalaryMember;
+use app\modules\v1\modules\salary\models\TransactionDepositSalary;
 use Yii;
 use yii\helpers\ArrayHelper;
 
@@ -48,12 +50,14 @@ use yii\helpers\ArrayHelper;
  * @property DataSendToBankStructure $dataSendToBankStructure
  * @property User $user
  * @property Personne[] $members
+ * @property SalaryMember[] $salaryMembers
  * @property SendToBank[] $sendToBank
  * @property Associations $parentStructure
  * @property Tontines[] $tontines 
  * @property Category[] $categories
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines0
+ * @property TransactionDepositSalary[] $transactionDepositSalaries
  * @property TransactionDepositLoans[] $transactionDepositLoans
  */
 class Associations extends \yii\db\ActiveRecord
@@ -390,6 +394,24 @@ class Associations extends \yii\db\ActiveRecord
     public function getSendToBankPending()
     {
         return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'id'])->where(['status'=>0])->orderBy('createdAt DESC');
+    }
+       /**
+     * Gets query for [[SalaryMembers]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSalaryMembers()
+    {
+        return $this->hasMany(SalaryMember::class, ['structureId' => 'id']);
+    }
+      /**
+     * Gets query for [[TransactionDepositSalaries]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTransactionDepositSalaries()
+    {
+        return $this->hasMany(TransactionDepositSalary::class, ['structureId' => 'id']);
     }
     /**
      * Gets query for [[Members]].

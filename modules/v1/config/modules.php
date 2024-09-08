@@ -37,4 +37,7 @@ return [
     'loans' => [
             'class' => 'app\modules\v1\modules\loans\Module',
     ],
+    'salary' => [
+        'class' => 'app\modules\v1\modules\salary\Module',
+    ],
 ];

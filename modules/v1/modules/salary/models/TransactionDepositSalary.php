@@ -1,0 +1,204 @@
+<?php
+
+namespace app\modules\v1\modules\salary\models;
+
+use app\components\DateManager;
+use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v1\modules\epargne\models\DataBankOperator;
+use app\modules\v1\modules\member\models\Personne;
+use linslin\yii2\curl;
+use Yii;
+
+/**
+ * This is the model class for table "TransactionDepositSalary".
+ *
+ * @property int $id
+ * @property int $memberId
+ * @property int $structureId
+ * @property int $projectId
+ * @property int $dataBankMemberId
+ * @property int $amount
+ * @property int $status
+ * @property string $token
+ * @property string $number
+ * @property string|null $paymentCode
+ * @property string $nameReceive
+ * @property string|null $payTokenProvider
+ * @property string $provider
+ * @property string $createdAt
+ * @property string|null $updatedAt
+ *
+ * @property DataBankOperator $dataBankMember
+ * @property Personne $member
+ * @property Tontines $project
+ * @property Associations $structure
+ */
+class TransactionDepositSalary extends ActiveRecord
+{
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'TransactionDepositSalary';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status', 'token', 'number', 'nameReceive', 'provider', 'createdAt'], 'required'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status'], 'integer'],
+            [['createdAt', 'updatedAt'], 'safe'],
+            [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
+            [['number', 'provider'], 'string', 'max' => 45],
+            [['nameReceive'], 'string', 'max' => 50],
+            [['dataBankMemberId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankMemberId' => 'id']],
+            [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['projectId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['projectId' => 'id']],
+            [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'memberId' => 'Member ID',
+            'structureId' => 'Structure ID',
+            'projectId' => 'Project ID',
+            'dataBankMemberId' => 'Data Bank Member ID',
+            'amount' => 'Amount',
+            'status' => 'Status',
+            'token' => 'Token',
+            'number' => 'Number',
+            'paymentCode' => 'Payment Code',
+            'nameReceive' => 'Name Receive',
+            'payTokenProvider' => 'Pay Token Provider',
+            'provider' => 'Provider',
+            'createdAt' => 'Created At',
+            'updatedAt' => 'Updated At',
+        ];
+    }
+
+    /**
+     * Gets query for [[DataBankMember]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDataBankMember()
+    {
+        return $this->hasOne(DataBankOperator::class, ['id' => 'dataBankMemberId']);
+    }
+
+    /**
+     * Gets query for [[Member]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMember()
+    {
+        return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+
+    /**
+     * Gets query for [[Project]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProject()
+    {
+        return $this->hasOne(Tontines::class, ['id' => 'projectId']);
+    }
+
+    /**
+     * Gets query for [[Structure]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getStructure()
+    {
+        return $this->hasOne(Associations::class, ['id' => 'structureId']);
+    }
+    public function getTokenDisbursement()
+    {
+
+        $curl = new curl\Curl();
+        $params = [
+            'customerKey' => Yii::getAlias('@customerKeyDisbursement'),
+            'customerSecret' => Yii::getAlias('@customerSecretDisbursement'),
+        ];
+
+        //$tontineModel = Tontines::findById($this->tontineId);
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+        ])->post(Yii::getAlias('@getTokenCashDisbursment'));
+
+        return  json_decode($data, true);
+          
+    }
+    public function sendSalary()
+    {
+        
+        //get Token Disbursement
+        $dataToken = $this->getTokenDisbursement();
+		//return $dataToken;
+        $this->provider = $this->dataBankMember->bankOperator->code;
+        // curl to Mendo-cash for buy service about this tontine
+        $curl = new curl\Curl();
+        $params = [
+            'recieverName' => (string)$this->dataBankMember->nameReceive,
+            'phoneNumber' => (string)$this->dataBankMember->bankNumber,
+            'amount' => (string)$this->amount,
+            'provider' => (string)$this->provider,
+            'externalId' => (string)$this->token,
+            'urlNotify' => Yii::getAlias('@callBackTransaction')
+        ];
+        
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+            'Authorization'=> 'Bearer '.$dataToken['access_token']
+        ])->post(Yii::getAlias('@WithdrawalUrl'));
+            
+        $requestPayment = json_decode($data, true);
+        if (!isset($requestPayment['data']['payToken'])) {
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+            return  $requestPayment;
+        }
+        $this->payTokenProvider = $requestPayment['data']['payToken'];
+        $this->status = $requestPayment['data']['paymentStatus'];
+        $this->paymentCode = $requestPayment['data']['id'];
+		$this->statusloans = 0;
+        return $requestPayment;
+        /*if ($this->validate() and $this->save()) {
+            //send SMS or Mail 
+            $this->sendEmail(); 
+        
+            return $this;
+        } else {
+            return $this->errors;
+        }*/
+    }
+    public function beforeSave($insert)
+    {
+
+        if($this->isNewRecord){
+            $this->createdAt = DateManager::dateNowDateTime();
+
+            $this->sendSalary();
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
+}

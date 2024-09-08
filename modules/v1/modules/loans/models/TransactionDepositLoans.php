@@ -480,7 +480,6 @@ class TransactionDepositLoans extends  ActiveRecord
     {
         // Just for the rule RBAC
         
-        // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
             //$this->generateTokenNumber();

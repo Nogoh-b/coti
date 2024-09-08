@@ -539,7 +539,6 @@ class PayerTontine extends ActiveRecord
         //$model->depositLoansId = 1;
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
             $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($model->memberId,$this->tontineId);
-            
             if($modelLoans != null){
                 $model->depositLoansId = $modelLoans->id;
             }else{
