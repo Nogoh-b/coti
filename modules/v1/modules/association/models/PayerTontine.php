@@ -520,7 +520,10 @@ class PayerTontine extends ActiveRecord
             $model->stepTontineId = $stepTontine->id;
         }
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
-            $model->memberId = $model->tontine->association->member;
+            //$model->memberId = $model->tontine->association->member;
+            //$model->memberId = $model->tontine->association->member;
+            //$model->memberId = 813;
+            $model->memberId = 30;
         }
         // update fee about project if user can't supported fee 
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
@@ -535,7 +538,7 @@ class PayerTontine extends ActiveRecord
         $model->token = (string)StringManager::setToken();
         //$model->depositLoansId = 1;
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
-            $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($this->memberId,$this->tontineId);
+            $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($model->memberId,$this->tontineId);
             
             if($modelLoans != null){
                 $model->depositLoansId = $modelLoans->id;
@@ -948,7 +951,7 @@ class PayerTontine extends ActiveRecord
         return true;
     }
 
-    public function afterSave($insert, $changedAttributes)
+    /*public function afterSave($insert, $changedAttributes)
     {
         if($this->depositLoansId !=null){
             $collectPayment = $this->member->getPayerTontinesLoans($this->depositLoansId);
@@ -962,6 +965,6 @@ class PayerTontine extends ActiveRecord
             }
         }
         return true ;
-    }
+    }*/
     
 }

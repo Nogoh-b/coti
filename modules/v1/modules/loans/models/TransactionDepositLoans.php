@@ -414,6 +414,7 @@ class TransactionDepositLoans extends  ActiveRecord
             'phoneNumber' => (string)$this->dataBankMember->bankNumber,
             'amount' => (string)$this->amount,
             'provider' => (string)$this->provider,
+            'externalId' => (string)$this->token,
             'urlNotify' => Yii::getAlias('@callBackTransaction')
         ];
         
@@ -465,9 +466,7 @@ class TransactionDepositLoans extends  ActiveRecord
         // 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
-            $this->token = StringManager::setToken();
             //$this->generateTokenNumber();
-            $this->sendLoans();
             
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();

@@ -75,7 +75,7 @@ class DepositLoansController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();
-
+        $actions['create']['class'] = 'app\modules\v1\modules\association\controllers\actions\loans\SendLoansAction';
         // disable the "delete" and "create" actions
         unset($actions['update']);
         
