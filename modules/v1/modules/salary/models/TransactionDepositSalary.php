@@ -5,7 +5,6 @@ namespace app\modules\v1\modules\salary\models;
 use app\components\DateManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\association\models\Tontines;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
 use linslin\yii2\curl;
@@ -17,7 +16,6 @@ use Yii;
  * @property int $id
  * @property int $memberId
  * @property int $structureId
- * @property int $projectId
  * @property int $dataBankMemberId
  * @property int $amount
  * @property int $status
@@ -32,7 +30,6 @@ use Yii;
  *
  * @property DataBankOperator $dataBankMember
  * @property Personne $member
- * @property Tontines $project
  * @property Associations $structure
  */
 class TransactionDepositSalary extends ActiveRecord
@@ -51,15 +48,14 @@ class TransactionDepositSalary extends ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status', 'token', 'number', 'nameReceive', 'provider', 'createdAt'], 'required'],
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'status'], 'integer'],
+            [['memberId', 'structureId', 'dataBankMemberId', 'amount', 'status', 'token', 'number', 'nameReceive', 'provider'], 'required'],
+            [['memberId', 'structureId',  'dataBankMemberId', 'amount', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
             [['number', 'provider'], 'string', 'max' => 45],
             [['nameReceive'], 'string', 'max' => 50],
             [['dataBankMemberId'], 'exist', 'skipOnError' => true, 'targetClass' => DataBankOperator::class, 'targetAttribute' => ['dataBankMemberId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
-            [['projectId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['projectId' => 'id']],
             [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
         ];
     }
@@ -73,7 +69,6 @@ class TransactionDepositSalary extends ActiveRecord
             'id' => 'ID',
             'memberId' => 'Member ID',
             'structureId' => 'Structure ID',
-            'projectId' => 'Project ID',
             'dataBankMemberId' => 'Data Bank Member ID',
             'amount' => 'Amount',
             'status' => 'Status',
@@ -106,16 +101,6 @@ class TransactionDepositSalary extends ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
-    }
-
-    /**
-     * Gets query for [[Project]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getProject()
-    {
-        return $this->hasOne(Tontines::class, ['id' => 'projectId']);
     }
 
     /**
