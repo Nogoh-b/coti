@@ -154,6 +154,21 @@ class MemberProjet extends \yii\db\ActiveRecord
         Tontines::SetPrivateMember($projetId);
         return true ; 
     }
+    static function setMember($projetId,$memberId){
+            if(Personne::findOne(['id'=>$memberId]) !=null){
+
+                if(self::memberExist($memberId,$projetId)){
+                    self::enableMember($memberId,$projetId);
+                }else{
+                    $model = new MemberProjet();
+                    $model->memberId = $memberId ;
+                    $model->projetId = $projetId ;
+                    $model->save(false);
+                }
+            }
+        Tontines::SetPrivateMember($projetId);
+        return true ; 
+    }
     static function getData($tontineId, $memberId){
         return self::findOne(['memberId'=>$memberId,'projetId'=>$tontineId,'status'=>1]);
     }

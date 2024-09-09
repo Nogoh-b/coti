@@ -144,11 +144,18 @@ class Associations extends \yii\db\ActiveRecord
             },
             'dataBank'=>function ($model) {
                 //if(!Yii::$app->user->isGuest){
-                    //if(Yii::$app->user->identity->role == 'admin'){
+                    if(Yii::$app->user->identity->role == 'entreprise' OR Yii::$app->user->identity->role == 'structure'){
                         return $model->getDataSendToBankStructure()->one();
-                   // }
+                    }
                // }
-                //return null;
+                return null;
+            },
+            'solde'=>function ($model) {
+                if($model->user->role == 'entreprise' OR $model->user->role == 'structure'){
+                    return $model->getSoldeLoans() ;
+
+                }
+                return 0 ;
             },
             'statsSoldeLoans'=>function ($model) {
                 if($model->user->role == 'entreprise'){

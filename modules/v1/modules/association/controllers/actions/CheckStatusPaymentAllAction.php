@@ -16,7 +16,7 @@ class CheckStatusPaymentAllAction extends \app\modules\v1\base\BaseAction
              return $this->notFound("Payment pendding doesn't exist");
          }
          foreach ($modelPayments as $value):
-              $value->checkStatusPayment($value->paymentCode);
+              $value->checkStatusPayment($value->token);
          endforeach;
 
          return true;

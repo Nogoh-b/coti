@@ -68,6 +68,7 @@ class TontineController extends BaseActiveController
                         'close',
                         'start-cotisation',
                         'add-member',
+                        'add-one-member',
                         'set-token',
                         'desable-member',
                         'see-all-member',
@@ -208,6 +209,11 @@ class TontineController extends BaseActiveController
             ],
             'add-member' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\AddMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'add-one-member' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\AddOneMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
