@@ -470,6 +470,8 @@ class PayerTontine extends ActiveRecord
 
         $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
         $requestStatusPayment = json_decode($data, true);
+        file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorCheckStatus.txt", json_encode($requestStatusPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+
         if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
             // the payment is done
             return $this->updateStatus() ? $this : $this->errors;
@@ -522,8 +524,7 @@ class PayerTontine extends ActiveRecord
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
             //$model->memberId = $model->tontine->association->member;
             //$model->memberId = $model->tontine->association->member;
-            //$model->memberId = 813;
-            $model->memberId = 30;
+            $model->memberId = 813;
         }
         // update fee about project if user can't supported fee 
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
@@ -583,7 +584,6 @@ class PayerTontine extends ActiveRecord
                 
             }else{
                 $model->payTokenProvider = $requestPayment['data']['payToken'];
-                $model->provider = $this->provider;
                 $model->status = $requestPayment['data']['paymentStatus'];
                 $model->paymentCode = $requestPayment['data']['id'];
                 $model->save(false);    

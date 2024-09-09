@@ -38,14 +38,26 @@ class SalaryMember extends ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'salary', 'createdAt'], 'required'],
+            [['memberId', 'structureId', 'salary'], 'required'],
             [['memberId', 'structureId', 'salary', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
         ];
     }
-
+    public function fields()
+    {
+        $fields = parent::fields();
+        unset(
+            $fields['memberId'],
+            $fields['structureId']
+        );
+        return $fields + [
+            'member' => function ($model) {
+                return $model->member;
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -84,6 +96,13 @@ class SalaryMember extends ActiveRecord
 
     static function getElement($memberId){
         return self::findOne(['memberId'=>$memberId,'structureId'=>Yii::$app->user->id]);
+    }
+    public function beforeValidate()
+    {
+        if($this->isNewRecord){
+             $this->structureId = Yii::$app->user->id ;
+        }
+        return true;
     }
     public function beforeSave($insert)
     {

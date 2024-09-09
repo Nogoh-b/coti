@@ -409,9 +409,17 @@ class Associations extends \yii\db\ActiveRecord
      */
     public function getSalaryMembers()
     {
-        return $this->hasMany(SalaryMember::class, ['structureId' => 'id']);
-    }
-      /**
+        return $this->hasMany(SalaryMember::class, ['structureId' => 'id'])->where(['status'=>1])->orderBy('createdAt DESC');
+    }  /**
+    * Gets query for [[SalaryMembers]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function SumSalaryMembers()
+   {
+       return $this->hasMany(SalaryMember::class, ['structureId' => 'id'])->where(['status'=>1])->sum('salary');
+   }
+    /**
      * Gets query for [[TransactionDepositSalaries]].
      *
      * @return \yii\db\ActiveQuery

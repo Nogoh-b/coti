@@ -133,7 +133,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
 
     public function phoneExist($attribute){
         // Initialize library class
-        if(Personne::findOne(['phine1'=>$attribute])!=null OR Associations::findOne(['phine1'=>$attribute])!=null ){
+        if(Personne::findOne(['phone1'=>$attribute])!=null OR Associations::findOne(['phone1'=>$attribute])!=null ){
             $this->addError($attribute, 'This phone number has already been taken.');
         }
     }
