@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers\actions\loans;
+namespace app\modules\v1\modules\salary\controllers\actions\salary;
 
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use Yii;

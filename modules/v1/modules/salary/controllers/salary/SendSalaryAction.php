@@ -1,10 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers\actions\loans;
+namespace app\modules\v1\modules\salary\controllers\actions\salary;
 
 use app\components\StringManager;
 use app\modules\v1\modules\association\models\AssociationMembers;
-use app\modules\v1\modules\association\models\MemberProjet;
 use Yii;
 use app\modules\v1\modules\salary\models\TransactionDepositSalary;
 

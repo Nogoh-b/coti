@@ -1,9 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers\actions\loans;
+namespace app\modules\v1\modules\salary\controllers\actions\salary;
 
 use app\components\StringManager;
-use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\salary\models\SalaryMember;
 use Yii;
 class SetBaseSalaryAction extends \app\modules\v1\base\BaseAction
