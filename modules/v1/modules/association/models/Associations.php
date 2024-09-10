@@ -854,8 +854,8 @@ class Associations extends \yii\db\ActiveRecord
         //Make soustraction 
         return $totalDeposit - $debitAll;
     } 
-    /*
-    public function getStatsLoans(){
+    
+    /*public function getStatsLoans(){
         //get all payment loans plus get all deposit 
         $amountAvaibleGlobal = 0;
         $statsLoanDeposit =0;
@@ -873,9 +873,7 @@ class Associations extends \yii\db\ActiveRecord
             
             foreach ($TransactionDepositLoans as $value) {
                 $statsLoanDeposit =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amount');
-                /*if(isset($stats['Amounts'])){
-                    $amountAvaibleGlobal = $amountAvaibleGlobal + $statsLoanDeposit['Amounts']['TotalAmount']; 
-                }  */
+                
             }
         }
         
@@ -888,8 +886,8 @@ class Associations extends \yii\db\ActiveRecord
         'solde'=>$totalDeposit - $sendTobankAmount
        ];
          
-    }
-    */
+    }*/
+    
     public function getStatsLoans(){
         //get all payment loans plus get all deposit 
         $amountAvaibleGlobal = 0;
