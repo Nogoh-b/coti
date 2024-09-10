@@ -10,7 +10,7 @@ class GetDataBankAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
-        $model = Associations::find()->where(['id'=>$id])->orWhere(['token'=>$id])->one();
+        $model = Associations::find()->where(['id'=>$id])->orWhere(['code'=>$id])->one();
 
         if($model!=null){
             return $model->getDataSendToBankStructure()->one();
