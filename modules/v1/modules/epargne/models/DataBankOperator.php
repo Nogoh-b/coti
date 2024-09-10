@@ -188,6 +188,9 @@ class DataBankOperator extends ActiveRecord
         if($amount != null){
             $dataProviderReceive = [];
             $models = self::find()->where(['memberId'=>$memberId,'status'=>1])->orderBy('dataDefault DESC');
+            if($models==null){
+                return $dataProviderReceive;
+            }
             foreach($models as $value){
                 $amountAll = PayerTontine::find()->where([
                     'provider'=>$value->bankOperator->code,

@@ -143,24 +143,24 @@ class Associations extends \yii\db\ActiveRecord
                 
             },
             'dataBank'=>function ($model) {
-                //if(!Yii::$app->user->isGuest){
+                if(!Yii::$app->user->isGuest){
                     if(Yii::$app->user->identity->role == 'entreprise' OR Yii::$app->user->identity->role == 'structure'){
                         return $model->getDataSendToBankStructure()->one();
                     }
-               // }
+                }
                 return null;
             },
             'solde'=>function ($model) {
-                if($model->user->role == 'entreprise' OR $model->user->role == 'structure'){
+
+                if($model->user->identity->role == 'entreprise' OR $model->user->identity->role == 'structure'){
                     return $model->getSoldeLoans() ;
 
                 }
                 return 0 ;
             },
             'statsSoldeLoans'=>function ($model) {
-                if($model->user->role == 'entreprise'){
+                if($model->user->identity->role == 'entreprise'){
                     return $model->getStatsLoans() ;
-
                 }
                 return null ;
             },
@@ -840,6 +840,7 @@ class Associations extends \yii\db\ActiveRecord
 
         $TransactionDepositLoans = $this->getTransactionDepositLoans();
         $SendDepositLoansAmount = $this->getTransactionDepositLoans()->sum('amount');
+        $SendDepositSalariesAmount = $this->getTransactionDepositSalaries()->sum('amount');
         $AllTransactionDepositLoansRequest = $this->getTransactionDepositLoans()->all();
         foreach ($AllTransactionDepositLoansRequest as $value) {
             $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amount');
@@ -848,11 +849,12 @@ class Associations extends \yii\db\ActiveRecord
             }  */
         }
         $totalDeposit = $amountAvaibleGlobal + $projetDepositPaymentAmount;
-        $debitAll = $SendDepositLoansAmount + $sendTobankAmount ;
+        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount;
         // get all refun 
         //Make soustraction 
         return $totalDeposit - $debitAll;
     } 
+    /*
     public function getStatsLoans(){
         //get all payment loans plus get all deposit 
         $amountAvaibleGlobal = 0;
@@ -878,6 +880,7 @@ class Associations extends \yii\db\ActiveRecord
         }
         
         $totalDeposit = $statsLoanDeposit + $projetDepositPaymentAmount;
+        
        return [
         'Deposit'=>$projetDepositPaymentAmount,
         'CollectionLoans'=>  $statsLoanDeposit,
@@ -886,7 +889,42 @@ class Associations extends \yii\db\ActiveRecord
        ];
          
     }
+    */
+    public function getStatsLoans(){
+        //get all payment loans plus get all deposit 
+        $amountAvaibleGlobal = 0;
+        $projetDepositPaymentAmount =0;
+        $projetDeposit = $this->getTontines()->where(['type'=>Tontines::TYPE_PROJET_DEPOSIT])->orderBy('createdAt DESC')->one();
+        if($projetDeposit){
+            $projetDepositPaymentAmount = $projetDeposit->getPayerTontines()->sum('amount');
 
+        }
+        $sendTobankAmount = $this->getSendToBank()->sum('amount');
+
+        $TransactionDepositLoans = $this->getTransactionDepositLoans();
+        $SendDepositLoansAmount = $this->getTransactionDepositLoans()->sum('amount');
+        $SendDepositSalariesAmount = $this->getTransactionDepositSalaries()->sum('amount');
+        $AllTransactionDepositLoansRequest = $this->getTransactionDepositLoans()->all();
+        foreach ($AllTransactionDepositLoansRequest as $value) {
+            $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amount');
+            
+        }
+        $totalDeposit = $amountAvaibleGlobal + $projetDepositPaymentAmount;
+        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount;
+        // get all refun 
+        //Make soustraction 
+        return $totalDeposit - $debitAll;
+       return [
+        'Deposit'=>$projetDepositPaymentAmount,
+        'CollectionLoans'=>  $amountAvaibleGlobal,
+        'DepositLoans'=>  $SendDepositLoansAmount,
+        'DepositSalaries'=>  $SendDepositSalariesAmount,
+        'Refund'=> $sendTobankAmount,
+        'solde'=>$totalDeposit - $sendTobankAmount
+       ];
+         
+    }
+   
     public function beforeSave($insert)
     {
         // 

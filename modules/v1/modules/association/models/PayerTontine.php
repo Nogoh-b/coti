@@ -438,7 +438,7 @@ class PayerTontine extends ActiveRecord
         //return $urlCashPayer.'/'.$codePaymenCash;
         $requestStatusPayment = json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
-        if($requestStatusPayment !=null ){
+        if($requestStatusPayment !=null and isset($requestStatusPayment['data'])){
             if($this->payTokenProvider == NULL){
                 $this->payTokenProvider = $requestStatusPayment['data']['payToken'];
                 $this->paymentCode = $requestStatusPayment['data']['id'];
@@ -452,7 +452,8 @@ class PayerTontine extends ActiveRecord
                 return $this->save() ? $this->status : $this->errors;
             }
         }
-        return $this->errors;
+        //return $this->errors;
+        return $requestStatusPayment;
     }
     public function getStatusPayment($codePaymenCash)
     {
