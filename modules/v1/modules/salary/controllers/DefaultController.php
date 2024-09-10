@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\salary\controllers;
 
+use app\modules\v1\base\BaseActiveController;
 use app\modules\v1\base\ParamAuth;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -9,7 +10,7 @@ use yii\web\Controller;
 /**
  * Default controller for the `salary` module
  */
-class DefaultController extends Controller
+class DefaultController extends BaseActiveController
 {
     /**
      * @var string the model classe name. 
@@ -65,16 +66,7 @@ class DefaultController extends Controller
                 
         return $behaviors;
     }
-    public function beforeAction($action) {
-        if(!parent::beforeAction($action)){
-            return FALSE;
-        }
-        if($action->id=='create'){
-            $structureId= \Yii::$app->user->id;
-            //\Yii::$app->request->setBodyParams(['associationId'=>$createdBy]);
-        }
-        return true;
-    }
+  
     public function actions()
     {
         $actions = parent::actions();

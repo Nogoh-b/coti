@@ -310,7 +310,7 @@ class PayerReceiveTontine extends ActiveRecord
         Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
         
         $model->contactUsers1($users, $viewName,[],$data);
-        $model->contactUsers1($association->user, $viewName,[],$data);
+        //$model->contactUsers1($association->user, $viewName,[],$data);
     }
     static function ifReceivePayment($memberId,$stepTontineId,$orderMember=null){
        // $dataBankMember = DataBankOperator::getOneByMember($memberId,$dataBankMemberId)
