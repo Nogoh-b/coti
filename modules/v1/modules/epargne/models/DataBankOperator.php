@@ -187,7 +187,7 @@ class DataBankOperator extends ActiveRecord
         $canReceive = 0 ;
         if($amount != null){
             $dataProviderReceive = [];
-            $models = self::find()->where(['memberId'=>$memberId,'status'=>1])->orderBy('dataDefault DESC');
+            $models = self::find()->where(['memberId'=>$memberId,'status'=>1])->all();
             if($models==null){
                 return $dataProviderReceive;
             }
