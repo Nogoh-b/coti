@@ -266,8 +266,8 @@ class DataBankOperator extends ActiveRecord
     public function beforeSave($insert)
     {
 
-        $this->status = 0 ;
-        if($this->bankOperator->code != BankOperator::CODE_BANK_OPERATOR_WALLET){
+        //$this->status = 0 ;
+        if($this->bankOperator->code != BankOperator::CODE_BANK_OPERATOR_WALLET AND $this->status==0){ 
             $this->generateTokenNumber($this->bankOperatorId,1);
         }
         if($this->isNewRecord){
@@ -279,4 +279,5 @@ class DataBankOperator extends ActiveRecord
         return true ;
         
     }
+
 }

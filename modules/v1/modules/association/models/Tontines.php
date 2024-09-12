@@ -535,7 +535,8 @@ class Tontines extends ActiveRecord
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
-                                                                                        'fromTontine'=>0
+                                                                                        'fromTontine'=>0,
+                                                                                        'type'=>null
                                                                                     ])
                                                                                     ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
                                                                                     ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
@@ -547,7 +548,8 @@ class Tontines extends ActiveRecord
                                                                                     [
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
-                                                                                        'fromTontine'=>0
+                                                                                        'fromTontine'=>0,
+                                                                                        'type'=>null
                                                                                     ])->orderBy("createdAt DESC");
     }
 
@@ -802,7 +804,13 @@ class Tontines extends ActiveRecord
         $models = $this->getPayerTontines()->all();
         foreach ($models as $value){
             if($value->memberId == Yii::$app->user->id){
+                
+                if(self::TYPE_PROJET_LOANS == $this->type){
+                    $totalAmount = $totalAmount + $value->amountLoans;
+                }else{
                     $totalAmount = $totalAmount + $value->amount;
+                }
+                    
             }elseif(!Yii::$app->user->isGuest){
                 if(Yii::$app->user->identity->role != 'member'){
                         $totalAmount = $totalAmount + $value->amount;
@@ -875,9 +883,13 @@ class Tontines extends ActiveRecord
         {
             if($value->memberId == Yii::$app->user->id){
                 if($value->provider == $provider){
-                    $totalAmount = $totalAmount + $value->amount;
+                       
+                    if(self::TYPE_PROJET_LOANS == $this->type){
+                        $totalAmount = $totalAmount + $value->amountLoans;
+                    }else{
+                        $totalAmount = $totalAmount + $value->amount;
+                    }
                 }
-
             }elseif(!Yii::$app->user->isGuest){
                 if(Yii::$app->user->identity->role != 'member'){
                     if($value->provider == $provider){

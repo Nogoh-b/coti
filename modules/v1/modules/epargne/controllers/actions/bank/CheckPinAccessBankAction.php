@@ -19,11 +19,6 @@ class CheckPinAccessBankAction extends \app\modules\v1\base\BaseAction
         $model->status = 1 ;
         $model->pinAccess = NULL ;
 
-        /*$modelOld = DataBankOperator::findByStatus($model->bankOperatorId,1);
-        if($modelOld!= null){
-            $modelOld->status = 0; 
-            $modelOld->save(false);
-        }*/
         return  $model->save(false);
     }
       

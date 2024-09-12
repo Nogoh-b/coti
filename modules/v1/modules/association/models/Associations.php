@@ -143,12 +143,9 @@ class Associations extends \yii\db\ActiveRecord
                 
             },
             'dataBank'=>function ($model) {
-                if(!Yii::$app->user->isGuest){
-                    if(Yii::$app->user->identity->role == 'entreprise' OR Yii::$app->user->identity->role == 'structure'){
-                        return $model->getDataSendToBankStructure()->one();
-                    }
-                }
-                return null;
+               
+                 $datas = $model->getDataSendToBankStructure()->one();
+                  return $datas != null ? $datas : null ;
             },
             'solde'=>function ($model) {
 
@@ -831,28 +828,32 @@ class Associations extends \yii\db\ActiveRecord
         //get all payment loans plus get all deposit 
         $amountAvaibleGlobal = 0;
         $projetDepositPaymentAmount =0;
-        $projetDeposit = $this->getTontines()->where(['type'=>Tontines::TYPE_PROJET_DEPOSIT])->orderBy('createdAt DESC')->one();
-        if($projetDeposit){
-            $projetDepositPaymentAmount = $projetDeposit->getPayerTontines()->sum('amount');
+        $collectionPaymentStandardProject = 0 ;
+        $projets = $this->getTontines()->all(); // tous les projet de cette structurestape de creation d
+       // $projetDeposit = $this->getTontines()->where(['type'=>])->orderBy('createdAt DESC')->one();
+       foreach ($projets as $value) {
+                $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
+            if($value->type ==Tontines::TYPE_PROJET_DEPOSIT){
+                $projetDepositPaymentAmount = $projetDepositPaymentAmount + $value->getPayerTontines()->sum('amount');
 
+            }elseif($value->type == null){
+                $collectionPaymentStandardProject = $collectionPaymentStandardProject + $value->getPayerTontinesSendBankNo()->sum('amount');
+            }
+        
         }
         $sendTobankAmount = $this->getSendToBank()->sum('amount');
-
-        $TransactionDepositLoans = $this->getTransactionDepositLoans();
         $SendDepositLoansAmount = $this->getTransactionDepositLoans()->sum('amount');
         $SendDepositSalariesAmount = $this->getTransactionDepositSalaries()->sum('amount');
         $AllTransactionDepositLoansRequest = $this->getTransactionDepositLoans()->all();
         foreach ($AllTransactionDepositLoansRequest as $value) {
-            $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amount');
-            /*if(isset($stats['Amounts'])){
-                $amountAvaibleGlobal = $amountAvaibleGlobal + $statsLoanDeposit['Amounts']['TotalAmount']; 
-            }  */
+            $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
+            
         }
-        $totalDeposit = $amountAvaibleGlobal + $projetDepositPaymentAmount;
+        $totalDepositReceive = $amountAvaibleGlobal + $projetDepositPaymentAmount + $collectionPaymentStandardProject;
         $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount;
         // get all refun 
         //Make soustraction 
-        return $totalDeposit - $debitAll;
+        return $totalDepositReceive - $debitAll;
     } 
     
     /*public function getStatsLoans(){

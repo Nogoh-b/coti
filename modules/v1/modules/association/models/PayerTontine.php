@@ -24,7 +24,8 @@ use yii\web\NotFoundHttpException;
  * @property string $goldToken 
  * @property int $externPayId 
  * @property int|null $memberReceiveTontineId
- * @property int $amount
+ * @property int $amount 
+ * @property int $amountLoans
  * @property int $commission
  * @property int $commissionCash
  * @property string $payTokenProvider
@@ -195,7 +196,7 @@ class PayerTontine extends ActiveRecord
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
-            [['amount'], 'integer'],
+            [['amount','amountLoans'], 'integer'],
             //[['amount'], 'integer','min' => 100, 'message'=>'Votre montant doit être au moins 100 XAF !'],
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
@@ -246,6 +247,9 @@ class PayerTontine extends ActiveRecord
             'amount' => function ($model) {
                 return (int)$model->amount;
             },
+            'amountLoans' => function ($model) {
+                return (int)$model->amountLoans;
+            }, 
             'member' => function ($model) {
                 return $model->member;
             },
@@ -439,10 +443,8 @@ class PayerTontine extends ActiveRecord
         $requestStatusPayment = json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment !=null and isset($requestStatusPayment['data'])){
-            if($this->payTokenProvider == NULL){
                 $this->payTokenProvider = $requestStatusPayment['data']['payToken'];
                 $this->paymentCode = $requestStatusPayment['data']['id'];
-            }
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
                 // the payment is done
                 return $this->updateStatus();
@@ -528,6 +530,7 @@ class PayerTontine extends ActiveRecord
             $model->memberId = 813;
         }
         // update fee about project if user can't supported fee 
+
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
@@ -541,6 +544,7 @@ class PayerTontine extends ActiveRecord
         //$model->depositLoansId = 1;
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
             $modelLoans = TransactionDepositLoans::ifExistLoansDeposit($model->memberId,$this->tontineId);
+            $model->amountLoans = $this->amount ;
             if($modelLoans != null){
                 $model->depositLoansId = $modelLoans->id;
             }else{
@@ -951,12 +955,12 @@ class PayerTontine extends ActiveRecord
         return true;
     }
 
-    /*public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes)
     {
         if($this->depositLoansId !=null){
             $collectPayment = $this->member->getPayerTontinesLoans($this->depositLoansId);
             if($collectPayment != null){
-                $totalAmountCollect = $collectPayment->sum('amount');
+                $totalAmountCollect = $collectPayment->sum('amountLoans');
                 
                 if($totalAmountCollect >= $this->depositLoans->amount){
                     $this->depositLoans->statusloans = 1 ;
@@ -965,6 +969,6 @@ class PayerTontine extends ActiveRecord
             }
         }
         return true ;
-    }*/
+    }
     
 }

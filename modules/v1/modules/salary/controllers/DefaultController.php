@@ -70,8 +70,6 @@ class DefaultController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();
-        //$actions['create']['class'] = 'app\modules\v1\modules\loans\controllers\actions\loans\SendLoansAction';
-        // disable the "delete" and "create" actions
         unset($actions['update']);
         
         $actions += [
