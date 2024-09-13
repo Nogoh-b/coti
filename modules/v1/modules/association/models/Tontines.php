@@ -536,7 +536,6 @@ class Tontines extends ActiveRecord
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                         'fromTontine'=>0,
-                                                                                        'type'=>null
                                                                                     ])
                                                                                     ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
                                                                                     ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
@@ -549,7 +548,6 @@ class Tontines extends ActiveRecord
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'sendToBank'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                         'fromTontine'=>0,
-                                                                                        'type'=>null
                                                                                     ])->orderBy("createdAt DESC");
     }
 
