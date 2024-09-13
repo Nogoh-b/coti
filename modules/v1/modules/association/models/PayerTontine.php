@@ -63,6 +63,7 @@ class PayerTontine extends ActiveRecord
     const COMMISSION_501_2899 = 100;
     const COMMISSION_KNY_GROUP = 0.03;
     const COMMISSION_MIN_500 = 50;
+    const COMMISSION_BLACK = 3;
     const COMMISSION_PLUS_10001_ = 3;
     const COMMISSION_PLUS_2900_10000 = 3.5;
     const COMMISSION_CASH = 1.5;
@@ -365,15 +366,25 @@ class PayerTontine extends ActiveRecord
     {
 
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
-             $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_COLLECTION)->valeur);
-             return round($this->commission, 0);
+            if($this->amount >= self::NEW_GRILLE_PRICE_PROJET[2]['min']){
+                $this->commission = self::COMMISSION_BLACK + ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_COLLECTION)->valeur);
+                return round($this->commission, 0);
+            }else{
+                if ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[0]['max']) {
+                
+                    $this->commission = self::NEW_GRILLE_PRICE_PROJET[0]['price'] + self::COMMISSION_BLACK;
+
+                }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[1]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[1]['max']) {
+                    
+                    $this->commission =self::NEW_GRILLE_PRICE_PROJET[1]['price'] + self::COMMISSION_BLACK;
+                }
+            }
+
         }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
              $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
              return round($this->commission, 0);
         }
-       /* if($this->tontineId == 52){
-            return ceil($this->amount/5000) * 500 ;
-        }*/
+        
         if($this->tontine->is_tontine === 1){
             
             if ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[0]['max']) {
@@ -394,25 +405,21 @@ class PayerTontine extends ActiveRecord
 
             }
         }else{
-            if($this->tontine->associationId == self::KNY_GROUPE_ID){
+            if ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[0]['max']) {
                 
-                $this->commission = $this->amount * self::COMMISSION_KNY_GROUP ;
-
-            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[0]['max']) {
-                
-                $this->commission = self::NEW_GRILLE_PRICE_PROJET[0]['price'];
+                $this->commission = self::NEW_GRILLE_PRICE_PROJET[0]['price']+ self::COMMISSION_BLACK;
 
             }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[1]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[1]['max']) {
                 
-                $this->commission =self::NEW_GRILLE_PRICE_PROJET[1]['price'];
+                $this->commission =self::NEW_GRILLE_PRICE_PROJET[1]['price']+ self::COMMISSION_BLACK;
 
             }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[2]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[2]['max']) {
                 
-                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[2]['percent']);
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[2]['percent']) + self::COMMISSION_BLACK;
 
             }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[3]['min'] ) {
                 
-                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[3]['percent']);
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[3]['percent']) + self::COMMISSION_BLACK;
                 
             }
         }
@@ -526,8 +533,8 @@ class PayerTontine extends ActiveRecord
         }
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
             //$model->memberId = $model->tontine->association->member;
-            //$model->memberId = $model->tontine->association->member;
-            $model->memberId = 813;
+            $model->memberId = $model->tontine->association->member;
+            //$model->memberId = 813;
         }
         // update fee about project if user can't supported fee 
 
