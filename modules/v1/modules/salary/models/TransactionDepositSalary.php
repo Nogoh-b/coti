@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\salary\models;
 use app\components\DateManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\member\models\Personne;
@@ -159,6 +160,8 @@ class TransactionDepositSalary extends ActiveRecord
         $requestPayment = json_decode($data, true);
         if (!isset($requestPayment['data']['payToken'])) {
             file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+            $this->status = PayerTontine::PAYMENT_STATUS_CANCELLED;
+
             return  $requestPayment;
         }
         $this->payTokenProvider = $requestPayment['data']['payToken'];

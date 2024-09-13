@@ -13,6 +13,7 @@ $projet = isset($data) ? $data['projet'] :'xxx';
 $amount = isset($data) ? $data['amount'] :'xxx';
 $operator = isset($data) ? $data['provider'] :'xxx';
 $email = isset($data) ? $data['email'] :'xxx';
+$amountTaget = isset($data) ? $data['amountTaget'] :'xxx';
 
 ?>
 
@@ -22,9 +23,6 @@ $email = isset($data) ? $data['email'] :'xxx';
         Vous recevez ce mail suite à une demande de positionnement du prêt des fonds venant de M-coti pour le compte du projet  <H3> <?= $projet;?> </h3>. 
         Si cette demande provient effectivement de vous,
     </p>
-    <p>
-        Utilisez ce code pour confirmer : <H3> <?= $tokenNumber;?> </h3>
-    </p>
 
         <h2>INFORMATION DU BENEFICIAIRE</h2>
     <p>
@@ -33,15 +31,21 @@ $email = isset($data) ? $data['email'] :'xxx';
         Email : <H3> <?= $email;?> </h3>
         Opérateur concerné : <H3> <?= $operator;?> </h3>
         Montant prété : <H3> <?= $amountLoans;?> </h3>
-        Montant à rembouser : <H3> <?= $amount;?> </h3>
+        Montant reçu : <H2> <i>?= $amount;?></i> </h2>
+        Montant à rembouser : <H3> <?= $amountTaget;?> </h3>
         Date de remboursement : <H3> <?= $endAt;?> </h3>
     </p>
     <p>
-        Si cette demande ne provient pas de vous, veuillez juste ignorer cet email et saisir l'équipe M-coti.
+        Si cette demande ne provient pas de vous, veuillez juste ignorer ce mail et saisir l'équipe M-coti.
     </p>
     
     <p>
         Merci de faire confiance à <b><?= Yii::$app->id?></b> .
     </p>
     
+    <p>
+        <h6>Follow us :</h6>
+        <?=  Html::a('FaceBook ' , 'https://www.facebook.com/mendocoti', ['class' => 'btn btn-lg']); ?> |
+        <?=  Html::a('Linkedin' , 'https://www.linkedin.com/company/mendocoti', ['class' => 'btn btn-lg']); ?>
+    </p>
 </div>

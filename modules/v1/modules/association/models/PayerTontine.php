@@ -383,9 +383,7 @@ class PayerTontine extends ActiveRecord
         }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
              $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
              return round($this->commission, 0);
-        }
-        
-        if($this->tontine->is_tontine === 1){
+        }elseif($this->tontine->is_tontine === 1){
             
             if ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[0]['max']) {
                 
@@ -593,7 +591,9 @@ class PayerTontine extends ActiveRecord
 
             if (!isset($requestPayment['data']['payToken']) OR $requestPayment['statusCode'] == 406 ) {
                 file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
-                
+                $model->reference = 'Montant insuffisant';
+                $model->status = self::PAYMENT_STATUS_FAILED;
+                $model->save(false); 
             }else{
                 $model->payTokenProvider = $requestPayment['data']['payToken'];
                 $model->status = $requestPayment['data']['paymentStatus'];
@@ -965,7 +965,7 @@ class PayerTontine extends ActiveRecord
     public function afterSave($insert, $changedAttributes)
     {
         if($this->depositLoansId !=null){
-            $collectPayment = $this->member->getPayerTontinesLoans($this->depositLoansId);
+            $collectPayment = $this->getMemberModel()->getPayerTontinesLoans($this->depositLoansId);
             if($collectPayment != null){
                 $totalAmountCollect = $collectPayment->sum('amountLoans');
                 

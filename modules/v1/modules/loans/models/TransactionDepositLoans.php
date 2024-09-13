@@ -6,6 +6,7 @@ use app\components\DateManager;
 use app\components\StringManager;
 use app\models\ContactForm;
 use app\modules\v1\base\ActiveRecord;
+use app\modules\v1\components\Mail;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\PayerTontine;
@@ -294,46 +295,25 @@ class TransactionDepositLoans extends  ActiveRecord
        } while (self::findByPinNumber($OtpToken,1)!= null);
        $this->OtpToken = $OtpToken ;
     }
-    public function sendEmail()
+
+    public function datasendEmail()
     {
-        $data = [
+        return [
             'name'=>$this->structure->name,
             'projet'=>$this->project->name,
             'member'=>$this->member->first_name . ' '. $this->member->name ,
-            'amount'=>$this->amount,
+            'amount'=>$this->amoun,
             'email'=>$this->member->user->email,
             'amountLoans'=>$this->project->amountLoans,
+            'amountTaget'=>$this->project->totalAmount,
             'provider'=>$this->dataBankMember->bankOperator->name,
             'number'=>$this->dataBankMember->bankNumber ,
             'projet'=>$this->project->name,
             'dateBegin'=>$this->startedAt,
             'dateEnd'=>$this->endedAt,
-            'pin'=>$this->OtpToken,
+            //'pin'=>$this->OtpToken,
         ];
-        $model = new ContactForm();
-        $from = 'noreplyEmail' ;
-        //$viewName = !$deposit ? 'validate-deposit-loans-pending' : 'validate-deposit-loans-ok';
-        $viewName = 'validate-deposit-loans-ok';
-        
-        $model->name = Yii::$app->params['senderName'];
-        $model->email = Yii::$app->params[$from]['username'];
-        $model->subject = Yii::t('app', 'Validate your Deposit of loans action to {appId}.', ['appId' => Yii::$app->id]);
-        $model->body = '...';
-        
-        $password = Yii::$app->params[$from]['pass']; 
-        
-        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
-        $model->contactUsers1($this->structure->user, $viewName,[],$data);
-        $model->contactUsers1($this->member->user, $viewName,[],$data);
         return true ;
-
-        /*if(!$deposit){
-            $model->contactUsers1($this->structure->user, $viewName,[],$data);
-        }else{
-            $model->contactUsers1($this->structure->user, $viewName,[],$data);
-            $model->contactUsers1($this->member->user, $viewName,[],$data);
-
-        }*/
     }
     public function getTokenDisbursement()
     {
@@ -450,6 +430,7 @@ class TransactionDepositLoans extends  ActiveRecord
         $requestPayment = json_decode($data, true);
         if (!isset($requestPayment['data']['payToken'])) {
             file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+            $this->status = PayerTontine::PAYMENT_STATUS_CANCELLED;
             return  $requestPayment;
         }
         $this->payTokenProvider = $requestPayment['data']['payToken'];
@@ -468,7 +449,7 @@ class TransactionDepositLoans extends  ActiveRecord
     }
 
 
-    public function saveFee(){
+    public function setFee(){
        
         $this->fee = round($this->amount * Commission::COMMISSION_LOANS, 0) ;
     }
@@ -478,7 +459,13 @@ class TransactionDepositLoans extends  ActiveRecord
         
        if($this->isNewRecord){
             
-            $this->sendEmail();
+            Mail::sendEmail(
+                $this->datasendEmail(),
+                Mail::TEMPLATE_MAIL_SEND_LOANS_OK,
+                MAIL::SUBJECT_MAIL_DEPOSIT_LOANS,
+                $this->member->user,
+                $this->project->association->user
+            );
 
         }else{
             // if validate token, send money 
@@ -496,7 +483,7 @@ class TransactionDepositLoans extends  ActiveRecord
         
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
-            $this->saveFee();
+            $this->setFee();
             //$this->generateTokenNumber();
             $this->sendLoans();
         }else{
