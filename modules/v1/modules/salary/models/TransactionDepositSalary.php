@@ -6,6 +6,7 @@ use app\components\DateManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
+use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\member\models\Personne;
 use linslin\yii2\curl;
 use Yii;
@@ -18,6 +19,7 @@ use Yii;
  * @property int $structureId
  * @property int $dataBankMemberId
  * @property int $amount
+ * @property int $fee
  * @property int $status
  * @property string $token
  * @property string $number
@@ -49,7 +51,7 @@ class TransactionDepositSalary extends ActiveRecord
     {
         return [
             [['memberId', 'structureId', 'dataBankMemberId', 'amount', 'status', 'token', 'number', 'nameReceive', 'provider'], 'required'],
-            [['memberId', 'structureId',  'dataBankMemberId', 'amount', 'status'], 'integer'],
+            [['memberId', 'structureId',  'dataBankMemberId', 'amount', 'fee', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
             [['number', 'provider'], 'string', 'max' => 45],
@@ -172,6 +174,10 @@ class TransactionDepositSalary extends ActiveRecord
         } else {
             return $this->errors;
         }*/
+    }
+    public function saveFee(){
+       
+        $this->fee = round($this->amount * Commission::COMMISSION_SALARY, 0) ;
     }
     public function beforeSave($insert)
     {

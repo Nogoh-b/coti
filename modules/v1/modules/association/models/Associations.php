@@ -829,6 +829,8 @@ class Associations extends \yii\db\ActiveRecord
         $amountAvaibleGlobal = 0;
         $projetDepositPaymentAmount =0;
         $collectionPaymentStandardProject = 0 ;
+        $feeProjetDepositPaymentAmount = 0 ;
+        $feeProjetSalaryPaymentAmount = 0 ;
         $projets = $this->getTontines()->all(); // tous les projet de cette structurestape de creation d
        // $projetDeposit = $this->getTontines()->where(['type'=>])->orderBy('createdAt DESC')->one();
        foreach ($projets as $value) {
@@ -842,15 +844,22 @@ class Associations extends \yii\db\ActiveRecord
         
         }
         $sendTobankAmount = $this->getSendToBank()->sum('amount');
+        //deposit loans
         $SendDepositLoansAmount = $this->getTransactionDepositLoans()->sum('amount');
-        $SendDepositSalariesAmount = $this->getTransactionDepositSalaries()->sum('amount');
         $AllTransactionDepositLoansRequest = $this->getTransactionDepositLoans()->all();
         foreach ($AllTransactionDepositLoansRequest as $value) {
             $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
-            
+            $feeProjetDepositPaymentAmount = $feeProjetDepositPaymentAmount + $value->fee;
         }
+        //salary
+        $SendDepositSalariesAmount = $this->getTransactionDepositSalaries()->sum('amount');
+        $AllTransactionDepositSalaryRequest = $this->getTransactionDepositSalaries()->all();
+        foreach ($AllTransactionDepositSalaryRequest as $value) {
+            $feeProjetSalaryPaymentAmount = $feeProjetSalaryPaymentAmount + $value->fee;
+        }
+        
         $totalDepositReceive = $amountAvaibleGlobal + $projetDepositPaymentAmount + $collectionPaymentStandardProject;
-        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount;
+        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeProjetDepositPaymentAmount + $feeProjetSalaryPaymentAmount;
         // get all refun 
         //Make soustraction 
         return $totalDepositReceive - $debitAll;

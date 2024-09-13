@@ -24,6 +24,7 @@ use Yii;
  * @property int $projectId
  * @property int $dataBankMemberId
  * @property int $amount
+ * @property int $fee
  * @property string $status
  * @property string $startedAt
  * @property string $endedAt 
@@ -69,7 +70,7 @@ class TransactionDepositLoans extends  ActiveRecord
     {
         return [
             [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'startedAt', 'endedAt', 'nameReceive', 'provider'], 'required'],
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans'], 'integer'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans','fee'], 'integer'],
             [['startedAt', 'endedAt', 'createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
             [['provider', 'OtpToken','status'], 'string', 'max' => 45],
@@ -93,6 +94,9 @@ class TransactionDepositLoans extends  ActiveRecord
         return $fields + [
             'amount' => function ($model) {
                 return (int)$model->amount;
+            },
+            'fee' => function ($model) {
+                return (int)$model->fee;
             },
             'member' => function ($model) {
                 return [
@@ -462,12 +466,20 @@ class TransactionDepositLoans extends  ActiveRecord
             return $this->errors;
         }*/
     }
+
+
+    public function saveFee(){
+       
+        $this->fee = round($this->amount * Commission::COMMISSION_LOANS, 0) ;
+    }
     public function afterSave($insert, $changedAttributes)
     {
         // send pin by mail
         
        if($this->isNewRecord){
+            
             $this->sendEmail();
+
         }else{
             // if validate token, send money 
             if($this->OtpToken == NULL and $this->status == 1){
@@ -484,6 +496,7 @@ class TransactionDepositLoans extends  ActiveRecord
         
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
+            $this->saveFee();
             //$this->generateTokenNumber();
             $this->sendLoans();
         }else{
