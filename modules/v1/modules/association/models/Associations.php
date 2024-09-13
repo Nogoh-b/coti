@@ -149,14 +149,14 @@ class Associations extends \yii\db\ActiveRecord
             },
             'solde'=>function ($model) {
 
-                if($model->user->identity->role == 'entreprise' OR $model->user->identity->role == 'structure'){
+                if($model->user->role == 'entreprise' OR $model->user->role == 'structure'){
                     return $model->getSoldeLoans() ;
 
                 }
                 return 0 ;
             },
             'statsSoldeLoans'=>function ($model) {
-                if($model->user->identity->role == 'entreprise'){
+                if($model->user->role == 'entreprise'){
                     return $model->getStatsLoans() ;
                 }
                 return null ;
