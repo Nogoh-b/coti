@@ -651,7 +651,7 @@ class PayerTontine extends ActiveRecord
                     $this->initAllChildPaiement();
                 }
             }
-            //return $this->save() ? $this->updateGold() : false;
+            return $this->save() ? $this->updateGold() : false;
         }
         return true ; 
         
@@ -725,7 +725,16 @@ class PayerTontine extends ActiveRecord
             );
 
         }*/
-        if($transactionProjet!= null){
+       $transactionProjetAmountSum = (integer)PayerTontine::find()->where(
+            [
+                'status'=> self::PAYMENT_STATUS_SUCCESS,
+                'tontineId'=>$this->tontineId,
+                'memberId'=>$this->memberId,
+                'is_pay'=>0,
+                'goldToken'=>null
+            ]
+        )->sum('amount');
+        /*if($transactionProjet!= null){
              $sum = 0 ;
             foreach($transactionProjet as $value){
                 $sum = $sum + $value->amount ;
@@ -738,7 +747,17 @@ class PayerTontine extends ActiveRecord
                 }
             }
 
-        }
+        }*/
+        if($transactionProjetAmountSum > 0){
+           
+           if($transactionProjetAmountSum >= $this->tontine->totalAmount){
+               $this->gold = 1;
+               if($this->save(false)){
+                   $this->setAllGoldToken() ;
+               }
+           }
+
+       }
        
         return true ;
     }
