@@ -589,10 +589,10 @@ class PayerTontine extends ActiveRecord
                 
             $requestPayment = json_decode($data, true);
 
-            if (!isset($requestPayment['data']['payToken']) OR $requestPayment['statusCode'] == 406 ) {
+            if (!isset($requestPayment['data']['payToken'])) {
                 file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
-                $model->reference = 'Montant insuffisant';
-                $model->status = self::PAYMENT_STATUS_FAILED;
+                $model->reference = 'Erreur ou Montant insuffisant';
+                //$model->status = self::PAYMENT_STATUS_FAILED;
                 $model->save(false); 
             }else{
                 $model->payTokenProvider = $requestPayment['data']['payToken'];

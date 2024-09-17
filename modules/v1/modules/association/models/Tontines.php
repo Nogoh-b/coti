@@ -361,8 +361,21 @@ class Tontines extends ActiveRecord
      */
     public function getTransactionDepositLoans()
     {
-        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->orderBy("createdAt DESC");;;
-    } /**
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->orderBy("createdAt DESC");
+    }
+    public function getTransactionDepositLoansLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
+                                                                                            [
+                                                                                                'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                                                                                               
+                                                                                            ])
+                                                                                    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                    ->orderBy("createdAt  DESC");
+    }
+
+    /**
     * Gets query for [[TransactionDepositLoans]].
     *
     * @return \yii\db\ActiveQuery

@@ -425,6 +425,17 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(TransactionDepositSalary::class, ['structureId' => 'id']);
     }
+    public function getTransactionDepositSalariesLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(TransactionDepositSalary::class, ['structureId' => 'id'])->where(
+                                                                                                [
+                                                                                                    'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                                                                                                
+                                                                                                ])
+                                                                                        ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                        ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                        ->orderBy("createdAt  DESC");
+    }
     /**
      * Gets query for [[Members]].
      *
@@ -646,7 +657,8 @@ class Associations extends \yii\db\ActiveRecord
 
         foreach ($tontines as $value) {
              $transactionsProject = $value->getPayerTontinesSendBankNoLimitDate($date_start_recent, $date_end_recent)->all();
-             
+            
+             // Transactions paiements
             foreach ($transactionsProject as $valueTransaction) {
                 if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){
                     $transactionsMOMO++;
@@ -657,17 +669,28 @@ class Associations extends \yii\db\ActiveRecord
                 }
                 
             }
+           
         }
+         // Transaction Positionned loans 
+         $transactionsLoans = $this->getTransactionDepositLoansLimitDate($date_start_recent, $date_end_recent)->sum('amount');
+
+         // Transaction positionned Salary
+         $transactionsSalary = $this->getTransactionDepositSalariesLimitDate($date_start_recent, $date_end_recent)->sum('amount');
+
         return  [
             'Transactions'=>[
                 'TransactionsOM'=>$transactionsOM,
                 'TransactionsMOMO'=>$transactionsMOMO,
                 'TotalTransactions'=>$transactionsOM + $transactionsMOMO
             ],
+            'depenses'=>[
+                'depositLoans'=>$transactionsLoans ,
+                'depositSalary'=>$transactionsSalary 
+            ],
             'Amounts'=>[
                 'AmountOM'=>$amountsOM,
                 'AmountMOMO'=>$amountsMOMO,
-                'TotalAmount'=>$amountsOM + $amountsMOMO
+                'TotalAmount'=>$amountsOM + $amountsMOMO - $transactionsLoans - $transactionsSalary 
             ],
         ];
     }
@@ -768,7 +791,17 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(TransactionDepositLoans::class, ['structureId' => 'id']);
     }
-
+    public function getTransactionDepositLoansLimitDate($date_start_recent, $date_end_recent)
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['structureId' => 'id'])->where(
+                                                                                            [
+                                                                                                'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                                                                                               
+                                                                                            ])
+                                                                                    ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
+                                                                                    ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
+                                                                                    ->orderBy("createdAt  DESC");
+    }
     public function commissionsMcoti(){
         $commissions = 0 ;
         $transactionsOM = 0 ;
