@@ -381,8 +381,11 @@ class PayerTontine extends ActiveRecord
             }
 
         }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
-             $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
-             return round($this->commission, 0);
+             /*
+                $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
+                return round($this->commission, 0);
+             */
+             return 0;
         }elseif($this->tontine->is_tontine === 1){
             
             if ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[0]['max']) {
@@ -703,7 +706,7 @@ class PayerTontine extends ActiveRecord
 
        // $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
         // SI c'est projet de tontine à tour de role
-        ///if($this->tontine->is_tontine == 0){
+        /* if($this->tontine->is_tontine == 0){
             $transactionProjet = PayerTontine::findAll(
                 [
                     'status'=> self::PAYMENT_STATUS_SUCCESS,
@@ -712,7 +715,7 @@ class PayerTontine extends ActiveRecord
                     'goldToken'=>null
                 ]
             );
-       /* }else{
+       }else{
             // c'est une cotisation effectuée par des personnes en privé
             $transactionProjet = PayerTontine::findAll(
                 [
@@ -988,7 +991,7 @@ class PayerTontine extends ActiveRecord
             if($collectPayment != null){
                 $totalAmountCollect = $collectPayment->sum('amountLoans');
                 
-                if($totalAmountCollect >= $this->depositLoans->amount){
+                if($totalAmountCollect >= $this->tontine->totalAmount){
                     $this->depositLoans->statusloans = 1 ;
                     $this->depositLoans->save(false) ;
                 }

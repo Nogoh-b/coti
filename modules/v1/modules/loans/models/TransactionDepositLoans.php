@@ -449,9 +449,16 @@ class TransactionDepositLoans extends  ActiveRecord
     }
 
 
+    /**
+     *  //A corriger pour mettre dans les variables d'envirronnements
+     */
     public function setFee(){
-       
-        $this->fee = round($this->amount * Commission::COMMISSION_LOANS, 0) ;
+       if($this->provider == PayerTontine::PROVIDER_MOMO){
+        $this->fee = round($this->amount * Commission::COMMISSION_LOANS_MOMO, 0) ;
+
+       }elseif($this->provider == PayerTontine::PROVIDER_OM){
+        $this->fee = round($this->amount * Commission::COMMISSION_LOANS_OM, 0) ;
+       }
     }
     public function afterSave($insert, $changedAttributes)
     {

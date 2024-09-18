@@ -178,16 +178,20 @@ class TransactionDepositSalary extends ActiveRecord
             return $this->errors;
         }*/
     }
-    public function saveFee(){
-       
-        $this->fee = round($this->amount * Commission::COMMISSION_SALARY, 0) ;
-    }
+    public function setFee(){
+        if($this->provider == PayerTontine::PROVIDER_MOMO){
+         $this->fee = round($this->amount * Commission::COMMISSION_SALARY_MOMO, 0) ;
+ 
+        }elseif($this->provider == PayerTontine::PROVIDER_OM){
+         $this->fee = round($this->amount * Commission::COMMISSION_SALARY_OM, 0) ;
+        }
+     }
     public function beforeSave($insert)
     {
 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
-
+            $this->setFee();
             $this->sendSalary();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
