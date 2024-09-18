@@ -144,8 +144,10 @@ class Associations extends \yii\db\ActiveRecord
             },
             'dataBank'=>function ($model) {
                
-                 $datas = $model->getDataSendToBankStructure()->one();
+                 /*$datas = $model->getDataSendToBankStructure()->one();
                   return $datas != null ? $datas : null ;
+                  */
+                  return null;
             },
             'solde'=>function ($model) {
 
