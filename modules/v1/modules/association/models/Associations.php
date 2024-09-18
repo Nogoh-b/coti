@@ -861,40 +861,40 @@ class Associations extends \yii\db\ActiveRecord
 
     public function getSoldeLoans(){
         //get all payment loans plus get all deposit 
-        $amountAvaibleGlobal = 0;
+        $PayLoansAmount = 0;
         $projetDepositPaymentAmount =0;
         $collectionPaymentStandardProject = 0 ;
-        $feeProjetDepositPaymentAmount = 0 ;
-        $feeProjetSalaryPaymentAmount = 0 ;
+        $feeTransactionDepositSalaryRequest = 0 ;
+        $feeTransactionDepositLoansRequest = 0 ;
         $projets = $this->getTontines()->all(); // tous les projet de cette structurestape de creation d
        // $projetDeposit = $this->getTontines()->where(['type'=>])->orderBy('createdAt DESC')->one();
        foreach ($projets as $value) {
-                $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
+               // $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
             if($value->type ==Tontines::TYPE_PROJET_DEPOSIT){
-                $projetDepositPaymentAmount = $projetDepositPaymentAmount + $value->getPayerTontines()->sum('amount');
+                $projetDepositPaymentAmount = $projetDepositPaymentAmount + (integer)$value->getPayerTontines()->sum('amount');
 
-            }elseif($value->type == null){
-                $collectionPaymentStandardProject = $collectionPaymentStandardProject + $value->getPayerTontinesSendBankNo()->sum('amount');
+            }elseif($value->type == null OR $value->type == 0 ){
+                $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesSendBankNo()->sum('amount');
             }
         
         }
-        $sendTobankAmount = $this->getSendToBank()->sum('amount');
+        $sendTobankAmount = (integer)$this->getSendToBank()->sum('amount');
         //deposit loans
-        $SendDepositLoansAmount = $this->getTransactionDepositLoans()->sum('amount');
+        $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
         $AllTransactionDepositLoansRequest = $this->getTransactionDepositLoans()->all();
         foreach ($AllTransactionDepositLoansRequest as $value) {
-            $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
-            $feeProjetDepositPaymentAmount = $feeProjetDepositPaymentAmount + $value->fee;
+            $PayLoansAmount =  $PayLoansAmount + (integer)$value->getPayerTontines()->sum('amountLoans');
+            $feeTransactionDepositLoansRequest = $feeTransactionDepositLoansRequest + $value->fee;
         }
         //salary
-        $SendDepositSalariesAmount = $this->getTransactionDepositSalaries()->sum('amount');
+        $SendDepositSalariesAmount = (integer)$this->getTransactionDepositSalaries()->sum('amount');
         $AllTransactionDepositSalaryRequest = $this->getTransactionDepositSalaries()->all();
         foreach ($AllTransactionDepositSalaryRequest as $value) {
-            $feeProjetSalaryPaymentAmount = $feeProjetSalaryPaymentAmount + $value->fee;
+            $feeTransactionDepositSalaryRequest = $feeTransactionDepositSalaryRequest + $value->fee;
         }
         
-        $totalDepositReceive = $amountAvaibleGlobal + $projetDepositPaymentAmount + $collectionPaymentStandardProject;
-        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeProjetDepositPaymentAmount + $feeProjetSalaryPaymentAmount;
+        $totalDepositReceive = $PayLoansAmount + $projetDepositPaymentAmount + $collectionPaymentStandardProject;
+        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
         // get all refun 
         //Make soustraction 
         return $totalDepositReceive - $debitAll;
