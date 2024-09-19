@@ -21,7 +21,8 @@ use Yii;
  * @property int $dataBankMemberId
  * @property int $amount
  * @property int $fee
- * @property int $status
+ * @property int $status 
+ * @property int $usedAfterSendToBank 
  * @property string $token
  * @property string $number
  * @property string|null $paymentCode
@@ -52,7 +53,7 @@ class TransactionDepositSalary extends ActiveRecord
     {
         return [
             [['memberId', 'structureId', 'dataBankMemberId', 'amount', 'status', 'token', 'number', 'nameReceive', 'provider'], 'required'],
-            [['memberId', 'structureId',  'dataBankMemberId', 'amount', 'fee', 'status'], 'integer'],
+            [['memberId', 'structureId',  'dataBankMemberId', 'amount', 'fee', 'status','usedAfterSendToBank'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
             [['number', 'provider'], 'string', 'max' => 45],

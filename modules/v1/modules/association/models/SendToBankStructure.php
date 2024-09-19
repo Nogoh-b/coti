@@ -4,6 +4,8 @@ namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
 use app\modules\v1\modules\account\models\ContactForm;
+use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v1\modules\salary\models\TransactionDepositSalary;
 use Yii;
 
 /**
@@ -148,6 +150,22 @@ class SendToBankStructure extends \yii\db\ActiveRecord
         
         return $model->contactUsers1($user, $viewName,[],$datas);
     }
+    public  function setAllValidateTransactionDepositLoans(){
+
+        return TransactionDepositLoans::updateAll([
+                'usedAfterSendToBank'=>0
+            ], 
+            'usedAfterSendToBank=1'
+        );
+    }
+    public  function setAllValidateTransactionDepositSalary(){
+
+        return TransactionDepositSalary::updateAll([
+                'usedAfterSendToBank'=>0
+            ], 
+            'usedAfterSendToBank=1'
+        );
+    }
 
     public function beforeSave($insert)
     {
@@ -155,6 +173,10 @@ class SendToBankStructure extends \yii\db\ActiveRecord
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
         }else{
+            if($this->status ==1){
+                $this->setAllValidateTransactionDepositLoans();
+                $this->setAllValidateTransactionDepositSalary();
+            }
             $this->updatedAt = DateManager::dateNowDateTime();
         }
 

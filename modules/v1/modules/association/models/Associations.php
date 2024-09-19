@@ -438,7 +438,7 @@ class Associations extends \yii\db\ActiveRecord
         return $this->hasMany(TransactionDepositSalary::class, ['structureId' => 'id'])->where(
                                                                                                 [
                                                                                                     'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
-                                                                                                
+                                                                                                    'usedAfterSendToBank'=>0
                                                                                                 ])
                                                                                         ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
                                                                                         ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
@@ -804,6 +804,7 @@ class Associations extends \yii\db\ActiveRecord
         return $this->hasMany(TransactionDepositLoans::class, ['structureId' => 'id'])->where(
                                                                                             [
                                                                                                 'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                                                                                                'usedAfterSendToBank'=>0,
                                                                                                
                                                                                             ])
                                                                                     ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
@@ -873,37 +874,20 @@ class Associations extends \yii\db\ActiveRecord
         $feeTransactionDepositSalaryRequest = 0 ;
         $feeTransactionDepositLoansRequest = 0 ;
         $projets = $this->getTontines()->all(); // tous les projet de cette structurestape de creation d
-       // $projetDeposit = $this->getTontines()->where(['type'=>])->orderBy('createdAt DESC')->one();
        foreach ($projets as $value) {
-               // $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
-            if($value->type ==Tontines::TYPE_PROJET_DEPOSIT){
-                $projetDepositPaymentAmount = $projetDepositPaymentAmount + (integer)$value->getPayerTontines()->sum('amount');
-
-            }elseif($value->type == null OR $value->type == 0 ){
-                $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesSendBankNo()->sum('amount');
-            }
-        
+            $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesAll()->sum('amount');
         }
         $sendTobankAmount = (integer)$this->getSendToBank()->sum('amount');
         //deposit loans
         $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
-        $AllTransactionDepositLoansRequest = $this->getTransactionDepositLoans()->all();
-        foreach ($AllTransactionDepositLoansRequest as $value) {
-            $PayLoansAmount =  $PayLoansAmount + (integer)$value->getPayerTontines()->sum('amountLoans');
-            $feeTransactionDepositLoansRequest = $feeTransactionDepositLoansRequest + $value->fee;
-        }
+        $feeTransactionDepositLoansRequest =(integer)$this->getTransactionDepositLoans()->sum('fee');
+       
         //salary
         $SendDepositSalariesAmount = (integer)$this->getTransactionDepositSalaries()->sum('amount');
-        $AllTransactionDepositSalaryRequest = $this->getTransactionDepositSalaries()->all();
-        foreach ($AllTransactionDepositSalaryRequest as $value) {
-            $feeTransactionDepositSalaryRequest = $feeTransactionDepositSalaryRequest + $value->fee;
-        }
-        
-        $totalDepositReceive = $PayLoansAmount + $projetDepositPaymentAmount + $collectionPaymentStandardProject;
+        $feeTransactionDepositSalaryRequest = (integer)$this->getTransactionDepositSalaries()->sum('fee');
+       
         $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
-        // get all refun 
-        //Make soustraction 
-        return $totalDepositReceive - $debitAll;
+        return $collectionPaymentStandardProject- $debitAll;
     } 
     public function statsStructure(){
         //get all payment loans plus get all deposit 
@@ -916,35 +900,37 @@ class Associations extends \yii\db\ActiveRecord
        // $projetDeposit = $this->getTontines()->where(['type'=>])->orderBy('createdAt DESC')->one();
        foreach ($projets as $value) {
                // $amountAvaibleGlobal =  $amountAvaibleGlobal + $value->getPayerTontines()->sum('amountLoans');
-            if($value->type ==Tontines::TYPE_PROJET_DEPOSIT){
+            /*if($value->type ==Tontines::TYPE_PROJET_DEPOSIT){
                 $projetDepositPaymentAmount = $projetDepositPaymentAmount + (integer)$value->getPayerTontines()->sum('amount');
 
             }elseif($value->type == null OR $value->type == 0 ){
-                $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesSendBankNo()->sum('amount');
-            }
-        
+                $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesAll()->sum('amount');
+            }*/
+            $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesAll()->sum('amount');
+
         }
         $sendTobankAmount = (integer)$this->getSendToBank()->sum('amount');
         //deposit loans
         $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
+        $feeTransactionDepositLoansRequest =(integer)$this->getTransactionDepositLoans()->sum('fee');
         $AllTransactionDepositLoansRequest = $this->getTransactionDepositLoans()->all();
-        foreach ($AllTransactionDepositLoansRequest as $value) {
-            $PayLoansAmount =  $PayLoansAmount + (integer)$value->getPayerTontines()->sum('amountLoans');
+        /*foreach ($AllTransactionDepositLoansRequest as $value) {
+           // $PayLoansAmount =  $PayLoansAmount + (integer)$value->getPayerTontines()->sum('amountLoans');
             $feeTransactionDepositLoansRequest = $feeTransactionDepositLoansRequest + $value->fee;
-        }
+        }*/
         //salary
         $SendDepositSalariesAmount = (integer)$this->getTransactionDepositSalaries()->sum('amount');
-        $AllTransactionDepositSalaryRequest = $this->getTransactionDepositSalaries()->all();
+        $feeTransactionDepositSalaryRequest = (integer)$this->getTransactionDepositSalaries()->sum('fee');
+        /*$feeTransactionDepositSalaryRequest = $this->getTransactionDepositSalaries()->all();
         foreach ($AllTransactionDepositSalaryRequest as $value) {
             $feeTransactionDepositSalaryRequest = $feeTransactionDepositSalaryRequest + $value->fee;
         }
-        
+        */
         $totalDepositReceive = $PayLoansAmount + $projetDepositPaymentAmount + $collectionPaymentStandardProject;
         $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
        return [
         "deposit"=>[
-            "payAllLoansAmount"=> $PayLoansAmount,
-            "allDepositAmount"=> $projetDepositPaymentAmount,
+            //"collectionProject"=> $projetDepositPaymentAmount,
             "paycollectionProject"=> $collectionPaymentStandardProject,
 
         ],
@@ -955,7 +941,7 @@ class Associations extends \yii\db\ActiveRecord
             "feeSendSalaryAmount"=> $feeTransactionDepositSalaryRequest,
             "sendToBankAmount"=> $sendTobankAmount,
         ],
-        "solde"=> $totalDepositReceive - $debitAll
+        "solde"=> $collectionPaymentStandardProject - $debitAll
 
        ];
     } 
@@ -1016,7 +1002,6 @@ class Associations extends \yii\db\ActiveRecord
         $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount;
         // get all refun 
         //Make soustraction 
-        return $totalDeposit - $debitAll;
        return [
         'Deposit'=>$projetDepositPaymentAmount,
         'CollectionLoans'=>  $amountAvaibleGlobal,

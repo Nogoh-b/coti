@@ -29,7 +29,8 @@ use Yii;
  * @property string $status
  * @property string $startedAt
  * @property string $endedAt 
- * @property int $statusloans
+ * @property int $statusloans 
+ * @property int $usedAfterSendToBank 
  * @property string $token
  * @property string $number
  * @property string|null $paymentCode
@@ -71,7 +72,7 @@ class TransactionDepositLoans extends  ActiveRecord
     {
         return [
             [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'startedAt', 'endedAt', 'nameReceive', 'provider'], 'required'],
-            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans','fee'], 'integer'],
+            [['memberId', 'structureId', 'projectId', 'dataBankMemberId', 'amount', 'statusloans','fee','usedAfterSendToBank'], 'integer'],
             [['startedAt', 'endedAt', 'createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
             [['provider', 'OtpToken','status'], 'string', 'max' => 45],

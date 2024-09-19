@@ -564,6 +564,15 @@ class Tontines extends ActiveRecord
                                                                                     ])->orderBy("createdAt DESC");
     }
 
+    public function getPayerTontinesAll()
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>0,
+                                                                                    ])->orderBy("createdAt DESC");
+    }
+
 
     /// Stats about cotisations
     
