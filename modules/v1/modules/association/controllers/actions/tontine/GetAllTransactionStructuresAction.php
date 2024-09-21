@@ -10,13 +10,13 @@ class GetAllTransactionStructuresAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
-        $model= Associations::find()->where(['id'=>$id])->orWhere(['token'=>$id])->one();
+        $model= Associations::find()->where(['id'=>$id])->orWhere(['code'=>$id])->one();
         if($model == null){
             throw new NotFoundHttpException(Yii::t('app', "This structure doesn't exist  ". $id));
         }
         $projets = $model->getTontines()->all();
         if($projets == null){
-            return null ;
+            throw new NotFoundHttpException(Yii::t('app', "This structure doesn't have projects  ". $id));
         }
         $transactions = [];
         foreach($projets as $value){
