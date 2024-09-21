@@ -9,7 +9,8 @@ return [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST validate' => 'validate' ,
             'OPTIONS,POST send/salary' => 'send-salary',
-            'OPTIONS,POST set/base/salary' => 'set-base-salary'
+            'OPTIONS,POST set/base/salary' => 'set-base-salary' ,
+            'OPTIONS,POST check/status/salary' => 'check-status-salary'
             //...
         ],
     ],

@@ -41,7 +41,8 @@ class DefaultController extends BaseActiveController
                         'create',
                         'get',
                         'send-salary',
-                        'set-base-salary'
+                        'set-base-salary',
+                        'check-status-salary'
                         
                     ],
                         'allow' => true,
@@ -79,6 +80,10 @@ class DefaultController extends BaseActiveController
             ],
             'send-salary' => [
                 'class' => 'app\modules\v1\modules\salary\controllers\actions\salary\SendSalaryAction',
+                'modelClass' => $this->modelClass
+            ],
+            'check-status-salary' => [
+                'class' => 'app\modules\v1\modules\salary\controllers\actions\salary\CheckStatusDisbursementSalaryAction',
                 'modelClass' => $this->modelClass
             ],
             'set-base-salary' => [
