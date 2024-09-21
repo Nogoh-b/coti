@@ -352,22 +352,29 @@ class TransactionDepositLoans extends  ActiveRecord
         return  json_decode($data, true);
           
     }
-    public function checkStatusPayment($codePaymenCash, $provider = null)
+    public function checkStatusPayment($codePaymenCash)
     {
 
         $urlCashPayerStatus = Yii::getAlias('@checkStatutWithdrawal');
        
+        //get Token Disbursement
+        $dataToken = $this->getTokenDisbursement();
         // $urlCashPayer = Yii::getAlias('@checkStatutpayment');
         $curl = new curl\Curl();
-
-        $data = $curl->get($urlCashPayerStatus . '/' . $codePaymenCash);
+        $data = $curl->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+            'Authorization'=> 'Bearer '.$dataToken['access_token']
+        ])->get($urlCashPayerStatus . '/' . $codePaymenCash);
         //return $urlCashPayer.'/'.$codePaymenCash;
         $requestStatusPayment = json_decode($data, true);
+        return $requestStatusPayment;
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment !=null ){
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
                 // the payment is done
-                return $this->updateStatus();
+                 $this->updateStatus();
+                 return $this->status;
             } else {
                 $this->status = $requestStatusPayment['data']['paymentStatus'];
                 return $this->save() ? $this->status : $this->errors;
