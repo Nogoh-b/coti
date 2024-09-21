@@ -21,7 +21,8 @@ return [
             'OPTIONS,GET projet/close/user/{id}' => 'project-close-user' ,
             'OPTIONS,GET transactions/send/to/bank/limit' => 'send-to-banck-transaction' ,
             'OPTIONS,GET stats/send/to/bank/limit' => 'send-to-banck-stats' ,
-            'OPTIONS,GET export/members/{id}' => 'export-member' 
+            'OPTIONS,GET export/members/{id}' => 'export-member',
+            'OPTIONS,GET get/trasactions/{id}' => 'get-all-trasactions-structure' 
             //...
         ],
     ],
