@@ -38,7 +38,8 @@ class DepositLoansController extends BaseActiveController
                         'create',
                         'validate',
                         'get',
-                        'send-loans'
+                        'send-loans',
+                        'check-status-loans' 
                         
                     ],
                         'allow' => true,
@@ -87,6 +88,10 @@ class DepositLoansController extends BaseActiveController
             ],
             'send-loans' => [
                 'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\SendLoansAction',
+                'modelClass' => $this->modelClass
+            ],
+            'check-status-loans' => [
+                'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\CheckStatusDisbursementLoanAction',
                 'modelClass' => $this->modelClass
             ],
             'get' => [

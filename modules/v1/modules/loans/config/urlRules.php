@@ -28,7 +28,8 @@ return [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST validate' => 'validate' ,
-            'OPTIONS,POST send/loans' => 'send-loans'
+            'OPTIONS,POST send/loans' => 'send-loans',
+            'OPTIONS,POST check/status/loans' => 'check-status-loans' 
             //...
         ],
     ],
