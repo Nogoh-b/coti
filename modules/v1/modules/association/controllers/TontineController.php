@@ -56,6 +56,7 @@ class TontineController extends BaseActiveController
                 [
                     'actions' => [
                         'check-status-payment-all',
+                        'check-status-disbursement',
                         'update',
                         'transaction-limit',
                         'member-with-data',
@@ -159,6 +160,11 @@ class TontineController extends BaseActiveController
             ],
             'check-status-payment-all' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAllAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'check-status-disbursement' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusDisbursementTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
