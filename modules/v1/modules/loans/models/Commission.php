@@ -26,7 +26,7 @@ class Commission extends ActiveRecord
     const COMMISSION_LOANS_OM = 0.019; 
     const COMMISSION_LOANS_MOMO = 0.015; 
     const COMMISSION_SALARY_OM = 0.019; 
-    const COMMISSION_SALARY_MOMO = 0.015; 
+    const COMMISSION_SALARY_MOMO = 0.019; 
 
     /**
      * {@inheritdoc}
