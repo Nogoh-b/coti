@@ -45,7 +45,7 @@ class DefaultController extends BaseActiveController
                     'members',
                     'project-close-user',
                     'export-member',
-                     'get-all-trasactions-structure'
+                     'get-all-transactions-structure'
                 ],
                     'allow' => true,
                     'roles' => ['@'],
@@ -178,7 +178,7 @@ class DefaultController extends BaseActiveController
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
-           'get-all-trasactions-structure' => [
+           'get-all-transactions-structure' => [
                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetAllTransactionStructuresAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],

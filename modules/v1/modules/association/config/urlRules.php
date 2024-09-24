@@ -22,7 +22,7 @@ return [
             'OPTIONS,GET transactions/send/to/bank/limit' => 'send-to-banck-transaction' ,
             'OPTIONS,GET stats/send/to/bank/limit' => 'send-to-banck-stats' ,
             'OPTIONS,GET export/members/{id}' => 'export-member',
-            'OPTIONS,GET get/trasactions/{id}' => 'get-all-trasactions-structure' 
+            'OPTIONS,GET get/transactions/{id}' => 'get-all-transactions-structure' 
             //...
         ],
     ],

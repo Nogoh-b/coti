@@ -274,7 +274,7 @@ class Associations extends \yii\db\ActiveRecord
      */
     public function getMembers()
     {
-        return $this->hasMany(AssociationMembers::class, ['associationId' => 'id']);
+        return $this->hasMany(AssociationMembers::class, ['associationId' => 'id'])->where(['status'=>1])->orderBy("createdAt DESC");
     }
     
     public function getMembersExport()
