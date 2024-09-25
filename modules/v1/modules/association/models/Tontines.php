@@ -431,6 +431,9 @@ class Tontines extends ActiveRecord
             }else{
                 $cpt = $modelActiveStep->numberByRound;
                 $order++;
+                $modelmemberTontine->orderMember = $order;
+                $modelmemberTontine->save(false);
+                $cpt -- ;
             }
         }
         return true ;
