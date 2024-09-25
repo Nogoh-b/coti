@@ -41,6 +41,7 @@ class DefaultController extends BaseActiveController
                       'actions' => [
                        'get',
                        'transaction-tontine',
+                       'transaction-structure',
                        'transaction-fiol-tontine',
                        'update'
                       ],
@@ -92,6 +93,11 @@ class DefaultController extends BaseActiveController
            ],
            'transaction-tontine' => [
                'class' => 'app\modules\v1\modules\member\controllers\actions\TransactionAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+           'transaction-structure' => [
+               'class' => 'app\modules\v1\modules\member\controllers\actions\TransactionStructureAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

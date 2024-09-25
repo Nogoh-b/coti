@@ -336,7 +336,7 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getPayerTontinesValidator($tontineId)
     {
-        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['tontineId'=>$tontineId,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC');        ;
+        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['tontineId'=>$tontineId,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC'); 
     }
 
     public function getPayerTontinesSuccess($tontineId)
@@ -572,6 +572,16 @@ class Personne extends \yii\db\ActiveRecord
         $result = [];
         // personnes
         $query = "SELECT * FROM ". Personne::tableName()." where first_name LIKE :key OR name LIKE :key  ORDER BY name,first_name ASC LIMIT ".Yii::getAlias('@LimitResultSearch');
+        return  Personne::findBySql($query, [':key' =>'%'.$key.'%']);
+    }
+    public static function searchInStructure($key,$structureId) {
+        $result = [];
+        // personnes
+        $query = "SELECT payer_tontine.status,payer_tontine.createdAt,payer_tontine.updatedAt,payer_tontine.reference,payer_tontine.amount, payer_tontine.memberId,payer_tontine.tontineId
+                        FROM personne
+                        INNER JOIN association_members ON association_members.associationId={$structureId}
+                        WHERE association_members.memberId=personne.id 
+                        order by personne.name ASC";
         return  Personne::findBySql($query, [':key' =>'%'.$key.'%']);
     }
    /* public function getTotalTransactAmountProviderEpargne(){
