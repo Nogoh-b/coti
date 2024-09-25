@@ -169,7 +169,7 @@ class PayerTontine extends ActiveRecord
         '3'=>[
             'min'=>40001,
             'price'=>null,
-            'percent'=>0.018
+            'percent'=>0.0187
         ],
 
     ];
