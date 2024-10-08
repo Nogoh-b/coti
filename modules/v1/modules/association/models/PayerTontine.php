@@ -41,6 +41,7 @@ use yii\web\NotFoundHttpException;
  * @property int|null $depositLoansId
  * @property string|null $dateSendToBank
  * @property int|null $stepTontineId
+ * @property int|null $solde
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
  * @property string|null $status 1= success
@@ -189,7 +190,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'memberId', 'number', 'amount', 'commission', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId'], 'integer'],
+            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
@@ -454,7 +455,11 @@ class PayerTontine extends ActiveRecord
                 $this->payTokenProvider = $requestStatusPayment['data']['payToken'];
                 $this->paymentCode = $requestStatusPayment['data']['id'];
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
-                // the payment is done
+                // the payment is done 
+                //update solde in the new success transaction 
+                $modelLastTransaction = $this->getLastTransaction();
+                $this->solde = $modelLastTransaction->solde + $this->amount;
+                //update status transction
                 return $this->updateStatus();
             } else {
                 $this->status = $requestStatusPayment['data']['paymentStatus']  ;
@@ -465,6 +470,10 @@ class PayerTontine extends ActiveRecord
         //return $this->errors;
         return $requestStatusPayment;
     }
+
+    public function getLastTransaction(){
+        return self::find(['status'=>self::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC')->limit(1)->one();
+     }
     public function getStatusPayment($codePaymenCash)
     {
         if ($this->provider == self::PROVIDER_OM) {

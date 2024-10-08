@@ -29,7 +29,8 @@ class TontineController extends BaseActiveController
 				'get',
                 'view',
                 'call-back-transaction',
-                'commission-grille'
+                'commission-grille',
+                         'set-all-transation'
                 
             ]
         ];
@@ -93,7 +94,8 @@ class TontineController extends BaseActiveController
                         'get',
                         'view',
                         'commission-grille',
-                        'call-back-transaction'
+                        'call-back-transaction',
+                         'set-all-transation'
                     ],
                     'allow' => true,
                     'roles' => ['?','@'],
@@ -275,6 +277,11 @@ class TontineController extends BaseActiveController
             ],
             'call-back-transaction' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\CallBackTransactionTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'set-all-transation' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\SetSoldeAllTransactionAfterValidateAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
