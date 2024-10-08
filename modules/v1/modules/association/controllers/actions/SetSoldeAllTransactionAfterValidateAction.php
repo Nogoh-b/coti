@@ -15,17 +15,24 @@ class SetSoldeAllTransactionAfterValidateAction extends \app\modules\v1\base\Bas
             'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
         ])->orderBy('createdAt ASC')->all();
         $cpt =0;
-        $oldSolde = 0;
+        $oldSolde = 0; 
+        $oldSoldeComission = 0; 
+        $oldSoldeComissionCash = 0; 
         foreach($models as $value){
             if($cpt==0){
-                $value->solde  =  $value->amount;
+                $value->solde  =  $value->amount ;
+                $value->soldeComissionCash  =  $value->commissionCash;
+                $value->soldeComission  =  $value->commission;
                 $cpt = 1;
             }else{
                 $value->solde  = $oldSolde + $value->amount;
+                $value->soldeComissionCash  =  $oldSoldeComissionCash +  $value->commissionCash;
+                $value->soldeComission  =  $oldSoldeComission + $value->commission;
             }
             $value->save(false);
             $oldSolde = $value->solde;
-
+            $oldSoldeComission = $value->soldeComission;
+            $oldSoldeComissionCash = $value->soldeComissionCash;
         }
         return true ;
     }

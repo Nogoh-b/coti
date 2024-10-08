@@ -41,7 +41,9 @@ use yii\web\NotFoundHttpException;
  * @property int|null $depositLoansId
  * @property string|null $dateSendToBank
  * @property int|null $stepTontineId
+ * @property int|null $soldeComissionCash
  * @property int|null $solde
+ * @property int|null $soldeComission
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
  * @property string|null $status 1= success
@@ -190,7 +192,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'memberId', 'number', 'amount', 'commission', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde'], 'integer'],
+            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
