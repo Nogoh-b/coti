@@ -210,7 +210,6 @@ class PayerReceiveTontine extends ActiveRecord
         }
         return $this->errors;
     }
-  
     public function  updateStatus()
     {
 
