@@ -55,6 +55,9 @@ class SalaryMember extends ActiveRecord
         return $fields + [
             'member' => function ($model) {
                 return $model->member;
+            },
+            'dataBank' => function ($model) {
+                return $model->member->getDataBankOperatorSuccess()->all();
             }
         ];
     }

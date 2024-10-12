@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\salary\models;
 
 use app\components\DateManager;
+use app\components\StringManager;
 use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\association\models\Associations;
 use app\modules\v1\modules\association\models\PayerTontine;
@@ -58,7 +59,7 @@ class TransactionDepositSalary extends ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'dataBankMemberId', 'amount', 'status', 'token', 'number', 'nameReceive', 'provider'], 'required'],
+            [['memberId', 'structureId', 'dataBankMemberId', 'amount', 'number', 'nameReceive', 'provider'], 'required'],
             [['memberId', 'structureId',  'dataBankMemberId', 'amount', 'fee', 'status','usedAfterSendToBank'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
@@ -69,7 +70,30 @@ class TransactionDepositSalary extends ActiveRecord
             [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
         ];
     }
+    public function fields()
+    {
 
+        $fields = parent::fields();
+        unset(
+            $fields['memberId'],
+            $fields['dataBankMemberId'],
+            $fields['amount']
+        );
+        return $fields + [
+            'amount' => function ($model) {
+                return (int)$model->amount;
+            },
+            'fee' => function ($model) {
+                return (int)$model->fee;
+            },
+            'member' => function ($model) {
+                return [
+                         'member'=> $model->member,
+                         'dataBank'=> $model->dataBankMember
+                        ];
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -197,7 +221,7 @@ class TransactionDepositSalary extends ActiveRecord
         $requestPayment = json_decode($data, true);
         if (!isset($requestPayment['data']['payToken'])) {
             file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
-            $this->status = PayerTontine::PAYMENT_STATUS_CANCELLED;
+           // $this->status = PayerTontine::PAYMENT_STATUS_CANCELLED;
 
             return  $requestPayment;
         }
@@ -228,8 +252,10 @@ class TransactionDepositSalary extends ActiveRecord
 
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
+            $this->token = StringManager::setToken();
             $this->setFee();
             $this->sendSalary();
+
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
         }
