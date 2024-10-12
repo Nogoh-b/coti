@@ -19,14 +19,13 @@ class CloseProjectAction extends \app\modules\v1\base\BaseAction
             
             return $this->notFound("This object  not validate if you want to close it ! ");
         }
-        if ($model->status == Tontines::STATUS_CLOSE){
-            
-            return $this->notFound("This object  closed ! ");
-        }
         if ($model !== NULL and $model->linkCodeCash !== NULL and $model->status == Tontines::STATUS_VALIDATE){
 
             $model->status = Tontines::STATUS_CLOSE ;
             $model->dateClose = DateManager::dateNowDateTime();
+            return  $model->save(false);
+        }elseif($model !== NULL and $model->linkCodeCash !== NULL and $model->status == Tontines::STATUS_CLOSE){
+            $model->status = Tontines::STATUS_VALIDATE ;
             return  $model->save(false);
         }
         return $this->serverError();
