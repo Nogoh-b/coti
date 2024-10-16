@@ -49,7 +49,8 @@ class TontineController extends BaseActiveController
                         'order-auto-member',
                         'permute-member',
                         'check-round',
-                        'can-pay-other'
+                        'can-pay-other',
+                        'can-set-amount'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -187,6 +188,11 @@ class TontineController extends BaseActiveController
             ],
             'can-pay-other' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateCanPayOtherAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'can-set-amount' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\setAmountAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

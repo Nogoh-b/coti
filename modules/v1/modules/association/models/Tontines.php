@@ -25,6 +25,7 @@ use Yii;
  * @property string|null $code
  * @property string|null $description 
  * @property string|null $totalAmount
+ * @property int|null $set_amount
  * @property string|null $totalTarget
  * @property int|null $status
  * @property int|null $is_open
@@ -100,6 +101,7 @@ class Tontines extends ActiveRecord
             ['allPeopleSee', 'in', 'range' => [0, 1]],
             ['commission', 'in', 'range' => [0, 1]],
             ['is_tontine', 'in', 'range' => [0, 1]],
+            ['set_amount', 'in', 'range' => [0, 1]],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['categoryId'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['categoryId' => 'id']], 
         ];
@@ -122,6 +124,7 @@ class Tontines extends ActiveRecord
             $fields['expressLoansAmount'],
             $fields['type'],
             $fields['image'],
+            $fields['set_amount'],
         );
         return $fields +[
             'totalAmount'=>function ($model) {
@@ -141,6 +144,9 @@ class Tontines extends ActiveRecord
             },
             'type'=>function ($model) {
                 return (integer)$model->type;
+            },
+            'canSetAmount'=>function ($model) {
+                return (integer)$model->set_amount;
             },
             'categorie'=>function ($model) {
                 return $model->category;
