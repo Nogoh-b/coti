@@ -59,7 +59,7 @@ class TransactionDepositSalary extends ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'structureId', 'dataBankMemberId', 'amount', 'number', 'nameReceive', 'provider'], 'required'],
+            [['memberId', 'structureId', 'dataBankMemberId', 'amount'], 'required'],
             [['memberId', 'structureId',  'dataBankMemberId', 'amount', 'fee', 'status','usedAfterSendToBank'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
@@ -229,6 +229,9 @@ class TransactionDepositSalary extends ActiveRecord
         $this->status = $requestPayment['data']['paymentStatus'];
         $this->paymentCode = $requestPayment['data']['id'];
 		$this->statusloans = 0;
+        $this->nameReceive= $this->dataBankMember->nameReceive;
+        $this->number = $this->dataBankMember->bankNumber;
+        $this->provider = $this->dataBankMember->provider;
         return $requestPayment;
         /*if ($this->validate() and $this->save()) {
             //send SMS or Mail 
@@ -253,6 +256,9 @@ class TransactionDepositSalary extends ActiveRecord
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
             $this->token = StringManager::setToken();
+            $this->structureId = Yii::$app->user->id;
+            $this->nam = Yii::$app->user->id;
+            $this->structureId = Yii::$app->user->id;
             $this->setFee();
             $this->sendSalary();
 
