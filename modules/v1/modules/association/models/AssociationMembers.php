@@ -69,18 +69,22 @@ class AssociationMembers extends \yii\db\ActiveRecord
                 return $model->member ;
             },
             'parrain'=>function ($model) {
-                return [
-                    'id'=>$model->memberParrain->id,
-                    'fullName'=>$model->memberParrain->first_name.' '.$model->memberParrain->name
-                    ] ;
+                if($model->codeParrain==null){
+                        return null;
+                }else{
+                        return [
+                            'id'=>$model->memberParrain->id,
+                            'fullName'=>$model->memberParrain->first_name.' '.$model->memberParrain->name
+                        ] ;
+                }
             },
             'association'=>function ($model) {
                 return $model->association ;
             },
             'countParrainage'=>function($model){
-                if(Yii::$app->user->identify->role==User::TYPE_ACCOUNT_STRUCTURE){
+                if(Yii::$app->user->identity->role==User::TYPE_ACCOUNT_STRUCTURE OR Yii::$app->user->identity->role=='entreprise'){
                     return $model->member->getMemberParrainByAssociation($model->associationId)->count();
-                }elseif(Yii::$app->user->identify->role==User::TYPE_ACCOUNT_ADMIN){
+                }elseif(Yii::$app->user->identity->role==User::TYPE_ACCOUNT_ADMIN OR Yii::$app->user->identity->role==User::TYPE_ACCOUNT_SUPER_ADMIN){
                     return $model->member->getMemberParrainAssociation()->count();
                 }else{
                     return null;

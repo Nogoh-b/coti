@@ -118,6 +118,26 @@ class Personne extends \yii\db\ActiveRecord
             'count_transaction'=>function ($model) {
                 return  $model->getPayerTontines()->count() ;
             },
+            
+            'countParrainage'=>function($model){
+                if(Yii::$app->user->identity->role==User::TYPE_ACCOUNT_PERSON){
+                    return [
+                        'members'=>Yii::$app->user->identity->personne->getMemberParrain()->count(),
+                        'association'=>Yii::$app->user->identity->personne->getAssociationParrain()->count(),
+                        'memberAssociation'=>Yii::$app->user->identity->personne->getMemberParrainAssociation()->count()
+                    ];
+                    
+                }elseif(Yii::$app->user->identity->role==User::TYPE_ACCOUNT_ADMIN OR Yii::$app->user->identity->role==User::TYPE_ACCOUNT_SUPER_ADMIN){
+                    
+                    return [
+                        'members'=>$model->getMemberParrain()->count(),
+                        'association'=>$model->getAssociationParrain()->count(),
+                        'memberAssociation'=>$model->getMemberParrainAssociation()->count()
+                    ];
+                }else{
+                    return null ;
+                }
+            },
             'montant_total'=>function ($model) {
                 return $model->getTotalTransactAmount() ;
             },
