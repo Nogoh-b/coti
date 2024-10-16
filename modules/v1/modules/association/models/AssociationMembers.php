@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
+use app\modules\v1\modules\account\models\User;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 use linslin\yii2\curl;
@@ -13,16 +14,16 @@ use linslin\yii2\curl;
  * @property int $memberId
  * @property int $associationId
  * @property int $export
- * @property string $status 0= pedding
- 1= validate
- 2= refuse
- * @property string|null $dateValidation
+ * @property string $status 0= pedding 1= validate 2= refuse
+ * @property string|null $dateValidation 
+ * @property string|null $codeParrain
  * @property string $createdAt
  * @property string|null $updatedAt
  * @property string|null $deletedAt
  *
  * @property Associations $association
  * @property Personne $member
+ * @property Personne $memberParrain
  */
 class AssociationMembers extends \yii\db\ActiveRecord
 {
@@ -48,7 +49,7 @@ class AssociationMembers extends \yii\db\ActiveRecord
         return [
             [['memberId', 'associationId'], 'required'],
             [['memberId', 'associationId','export'], 'integer'],
-            [['status'], 'string'],
+            [['status','codeParrain'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['memberId', 'associationId'], 'unique', 'targetAttribute' => ['memberId', 'associationId'], "message"=>"Votre demande a déjà été envoyée : bien vouloir attendre la validation de votre adhésion à cette association"],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
@@ -67,8 +68,23 @@ class AssociationMembers extends \yii\db\ActiveRecord
             'member'=>function ($model) {
                 return $model->member ;
             },
+            'parrain'=>function ($model) {
+                return [
+                    'id'=>$model->memberParrain->id,
+                    'fullName'=>$model->memberParrain->first_name.' '.$model->memberParrain->name
+                    ] ;
+            },
             'association'=>function ($model) {
                 return $model->association ;
+            },
+            'countParrainage'=>function($model){
+                if(Yii::$app->user->identify->role==User::TYPE_ACCOUNT_STRUCTURE){
+                    return $model->member->getMemberParrainByAssociation($model->associationId)->count();
+                }elseif(Yii::$app->user->identify->role==User::TYPE_ACCOUNT_ADMIN){
+                    return $model->member->getMemberParrainAssociation()->count();
+                }else{
+                    return null;
+                }
             },
             'status'=>function ($model) {
                 return $model->getStatus();
@@ -128,6 +144,15 @@ class AssociationMembers extends \yii\db\ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+    /**
+     * Gets query for [[Member]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberParrain()
+    {
+        return $this->hasOne(Personne::class, ['code' => 'codeParrain']);
     }
     static function getModel($member, $association){
         return self::findOne(['associationId'=>$association, 'memberId'=>$member]) ;

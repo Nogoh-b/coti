@@ -35,6 +35,7 @@ use Yii;
  * @property string|null $name
  * @property string|null $birth_day
  * @property string|null $gender
+ * @property string|null $codeParrain
  * @property string|null $residence
  * @property string|null $phone1
  * @property string|null $phone2
@@ -85,7 +86,7 @@ class Personne extends \yii\db\ActiveRecord
             [['id','first_name', 'name', 'gender', 'phone1'], 'required'],
             [['id','countryId'], 'integer'],
             [['birth_day', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['first_name', 'name', 'gender','code', 'residence'], 'string', 'max' => 255],
+            [['first_name', 'name', 'gender','code','codeParrain', 'residence'], 'string', 'max' => 255],
             [[ 'phone1', 'phone2'], 'string', 'max' => 50],
             [['id'], 'unique'],
             [['phone1'], 'unique'],
@@ -454,6 +455,38 @@ class Personne extends \yii\db\ActiveRecord
     public function getDataBankOperatorSuccess()
     {
         return $this->hasMany(DataBankOperator::class, ['memberId' => 'id'])->where(['status'=>1]);
+    }
+    /**
+     * Gets query for [[Associations]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAssociationParrain()
+    {
+        return $this->hasMany(Associations::class, ['codeParrain' => 'code'])->where(['status'=>1]);
+    }
+    /**
+     * Gets query for [[Associations]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberParrainAssociation()
+    {
+        
+        return $this->hasMany(AssociationMembers::class, ['codeParrain' => 'code'])->where(['status'=>1])->orderBy('createdAt DESC');
+    }
+    public function getMemberParrainByAssociation($id)
+    {
+            return $this->hasMany(AssociationMembers::class, ['codeParrain' => 'code'])->where(['status'=>1])->andWhere(['associationId' =>$id])->orderBy('createdAt DESC');
+    }
+    /**
+     * Gets query for [[Personne]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberParrain()
+    {
+        return $this->hasMany(Personne::class, ['codeParrain' => 'code']);
     }
 
     /**

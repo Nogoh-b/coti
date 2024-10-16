@@ -3,6 +3,7 @@
 namespace app\modules\v1\modules\account\controllers\actions\user;
 
 use app\modules\v1\modules\account\models\SignupForm;
+use app\modules\v1\modules\member\models\Personne;
 
 class SignupMemberAction extends \app\modules\v1\base\BaseAction
 {
@@ -21,6 +22,9 @@ class SignupMemberAction extends \app\modules\v1\base\BaseAction
         $signupForm->attributes =  \Yii::$app->request->post();
         $signupForm->role = SignupForm::TYPE_ACCOUNT_PERSON;
         $signupForm->fiol = 0;
+        if(isset($_GET['codeParrain']) AND Personne::findOne(['code'=>$_GET['codeParrain']])!=null){
+            $signupForm->codeParrain = $_GET['codeParrain'];
+        }
         return $signupForm->signup();
     }
     

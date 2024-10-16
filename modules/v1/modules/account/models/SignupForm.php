@@ -62,6 +62,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     public $status;
     public $fiol;
     public $parentStructureId;
+    public $catgoryDocumentId;
+    public $codeParrain;
     
     private $_user = null;
     private $_userProfile = null;
@@ -75,11 +77,11 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             [['email', 'password', 'name', 'first_name', 'birth_day', 'gender','phone1'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER],
             [['name', 'first_name', 'birth_day', 'gender'], 'required', 'on' => self::SCENARIO_SIGNUP_MEMBER_PARRAIN],
             [['email', 'password'], 'required', 'on' => self::SCENARIO_SIGNUP_ADMIN],
-            [['email','password','phone1', 'name', 'districtId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
+            [['email','password','phone1', 'name', 'districtId','catgoryDocumentId'], 'required', 'on' => self::SCENARIO_SIGNUP_ASSOCIATION],
             [['email','password','phone1', 'name', 'districtId','parentStructureId'], 'required', 'on' => self::SCENARIO_SIGNUP_SUB_ASSOCIATION],
             ['role', 'in', 'range' => [self::TYPE_ACCOUNT_ADMIN, self::TYPE_ACCOUNT_STRUCTURE, self::TYPE_ACCOUNT_SUB_STRUCTURE,self::TYPE_ACCOUNT_PERSON ]],
             ['status', 'in', 'range' => [self::STATUS_DELETED, self::STATUS_ACTIVE]],
-            [['email','name','first_name','birth_day'], 'string', 'max' => 255],
+            [['email','name','first_name','birth_day','codeParrain'], 'string', 'max' => 255],
             ['fiol', 'in', 'range' => [0,1]],
             //['email', 'emailExist', 'message' => "This email address doesn't exist."],
             ['phone1', 'phoneExist'],

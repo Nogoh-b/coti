@@ -26,7 +26,8 @@ use yii\helpers\ArrayHelper;
  * @property int|null $parentStructureId
  * @property string|null $name
  * @property string|null $description
- * @property string|null $code
+ * @property string|null $code 
+ * @property string|null $codeParrain
  * @property string|null $phone1
  * @property string|null $phone2
  * @property string|null $logo
@@ -85,7 +86,7 @@ class Associations extends \yii\db\ActiveRecord
             [['id', 'districtId', 'parentStructureId', 'status','validateMember','member'], 'integer'],
             [['description','objectif'], 'string'],
             [['dateValidation', 'createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['name', 'code', 'phone1', 'phone2', 'logo'], 'string', 'max' => 255],
+            [['name', 'code','codeParrain', 'phone1', 'phone2', 'logo'], 'string', 'max' => 255],
             [[ 'phone1', 'phone2'], 'string', 'max' => 50],
             [[ 'codeCash'], 'string', 'max' => 100],
             [['id'], 'unique'],
