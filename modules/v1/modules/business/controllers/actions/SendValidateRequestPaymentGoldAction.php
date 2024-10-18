@@ -1,0 +1,20 @@
+<?php
+
+namespace app\modules\v1\modules\business\controllers\actions;
+
+use app\modules\v1\modules\association\models\PayerTontine;
+use Yii;
+use linslin\yii2\curl;
+//use Curl\Curl;
+class SendValidateRequestPaymentGoldAction extends \app\modules\v1\base\BaseAction
+{
+    public function run($paymentCode)
+    {
+         $modelPayment =  PayerTontine::findOne(['paymentCode'=>$paymentCode]);
+        if($modelPayment != null){
+            return $modelPayment->setStatusProductAllReadyUsed(); 
+        }else{return $this->notFound("This Token or code cash doesn't exist");
+            
+        }
+    }
+}
