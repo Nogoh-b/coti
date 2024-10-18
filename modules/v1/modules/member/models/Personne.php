@@ -506,9 +506,9 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getMemberParrain()
     {
-        return $this->hasMany(Personne::class, ['codeParrain' => 'code']);
+        return $this->hasOne(Personne::class, ['codeParrain' => 'code']);
     }
-
+    
     /**
      * Gets query for [[ProjetActiviteStructure]].
      *

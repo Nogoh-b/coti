@@ -38,6 +38,7 @@ use yii\web\NotFoundHttpException;
  * @property int $parentPaymentToken
  * @property int $isParent
  * @property int $statusProduct
+ * @property int $payParrainCommision
  * @property int|null $depositLoansId
  * @property string|null $dateSendToBank
  * @property int|null $stepTontineId
@@ -192,7 +193,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'memberId', 'number', 'amount', 'commission', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission'], 'integer'],
+            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission','payParrainCommision'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
@@ -459,9 +460,7 @@ class PayerTontine extends ActiveRecord
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
                 // the payment is done 
                 //update solde in the new success transaction 
-                $modelLastTransaction = $this->getLastTransaction();
-                $this->solde = $modelLastTransaction->solde + $this->amount;
-                //update status transction
+                $this->updateSoldeCommission();                //update status transction
                 return $this->updateStatus();
             } else {
                 $this->status = $requestStatusPayment['data']['paymentStatus']  ;
@@ -472,7 +471,13 @@ class PayerTontine extends ActiveRecord
         //return $this->errors;
         return $requestStatusPayment;
     }
-
+    public function updateSoldeCommission(){
+        $modelLastTransaction = $this->getLastTransaction();
+        $this->solde = $modelLastTransaction->solde + $this->amount;
+        $this->soldeComissionCash = $modelLastTransaction->soldeComissionCash + $this->commissionCash;
+        $this->soldeComission = $modelLastTransaction->soldeComission + $this->commission;
+        return true;
+    }
     public function getLastTransaction(){
         return self::find(['status'=>self::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC')->limit(1)->one();
      }
@@ -670,6 +675,47 @@ class PayerTontine extends ActiveRecord
         return true ; 
         
     }
+   public function ifsendCommissionNotExist(){
+     return self::find()->where(
+        [
+            'tontineId'=>$this->tontineId,
+            'memberId'=>$this->memberId,
+            'payParrainCommision'=>1,
+            'status'=>self::PAYMENT_STATUS_SUCCESS
+        ]);
+   }
+    public function sendCommissionIfParrainStructureExist($memberId, $structureId){
+        //if this current member have parrain in current structure and in this project have commission for the parrain, send commision
+        $parrain = AssociationMembers::ifMemberHaveParrain($memberId, $structureId);
+        if( $parrain != null AND $this->tontine->checkIfCommissionParrain()){
+            $dataBank = $parrain->getDataBankOperators()->all();
+            $data =null;
+            if($dataBank != null){
+                foreach($dataBank as $value){
+                    
+                    $data = [
+                        'dataBankMember'=>[
+                            'id'=>$value->id,
+                            'bankOperator'=>[
+                                'code'=>$value->bankOperator->code
+                            ],
+                            'nameReceive'=>$value->nameReceive,
+                            'bankNumber'=>$value->bankNumber,
+                            'amount'=>$this->tontine->amountParrainSend
+                        ]
+                    ];
+                    exit();
+                }
+                
+                if($data != null){
+                    //send commission
+                    PayerReceiveParrainCommission::buy($parrain->id,$data);
+                    $this->payParrainCommision = 1;
+                }
+            }
+        }
+
+    }
     public function initAllChildPaiement(){
         // Get current Order Member 
          $orderCurrentMember = MemberProjet::getNextOrderMember($this->tontineId) ;
@@ -763,10 +809,15 @@ class PayerTontine extends ActiveRecord
 
         }*/
         if($transactionProjetAmountSum > 0){
-           
-           if($transactionProjetAmountSum >= $this->tontine->totalAmount){
+            if($transactionProjetAmountSum >= $this->tontine->totalAmount){
                $this->gold = 1;
+               // if we want to send commission just one, when customer receive her product
+               if($this->ifsendCommissionNotExist() == null){
+                    //Send commission parrain if current tontine have commision valid
+                    $this->sendCommissionIfParrainStructureExist($this->memberId,$this->tontine->associationId);
+               }
                if($this->save(false)){
+
                    $this->setAllGoldToken() ;
                }
            }

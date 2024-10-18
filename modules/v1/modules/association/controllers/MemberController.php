@@ -68,13 +68,13 @@ class MemberController extends BaseActiveController
         }
         if($action->id=='create'){
             $createdBy= \Yii::$app->user->id;
-           $model= Associations::findOne(['code'=>\Yii::$app->request->bodyParams['code']]) ;
-
+            if(isset($_GET['codeParrain']) AND isset($_GET['codeStructure']) AND Personne::findOne(['code'=>$_GET['codeParrain']])!=null){  
+                \Yii::$app->request->setBodyParams(['codeParrain'=>$_GET['codeParrain']]);
+                $model= Associations::findOne(['code'=>$_GET['codeStructure']]) ;
+            }else{
+                $model= Associations::findOne(['code'=>\Yii::$app->request->bodyParams['code']]) ;
+            }
            if($model != null){
-
-                if(isset($_GET['codeParrain']) AND Personne::findOne(['code'=>$_GET['codeParrain']])!=null){  
-                    \Yii::$app->request->setBodyParams(['codeParrain'=>$_GET['codeParrain']]);
-                }
                 if(isset(\Yii::$app->request->bodyParams['memberId']) ){
                     if(Parrainage::ifFiol($createdBy,\Yii::$app->request->bodyParams['memberId'])){
                          \Yii::$app->request->setBodyParams(['memberId'=>\Yii::$app->request->bodyParams['memberId'],'associationId'=>$model->id]);

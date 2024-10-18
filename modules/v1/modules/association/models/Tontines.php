@@ -25,6 +25,8 @@ use Yii;
  * @property string|null $code
  * @property string|null $description 
  * @property string|null $totalAmount
+ * @property string|null $amountParrainSend
+ * @property string|null $amountParrainMin
  * @property int|null $set_amount
  * @property string|null $totalTarget
  * @property int|null $status
@@ -70,6 +72,7 @@ class Tontines extends ActiveRecord
     const TYPE_PROJET_TONTINE = 1;
     const TYPE_PROJET_LOANS = 2;
     const TYPE_PROJET_DEPOSIT = 3;
+    const TYPE_PROJET_SALE = 4;
     /**
      * {@inheritdoc}
      */
@@ -85,7 +88,7 @@ class Tontines extends ActiveRecord
     {
         return [
             [['associationId','name','description','totalAmount','totalTarget','categoryId'], 'required'],
-            [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine', 'expressLoansAmount','penalitiesLoansAmount','amountLoans'], 'integer'],
+            [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine', 'expressLoansAmount','penalitiesLoansAmount','amountLoans','amountParrainMin','amountParrainSend'], 'integer'],
             [['dateValidation','dateClose', 'createdAt','dateExpired', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
             [['linkCodeCash'], 'unique'],
@@ -94,7 +97,16 @@ class Tontines extends ActiveRecord
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
             ['commission', 'in', 'range' => [0, 1]],
-            ['type', 'in', 'range' => [self::TYPE_PROJET_DEPOSIT, self::TYPE_PROJET_LOANS,self::TYPE_PROJET_STANDARD,self::TYPE_PROJET_TONTINE]],
+            ['type', 'in', 
+                    'range' => 
+                    [
+                        self::TYPE_PROJET_DEPOSIT, 
+                        self::TYPE_PROJET_LOANS,
+                        self::TYPE_PROJET_STANDARD,
+                        self::TYPE_PROJET_TONTINE,
+                        self::TYPE_PROJET_SALE
+                    ]
+            ],
             ['is_open', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['is_tontine', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
@@ -120,6 +132,8 @@ class Tontines extends ActiveRecord
             $fields['tontineId'],
             $fields['categoryId'],
             $fields['amountLoans'],
+            $fields['amountParrainMin'],
+            $fields['amountParrainSend'],
             $fields['penalitiesLoansAmount'],
             $fields['expressLoansAmount'],
             $fields['type'],
@@ -129,6 +143,12 @@ class Tontines extends ActiveRecord
         return $fields +[
             'totalAmount'=>function ($model) {
                 return (integer)$model->totalAmount;
+            },
+            'amountParraiSend'=>function ($model) {
+                return (integer)$model->amountParrainSend;
+            },
+            'amountParrainMin'=>function ($model) {
+                return (integer)$model->amountParrainMin;
             },
             'totalTarget'=>function ($model) {
                 return (integer)$model->totalTarget;
@@ -1250,7 +1270,9 @@ class Tontines extends ActiveRecord
     static function isClose($id){
         return self::findOne(['id'=>$id, 'status'=>self::STATUS_CLOSE]) != null ? true : false ; 
     }
-    
+    public function checkIfCommissionParrain(){
+        return $this->amountParrainSend != null ? true : false ;
+    }
     public function checkNumberRoundByStep($number){
         //get Member in this projet
         $members = $this->getMemberProjets()->count();

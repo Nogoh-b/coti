@@ -161,7 +161,13 @@ class AssociationMembers extends \yii\db\ActiveRecord
     static function getModel($member, $association){
         return self::findOne(['associationId'=>$association, 'memberId'=>$member]) ;
     }
-
+    public static function ifMemberHaveParrain($member, $association){
+        $model = self::getModel($member,$association);
+        if($model->codeParrain!=null){
+            return $model->getMemberParrain()->one();
+        }
+        return null ;
+    }
     public function beforeSave($insert)
     {
         // 
