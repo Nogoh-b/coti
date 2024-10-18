@@ -40,4 +40,7 @@ return [
     'salary' => [
         'class' => 'app\modules\v1\modules\salary\Module',
     ],
+    'business' => [
+        'class' => 'app\modules\v1\modules\business\Module',
+    ],
 ];
