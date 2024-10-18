@@ -7,6 +7,7 @@ use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
 use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\business\models\LocationProductSend;
 use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use linslin\yii2\curl;
@@ -19,7 +20,7 @@ use yii\web\NotFoundHttpException;
  * @property int $tontineId 
  * @property int $externPayId 
  * @property int $memberId 
- * @property int $baseStructureId 
+ * @property int $locationProductSendId 
  * @property int $memberValidatorId 
  * @property string $goldToken 
  * @property int $externPayId 
@@ -47,6 +48,8 @@ use yii\web\NotFoundHttpException;
  * @property int|null $soldeComission
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
+ * @property string|null $validateCode 
+ * @property string|null $dateSendRequestValidate 
  * @property string|null $status 1= success
  * @property string|null $reference 
  0= cancel
@@ -193,10 +196,10 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'memberId', 'number', 'amount', 'commission', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','baseStructureId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission','payParrainCommision'], 'integer'],
+            [['tontineId','locationProductSendId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission','payParrainCommision'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
-            [['dateSendToBank','datePayTontine', 'dateValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
-            [['payTokenProvider', 'paymentCode', 'status','number'], 'string', 'max' => 255],
+            [['dateSendToBank','datePayTontine', 'dateValidate','dateSendRequestValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
+            [['payTokenProvider', 'paymentCode','validateCode','status','number'], 'string', 'max' => 255],
             [['reference','token','goldToken'], 'string', 'max' => 100],
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['token'], 'unique'],
@@ -208,7 +211,7 @@ class PayerTontine extends ActiveRecord
             ['gold', 'in', 'range' => [0, 1]],
             ['is_pay', 'in', 'range' => [0, 1]],
             ['fromTontine', 'in', 'range' => [0, 1]],
-            ['statusProduct', 'in', 'range' => [0, 1]],
+            ['statusProduct', 'in', 'range' => [0, 1,2]], //1=actif, 2=PENDDING AFTER SEND VALIDATION, 0= used
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_ERROR, self::PAYMENT_STATUS_CANCELLED,self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_ERROR,self::PAYMENT_STATUS_INIT,self::PAYMENT_STATUS_FAILED, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
@@ -219,7 +222,7 @@ class PayerTontine extends ActiveRecord
             [['externPayId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['externPayId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
             [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
-            [['baseStructureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['baseStructureId' => 'id']],
+            [['locationProductSendId'], 'exist', 'skipOnError' => true, 'targetClass' => LocationProductSend::class, 'targetAttribute' => ['locationProductSendId' => 'id']],
             [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
             [['depositLoansId'], 'exist', 'skipOnError' => true, 'targetClass' => TransactionDepositLoans::class, 'targetAttribute' => ['depositLoansId' => 'id']],
         ];
@@ -276,6 +279,13 @@ class PayerTontine extends ActiveRecord
                     'tontine' => $tontine->name,
                     'association' => $tontine->association,
                 ];
+            },
+            'validation_data'=>function ($model) {
+                if($model->gold == 1 AND ){
+
+                }else{
+                    return null;
+                }
             },
             'externPay' => function ($model) {
                 return $model->externPayId != NULL ? $model->parent : null;
@@ -343,7 +353,7 @@ class PayerTontine extends ActiveRecord
      */
     public function getBaseStructure()
     {
-        return $this->hasOne(Associations::class, ['id' => 'baseStructureId']);
+        return $this->hasOne(Associations::class, ['id' => 'locationProductSendId']);
     }
 
     /**
@@ -834,7 +844,14 @@ class PayerTontine extends ActiveRecord
 
             if($models != null){
                 foreach ($models as $value){
-                    $data[] = ['token'=>$value->token,'amount'=>$this->amount,'date'=>$this->createdAt] ;
+                    $data[] = [
+                        'token'=>$value->token,
+                        'number'=>$value->number,
+                        'amount'=>$this->amount,
+                        'provider'=>$this->provider,
+                        'paymentCode'=>$this->paymentCode,
+                        'date'=>$this->createdAt
+                    ] ;
                 }
                 return $datas ;
             }
@@ -844,14 +861,36 @@ class PayerTontine extends ActiveRecord
 
     public function setStatusProductAllReadyUsed(){
 
-        if($this->statusProduct == 1 && $this->gold == 1 && $this->dateExpired >= DateManager::dateNowDateTime()){
-            $this->statusProduct = 0 ;
+        if($this->statusProduct == 1 && $this->gold == 1){
+            $this->statusProduct = 2 ; // set pending request
+            $this->dateSendRequestValidate = DateManager::dateNowDateTime();
+            
+            // set baseStructure validate this ticket and memberValidator
+            //get datas information for memberValidator with structure
+
+            $this->locationProductSendId = 0 ;
+            $this->memberValidatorId = Yii::$app->user->id; 
+            if($this->save(false)){
+                // Send Code validation by mail 
+                return true ;
+            }
+        }else{
+            return "payment expired or not found";
+        }
+    }
+
+    public function validateTransactionReadyUsed(){
+
+        if($this->statusProduct == 1 && $this->gold == 1 ){
+            $this->statusProduct = 0 ; // set used request
             $this->dateValidate = DateManager::dateNowDateTime();
             // set baseStructure validate this ticket and memberValidator
             //get datas information for memberValidator with structure
-            $this->baseStructureId = 0 ;
             $this->memberValidatorId = Yii::$app->user->id; 
-            return  $this->save(false);
+            if($this->save(false)){
+                // Send  validation  mail 
+                return true ;
+            }
         }else{
             return "payment expired or not found";
         }
@@ -860,8 +899,8 @@ class PayerTontine extends ActiveRecord
 
     public function getStatusProductUsed(){
 
-        if($this->statusProduct == 1 ){
-            if($this->tontine->dateExpired >= DateManager::dateNowDateTime() ){
+        if($this->statusProduct == 1  and $this->gold == 1){
+            if($this->tontine->status == 1  && $this->tontine->dateExpired >= DateManager::dateNowDateTime() ){
                 return true ;
             }else{
                 return "expired" ; 
