@@ -2,6 +2,8 @@
 
 namespace app\modules\v1\modules\business\models;
 
+use app\components\DateManager;
+use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -17,7 +19,7 @@ use Yii;
  * @property LocationProductSend $locationProductSend
  * @property Personne $member
  */
-class MemberValidatorProduct extends \yii\db\ActiveRecord
+class MemberValidatorProduct extends ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -33,7 +35,7 @@ class MemberValidatorProduct extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'locationProductSendId', 'createdAt'], 'required'],
+            [['memberId', 'locationProductSendId'], 'required'],
             [['memberId', 'locationProductSendId', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['memberId', 'locationProductSendId'], 'unique', 'targetAttribute' => ['memberId', 'locationProductSendId']],
@@ -65,7 +67,10 @@ class MemberValidatorProduct extends \yii\db\ActiveRecord
     {
         return $this->hasOne(LocationProductSend::class, ['id' => 'locationProductSendId']);
     }
-
+    public static function ifExistModel($member){
+        return self::findOne(['memberId'=>$member,'status'=>1]);
+    }
+    
     /**
      * Gets query for [[Member]].
      *
@@ -74,5 +79,50 @@ class MemberValidatorProduct extends \yii\db\ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+    static function desableMember($memberId,$location){
+        $model = self::findOne(['memberId'=>$memberId,'locationProductSendId'=>$location]);
+        if($model != null){
+             $model->status = 0 ;
+             return $model->save() ? true : false ;
+        }
+        return false ; 
+     }
+    static function enableMember($memberId,$location){
+        $model = self::findOne(['memberId'=>$memberId,'locationProductSendId'=>$location,'status'=>0]);
+       if($model != null){
+            $model->status = 1 ;
+            return $model->save() ? true : false ;
+       }
+       return false ; 
+    }
+    static function memberExist($memberId,$location){
+        return self::findOne(['memberId'=>$memberId,'locationProductSendId'=>$location]) != null ? true : false ;
+    }
+    static function setManyMember($location,$dataIds){
+        foreach ($dataIds as $value){
+            if(Personne::findOne(['id'=>$value]) !=null){
+
+                if(self::memberExist($value,$location)){
+                    self::enableMember($value,$location);
+                }else{
+                    $model = new self();
+                    $model->memberId = $value ;
+                    $model->locationProductSendId = $location ;
+                    $model->save(false);
+                }
+            }
+        }
+        return true ; 
+    }
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->createdAt = DateManager::dateNowDateTime();
+        } else {
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
     }
 }

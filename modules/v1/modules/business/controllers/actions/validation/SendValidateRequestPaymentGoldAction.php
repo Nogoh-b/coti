@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\business\controllers\actions;
+namespace app\modules\v1\modules\business\controllers\actions\validation;
 
 use app\modules\v1\modules\association\models\PayerTontine;
 use Yii;
@@ -11,10 +11,10 @@ class SendValidateRequestPaymentGoldAction extends \app\modules\v1\base\BaseActi
     public function run($paymentCode)
     {
          $modelPayment =  PayerTontine::findOne(['paymentCode'=>$paymentCode]);
-        if($modelPayment != null){
+        if($modelPayment != null AND $modelPayment->status == PayerTontine::PAYMENT_STATUS_SUCCESS){
             return $modelPayment->setStatusProductAllReadyUsed(); 
-        }else{return $this->notFound("This Token or code cash doesn't exist");
-            
+        }else{
+            return $this->notFound("This Token or code cash doesn't exist");
         }
     }
 }

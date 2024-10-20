@@ -2,7 +2,11 @@
 
 namespace app\modules\v1\modules\business\models;
 
+use app\components\DateManager;
+use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
 /**
@@ -16,9 +20,12 @@ use Yii;
  * @property string $createdAt
  * @property string|null $updatedAt
  *
+ * @property MemberValidatorProduct[] $memberValidatorProducts
+ * @property Personne[] $members
+ * @property PayerTontine[] $payerTontines
  * @property Associations $structure
  */
-class LocationProductSend extends \yii\db\ActiveRecord
+class LocationProductSend extends ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -34,7 +41,7 @@ class LocationProductSend extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['structureId', 'name', 'code', 'createdAt'], 'required'],
+            [['structureId', 'name', 'code'], 'required'],
             [['structureId', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['name'], 'string', 'max' => 100],
@@ -60,6 +67,36 @@ class LocationProductSend extends \yii\db\ActiveRecord
     }
 
     /**
+     * Gets query for [[MemberValidatorProducts]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberValidatorProducts()
+    {
+        return $this->hasMany(MemberValidatorProduct::class, ['locationProductSendId' => 'id'])->where(['status'=>1])->orderBy('updatedAt DESC');
+    }
+
+    /**
+     * Gets query for [[Members]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMembers()
+    {
+        return $this->hasMany(Personne::class, ['id' => 'memberId'])->viaTable('memberValidatorProduct', ['locationProductSendId' => 'id']);
+    }
+
+    /**
+     * Gets query for [[PayerTontines]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPayerTontines()
+    {
+        return $this->hasMany(PayerTontine::class, ['locationProductSendId' => 'id'])->where(['gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC');
+    }
+
+    /**
      * Gets query for [[Structure]].
      *
      * @return \yii\db\ActiveQuery
@@ -68,4 +105,15 @@ class LocationProductSend extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Associations::class, ['id' => 'structureId']);
     }
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->createdAt = DateManager::dateNowDateTime();
+        } else {
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
+    }
+    
 }

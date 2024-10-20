@@ -19,6 +19,8 @@ use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\NotationProjetActivities;
 use app\modules\v1\modules\association\models\PayerReceiveTontine;
 use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
+use app\modules\v1\modules\business\models\LocationProductSend;
+use app\modules\v1\modules\business\models\MemberValidatorProduct;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\epargne\models\DocumentEpargne;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
@@ -49,6 +51,8 @@ use Yii;
  * @property Documents[] $documents
  * @property EpargneMember $epargneMember
  * @property User $user
+ * @property LocationProductSend[] $locationProductSends
+ * @property MemberValidatorProduct[] $memberValidatorProducts
  * @property Personne[] $memberFiols
  * @property Personne[] $memberParrains
  * @property MemberProjet[] $memberProjets
@@ -147,6 +151,18 @@ class Personne extends \yii\db\ActiveRecord
             'montant_total_om'=>function ($model) {
                 return $model->getTotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
+            'validatorMember'=>function ($model) {
+                $data = $model->getMemberValidatorProduct()->one() ;
+                if($data != null){
+                    return [
+                        'centerValidator'=>$model->locationProductSend,
+                        'structureId'=>$model->locationProductSend->structure->id,
+                        'structureName'=>$model->locationProductSend->structure->name
+                    ];
+
+                }
+                return null ;
+            },
             'epargne'=>function ($model) {
                 return [
                     'count_transaction'=>0, 
@@ -232,7 +248,24 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasOne(EpargneMember::class, ['memberId' => 'id']);
     }
-
+     /**
+     * Gets query for [[LocationProductSends]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getLocationProductSends()
+    {
+        return $this->hasMany(LocationProductSend::class, ['id' => 'locationProductSendId'])->viaTable('memberValidatorProduct', ['memberId' => 'id']);
+    }
+       /**
+     * Gets query for [[MemberValidatorProducts]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberValidatorProducts()
+    {
+        return $this->hasMany(MemberValidatorProduct::class, ['memberId' => 'id']);
+    }
     /**
      * Gets query for [[AssociationMembers]].
      *
@@ -301,7 +334,7 @@ class Personne extends \yii\db\ActiveRecord
                                                                                         $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE]);
                                                                                     })->limit(1)->one();
         if($data !== NUll){
-            return ['id'=>$data->id, 'fullName'=>$data->first_name."".$data->name] ; 
+            return ['id'=>$data->id, 'fullName'=>$data->first_name." ".$data->name] ; 
         }
         return null ;                                                                            
     }
@@ -355,9 +388,13 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getPayerTontinesValidator($tontineId)
+    public function getValidateBuyOneProduct($tontineId)
     {
-        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['tontineId'=>$tontineId,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC'); 
+        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['tontineId'=>$tontineId,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
+    }
+    public function getValidateBuyProduct($status)
+    {
+        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['gold'=>1,'statusProduct'=>$status,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
     }
 
     public function getPayerTontinesSuccess($tontineId)
@@ -536,6 +573,10 @@ class Personne extends \yii\db\ActiveRecord
     public function getNotationProjetActivities()
     {
         return $this->hasMany(NotationProjetActivities::class, ['MemberId' => 'id'])->where(['status' =>1])->orderBy('updatedAt DESC');
+    }
+    public function getMemberValidatorProduct()
+    {
+        return $this->hasMany(MemberValidatorProduct::class, ['MemberId' => 'id'])->where(['status' =>1])->orderBy('updatedAt DESC');
     }
     /**
     * Gets query for [[ProjetActivities]].
