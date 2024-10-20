@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\location\models;
 
+use app\modules\v1\modules\association\models\PayerTontine;
 use Yii;
 
 /**

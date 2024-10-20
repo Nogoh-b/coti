@@ -41,7 +41,7 @@ class DateManager {
     }
     public static function ExplodeDate($date){
         $dateArrayExplode= explode('-',$date);
-        return [$dateArrayExplode[0],$dateArrayExplode[1],$dateArrayExplode[2]];
+        return [$dateArrayExplode[0],$dateArrayExplode[1],self::ExplodeDateTimeNow($dateArrayExplode[2])[0]];
     }
     public static function ExplodeHour($hour){
         $hourArrayExplode= explode(':',$hour);
@@ -73,6 +73,12 @@ class DateManager {
     
     public static function YearToDay(){
         return date("Y");
+    }
+    public static function Day(){
+        return date("d");
+    }
+    public static function month(){
+        return date("m");
     }
     public static function HourNow(){
         return date("H:i");

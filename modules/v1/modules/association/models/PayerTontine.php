@@ -8,8 +8,12 @@ use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
 use app\modules\v1\base\BaseAction;
 use app\modules\v1\modules\business\models\LocationProductSend;
+use app\modules\v1\modules\business\models\MemberValidatorProduct;
 use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v1\modules\location\models\Day;
+use app\modules\v1\modules\location\models\Month;
+use app\modules\v1\modules\location\models\Year;
 use linslin\yii2\curl;
 use Yii;
 use yii\web\NotFoundHttpException;
@@ -52,18 +56,24 @@ use yii\web\NotFoundHttpException;
  * @property string|null $dateSendRequestValidate 
  * @property string|null $status 1= success
  * @property string|null $reference 
+ * @property int|null $yearId
+ * @property int|null $monthId
+ * @property int|null $dayId
  0= cancel
  * @property string $createdAt 
  * @property string $dateValidate 
  * @property string|null $updatedAt
  * @property string|null $deletedAt
  *
+ * @property Day $day
  * @property Personne $member
  * @property Personne $parent
- * @property Associations $baseStructure
+ * @property LocationProductSend $locationProductSend
  * @property Tontines $tontine
  * @property Personne $memberValidator
+ * @property Month $month
  * @property TransactionDepositLoans $depositLoans
+ * @property Year $year
  */
 class PayerTontine extends ActiveRecord
 {
@@ -196,7 +206,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'memberId', 'number', 'amount', 'commission', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','locationProductSendId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission','payParrainCommision'], 'integer'],
+            [['tontineId','locationProductSendId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission','payParrainCommision', 'yearId', 'monthId', 'dayId'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','dateSendRequestValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode','validateCode','status','number'], 'string', 'max' => 255],
@@ -225,6 +235,9 @@ class PayerTontine extends ActiveRecord
             [['locationProductSendId'], 'exist', 'skipOnError' => true, 'targetClass' => LocationProductSend::class, 'targetAttribute' => ['locationProductSendId' => 'id']],
             [['goldToken'], 'exist', 'skipOnError' => true, 'targetClass' => PayerTontine::class, 'targetAttribute' => ['goldToken' => 'token']],
             [['depositLoansId'], 'exist', 'skipOnError' => true, 'targetClass' => TransactionDepositLoans::class, 'targetAttribute' => ['depositLoansId' => 'id']],
+            [['yearId'], 'exist', 'skipOnError' => true, 'targetClass' => Year::class, 'targetAttribute' => ['yearId' => 'id']],
+            [['monthId'], 'exist', 'skipOnError' => true, 'targetClass' => Month::class, 'targetAttribute' => ['monthId' => 'id']],
+            [['dayId'], 'exist', 'skipOnError' => true, 'targetClass' => Day::class, 'targetAttribute' => ['dayId' => 'id']],
         ];
     }
     public function isClose()
@@ -249,7 +262,8 @@ class PayerTontine extends ActiveRecord
             $fields['memberId'],
             $fields['externPayId'],
             $fields['amount'],
-            $fields['statusProduct']
+            $fields['statusProduct'],
+            $fields['memberValidatorId'],
         );
         return $fields + [
             'amount' => function ($model) {
@@ -281,8 +295,12 @@ class PayerTontine extends ActiveRecord
                 ];
             },
             'validation_data'=>function ($model) {
-                if($model->gold == 1 AND ){
-
+                if($model->gold == 1 AND $model->memberValidatorId!=null){
+                        return [
+                            'memberValidatorId'=>$model->memberValidatorId,
+                            'memberValidator'=>$model->memberValidator->first_name." ".$model->memberValidator->name,
+                            'centerValidator'=>$model->locationProductSend->name
+                        ];
                 }else{
                     return null;
                 }
@@ -311,7 +329,40 @@ class PayerTontine extends ActiveRecord
             'deletedAt' => 'Deleted At',
         ];
     }
-
+    public function setSeparateDate(){
+        $dataSeparate = DateManager::ExplodeDate($this->createdAt);
+        $this->yearId = $dataSeparate[0];
+        $this->monthId = $dataSeparate[1];
+        $this->dayId = $dataSeparate[2];
+        $this->save(false);
+    }
+ /**
+     * Gets query for [[Day]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDay()
+    {
+        return $this->hasOne(Day::class, ['id' => 'dayId']);
+    }
+    /**
+     * Gets query for [[Year]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getYear()
+    {
+        return $this->hasOne(Year::class, ['id' => 'yearId']);
+    }
+     /**
+     * Gets query for [[Month]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMonth()
+    {
+        return $this->hasOne(Month::class, ['id' => 'monthId']);
+    }
     /**
      * Gets query for [[Member]].
      *
@@ -347,13 +398,13 @@ class PayerTontine extends ActiveRecord
         return $this->hasOne(Tontines::class, ['id' => 'tontineId']);
     }
         /**
-     * Gets query for [[BaseStructure]].
+     * Gets query for [[LocationProductSend]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getBaseStructure()
+    public function getLocationProductSend()
     {
-        return $this->hasOne(Associations::class, ['id' => 'locationProductSendId']);
+        return $this->hasOne(LocationProductSend::class, ['id' => 'locationProductSendId']);
     }
 
     /**
@@ -858,7 +909,7 @@ class PayerTontine extends ActiveRecord
         }
         return null ;
     }
-
+    
     public function setStatusProductAllReadyUsed(){
 
         if($this->statusProduct == 1 && $this->gold == 1){
@@ -868,11 +919,12 @@ class PayerTontine extends ActiveRecord
             // set baseStructure validate this ticket and memberValidator
             //get datas information for memberValidator with structure
 
-            $this->locationProductSendId = 0 ;
+            $this->locationProductSendId = MemberValidatorProduct::ifExistModel(Yii::$app->user->id)->one()->locationProductSendId ;
             $this->memberValidatorId = Yii::$app->user->id; 
+            $this->validateCode = StringManager::generateNumberRand(5);
             if($this->save(false)){
                 // Send Code validation by mail 
-                return true ;
+                return $this ;
             }
         }else{
             return "payment expired or not found";
@@ -889,7 +941,7 @@ class PayerTontine extends ActiveRecord
             $this->memberValidatorId = Yii::$app->user->id; 
             if($this->save(false)){
                 // Send  validation  mail 
-                return true ;
+                return $this ;
             }
         }else{
             return "payment expired or not found";
@@ -1078,6 +1130,9 @@ class PayerTontine extends ActiveRecord
     {
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
+            $this->yearId = DateManager::YearToDay();
+            $this->monthId = DateManager::month();
+            $this->dayId = DateManager::Day();
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }
