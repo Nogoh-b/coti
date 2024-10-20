@@ -49,7 +49,20 @@ class LocationProductSend extends ActiveRecord
             [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        //$amountEpargne = $this->getTotalTransactAmountProviderEpargne();
+        return $fields +[
+            'structure'=>function ($model) {
+                return[
+                    'id'=> $model->structureId,
+                    'name'=> $model->structure->name
+                ] ;
+            }
+
+        ];
+    }
     /**
      * {@inheritdoc}
      */

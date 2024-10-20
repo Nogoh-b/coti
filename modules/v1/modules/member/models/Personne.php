@@ -157,9 +157,7 @@ class Personne extends \yii\db\ActiveRecord
                 if($data != null){
                     
                     return [
-                        'centerValidator'=>$model->locationProductSend,
-                        'structureId'=>$model->locationProductSend->structure->id,
-                        'structureName'=>$model->locationProductSend->structure->name,
+                        'centerValidator'=>$model->memberValidatorProducts->locationProductSend,
                         'statsValidate'=>[
                             'transations'=>1,
                             'amount'=>1200
@@ -265,7 +263,13 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getLocationProductSends()
     {
-        return $this->hasMany(LocationProductSend::class, ['id' => 'locationProductSendId'])->viaTable('memberValidatorProduct', ['memberId' => 'id']);
+        return $this->hasMany(LocationProductSend::class, ['id' => 'locationProductSendId'])->viaTable(
+            'memberValidatorProduct', ['memberId' => 'id',
+            function($query) {
+                $query->andOnCondition(['status' =>1]);
+            }
+        ]
+        )->limit(1)->one();
     }
        /**
      * Gets query for [[MemberValidatorProducts]].
@@ -274,7 +278,7 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getMemberValidatorProducts()
     {
-        return $this->hasMany(MemberValidatorProduct::class, ['memberId' => 'id']);
+        return $this->hasMany(MemberValidatorProduct::class, ['memberId' => 'id'])->where(['status' =>1])->limit(1)->one();
     }
     /**
      * Gets query for [[AssociationMembers]].
