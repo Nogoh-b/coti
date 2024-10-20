@@ -189,7 +189,7 @@ class Tontines extends ActiveRecord
             'montant_total_om'=>function ($model) {
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
-            'statsCurrentAmount'=>function ($model){
+            'statsCurrentGoldAmount'=>function ($model){
                 if($model->type==4){
                     return $model->TotalAmountProviderCurrentGolds();
                 }else{
@@ -873,6 +873,8 @@ class Tontines extends ActiveRecord
                 
                 if(self::TYPE_PROJET_LOANS == $this->type){
                     $totalAmount = $totalAmount + $value->amountLoans;
+                }elseif(self::TYPE_PROJET_SALE == $this->type AND $this->commission == 0){
+                    $totalAmount = $totalAmount + $value->amount + $value->commission;
                 }else{
                     $totalAmount = $totalAmount + $value->amount;
                 }
@@ -975,6 +977,9 @@ class Tontines extends ActiveRecord
                        
                     if(self::TYPE_PROJET_LOANS == $this->type){
                         $totalAmount = $totalAmount + $value->amountLoans;
+                    }elseif(self::TYPE_PROJET_SALE == $this->type AND $this->commission == 0){
+                        // set good amount after pay with commission
+                        $totalAmount = $totalAmount + $value->amount + $value->commission;
                     }else{
                         $totalAmount = $totalAmount + $value->amount;
                     }
