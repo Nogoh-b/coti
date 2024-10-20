@@ -189,6 +189,13 @@ class Tontines extends ActiveRecord
             'montant_total_om'=>function ($model) {
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
+            'statsCurrentAmount'=>function ($model){
+                if($model->type==4){
+                    return $model->TotalAmountProviderCurrentGolds();
+                }else{
+                    return null;
+                }
+            },
             'status'=>function ($model) {
                 return $model->status ;
             },
@@ -498,6 +505,16 @@ class Tontines extends ActiveRecord
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                        
                                                                                     ])->orderBy("createdAt DESC");
+    }
+    public function getPayerTontinesMemberNotUsedProduct($member)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'memberId'=>$member,
+                                                                                        'statusProduct'=>1
+                                                                                       
+                                                                                    ])->orderBy("createdAt ASC");
     }
     /**
      * Gets query for [[PayerTontines]].
@@ -894,6 +911,29 @@ class Tontines extends ActiveRecord
             }
         }
         return $totalTransactions;
+    }
+    public function TotalAmountProviderCurrentGolds(){
+        $models = $this->getPayerTontinesMemberNotUsedProduct(Yii::$app->user->id)->all();
+        $amountMOMO =0 ;
+        $amountOM =0 ;
+        foreach ($models as $value)
+        {
+            if($value->gold == 0){
+                if($value->provider == PayerTontine::PROVIDER_MOMO){
+                    $amountMOMO = $amountMOMO + $value->amount;
+                }else if($value->provider == PayerTontine::PROVIDER_OM){
+                    $amountOM = $amountOM + $value->amount;
+                } 
+            }else{
+                if($value->provider == PayerTontine::PROVIDER_MOMO){
+                    $amountMOMO = $amountMOMO + $value->amount;
+                }else if($value->provider == PayerTontine::PROVIDER_OM){
+                    $amountOM = $amountOM + $value->amount;
+                } 
+                exit();
+            }
+        }
+        return  ['Total'=>$amountOM + $amountMOMO, 'OM'=>$amountOM, 'MOMO'=>$amountMOMO];
     }
 
     public function TotalTransactAmountProjet(){

@@ -771,6 +771,7 @@ class PayerTontine extends ActiveRecord
                 if($data != null){
                     //send commission
                     PayerReceiveParrainCommission::buy($parrain->id,$data);
+                    // close possibilities to send commission egain for this member in this product
                     $this->payParrainCommision = 1;
                 }
             }
@@ -821,31 +822,6 @@ class PayerTontine extends ActiveRecord
 
     public function  updateGold()
     {
-
-       // $transactionProjet = $this->getMemberModel()->getPayerTontinesSuccess($this->tontineId)->all();
-        // SI c'est projet de tontine à tour de role
-        /* if($this->tontine->is_tontine == 0){
-            $transactionProjet = PayerTontine::findAll(
-                [
-                    'status'=> self::PAYMENT_STATUS_SUCCESS,
-                    'tontineId'=>$this->tontineId,
-                    'memberId'=>$this->memberId,
-                    'goldToken'=>null
-                ]
-            );
-       }else{
-            // c'est une cotisation effectuée par des personnes en privé
-            $transactionProjet = PayerTontine::findAll(
-                [
-                    'status'=> self::PAYMENT_STATUS_SUCCESS,
-                    'tontineId'=>$this->tontineId,
-                    'memberId'=>$this->memberId,
-                    'is_pay'=>0, // Elle n'a pas encore été payé cette cotisation
-                    'goldToken'=>null
-                ]
-            );
-
-        }*/
        $transactionProjetAmountSum = (integer)PayerTontine::find()->where(
             [
                 'status'=> self::PAYMENT_STATUS_SUCCESS,
@@ -855,20 +831,7 @@ class PayerTontine extends ActiveRecord
                 'goldToken'=>null
             ]
         )->sum('amount');
-        /*if($transactionProjet!= null){
-             $sum = 0 ;
-            foreach($transactionProjet as $value){
-                $sum = $sum + $value->amount ;
-            }
-            //if($sum >= $this->tontine->totalAmount and !self::ifGolExist($this->tontineId,$this->memberId)){
-            if($sum >= $this->tontine->totalAmount){
-                $this->gold = 1;
-                if($this->save(false)){
-                    $this->setAllGoldToken() ;
-                }
-            }
 
-        }*/
         if($transactionProjetAmountSum > 0){
             if($transactionProjetAmountSum >= $this->tontine->totalAmount){
                $this->gold = 1;
@@ -940,6 +903,8 @@ class PayerTontine extends ActiveRecord
             //get datas information for memberValidator with structure
             $this->memberValidatorId = Yii::$app->user->id; 
             if($this->save(false)){
+                // set used for all childs payment for current gold card
+                $this->setAllGoldTokenUsed();
                 // Send  validation  mail 
                 return $this ;
             }
@@ -971,6 +936,17 @@ class PayerTontine extends ActiveRecord
                 'goldToken'=>null,
             ], 
             'goldToken='.$this->token
+        );
+    }
+    
+    public  function setAllGoldTokenUsed(){
+
+        return self::updateAll([
+                'status'=> self::PAYMENT_STATUS_SUCCESS,
+                'goldToken'=>$this->token,
+                'statusProduct'=>1,
+            ], 
+            'statusProduct=0'
         );
     }
 
