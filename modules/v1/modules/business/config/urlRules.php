@@ -3,11 +3,11 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/business/validate' =>'v1/business/default'],
+        'controller' => ['v1/business/ticket/product' =>'v1/business/default'],
         //'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
-            'OPTIONS,POST validate/request' => 'validate-request' ,
+            'OPTIONS,POST validate/request/{code}' => 'validate-request' ,
             'OPTIONS,POST send/request' => 'send-request' ,
 
             //...

@@ -61,6 +61,7 @@ use Yii;
  * @property PayerEpargne[] $payerEpargnes
  * @property PayerReceiveTontine[] $payerReceiveTontines
  * @property PayerTontine[] $payerTontines
+ * @property PayerTontine[] $validateProduct
  * @property ProjetEpargne[] $projets
  * @property SendToBank[] $sendToBank
  * @property NotationProjetActivities[] $notationProjetActivities
@@ -154,10 +155,19 @@ class Personne extends \yii\db\ActiveRecord
             'validatorMember'=>function ($model) {
                 $data = $model->getMemberValidatorProduct()->one() ;
                 if($data != null){
+                    
                     return [
                         'centerValidator'=>$model->locationProductSend,
                         'structureId'=>$model->locationProductSend->structure->id,
-                        'structureName'=>$model->locationProductSend->structure->name
+                        'structureName'=>$model->locationProductSend->structure->name,
+                        'statsValidate'=>[
+                            'transations'=>1,
+                            'amount'=>1200
+                        ],
+                        'statsPending'=>[
+                            'transations'=>1,
+                            'amount'=>1200
+                        ]
                     ];
 
                 }
@@ -388,13 +398,15 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getValidateBuyOneProduct($tontineId)
+    public function getValidateByOneProduct($tontineId)
     {
         return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['tontineId'=>$tontineId,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
     }
-    public function getValidateBuyProduct($status)
+    public function getValidateProduct($status)
     {
-        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['gold'=>1,'statusProduct'=>$status,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
+        $location = $this->getMemberValidatorProduct()->one()->locationProductSendId ;
+
+        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['locationProductSendId'=>$location,'gold'=>1,'statusProduct'=>$status,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
     }
 
     public function getPayerTontinesSuccess($tontineId)
