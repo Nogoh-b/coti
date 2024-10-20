@@ -30,7 +30,8 @@ class TontineController extends BaseActiveController
                 'view',
                 'call-back-transaction',
                 'commission-grille',
-                         'set-all-transation'
+                'set-all-transation',
+                'set-date-separate'
                 
             ]
         ];
@@ -96,7 +97,8 @@ class TontineController extends BaseActiveController
                         'view',
                         'commission-grille',
                         'call-back-transaction',
-                         'set-all-transation'
+                         'set-all-transation',
+                         'set-date-separate'
                     ],
                     'allow' => true,
                     'roles' => ['?','@'],
@@ -233,6 +235,11 @@ class TontineController extends BaseActiveController
             ],
             'set-token' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\SetTokenAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'set-date-separate' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\SetDateSeparateAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
