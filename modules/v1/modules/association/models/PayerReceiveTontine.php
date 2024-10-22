@@ -11,6 +11,7 @@ use app\components\StringManager;
 use linslin\yii2\curl;
 use Yii;
 use yii\web\ForbiddenHttpException;
+use yii\web\UnauthorizedHttpException;
 
 /**
  * This is the model class for table "payer_Receive_Tontine".
@@ -119,6 +120,9 @@ class PayerReceiveTontine extends ActiveRecord
 
         //get Token Disbursement
         $dataToken = $this->getTokenDisbursement();
+        if(!isset($dataToken['access_token'])){
+            throw new UnauthorizedHttpException(Yii::t('app', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : access_token pyment does not exist!'));
+        }
 		//return $dataToken;
         $this->provider = $this->dataBankMember->bankOperator->code;
         // curl to Mendo-cash for buy service about this tontine
