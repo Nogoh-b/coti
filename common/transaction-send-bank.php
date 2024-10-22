@@ -15,7 +15,7 @@ if(isset($data) and $data!=null){
     <p>Dear partners, <?php echo $datas_set['structure']; ?></p>
     
     <p>We have just made a transfer of an amount of <strong><?php echo $datas_set['amount']; ?> XAF</strong> 
-    to your bank account <strong><?php echo $datas_set['bank']; ?> </strong> at <strong><?php echo $datas_set['rib']; ?></strong>.</p>
+    to your bank/Mobile Money account <strong><?php echo $datas_set['bank']; ?> </strong> at <strong><?php echo $datas_set['rib']; ?></strong>.</p>
 
     <p>The transferred transactions span from <strong><?php echo $datas_set['dateBegin']; ?></strong> to <strong><?php echo $datas_set['dateEnd']; ?></strong>,
      totaling <strong><?php echo $datas_set['transaction']; ?></strong> transactions during this period.</p>

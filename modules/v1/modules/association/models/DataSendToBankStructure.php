@@ -12,6 +12,7 @@ use Yii;
  * @property string $Bank
  * @property string $RIB
  * @property int $status
+ * @property int $type
  * @property string $createdAt
  * @property string $updatedAt
  *
@@ -35,7 +36,7 @@ class DataSendToBankStructure extends \yii\db\ActiveRecord
     {
         return [
             [['structureId', 'Bank', 'RIB'], 'required'],
-            [['structureId', 'status'], 'integer'],
+            [['structureId', 'status','type'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['Bank'], 'string', 'max' => 200],
             [['RIB'], 'string', 'max' => 100],

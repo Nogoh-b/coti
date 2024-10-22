@@ -12,7 +12,8 @@ class SendBankController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\SendToBankStructure';
+    //public $modelClass = 'app\modules\v1\modules\association\models\SendToBankStructure';
+    public $modelClass = 'app\modules\v1\modules\association\models\TransactionDepositToBank';
     
 /**
  * 
@@ -84,7 +85,7 @@ class SendBankController extends BaseActiveController
         
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\sendtobank\ValidateSendToBankAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendtobank\ValidateSendToBankWithCodeAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

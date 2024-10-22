@@ -12,7 +12,8 @@ class DataFinanceController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\DataSendToBankStructure';
+   // public $modelClass = 'app\modules\v1\modules\association\models\DataSendToBankStructure';
+    public $modelClass = 'app\modules\v1\modules\association\models\DataSendToBankStructureProvider';
     
 /**
  * 

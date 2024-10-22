@@ -344,6 +344,18 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasOne(DataSendToBankStructure::class, ['structureId' => 'id']);
     }
+    public function getDataSendToBankStructureProvider()
+    {
+        return $this->hasMany(DataSendToBankStructureProvider::class, ['structureId' => 'id']);
+    }
+    public function getDataSendToBankStructureProviderSuccess()
+    {
+        return $this->hasMany(DataSendToBankStructureProvider::class, ['structureId' => 'id'])->where(['status'=>1])->orderBy('createdAt DESC');
+    }
+    public function getDataSendToBankStructureProviderPending()
+    {
+        return $this->hasMany(DataSendToBankStructureProvider::class, ['structureId' => 'id'])->where(['status'=>0])->orderBy('createdAt DESC');
+    }
     /**
      * Gets query for [[User]].
      *
@@ -404,9 +416,18 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'id'])->where(['status'=>1])->orderBy('createdAt DESC');
     }
+
     public function getSendToBankPending()
     {
         return $this->hasMany(SendToBankStructure::class, ['dataSendToBankId' => 'id'])->where(['status'=>0])->orderBy('createdAt DESC');
+    }
+    public function getSendToBankProviderSuccess()
+    {
+        return $this->hasMany(TransactionDepositToBank::class, ['structureId' => 'id'])->where(['statusSendTobank'=>1])->orderBy('createdAt DESC');
+    }
+    public function getSendToBankProviderPending()
+    {
+        return $this->hasMany(TransactionDepositToBank::class, ['structureId' => 'id'])->where(['statusSendTobank'=>0])->orderBy('createdAt DESC');
     }
        /**
      * Gets query for [[SalaryMembers]].
@@ -878,7 +899,7 @@ class Associations extends \yii\db\ActiveRecord
        foreach ($projets as $value) {
             $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesAll()->sum('amount');
         }
-        $sendTobankAmount = (integer)$this->getSendToBank()->sum('amount');
+        $sendTobankAmount = (integer)$this->getSendToBankSuccess()->sum('amount');
         //deposit loans
         $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
         $feeTransactionDepositLoansRequest =(integer)$this->getTransactionDepositLoans()->sum('fee');
@@ -890,6 +911,7 @@ class Associations extends \yii\db\ActiveRecord
         $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
         return $collectionPaymentStandardProject- $debitAll;
     } 
+    
     public function statsStructure(){
         //get all payment loans plus get all deposit 
         $PayLoansAmount = 0;
