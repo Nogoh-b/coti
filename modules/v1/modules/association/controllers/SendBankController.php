@@ -35,8 +35,10 @@ class SendBankController extends BaseActiveController
             'class' => AccessControl::className(),
             'rules' => [
                 [
-                    'actions' => [
+                    'actions' => 
+                    //Only for current structure : If solde available
                         'create',
+                        'validate',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -50,7 +52,7 @@ class SendBankController extends BaseActiveController
                 ],
                 [
                     'actions' => [
-                        'update',// if it is not already validate
+                        //'update',// if it is not already validate
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -58,7 +60,6 @@ class SendBankController extends BaseActiveController
                 [
                     'actions' => [
                         'index',
-                        'validate',
                         'stats-send-bank',
                         'check-before-send'
                     ],
@@ -71,11 +72,8 @@ class SendBankController extends BaseActiveController
                     'allow' => true,
                     'roles' => ['?'],
                 ]
-                    
-            ],
         ];
 
-                
         return $behaviors;
     }
     

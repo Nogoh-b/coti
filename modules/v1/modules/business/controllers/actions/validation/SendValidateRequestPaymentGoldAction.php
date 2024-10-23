@@ -14,7 +14,7 @@ class SendValidateRequestPaymentGoldAction extends \app\modules\v1\base\BaseActi
         if($modelPayment != null AND $modelPayment->status == PayerTontine::PAYMENT_STATUS_SUCCESS){
             return $modelPayment->setStatusProductAllReadyUsed(); 
         }else{
-            return $this->notFound("This Token or code cash doesn't exist");
+            return $this->notFound("This payment Not found or Expired or Pending waiting validation !");
         }
     }
 }

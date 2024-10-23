@@ -899,7 +899,8 @@ class Associations extends \yii\db\ActiveRecord
        foreach ($projets as $value) {
             $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesAll()->sum('amount');
         }
-        $sendTobankAmount = (integer)$this->getSendToBankSuccess()->sum('amount');
+       // $sendTobankAmount = (integer)$this->getSendToBankSuccess()->sum('amount');
+        $sendTobankAmount = (integer)$this->getSendToBankProviderSuccess()->sum('amount');
         //deposit loans
         $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
         $feeTransactionDepositLoansRequest =(integer)$this->getTransactionDepositLoans()->sum('fee');

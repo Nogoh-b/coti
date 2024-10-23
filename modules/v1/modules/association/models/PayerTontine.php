@@ -106,6 +106,10 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_SEND_TO_BANK_NO = 0;
     const KNY_GROUPE_ID = 809;
 
+    const VALIDATE_STATUS_PENDING = 2 ;
+    const VALIDATE_STATUS_USED = 0 ;
+    const VALIDATE_STATUS_VALIDE = 1 ;
+
     const GRILLE_PRICE = [
         '0'=>[
             'min'=>100,
@@ -335,6 +339,15 @@ class PayerTontine extends ActiveRecord
         $this->monthId = $dataSeparate[1];
         $this->dayId = $dataSeparate[2];
         $this->save(false);
+    }
+      /**
+     * Gets query for [[MemberValidator]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMemberValidator()
+    {
+        return $this->hasOne(Personne::class, ['id' => 'memberValidatorId']);
     }
  /**
      * Gets query for [[Day]].
@@ -881,8 +894,7 @@ class PayerTontine extends ActiveRecord
             
             // set baseStructure validate this ticket and memberValidator
             //get datas information for memberValidator with structure
-
-            $this->locationProductSendId = MemberValidatorProduct::ifExistModel(Yii::$app->user->id)->one()->locationProductSendId ;
+            $this->locationProductSendId = MemberValidatorProduct::ifExistModel(Yii::$app->user->id)->locationProductSendId ;
             $this->memberValidatorId = Yii::$app->user->id; 
             $this->validateCode = StringManager::generateNumberRand(5);
             if($this->save(false)){
@@ -890,14 +902,15 @@ class PayerTontine extends ActiveRecord
                 return $this ;
             }
         }else{
-            return "payment expired or not found";
+            return "This payment used or not gold card";
         }
     }
 
     public function validateTransactionReadyUsed(){
 
-        if($this->statusProduct == 1 && $this->gold == 1 ){
-            $this->statusProduct = 0 ; // set used request
+        if($this->statusProduct == self::VALIDATE_STATUS_PENDING && $this->gold == 1 ){
+            $this->statusProduct = self::VALIDATE_STATUS_USED ; // set used request
+            $this->validateCode = null ;
             $this->dateValidate = DateManager::dateNowDateTime();
             // set baseStructure validate this ticket and memberValidator
             //get datas information for memberValidator with structure
@@ -916,7 +929,7 @@ class PayerTontine extends ActiveRecord
 
     public function getStatusProductUsed(){
 
-        if($this->statusProduct == 1  and $this->gold == 1){
+        if($this->statusProduct == self::VALIDATE_STATUS_VALIDE  and $this->gold == 1){
             if($this->tontine->status == 1  && $this->tontine->dateExpired >= DateManager::dateNowDateTime() ){
                 return true ;
             }else{
