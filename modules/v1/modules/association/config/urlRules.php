@@ -131,6 +131,16 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/documents' =>'v1/association/document-tontine'],
+        'except' => ['view','index','create'],
+        'extraPatterns' => [
+            'OPTIONS,POST add' => 'add'
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/data/bank' =>'v1/association/data-finance'],
         'except' => ['delete'],
         'extraPatterns' => [

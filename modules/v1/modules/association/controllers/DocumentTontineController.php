@@ -27,7 +27,10 @@ class DocumentTontineController extends \app\modules\v1\base\BaseActiveControlle
             'class' => AccessControl::className(),
             'rules' => [
                 [
-                    'actions' => [ 'delete'],
+                    'actions' => [ 
+                        'delete',
+                        'add'
+                    ],
                         'allow' => true,
                         'roles' => ['@'],
                 ],
