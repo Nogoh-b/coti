@@ -11,8 +11,8 @@ class ProjectUserAction extends \app\modules\v1\base\BaseAction
     public function run($id)
     {   
         $model = Category::findOne(['id'=>$id]);
-        
-        return $model->getProjetsDataProvider() ;
+        return $model->getProjetsDataProvider();
+        //return  $this->PrepareArrayProvider($model->getProjetsDataProvider());
     }
 
 }

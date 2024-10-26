@@ -289,7 +289,8 @@ class PayerTontine extends ActiveRecord
                 return $model->getGoldTokenChildren();
             },
             'statusProduct'=>function($model){
-                return $model->getStatusProductUsed() ;
+                //return $model->getStatusProductUsed() ;
+                return (integer)$model->statusProduct ;
             },
             'tontine_data'=>function ($model) {
                 $tontine = $model->tontine;
@@ -585,8 +586,7 @@ class PayerTontine extends ActiveRecord
     public function buyTontine($fiolId = false, $externPay = false)
     {
         
-        $commission = $this->calculCommission();
-        $commissionCoti = $commission;
+        $commissionCoti = $this->calculCommission();
         $amountTotal  = $this->amount;
         if ($this->provider == self::PROVIDER_OM) {
 
@@ -629,7 +629,7 @@ class PayerTontine extends ActiveRecord
         }
         // update fee about project if user can't supported fee 
 
-        $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commission;
+        $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commissionCoti;
         $model->commission = $commissionCoti;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $this->number;
@@ -657,7 +657,7 @@ class PayerTontine extends ActiveRecord
             //vérify if commission from user or structure
             if($this->tontine->commission == 1){
                 
-                $amount = $amountTotal + $commission ;
+                $amount = $amountTotal + $commissionCoti ;
                 $params = [
                     'subscriberMsisdn' => (string)$model->number,
                     'amount' => (string)round($amount, 0),
@@ -917,12 +917,12 @@ class PayerTontine extends ActiveRecord
             $this->memberValidatorId = Yii::$app->user->id; 
             if($this->save(false)){
                 // set used for all childs payment for current gold card
-                $this->setAllGoldTokenUsed();
+               // $this->setAllGoldTokenUsed();
                 // Send  validation  mail 
                 return $this ;
             }
         }else{
-            return "payment expired or not found";
+            return "payment used or it is not gold card";
         }
     }
 
@@ -952,15 +952,30 @@ class PayerTontine extends ActiveRecord
         );
     }
     
-    public  function setAllGoldTokenUsed(){
+    /*public  function setAllGoldTokenUsed(){
 
         return self::updateAll([
                 'status'=> self::PAYMENT_STATUS_SUCCESS,
                 'goldToken'=>$this->token,
-                'statusProduct'=>1,
+                'statusProduct'=>0,
             ], 
-            'statusProduct=0'
+            'statusProduct=2'
         );
+    }*/
+    public  function setAllGoldTokenUsed(){
+
+        $datas = self::findAll([
+                'status'=> self::PAYMENT_STATUS_SUCCESS,
+                'goldToken'=>$this->token,
+                'statusProduct'=>1,
+            ]
+        );
+
+        foreach($datas  as $value){
+            $value->statusProduct = 0;
+            $value->save(false);
+        }
+        return true;
     }
 
     static function findAllModelSendBankSuccess(){

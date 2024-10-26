@@ -190,7 +190,7 @@ class Tontines extends ActiveRecord
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
             'statsCurrentGoldAmount'=>function ($model){
-                if($model->type==4){
+                if($model->type==Tontines::TYPE_PROJET_SALE){
                     return $model->TotalAmountProviderCurrentGolds();
                 }else{
                     return null;
@@ -513,6 +513,21 @@ class Tontines extends ActiveRecord
                                                                                         'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                                                                                         'memberId'=>$member,
                                                                                         'statusProduct'=>1
+                                                                                       
+                                                                                    ])->orWhere( [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'memberId'=>$member,
+                                                                                        'statusProduct'=>2
+                                                                                       
+                                                                                    ])->orderBy("createdAt ASC");
+    }
+    public function getPayerTontinesMemberUsedProduct($member)
+    {
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'memberId'=>$member,
+                                                                                        'statusProduct'=>2
                                                                                        
                                                                                     ])->orderBy("createdAt ASC");
     }
@@ -932,7 +947,7 @@ class Tontines extends ActiveRecord
                 }else if($value->provider == PayerTontine::PROVIDER_OM){
                     $amountOM = $amountOM + $value->amount;
                 } 
-                exit();
+                exit(); // if it is gold, 
             }
         }
         return  ['Total'=>$amountOM + $amountMOMO, 'OM'=>$amountOM, 'MOMO'=>$amountMOMO];

@@ -7,7 +7,7 @@ return [
         //'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
-            'OPTIONS,POST validate/request/{code}' => 'validate-request' ,
+            'OPTIONS,POST validate/request' => 'validate-request' ,
             'OPTIONS,POST send/request' => 'send-request' ,
 
             //...
