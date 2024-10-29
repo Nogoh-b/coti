@@ -70,6 +70,10 @@ class MemberValidatorProduct extends ActiveRecord
     public static function ifExistModel($member){
         return self::findOne(['memberId'=>$member,'status'=>1]);
     }
+    public static function ifExistModelThisStructure($member,$structure){
+
+        $model =  self::findOne(['memberId'=>$member,'status'=>1]);
+    }
     
     /**
      * Gets query for [[Member]].

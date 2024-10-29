@@ -10,7 +10,7 @@ class DocumentTontineController extends \app\modules\v1\base\BaseActiveControlle
      /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v2\modules\posts\models\DocumentTontine';
+    public $modelClass = 'app\modules\v1\modules\association\models\DocumentTontine';
 
     public function behaviors()
     {
@@ -52,7 +52,7 @@ class DocumentTontineController extends \app\modules\v1\base\BaseActiveControlle
 
         $actions += [
             'add' => [
-                'class' => 'app\modules\v2\modules\posts\controllers\actions\tontine\document\AddAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\document\AddAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -72,7 +72,7 @@ class Tontines extends ActiveRecord
     const TYPE_PROJET_TONTINE = 1;
     const TYPE_PROJET_LOANS = 2;
     const TYPE_PROJET_DEPOSIT = 3;
-    const TYPE_PROJET_SALE = 4;
+    const TYPE_PROJET_SALE = 5;
     /**
      * {@inheritdoc}
      */

@@ -546,6 +546,8 @@ class PayerTontine extends ActiveRecord
         //return $this->errors;
         return $requestStatusPayment;
     }
+
+    //mise à jour du dernier solde cummulatif 
     public function updateSoldeCommission(){
         $modelLastTransaction = $this->getLastTransaction();
         $this->solde = $modelLastTransaction->solde + $this->amount;
@@ -553,9 +555,11 @@ class PayerTontine extends ActiveRecord
         $this->soldeComission = $modelLastTransaction->soldeComission + $this->commission;
         return true;
     }
+
     public function getLastTransaction(){
         return self::find(['status'=>self::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC')->limit(1)->one();
-     }
+    }
+
     public function getStatusPayment($codePaymenCash)
     {
         if ($this->provider == self::PROVIDER_OM) {
@@ -638,6 +642,9 @@ class PayerTontine extends ActiveRecord
         $model->payTokenProvider = (string)StringManager::setToken();
         $model->paymentCode = (string)StringManager::setToken();
         $model->status = self::PAYMENT_STATUS_PENDING;
+        if($this->tontine->type == Tontines::TYPE_PROJET_SALE){
+            $model->validateCode = StringManager::generateNumberRand(5);
+        }
         $model->token = (string)StringManager::setToken();
         //$model->depositLoansId = 1;
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
@@ -733,21 +740,20 @@ class PayerTontine extends ActiveRecord
 
     public function  updateStatus()
     {
-
-       
         if($this->status != self::PAYMENT_STATUS_SUCCESS){
             $this->status = self::PAYMENT_STATUS_SUCCESS;
-            if($this->save()){
+            if($this->save(false)){
                 if($this->isParent == 1 ){
                     // it is a parent payment then set de subpayment in other member
                     // get all members for this transaction
                     $this->initAllChildPaiement();
                 }
+                $this->updateGold();
+
+                return true;
             }
-            return $this->save() ? $this->updateGold() : false;
         }
-        return true ; 
-        
+        return false ; 
     }
    public function ifsendCommissionNotExist(){
      return self::find()->where(
@@ -900,6 +906,8 @@ class PayerTontine extends ActiveRecord
             if($this->save(false)){
                 // Send Code validation by mail 
                 return $this ;
+            }else{
+                return false ;
             }
         }else{
             return "This payment used or not gold card";
@@ -908,7 +916,7 @@ class PayerTontine extends ActiveRecord
 
     public function validateTransactionReadyUsed(){
 
-        if($this->statusProduct == self::VALIDATE_STATUS_PENDING && $this->gold == 1 ){
+        if($this->statusProduct == self::VALIDATE_STATUS_VALIDE && $this->gold == 1 ){
             $this->statusProduct = self::VALIDATE_STATUS_USED ; // set used request
             $this->validateCode = null ;
             $this->dateValidate = DateManager::dateNowDateTime();
