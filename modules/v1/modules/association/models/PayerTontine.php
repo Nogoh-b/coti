@@ -540,7 +540,7 @@ class PayerTontine extends ActiveRecord
             } else {
                 $this->status = $requestStatusPayment['data']['paymentStatus']  ;
                 
-                return $this->save() ? $this->status : $this->errors;
+                return $this->save(false) ? $this->status : $this->errors;
             }
         }
         //return $this->errors;
@@ -751,9 +751,11 @@ class PayerTontine extends ActiveRecord
                 $this->updateGold();
 
                 return true;
+            }else{
+                return false;
             }
         }
-        return false ; 
+        return true ; 
     }
    public function ifsendCommissionNotExist(){
      return self::find()->where(

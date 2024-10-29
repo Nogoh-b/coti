@@ -933,6 +933,7 @@ class Tontines extends ActiveRecord
         $models = $this->getPayerTontinesMemberNotUsedProduct(Yii::$app->user->id)->all();
         $amountMOMO =0 ;
         $amountOM =0 ;
+        $gold=true;
         foreach ($models as $value)
         {
             if($value->gold == 0){
@@ -941,13 +942,13 @@ class Tontines extends ActiveRecord
                 }else if($value->provider == PayerTontine::PROVIDER_OM){
                     $amountOM = $amountOM + $value->amount;
                 } 
-            }else{
+            }elseif($gold){
                 if($value->provider == PayerTontine::PROVIDER_MOMO){
                     $amountMOMO = $amountMOMO + $value->amount;
                 }else if($value->provider == PayerTontine::PROVIDER_OM){
                     $amountOM = $amountOM + $value->amount;
                 } 
-                exit(); // if it is gold, 
+                $gold= false;
             }
         }
         return  ['Total'=>$amountOM + $amountMOMO, 'OM'=>$amountOM, 'MOMO'=>$amountMOMO];

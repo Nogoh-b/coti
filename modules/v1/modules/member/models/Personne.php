@@ -406,11 +406,18 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['tontineId'=>$tontineId,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
     }
-    public function getValidateProduct($status)
+    public function getValidateByProduct()
     {
-        $location = $this->getMemberValidatorProduct()->one()->locationProductSendId ;
+        
+        $productValidate = $this->getMemberValidatorProduct()->one() ;
 
-        return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['locationProductSendId'=>$location,'gold'=>1,'statusProduct'=>$status,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
+        if($productValidate != null){
+            $location = $productValidate->locationProductSendId ;
+            return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['locationProductSendId'=>$location,'gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
+        }else{
+            return null;
+        }
+
     }
 
     public function getPayerTontinesSuccess($tontineId)
