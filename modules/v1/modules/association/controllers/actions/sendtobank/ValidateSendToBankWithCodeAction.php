@@ -2,9 +2,7 @@
 
 namespace app\modules\v1\modules\association\controllers\actions\sendtobank;
 
-use Yii;
-use app\modules\v1\modules\admin\models\CategoryDocument;
-use app\modules\v1\modules\association\models\SendToBankStructure;
+use Yii; 
 use app\modules\v1\modules\association\models\TransactionDepositToBank;
 
 class ValidateSendToBankWithCodeAction extends \app\modules\v1\base\BaseAction
@@ -18,7 +16,7 @@ class ValidateSendToBankWithCodeAction extends \app\modules\v1\base\BaseAction
             if($data->structure->getSoldeLoans() < $data->amount){
                 return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
             }
-            if($data->amount > 500000){
+            if($data->amount > TransactionDepositToBank::MAX_AMOUNT_REFUND_MOBILE){
                 return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Amount can not grandtess than main amount to full tranfert  !');
             }
             return $data->validateSendToBankWithCode();

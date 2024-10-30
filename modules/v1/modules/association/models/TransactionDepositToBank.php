@@ -137,7 +137,7 @@ class TransactionDepositToBank extends \yii\db\ActiveRecord
         return $requestStatusPayment;
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment !=null ){
-            if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
+            if ($requestStatusPayment['data']['paymentStatus'] == PayerTontine::PAYMENT_STATUS_SUCCESS) {
                 // the payment is done
                  $this->updateStatus();
                  return $this->status;
@@ -151,8 +151,8 @@ class TransactionDepositToBank extends \yii\db\ActiveRecord
     public function  updateStatus()
     {
 
-        if($this->status != self::PAYMENT_STATUS_SUCCESS){
-            $this->status = self::PAYMENT_STATUS_SUCCESS;
+        if($this->status != PayerTontine::PAYMENT_STATUS_SUCCESS){
+            $this->status = PayerTontine::PAYMENT_STATUS_SUCCESS;
             return $this->save();
         }
         return true ; 
