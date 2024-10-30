@@ -20,6 +20,9 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         if(!MemberProjet::ifMember($model->memberId,$model->projectId) ){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Member does not member in this project!');
         }
+        /*if($model->amount > TransactionDepositLoans::MAX_SEND_LOANS ){
+            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : amount can not more than 30 000 !');
+        }*/
         if(TransactionDepositLoans::ifCurrentLoansDeposit($model->memberId) !=null ){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : This member have loans current !');
         }

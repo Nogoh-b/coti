@@ -57,6 +57,7 @@ class TransactionDepositLoans extends  ActiveRecord
     const PAYMENT_STATUS_PENDING = "PENDING";
     const PAYMENT_STATUS_EXPIRED = "EXPIRED";
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
+    const MAX_SEND_LOANS= 30000 ;
     /**
      * {@inheritdoc}
      */
