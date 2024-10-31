@@ -11,7 +11,11 @@ class CheckStatusPaymentAllAction extends \app\modules\v1\base\BaseAction
 {
     public function run()
     {
-         $modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING])->all();
+        if(ISSET($_GET['id'])){
+            $modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING,'tontineId'=>$_GET['id']])->all();
+        }else{
+            $modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING])->all();
+        }
          if($modelPayments == null){
              return $this->notFound("Payment pendding doesn't exist");
          }
