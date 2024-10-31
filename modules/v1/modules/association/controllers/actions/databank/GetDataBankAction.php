@@ -13,7 +13,7 @@ class GetDataBankAction extends \app\modules\v1\base\BaseAction
         $model = Associations::find()->where(['id'=>$id])->orWhere(['code'=>$id])->one();
 
         if($model!=null){
-            return  $this->PrepareDataProvider($model->getDataSendToBankStructureProviderSuccess());
+            return  $this->PrepareDataProvider($model->getDataSendToBankStructure());
         }
         
         return  $this->notFound("This item  doesn't exist ". $id );

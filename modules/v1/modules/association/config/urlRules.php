@@ -152,12 +152,33 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/data/bank/provider' =>'v1/association/data-finance-provider'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,POST validate/{id}' => 'validate-data-bank',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/send/bank' =>'v1/association/send-bank'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate' => 'validate',
             'OPTIONS,GET stats' => 'stats-send-bank',
             'OPTIONS,GET check/before' => 'check-before-send',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/send/mobile/money' =>'v1/association/send-to-mobile-money'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,POST validate' => 'validate',
 
             //...
         ],

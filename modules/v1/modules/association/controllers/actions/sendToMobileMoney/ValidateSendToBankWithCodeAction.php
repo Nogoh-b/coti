@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\sendtobank;
+namespace app\modules\v1\modules\association\controllers\actions\sendToMobileMoney;
 
 use Yii; 
 use app\modules\v1\modules\association\models\TransactionDepositToBank;

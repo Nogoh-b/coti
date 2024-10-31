@@ -11,7 +11,7 @@ class ValidateDataBankAction extends \app\modules\v1\base\BaseAction
     public function run($id)
     {
         // validate 
-        $data = DataSendToBankStructureProvider::findOne(['id'=>$id]);
+        $data = DataSendToBankStructure::findOne(['id'=>$id]);
         if($data != NULL){
             $data->status = 1;
            return  $data->save();
