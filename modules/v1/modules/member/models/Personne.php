@@ -94,8 +94,8 @@ class Personne extends \yii\db\ActiveRecord
             [['first_name', 'name', 'gender','code','codeParrain', 'residence'], 'string', 'max' => 255],
             [[ 'phone1', 'phone2'], 'string', 'max' => 50],
             [['id'], 'unique'],
-            [['phone1'], 'unique'],
-            [['phone2'], 'unique'],
+            //[['phone1'], 'unique'],
+            //[['phone2'], 'unique'],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
             [['countryId'], 'exist', 'skipOnError' => true, 'targetClass' => Country::class, 'targetAttribute' => ['countryId' => 'id']],
         ];
@@ -688,7 +688,7 @@ class Personne extends \yii\db\ActiveRecord
     public static function search($key) {
         $result = [];
         // personnes
-        $query = "SELECT * FROM ". Personne::tableName()." where first_name LIKE :key OR name LIKE :key  ORDER BY name,first_name ASC LIMIT ".Yii::getAlias('@LimitResultSearch');
+        $query = "SELECT * FROM ". Personne::tableName()." where first_name LIKE :key OR name LIKE :key OR code LIKE :key  ORDER BY name,first_name ASC LIMIT ".Yii::getAlias('@LimitResultSearch');
         return  Personne::findBySql($query, [':key' =>'%'.$key.'%']);
     }
     public static function searchInStructure($key,$structureId) {

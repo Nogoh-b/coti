@@ -92,7 +92,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
            // ['sex', 'in', 'range' => [Personne::SEX_ACTOR_FEMALE, Personne::SEX_ACTOR_MALE]],
             
             ['email', 'unique', 'targetClass' => 'app\modules\v1\modules\account\models\User', 'message' => 'This email address has already been taken.'],
-           // ['phone1', 'unique', 'targetClass' => 'app\modules\v1\modules\member\models\Personne', 'message' => 'This phone number has already been taken.'],
+            ['phone1', 'unique', 'targetClass' => 'app\modules\v1\modules\member\models\Personne', 'message' => 'This phone number has already been taken.'],
     
             ['password', 'string', 'min' => 6, 'message' => 'Passwor must contant minimum six char .'],
         ];
