@@ -177,6 +177,9 @@ class Tontines extends ActiveRecord
             'count_transaction'=>function ($model) {
                 return $model->getPayerTontines()->count() ;
             },
+            'count_transaction_pending'=>function ($model) {
+                return $model->getPayerTontinesPending()->count() ;
+            },
             'count_member'=>function ($model) {
                 return $model->getMembers()->count() ;
             },
