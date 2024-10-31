@@ -529,7 +529,8 @@ class PayerTontine extends ActiveRecord
         //return $urlCashPayer.'/'.$codePaymenCash;
         $requestStatusPayment = json_decode($data, true);
         //return $requestStatusPayment['data']['paymentStatus'];
-        if($requestStatusPayment !=null and isset($requestStatusPayment['data'])){
+        
+        if($requestStatusPayment !=null and isset($requestStatusPayment['data']['payToken'])){
                 $this->payTokenProvider = $requestStatusPayment['data']['payToken'];
                 $this->paymentCode = $requestStatusPayment['data']['id'];
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
@@ -542,6 +543,8 @@ class PayerTontine extends ActiveRecord
                 
                 return $this->save(false) ? $this->status : $this->errors;
             }
+        }else{
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestStatusPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
         }
         //return $this->errors;
         return $requestStatusPayment;
