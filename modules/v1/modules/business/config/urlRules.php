@@ -20,6 +20,7 @@ return [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST add/member/{id}' => 'add-member' ,
+            'OPTIONS,POST desable/member' => 'desable-member' ,
 
             //...
         ],

@@ -46,7 +46,8 @@ class LocationController extends BaseActiveController
                     'actions' => [
                         'create',
                         'update',
-                        'add-member'
+                        'add-member',
+                        'desable-member',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -83,6 +84,11 @@ class LocationController extends BaseActiveController
             ],
             'add-member' => [
                 'class' => 'app\modules\v1\modules\business\controllers\actions\location\AddMemberAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'desable-member' => [
+                'class' => 'app\modules\v1\modules\business\controllers\actions\location\DesableMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
