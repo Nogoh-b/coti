@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\business\controllers\actions\validation;
+namespace app\modules\v1\modules\business\controllers\actions\location;
 
 use app\modules\v1\modules\business\models\LocationProductSend;
 use app\modules\v1\modules\business\models\MemberValidatorProduct;
