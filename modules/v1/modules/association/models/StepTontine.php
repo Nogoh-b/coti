@@ -130,6 +130,12 @@ class StepTontine extends ActiveRecord
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
+            // id step exist for current tontine, close it before create the new 
+            $modelExist = self::getEndModel($this->tontine->id);  
+            if($modelExist!=null){
+                $modelExist->status = 0;
+                $modelExist->save(false);
+            }
             $this->createdAt = DateManager::dateNowDateTime();
             $this->tontine->is_open = 1 ;
             $this->tontine->save(false);
