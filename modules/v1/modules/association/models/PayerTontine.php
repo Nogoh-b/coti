@@ -534,9 +534,7 @@ class PayerTontine extends ActiveRecord
                 $this->payTokenProvider = $requestStatusPayment['data']['payToken'];
                 $this->paymentCode = $requestStatusPayment['data']['id'];
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS OR $requestStatusPayment['data']['paymentStatus'] == 'SUCCESSFUL') {
-                // the payment is done 
-                //update solde in the new success transaction 
-                $this->updateSoldeCommission();                //update status transction
+                // the payment is done                //update status transction
                 return $this->updateStatus();
             } else {
                 $this->status = $requestStatusPayment['data']['paymentStatus']  ;
@@ -560,7 +558,7 @@ class PayerTontine extends ActiveRecord
     }
 
     public function getLastTransaction(){
-        return self::find(['status'=>self::PAYMENT_STATUS_SUCCESS])->orderBy('createdAt DESC')->limit(1)->one();
+        return self::find(['status'=>self::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC')->limit(1)->one();
     }
 
     public function getStatusPayment($codePaymenCash)
@@ -1150,6 +1148,8 @@ class PayerTontine extends ActiveRecord
             $this->yearId = DateManager::YearToDay();
             $this->monthId = DateManager::month();
             $this->dayId = DateManager::Day();
+            //update solde in the new success transaction 
+            $this->updateSoldeCommission(); 
         } else {
             $this->updatedAt = DateManager::dateNowDateTime();
         }
