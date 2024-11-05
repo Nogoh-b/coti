@@ -17,7 +17,7 @@ class AddOneMemberAction extends \app\modules\v1\base\BaseAction
             }
         
             // save item by item 
-            MemberProjet::setMember($id,$member);
+            MemberProjet::setMember($model,$member);
             return true ;
         }
         return $this->notFound("This object  not found ");

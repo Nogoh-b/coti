@@ -21,7 +21,7 @@ class AddMemberAction extends \app\modules\v1\base\BaseAction
             //$datas =$request->getRawBody();
             $datas =$this->stringToArrayRawDataBody();
             // save item by item 
-            MemberProjet::setManyMember($id,$datas);
+            MemberProjet::setManyMember($model,$datas);
             return true ;
         }
         return $this->notFound("This object  not found ");

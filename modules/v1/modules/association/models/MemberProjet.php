@@ -122,51 +122,62 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
         return false ; 
      }
+     static function setOrderNewMember($model){
+        $lastMember = self::getLastMemberCanReceive($model->projetId);
+        if($lastMember != null){
+            $model->orderMember = $lastMember->orderMember + 1;
+        }else{
+            $model->orderMember =1 ;
+        }
+        return $model;
+     }
     static function enableMember($memberId,$projetId){
        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
        if($model != null and $model->status != 1){
             $model->status = 1 ;
-            $lastMember = self::getLastMemberCanReceive($projetId);
+            /*$lastMember = self::getLastMemberCanReceive($projetId);
             if($lastMember != null){
                 $model->orderMember = $lastMember->orderMember + 1;
             }else{
                 $model->orderMember =1 ;
-            }
-            return $model->save() ? true : false ;
+            }*/
+            $model = self::setOrderNewMember($model);
+            return $model->save(false) ? true : false ;
        }
        return false ; 
     }
 
-    static function setManyMember($projetId,$dataIds){
+    static function setManyMember($projet,$dataIds){
         foreach ($dataIds as $value){
             if(Personne::findOne(['id'=>$value]) !=null){
 
-                if(self::memberExist($value,$projetId)){
-                    self::enableMember($value,$projetId);
+                if(self::memberExist($value,$projet->id)){
+                    self::enableMember($value,$projet->id);
                 }else{
                     $model = new MemberProjet();
                     $model->memberId = $value ;
-                    $model->projetId = $projetId ;
+                    $model->projetId = $projet->id ;
+                    $model = self::setOrderNewMember($model);
                     $model->save(false);
                 }
             }
         }
-        Tontines::SetPrivateMember($projetId);
+        Tontines::SetPrivateMember($projet);
         return true ; 
     }
-    static function setMember($projetId,$memberId){
+    static function setMember($projet,$memberId){
             if(Personne::findOne(['id'=>$memberId]) !=null){
 
-                if(self::memberExist($memberId,$projetId)){
-                    self::enableMember($memberId,$projetId);
+                if(self::memberExist($memberId,$projet->id)){
+                    self::enableMember($memberId,$projet->id);
                 }else{
                     $model = new MemberProjet();
                     $model->memberId = $memberId ;
-                    $model->projetId = $projetId ;
+                    $model->projetId = $projet->id ;
                     $model->save(false);
                 }
             }
-        Tontines::SetPrivateMember($projetId);
+        Tontines::SetPrivateMember($projet);
         return true ; 
     }
     static function getData($tontineId, $memberId){
@@ -278,6 +289,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         return null ;
         
     }
+
 
     static function getLastMemberCanReceive($tontineId){
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember DESC")->all();

@@ -898,7 +898,7 @@ class PayerTontine extends ActiveRecord
     public function setStatusProductAllReadyUsed(){
 
         if($this->statusProduct == 1 && $this->gold == 1){
-            $this->statusProduct = 2 ; // set pending request
+            $this->statusProduct = 1 ; // set pending request
             $this->dateSendRequestValidate = DateManager::dateNowDateTime();
             
             // set baseStructure validate this ticket and memberValidator

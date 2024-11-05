@@ -402,7 +402,7 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getValidateByOneThisProduct($tontineId)
+    public function getValidateByOneThisProduct()
     {
         return $this->hasMany(PayerTontine::class, ['memberValidatorId' => 'id'])->where(['gold'=>1,'statusProduct'=>0,'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS])->orderBy('updatedAt DESC'); 
     }

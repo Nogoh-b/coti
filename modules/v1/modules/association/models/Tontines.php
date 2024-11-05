@@ -1323,11 +1323,10 @@ class Tontines extends ActiveRecord
     }
     
     
-    static function SetPrivateMember($projetId){
-       $model = self::findOne(['id'=>$projetId]);
-       if($model != null and $model->allPeopleSee != 0){
-            $model->allPeopleSee =  0;
-            return $model->save(false);
+    static function SetPrivateMember($projet){
+       if($projet->allPeopleSee != 0){
+            $projet->allPeopleSee =  0;
+            return $projet->save(false);
         }
         return false ;
     }
