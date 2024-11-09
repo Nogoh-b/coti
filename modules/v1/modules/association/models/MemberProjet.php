@@ -292,6 +292,7 @@ class MemberProjet extends \yii\db\ActiveRecord
 
 
     static function getLastMemberCanReceive($tontineId){
+        return self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember DESC")->limit(1)->one();
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember DESC")->all();
          if($modelsMembers != null){
             foreach($modelsMembers as $value){
