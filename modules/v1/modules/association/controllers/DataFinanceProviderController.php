@@ -84,7 +84,8 @@ class DataFinanceProviderController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();
-        
+        $actions['index']['class'] = 'app\modules\v1\modules\association\controllers\actions\databank\IndexProviderAction';
+
         $actions += [
             'get' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
