@@ -80,7 +80,7 @@ class SendtoMobileMoneyController extends BaseActiveController
         
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\ValidateSendToBankWithCodeAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\ValidateSendToBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
