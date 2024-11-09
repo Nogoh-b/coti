@@ -114,7 +114,7 @@ class WantToPayReceiveTontine extends ActiveRecord
         $model->stepTontineId = $this->stepTontineId ;
         $model->amount = $this->amount ;
         $model->wantToPayReceiveTontineId = $this->id ;
-
+        
         return $model->buyReceiveTontine($this->dateBegin, $this->dateEnd);        
     }
          /**

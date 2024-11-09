@@ -114,48 +114,61 @@ class PayerReceiveTontine extends ActiveRecord
 
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
+
         if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
             return throw new ForbiddenHttpException('You are not allow to perform this action.');
         }
+        if($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
 
-        //get Token Disbursement
-        $dataToken = $this->getTokenDisbursement();
-        if(!isset($dataToken['access_token'])){
-            throw new UnauthorizedHttpException(Yii::t('app', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : access_token pyment does not exist!'));
+                $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
+                $this->status = self::PAYMENT_STATUS_SUCCESS;
+                $this->paymentCode =StringManager::setToken() ;
+                $this->nameReceive = $this->dataBankMember->nameReceive;
+                $this->dataBankMemberId = $this->dataBankMember->id;
+
+        }else{
+            //get Token Disbursement
+                $dataToken = $this->getTokenDisbursement();
+                if(!isset($dataToken['access_token'])){
+                    throw new UnauthorizedHttpException(Yii::t('app', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : access_token pyment does not exist!'));
+                }
+                //return $dataToken;
+                $this->provider = $this->dataBankMember->bankOperator->code;
+                // curl to Mendo-cash for buy service about this tontine
+                $curl = new curl\Curl();
+                $params = [
+                    'recieverName' => (string)$this->dataBankMember->nameReceive,
+                    'phoneNumber' => (string)$this->dataBankMember->bankNumber,
+                    'amount' => (string)$this->amount,
+                    'provider' => (string)$this->provider,
+                    'externalId' => (string)$this->token,
+                    'urlNotify' => Yii::getAlias('@callBackTransaction')
+                ];
+                //return $params ;
+                //return 'Bearer '.$dataToken['access_token'];
+                $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+                    'Accept: */*',
+                    'Content-Type' => 'application/json',
+                    'Authorization'=> 'Bearer '.$dataToken['access_token']
+                ])->post(Yii::getAlias('@WithdrawalUrl'));
+                    
+                $requestPayment = json_decode($data, true);
+                //return $requestPayment ;
+                if (!isset($requestPayment['data']['payToken'])) {
+                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+                    return  $requestPayment;
+                }
+                $this->payTokenProvider = $requestPayment['data']['payToken'];
+                $this->status = $requestPayment['data']['paymentStatus'];
+                $this->paymentCode = $requestPayment['data']['id'];
+                $this->nameReceive = $this->dataBankMember->nameReceive;
+                //$this->orderMember = $requestPayment['data']['id'];
+                $this->dataBankMemberId = $this->dataBankMember->id;
+                
+
         }
-		//return $dataToken;
-        $this->provider = $this->dataBankMember->bankOperator->code;
-        // curl to Mendo-cash for buy service about this tontine
-        $curl = new curl\Curl();
-        $params = [
-            'recieverName' => (string)$this->dataBankMember->nameReceive,
-            'phoneNumber' => (string)$this->dataBankMember->bankNumber,
-            'amount' => (string)$this->amount,
-            'provider' => (string)$this->provider,
-            'externalId' => (string)$this->token,
-            'urlNotify' => Yii::getAlias('@callBackTransaction')
-        ];
-		//return $params ;
-		//return 'Bearer '.$dataToken['access_token'];
-        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
-            'Accept: */*',
-            'Content-Type' => 'application/json',
-            'Authorization'=> 'Bearer '.$dataToken['access_token']
-        ])->post(Yii::getAlias('@WithdrawalUrl'));
-            
-        $requestPayment = json_decode($data, true);
-		//return $requestPayment ;
-        if (!isset($requestPayment['data']['payToken'])) {
-            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
-            return  $requestPayment;
-        }
-        $this->payTokenProvider = $requestPayment['data']['payToken'];
-        $this->status = $requestPayment['data']['paymentStatus'];
-        $this->paymentCode = $requestPayment['data']['id'];
-        $this->nameReceive = $this->dataBankMember->nameReceive;
-        //$this->orderMember = $requestPayment['data']['id'];
-        $this->dataBankMemberId = $this->dataBankMember->id;
-		
+
+        
 			
         if ($this->validate() and $this->save()) {
             //send SMS or Mail 
