@@ -228,7 +228,6 @@ class TransactionDepositSalary extends ActiveRecord
         $this->payTokenProvider = $requestPayment['data']['payToken'];
         $this->status = $requestPayment['data']['paymentStatus'];
         $this->paymentCode = $requestPayment['data']['id'];
-		$this->statusloans = 0;
         $this->nameReceive= $this->dataBankMember->nameReceive;
         $this->number = $this->dataBankMember->bankNumber;
         $this->provider = $this->dataBankMember->provider;
