@@ -178,7 +178,7 @@ return [
         'controller' => ['v1/associations/send/mobile/money' =>'v1/association/send-to-mobile-money'],
         'except' => ['delete'],
         'extraPatterns' => [
-            'OPTIONS,POST validate' => 'validate',
+            'OPTIONS,POST validate/{id}' => 'validate',
 
             //...
         ],
