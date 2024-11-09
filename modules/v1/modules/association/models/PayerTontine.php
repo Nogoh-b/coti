@@ -459,6 +459,17 @@ class PayerTontine extends ActiveRecord
                 }
             }
 
+        }elseif($this->tontine->type == Tontines::TYPE_PROJET_SALE){
+            if ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[2]['max']) {
+                
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[2]['percent']) + self::COMMISSION_BLACK;
+
+            }elseif ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[3]['min'] ) {
+                
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[3]['percent']) + self::COMMISSION_BLACK;
+                
+            }
+
         }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
              /*
                 $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
@@ -542,6 +553,14 @@ class PayerTontine extends ActiveRecord
                 return $this->save(false) ? $this->status : $this->errors;
             }
         }else{
+            if(isset($requestStatusPayment['data'])  and isset($requestStatusPayment['data']['code'])){
+                $this->status = $requestStatusPayment['data']['code']  ;
+                $this->reference = $requestStatusPayment['data']['message']  ;
+            }elseif(isset($requestStatusPayment['data'])){
+                $this->status = 'Error corrupted';
+                $this->reference =$requestStatusPayment['message'] ;
+            }
+            $this->save(false);
             file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestStatusPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
         }
         //return $this->errors;
