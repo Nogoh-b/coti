@@ -23,6 +23,7 @@ class Commission extends ActiveRecord
 
     const TYPE_COMMISSION_DEPOSIT = 1;
     const TYPE_COMMISSION_COLLECTION = 0;
+    const COMMISSION_EXTERN = 200;
     const COMMISSION_LOANS_OM = 0.019; 
     const COMMISSION_LOANS_MOMO = 0.015; 
     const COMMISSION_SALARY_OM = 0.019; 
