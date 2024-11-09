@@ -125,6 +125,9 @@ class Personne extends \yii\db\ActiveRecord
             },
             
             'countParrainage'=>function($model){
+                if(Yii::$app->user->isGuest){
+                    return null; 
+                }
                 if(Yii::$app->user->identity->role==User::TYPE_ACCOUNT_PERSON){
                     return [
                         'members'=>Yii::$app->user->identity->personne->getMemberParrain()->count(),
