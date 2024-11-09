@@ -173,37 +173,47 @@ class TransactionDepositToBank extends \yii\db\ActiveRecord
     }
     public function sendNowToBank()
     {
-        //get Token Disbursement
-        $dataToken = Payment::getTokenDisbursement();
-		//return $dataToken;
-        $this->provider = $this->code;
-        // curl to Mendo-cash for buy service about this tontine
-        $curl = new curl\Curl();
-        $params = [
-            'recieverName' => (string)$this->dataSendToBankStructureProvider->nameReceive,
-            'phoneNumber' => (string)$this->dataSendToBankStructureProvider->bankNumber,
-            'amount' => (string)$this->amount,
-            'provider' => (string)$this->dataSendToBankStructureProvider->bankOperator->code,
-            //'externalId' => (string)$this->token,
-            'urlNotify' => Yii::getAlias('@callBackTransaction')
-        ];
-        
-        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
-            'Accept: */*',
-            'Content-Type' => 'application/json',
-            'Authorization'=> 'Bearer '.$dataToken['access_token']
-        ])->post(Yii::getAlias('@WithdrawalUrl'));
+        if($this->dataSendToBankStructureProvider->bankOperator->code == 'MOMO'){
+
+                $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
+                $this->status = 'SUCCESSFULL';
+                $this->paymentCode =StringManager::setToken() ;
+                $this->nameReceive = $this->dataBankMember->nameReceive;
+                $this->statusSendTobank = 1;
+
+        }else{
+            //get Token Disbursement
+            $dataToken = Payment::getTokenDisbursement();
+            //return $dataToken;
+            $this->provider = $this->code;
+            // curl to Mendo-cash for buy service about this tontine
+            $curl = new curl\Curl();
+            $params = [
+                'recieverName' => (string)$this->dataSendToBankStructureProvider->nameReceive,
+                'phoneNumber' => (string)$this->dataSendToBankStructureProvider->bankNumber,
+                'amount' => (string)$this->amount,
+                'provider' => (string)$this->dataSendToBankStructureProvider->bankOperator->code,
+                //'externalId' => (string)$this->token,
+                'urlNotify' => Yii::getAlias('@callBackTransaction')
+            ];
             
-        $requestPayment = json_decode($data, true);
-        if (!isset($requestPayment['data']['payToken'])) {
-            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendBank.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
-            $this->status = 'Error-send';
-            return  $requestPayment;
+            $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+                'Accept: */*',
+                'Content-Type' => 'application/json',
+                'Authorization'=> 'Bearer '.$dataToken['access_token']
+            ])->post(Yii::getAlias('@WithdrawalUrl'));
+                
+            $requestPayment = json_decode($data, true);
+            if (!isset($requestPayment['data']['payToken'])) {
+                file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendBank.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+                $this->status = 'Error-send';
+                return  $requestPayment;
+            }
+            $this->payTokenProvider = $requestPayment['data']['payToken'];
+            $this->status = $requestPayment['data']['paymentStatus'];
+            $this->paymentCode = $requestPayment['data']['id'];
+            $this->statusSendTobank = 1;
         }
-        $this->payTokenProvider = $requestPayment['data']['payToken'];
-        $this->status = $requestPayment['data']['paymentStatus'];
-        $this->paymentCode = $requestPayment['data']['id'];
-		$this->statusSendTobank = 1;
     }
     
     public function sendEmailVirementWithCode()
