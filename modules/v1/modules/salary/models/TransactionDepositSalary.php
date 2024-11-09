@@ -230,7 +230,6 @@ class TransactionDepositSalary extends ActiveRecord
         $this->paymentCode = $requestPayment['data']['id'];
         $this->nameReceive= $this->dataBankMember->nameReceive;
         $this->number = $this->dataBankMember->bankNumber;
-        $this->provider = $this->dataBankMember->provider;
         return $requestPayment;
         /*if ($this->validate() and $this->save()) {
             //send SMS or Mail 
@@ -250,6 +249,25 @@ class TransactionDepositSalary extends ActiveRecord
         }elseif($this->provider == PayerTontine::PROVIDER_OM){
          $this->fee = round($this->amount * Commission::COMMISSION_SALARY_OM, 0) ;
         }*/
+     }
+     public function beforeValidate()
+     {
+        if($this->isNewRecord){
+            //get data salary for member current
+            $dataSalary = SalaryMember::findOne(['memberId'=>$this->memberId, 'structureId'=>Yii::$app->user->id]);
+            if($dataSalary != null){
+                $this->amount = $dataSalary->salary;
+                $this->structureId = Yii::$app->user->id;
+            }else{
+               // $this->addErrors([''])
+                return false;
+            }
+
+        }else{
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }
+
+        return true;
      }
     public function beforeSave($insert)
     {

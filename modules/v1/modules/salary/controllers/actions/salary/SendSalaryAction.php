@@ -14,7 +14,6 @@ class SendSalaryAction extends \app\modules\v1\base\BaseAction
         // validate 
         $model = new TransactionDepositSalary();
         $model->load(Yii::$app->getRequest()->getBodyParams(), '');
-        //return TransactionDepositLoans::getTokenDisbursementTest();
 
         $model->token = (string)StringManager::setToken();
         if(AssociationMembers::getModel($model->memberId,Yii::$app->user->id) == null){
@@ -24,9 +23,8 @@ class SendSalaryAction extends \app\modules\v1\base\BaseAction
         if($model->structure->getSoldeLoans() < $model->amount){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
         }
-        return 456789;
-        /*if($model->project->totalAmount < $model->amount){
-            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Amount can not grandtess than main amount loans !');
+        /*if($model->dataBankMemberId == $model->member->dataBankOperators){
+            return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
         }*/
         if ($model->validate() and $model->save())
         {
