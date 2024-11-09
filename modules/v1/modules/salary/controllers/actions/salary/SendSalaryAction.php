@@ -17,7 +17,7 @@ class SendSalaryAction extends \app\modules\v1\base\BaseAction
         //return TransactionDepositLoans::getTokenDisbursementTest();
 
         $model->token = (string)StringManager::setToken();
-        if(!AssociationMembers::getModel($model->memberId,Yii::$app->user->id) ){
+        if(AssociationMembers::getModel($model->memberId,Yii::$app->user->id) == null){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Member does not member in this structure!');
         }
         

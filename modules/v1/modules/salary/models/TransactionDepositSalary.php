@@ -243,12 +243,14 @@ class TransactionDepositSalary extends ActiveRecord
         }*/
     }
     public function setFee(){
-        if($this->provider == PayerTontine::PROVIDER_MOMO){
+        $this->fee = Commission::COMMISSION_EXTERN;
+
+       /* if($this->provider == PayerTontine::PROVIDER_MOMO){
          $this->fee = round($this->amount * Commission::COMMISSION_SALARY_MOMO, 0) ;
  
         }elseif($this->provider == PayerTontine::PROVIDER_OM){
          $this->fee = round($this->amount * Commission::COMMISSION_SALARY_OM, 0) ;
-        }
+        }*/
      }
     public function beforeSave($insert)
     {
@@ -256,8 +258,6 @@ class TransactionDepositSalary extends ActiveRecord
         if($this->isNewRecord){
             $this->createdAt = DateManager::dateNowDateTime();
             $this->token = StringManager::setToken();
-            $this->structureId = Yii::$app->user->id;
-            $this->nam = Yii::$app->user->id;
             $this->structureId = Yii::$app->user->id;
             $this->setFee();
             $this->sendSalary();
