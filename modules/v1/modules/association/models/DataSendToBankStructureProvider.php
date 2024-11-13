@@ -47,7 +47,25 @@ class DataSendToBankStructureProvider extends \yii\db\ActiveRecord
             [['bankOperatorId'], 'exist', 'skipOnError' => true, 'targetClass' => BankOperator::class, 'targetAttribute' => ['bankOperatorId' => 'id']],
         ];
     }
+    public function fields() {
 
+        $fields=parent::fields();
+        unset(
+            $fields['structureId'],
+            $fields['bankOperatorId'],
+        );
+        return $fields +[
+            'bankOperator'=>function ($model) {
+                return $model->bankOperator ;
+            },
+            'structure'=>function ($model) {
+                return $model->structure;
+            },
+            'status' => function ($model) {
+                return $model->status ? true : false ;
+            }
+        ];
+    }
     /**
      * {@inheritdoc}
      */
