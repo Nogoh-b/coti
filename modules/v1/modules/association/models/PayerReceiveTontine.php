@@ -118,11 +118,12 @@ class PayerReceiveTontine extends ActiveRecord
         if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
             return throw new ForbiddenHttpException('You are not allow to perform this action.');
         }
+        $this->provider = $this->dataBankMember->bankOperator->code;
         if($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
 
                 $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
                 $this->status = self::PAYMENT_STATUS_SUCCESS;
-                $this->paymentCode =StringManager::setToken() ;
+                $this->paymentCode =StringManager::setToken(). " " ;
                 $this->nameReceive = $this->dataBankMember->nameReceive;
                 $this->dataBankMemberId = $this->dataBankMember->id;
 
@@ -133,7 +134,7 @@ class PayerReceiveTontine extends ActiveRecord
                     throw new UnauthorizedHttpException(Yii::t('app', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : access_token pyment does not exist!'));
                 }
                 //return $dataToken;
-                $this->provider = $this->dataBankMember->bankOperator->code;
+                
                 // curl to Mendo-cash for buy service about this tontine
                 $curl = new curl\Curl();
                 $params = [
