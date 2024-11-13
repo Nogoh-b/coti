@@ -1111,6 +1111,7 @@ class Tontines extends ActiveRecord
             'amountAvailableGlobal'=>$amountAvaibleGlobal, 
             'reste'=> $this->totalAmount - $amountAvaible,
             'nextReceiveMember'=> $memberRecieve['member'],
+            'dataBank'=> $memberRecieve['dataBank'],
             'OrderMember'=> $memberRecieve['order'],
             'step'=>$lastStep,
             'countMember'=>$countMember
