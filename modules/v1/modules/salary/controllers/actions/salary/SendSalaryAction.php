@@ -19,7 +19,7 @@ class SendSalaryAction extends \app\modules\v1\base\BaseAction
         if(AssociationMembers::getModel($model->memberId,Yii::$app->user->id) == null){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Member does not member in this structure!');
         }
-        
+        $model->structureId = Yii::$app->user->id;
         if($model->structure->getSoldeLoans() < $model->amount){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
         }

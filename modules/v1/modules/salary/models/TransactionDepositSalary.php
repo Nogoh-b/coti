@@ -257,7 +257,7 @@ class TransactionDepositSalary extends ActiveRecord
             $dataSalary = SalaryMember::findOne(['memberId'=>$this->memberId, 'structureId'=>Yii::$app->user->id]);
             if($dataSalary != null){
                 $this->amount = $dataSalary->salary;
-                $this->structureId = Yii::$app->user->id;
+               
             }else{
                // $this->addErrors([''])
                 return false;
