@@ -8,11 +8,11 @@ use Yii;
 
 class DesableMemberAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($id,$memberId)
+    public function run($id,$memberId,memberPlace)
     {
         if ($model=Tontines::findOne(['id'=>$id])){
             
-            MemberProjet::desableMember($memberId,$id);
+            MemberProjet::desableMember($memberId,$id,$memberPlace);
             return true ;
         }
         return $this->notFound("This object  not found ");

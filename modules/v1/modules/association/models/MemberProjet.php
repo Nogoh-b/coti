@@ -120,7 +120,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         if($model != null){
              $model->status = 0 ;
              $model->clause = 0 ;
-             return $model->save() ? true : false ;
+             return $model->save(false) ? true : false ;
         }
         return false ; 
      }
