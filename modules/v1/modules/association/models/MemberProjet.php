@@ -305,7 +305,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             $datas = [];
             $cpt = 0 ;
             foreach($modelsMembers as $value){
-                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace,$orderMember) == null){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace) == null){
                     $cpt ++ ;
                     $datas[] = [
                         'member'=>$value->member->id,
@@ -329,7 +329,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             $datas = [];
             $cpt = 0 ;
             foreach($modelsMembers as $value){
-                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace,$value->orderMember) == null){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace) == null){
                     
                     return $value->orderMember;
                 }
@@ -381,7 +381,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             return null ;
         }
         foreach($modelsMembers as $value){
-            if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->mem§berPlace,$value->orderMember) == null){
+            if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace) == null){
                 return $value ;
             }
         }
