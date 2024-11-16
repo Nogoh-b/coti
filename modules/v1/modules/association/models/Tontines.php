@@ -800,7 +800,7 @@ class Tontines extends ActiveRecord
         }
         return null;
     }
-    public function getPayerTontinesSendReceiveStepOneMemberParam($stepId,$memberId,$memberPlace=1)
+    public function getPayerTontinesSendReceiveStepOneMemberParam($stepId,$memberId,$memberPlace)
     {
         $member = MemberProjet::getNextMember($this->id);
 
@@ -809,7 +809,7 @@ class Tontines extends ActiveRecord
                     'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
                     'fromTontine'=>1,
                     'stepTontineId'=>$stepId,
-                    'memberReceiveTontineId'=>$member->id,
+                    'memberReceiveTontineId'=>$member->memberId,
                     'memberId'=>$memberId,
                     'memberPlace'=>$memberPlace
                 ])->orderBy("createdAt DESC");
