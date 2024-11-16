@@ -8,7 +8,7 @@ use Yii;
 
 class DesableMemberAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($id,$memberId,memberPlace)
+    public function run($id,$memberId,$memberPlace)
     {
         if ($model=Tontines::findOne(['id'=>$id])){
             

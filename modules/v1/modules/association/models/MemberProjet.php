@@ -120,7 +120,11 @@ class MemberProjet extends \yii\db\ActiveRecord
         if($model != null){
              $model->status = 0 ;
              $model->clause = 0 ;
-             return $model->save(false) ? true : false ;
+             if($model->save(false)){
+                    // update memberPlace for all
+                    self::updatePlaceMemberAfterDesable($projetId,$memberId);
+                return true ;
+             }
         }
         return false ; 
      }
@@ -189,6 +193,22 @@ class MemberProjet extends \yii\db\ActiveRecord
         $models = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet,'status'=>1])->orderBy('memberPlace DESC')->limit(1)->one();
         return $models->memberPlace;
     }
+    static function getAllPlaceMember($projetId,$memberId){
+       return self::find()->where(['memberId'=>$memberId, 'projetId'=>$projetId,'status'=>1])->orderBy('memberPlace ASC')->all();
+    }
+    static function updatePlaceMemberAfterDesable($projetId,$memberId){
+       $models= self::getAllPlaceMember($projetId,$memberId);
+       if($models!=null){
+                $cpt = 0;
+            foreach ($models as  $value) {
+                $value->memberPlace = $cpt + 1;
+                $value->save(false);
+            }
+
+       }
+       return true;
+    }
+
     static function getCurrentNewMemberAdd($projet,$memberId){
 
         $modelsMemberCurrent = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet->id])->orderBy('memberPlace DESC')->all();
@@ -201,6 +221,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             }elseif($value->status == 0 AND $cmptPlace!=0){
                 $value->memberPlace = $cmptPlace;
                 $value->status = 1;
+                $value = self::setOrderNewMember($value);
                  return $value->save(false);
             }
         }
@@ -395,7 +416,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             // if it is ok, set the group order members
             // get the last group member orders
             $orderCurrent =  self::getNextOrderMember($this->projetId);
-            $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$this->memberPlace,$orderCurrent);
+            $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$this->memberPlace);
 
             if($orderCurrent != null and $lastCountMember < $modelActiveStep->numberByRound){
                 $this->orderMember = $orderCurrent ;
@@ -404,16 +425,6 @@ class MemberProjet extends \yii\db\ActiveRecord
             }elseif($orderCurrent==null){
                 $this->orderMember = 1;
             }
-
-       /* }else{ 
-            // It is just one round in this active step
-            $lastMember = self::getLastMemberCanReceive($this->projetId);
-            if($lastMember != null){
-                $this->orderMember = $lastMember->orderMember + 1;
-            }else{
-                $this->orderMember =1 ;
-            }
-        }*/
     }
    /* public function beforeValidate()
     {
@@ -425,13 +436,10 @@ class MemberProjet extends \yii\db\ActiveRecord
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
-            $this->setOrderIsNewMember();
+            self::setOrderNewMember($this);
             $this->createdAt = DateManager::dateNowDateTime();
             
         } elseif($this->status ==1) {
-            $this->setOrderIsNewMember();
-            $this->updatedAt = DateManager::dateNowDateTime();
-        }else{
             $this->updatedAt = DateManager::dateNowDateTime();
         }
 
