@@ -14,6 +14,7 @@ class GetTransactionPendingAllAction extends \app\modules\v1\base\BaseAction
         $models= PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING])
                                     ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_ERROR])
                                     ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INIT])
+                                    ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED])
                                     ->orderBy('createdAt DESC');
         
         return $this->PrepareDataProvider($models);

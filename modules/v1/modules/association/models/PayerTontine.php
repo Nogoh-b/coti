@@ -101,6 +101,7 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_STATUS_FAILED = "FAILED"; 
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
     const PAYMENT_STATUS_INIT = "INIT";
+    const PAYMENT_STATUS_CORRUPTED = "Error corrupted";
     const PAYMENT_STATUS_ERROR = "ERROR";
     const PAYMENT_STATUS_CANCELLED = "CANCELLED";
     const PAYMENT_SEND_TO_BANK_OK = 1;
