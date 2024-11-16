@@ -126,7 +126,7 @@ class MemberProjet extends \yii\db\ActiveRecord
      }
  
      static function setOrderNewMember($model){
-       // $lastMember = self::getLastMemberCanReceive($model->projetId);
+        // $lastMember = self::getLastMemberCanReceive($model->projetId);
         // All validate member in the projet, order by orderMember DESC
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$model->projetId])->orderBy('orderMember DESC')->limit(1)->one();
 
@@ -186,7 +186,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         return true ; 
     }
     static function getLastPlaceMember($projet,$memberId){
-        $models = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet->id,'status'=>1])->orderBy('memberPlace DESC')->limit(1)->one();
+        $models = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet,'status'=>1])->orderBy('memberPlace DESC')->limit(1)->one();
         return $models->memberPlace;
     }
     static function getCurrentNewMemberAdd($projet,$memberId){
