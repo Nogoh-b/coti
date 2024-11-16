@@ -13,7 +13,7 @@ class CloseProjectAction extends \app\modules\v1\base\BaseAction
     {
         $model=Tontines::findOne(['id'=>$id]) ;
         if ($model == NULL ){
-            return $this->notFound("This object  not found ");
+            return $this->notFound("This object  not found : ".$id);
         }
         if ($model->linkCodeCash == NULL OR $model->status == Tontines::STATUS_PENDING){
             
