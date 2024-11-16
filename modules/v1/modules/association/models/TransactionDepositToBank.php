@@ -51,9 +51,10 @@ class TransactionDepositToBank extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['structureId', 'dataSendToBankStructureProviderId', 'amount', 'token'], 'required'],
+            [['structureId', 'dataSendToBankStructureProviderId', 'amount'], 'required'],
             [['structureId', 'dataSendToBankStructureProviderId', 'amount', 'fee','pinAccess','statusSendTobank'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
+            [['amount'], 'validateAmount'],
             [['status'], 'string', 'max' => 45],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
             [['dataSendToBankStructureProviderId'], 'exist', 'skipOnError' => true, 'targetClass' => DataSendToBankStructureProvider::class, 'targetAttribute' => ['dataSendToBankStructureProviderId' => 'id']],
@@ -78,6 +79,15 @@ class TransactionDepositToBank extends \yii\db\ActiveRecord
                 return $model->dataSendToBankStructureProvider;
             }
         ];
+    }
+    public function validateAmount(){
+        
+        if($this->structure->getSoldeLoans() < $this->amount){
+            $this->addError('amount', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
+        }
+        if($this->amount > TransactionDepositToBank::MAX_AMOUNT_REFUND_MOBILE){
+            $this->addError('amount', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Amount can not grandtess than main amount to full tranfert  !');
+        }
     }
     /**
      * {@inheritdoc}
@@ -245,7 +255,7 @@ class TransactionDepositToBank extends \yii\db\ActiveRecord
     {
         $user = $this->dataSendToBank->structure->user ; 
         $datas = [
-            'code'=>$this->pinAccess,
+           // 'code'=>$this->pinAccess,
             'structure'=>$this->dataSendToBankStructureProvider->structure->name,
             'amount'=>$this->amount,
             'bank'=>$this->dataSendToBankStructureProvider->bankOperator->name,

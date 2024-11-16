@@ -20,12 +20,6 @@ if(isset($data) and $data!=null){
      <strong><?php echo $datas_set['bank']; ?> </strong>.
     </p>
 
-     <p>
-        Utilisez ce code pour valider votre demande de virement : 
-        <h2><strong><?php echo $datas_set['code']; ?> </strong>.</h2>
-
-     </p>
-
     <p>Nous vous remercions pour votre confiance.</p>
 
     <p class="thanks">Merci !</p>

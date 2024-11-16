@@ -15,7 +15,7 @@ if(isset($data) and $data!=null){
     <p>Chers partenaires, <?php echo $datas_set['structure']; ?> </p>
     
     <p>Nous venons d'effectuer un virement d'une somme de <strong><?php echo $datas_set['amount']; ?> FCFA </strong> 
-    dans votre compte bancaire/Mobile Money <strong><?php echo $datas_set['rib']; ?> </strong> de la banque
+    dans votre compte bancaire/Mobile Money <strong><?php echo $datas_set['rib']; ?> </strong> - 
      <strong><?php echo $datas_set['bank']; ?> </strong>.</p>
 
     <p>Nous vous remercions pour votre confiance.</p>
