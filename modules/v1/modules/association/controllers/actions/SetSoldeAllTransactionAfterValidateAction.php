@@ -14,6 +14,9 @@ class SetSoldeAllTransactionAfterValidateAction extends \app\modules\v1\base\Bas
         $models = PayerTontine::find()->where([
             'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
         ])->orderBy('createdAt ASC')->all();
+        $models = PayerTontine::find()->where([
+            'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS
+        ])->orderBy('createdAt ASC')->all();
         $cpt =0;
         $oldSolde = 0; 
         $oldSoldeComission = 0; 
@@ -29,10 +32,10 @@ class SetSoldeAllTransactionAfterValidateAction extends \app\modules\v1\base\Bas
                 $value->soldeComissionCash  =  $oldSoldeComissionCash +  $value->commissionCash;
                 $value->soldeComission  =  $oldSoldeComission + $value->commission;
             }
-            $value->save(false);
             $oldSolde = $value->solde;
             $oldSoldeComission = $value->soldeComission;
             $oldSoldeComissionCash = $value->soldeComissionCash;
+            $value->save(false);
         }
         return true ;
     }
