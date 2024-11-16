@@ -1170,9 +1170,11 @@ class PayerTontine extends ActiveRecord
             $this->yearId = DateManager::YearToDay();
             $this->monthId = DateManager::month();
             $this->dayId = DateManager::Day();
-            //update solde in the new success transaction 
-            $this->updateSoldeCommission(); 
         } else {
+            if($this->status == self::PAYMENT_STATUS_SUCCESS){
+                //update solde in the new success transaction 
+                $this->updateSoldeCommission(); 
+            }
             $this->updatedAt = DateManager::dateNowDateTime();
         }
 
