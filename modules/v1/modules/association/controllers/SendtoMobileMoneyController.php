@@ -7,7 +7,7 @@ use app\modules\v1\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
-class SendtoMobileMoneyController extends BaseActiveController
+class SendToMobileMoneyController extends BaseActiveController
 {
     /**
      * @var string the model classe name. 
