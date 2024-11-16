@@ -728,7 +728,7 @@ class PayerTontine extends ActiveRecord
             return $model->errors;
         }
     }
-    public function setTransactionTontine($stepId,$amount,$memberReceive,$,$memberPlace=1)
+    public function setTransactionTontine($stepId,$amount,$memberReceive,$memberPlace=1)
     {
         $model = new self();
         $model->tontineId = $this->tontineId;
