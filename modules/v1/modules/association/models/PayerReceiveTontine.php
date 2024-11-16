@@ -27,6 +27,7 @@ use yii\web\UnauthorizedHttpException;
  * @property string $provider
  * @property string $token
  * @property int $orderMember
+ * @property int $memberPlace
  * @property int $stepTontineId
  * @property string $status
  * @property string $createdAt
@@ -62,12 +63,12 @@ class PayerReceiveTontine extends ActiveRecord
     {
         return [
             [['tontineId', 'memberId', 'paymentCode', 'dataBankMemberId', 'amount', 'nameReceive', 'payTokenProvider', 'provider', 'stepTontineId', 'status','wantToPayReceiveTontineId'], 'required'],
-            [['tontineId', 'memberId', 'amount', 'orderMember', 'stepTontineId','dataBankMemberId'], 'integer'],
+            [['tontineId', 'memberId', 'amount', 'orderMember', 'stepTontineId','dataBankMemberId','memberPlace'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
             [['paymentCode', 'payTokenProvider', 'token'], 'string', 'max' => 200],
             [['nameReceive', 'status'], 'string', 'max' => 100],
             [['provider'], 'string', 'max' => 50],
-            [['tontineId', 'memberId', 'stepTontineId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'stepTontineId']],
+            [['tontineId', 'memberId', 'stepTontineId','memberPlace'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'stepTontineId','memberPlace']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['stepTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => StepTontine::class, 'targetAttribute' => ['stepTontineId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],
@@ -328,10 +329,10 @@ class PayerReceiveTontine extends ActiveRecord
         $model->contactUsers1($users, $viewName,[],$data);
         //$model->contactUsers1($association->user, $viewName,[],$data);
     }
-    static function ifReceivePayment($memberId,$stepTontineId,$orderMember=null){
+    static function ifReceivePayment($memberId,$stepTontineId,$memberPlace,$orderMember=null){
        // $dataBankMember = DataBankOperator::getOneByMember($memberId,$dataBankMemberId)
 
-        return $orderMember ==null ? self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId]) : self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'orderMember'=>$orderMember]);
+        return $orderMember ==null ? self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'memberPlace'=>$memberPlace]) : self::findOne(['stepTontineId'=>$stepTontineId,'memberId'=>$memberId,'memberPlace'=>$memberPlace, 'orderMember'=>$orderMember]);
     }
     public function beforeSave($insert)
     {

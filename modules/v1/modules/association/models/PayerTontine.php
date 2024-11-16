@@ -49,6 +49,7 @@ use yii\web\NotFoundHttpException;
  * @property int|null $stepTontineId
  * @property int|null $soldeComissionCash
  * @property int|null $solde
+ * @property int|null $memberPlace
  * @property int|null $soldeComission
  * @property string $provider OM, MOMO
  * @property string|null $paymentCode
@@ -210,7 +211,7 @@ class PayerTontine extends ActiveRecord
         return [
             [['tontineId', 'memberId', 'number', 'amount', 'commission', 'provider'], 'required', 'on' => self::SCENARIO_CREATE],
             [['tontineId', 'number', 'amount', 'provider'], 'required', 'on' => self::SCENARIO_BUY_TONTINE],
-            [['tontineId','locationProductSendId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission','payParrainCommision', 'yearId', 'monthId', 'dayId'], 'integer'],
+            [['tontineId','locationProductSendId', 'depositLoansId','memberValidatorId','isParent','parentPaymentToken', 'memberId', 'gold', 'externPayId','stepTontineId','memberReceiveTontineId','solde','soldeComissionCash', 'soldeComission','payParrainCommision', 'yearId', 'monthId', 'dayId','memberPlace'], 'integer'],
             [[ 'commission','commissionCash'], 'double'],
             [['dateSendToBank','datePayTontine', 'dateValidate','dateSendRequestValidate','createdAt', 'updatedAt', 'deletedAt'], 'safe'],
             [['payTokenProvider', 'paymentCode','validateCode','status','number'], 'string', 'max' => 255],
@@ -645,6 +646,7 @@ class PayerTontine extends ActiveRecord
             $model->memberReceiveTontineId =  $member->id ;
             $model->fromTontine = 1;
             $model->stepTontineId = $stepTontine->id;
+            $model->memberPlace = $member->memberPlace;
         }
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
             //$model->memberId = $model->tontine->association->member;
@@ -726,7 +728,7 @@ class PayerTontine extends ActiveRecord
             return $model->errors;
         }
     }
-    public function setTransactionTontine($stepId,$amount,$memberReceive)
+    public function setTransactionTontine($stepId,$amount,$memberReceive,$,$memberPlace=1)
     {
         $model = new self();
         $model->tontineId = $this->tontineId;
@@ -735,6 +737,7 @@ class PayerTontine extends ActiveRecord
             $model->memberReceiveTontineId =  $memberReceive;
             $model->fromTontine = 1;
             $model->stepTontineId = $stepId;
+            $model->memberPlace = $memberPlace;
         }
         $model->externPayId = $this->externPayId;
         $model->memberId = $this->memberId;
@@ -831,7 +834,7 @@ class PayerTontine extends ActiveRecord
 
         foreach ($listMembers as $value) {
             // get data amount stats 
-            $amountMemberCurrent = $this->tontine->statsTransactionsAmountNoSendReceiveByOne($this->stepTontineId,$value['member']);
+            $amountMemberCurrent = $this->tontine->statsTransactionsAmountNoSendReceiveByOne($this->stepTontineId,$value['member'],$value['memberPlace']);
             
            //get amount available for current member
             // verify if the amount is valid
@@ -840,12 +843,12 @@ class PayerTontine extends ActiveRecord
                 
                 if($amount >= $this->tontine->totalAmount){
                     $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
-                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member']);
+                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member'],$value['memberPlace']);
                     $amount = $amount - $currentAmount ;
                 }else{
                     
                     $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
-                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member']);
+                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member'],$value['memberPlace']);
                     $amount = 0 ;
                 }
             }

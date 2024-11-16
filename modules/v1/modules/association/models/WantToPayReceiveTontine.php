@@ -19,6 +19,7 @@ use Yii;
  * @property int $dataBankMemberId
  * @property int $amount
  * @property int $stepTontineId
+ * @property int $memberPlace
  * @property int $status 0 pending, 1= validate, 2= refuse
  * @property string $createdAt 
  * @property string $dateBegin 
@@ -49,9 +50,9 @@ class WantToPayReceiveTontine extends ActiveRecord
     {
         return [
             [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId'], 'required'],
-            [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'status'], 'integer'],
+            [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'status','memberPlace'], 'integer'],
             [['dateBegin', 'dateEnd','createdAt', 'updatedAt'], 'safe'],
-            [['associationId', 'tontineId', 'memberId', 'stepTontineId'], 'unique', 'targetAttribute' => ['associationId', 'tontineId', 'memberId', 'stepTontineId']],
+            [['associationId', 'tontineId', 'memberId', 'stepTontineId','memberPlace'], 'unique', 'targetAttribute' => ['associationId', 'tontineId', 'memberId', 'stepTontineId','memberPlace']],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],

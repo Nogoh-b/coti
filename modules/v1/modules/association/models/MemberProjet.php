@@ -15,7 +15,8 @@ use Yii;
  * @property int $stepTonineId 
  * @property int $status 
  * @property int $clause 
- * @property int $orderMember 
+ * @property int $orderMember
+ * @property int $memberPlace
  * @property string $createdAt 
  * @property string $dateValidateClause
  * @property string|null $updatedAt
@@ -41,8 +42,9 @@ class MemberProjet extends \yii\db\ActiveRecord
         return [
             [['memberId', 'projetId'], 'required'],
             [['memberId', 'projetId', 'status','orderMember','clause'], 'integer'],
+            [['memberPlace'], 'integer','max'=>5,'message'=>"memberPlace can't to be more than 5"],
             [['createdAt', 'updatedAt','dateValidateClause'], 'safe'],
-            [['memberId', 'projetId'], 'unique', 'targetAttribute' => ['memberId', 'projetId']],
+            [['memberId', 'projetId','memberPlace'], 'unique', 'targetAttribute' => ['memberId', 'projetId','memberPlace']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['projetId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['projetId' => 'id']],
         ];
@@ -65,7 +67,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                 return $model->member->getDataBankOperatorSuccess()->all();
             },
             'stats' => function ($model) {
-                return $model->projet->totalAmountMemberCotisationCurrent($model->memberId);
+                return $model->projet->totalAmountMemberCotisationCurrent($model->memberId,$model->memberPlace);
             }
         ];
     }
@@ -109,12 +111,12 @@ class MemberProjet extends \yii\db\ActiveRecord
     static function memberExistValidate($memberId,$projetId){
         return self::findOne(['memberId'=>$memberId,'projetId'=>$projetId,'status'=>1]);
     }
-    static function ifMember($memberId,$projetId){
-        return self::findOne(['memberId'=>$memberId,'projetId'=>$projetId,'status'=>1]) != null ? true : false ;
+    static function ifMember($memberId,$projetId,$memberPlace){
+        return self::findOne(['memberId'=>$memberId,'projetId'=>$projetId,'memberPlace'=>$memberPlace,'status'=>1]) != null ? true : false ;
     }
     
-    static function desableMember($memberId,$projetId){
-        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
+    static function desableMember($memberId,$projetId,$memberPlace){
+        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId,'memberPlace'=>$memberPlace]);
         if($model != null){
              $model->status = 0 ;
              $model->clause = 0 ;
@@ -122,37 +124,48 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
         return false ; 
      }
+ 
      static function setOrderNewMember($model){
-        $lastMember = self::getLastMemberCanReceive($model->projetId);
-        if($lastMember != null){
-            $model->orderMember = $lastMember->orderMember + 1;
+       // $lastMember = self::getLastMemberCanReceive($model->projetId);
+        // All validate member in the projet, order by orderMember DESC
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$model->projetId])->orderBy('orderMember DESC')->limit(1)->one();
+
+        // get the first ithem and incremente ordermember for the new member position (if it is the new ) 
+
+        if($modelsMembers != null){
+            $model->orderMember = $modelsMembers->orderMember + 1;
         }else{
             $model->orderMember =1 ;
         }
         return $model;
      }
-    static function enableMember($memberId,$projetId){
-       $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
-       if($model != null and $model->status != 1){
-            $model->status = 1 ;
-            /*$lastMember = self::getLastMemberCanReceive($projetId);
-            if($lastMember != null){
-                $model->orderMember = $lastMember->orderMember + 1;
-            }else{
-                $model->orderMember =1 ;
-            }*/
-            $model = self::setOrderNewMember($model);
-            return $model->save(false) ? true : false ;
-       }
-       return false ; 
-    }
+     static function enableMemberSimple($memberId,$projetId){
+        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
+        if($model != null and $model->status != 1){
+             $model->status = 1 ;
+            
+             $model = self::setOrderNewMember($model);
+             return $model->save(false) ? true : false ;
+        }
+        return false ; 
+     }
+     static function enableMember($memberId,$projetId,$memberPlace){
+        $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId,'memberPlace'=>$memberPlace]);
+        if($model != null and $model->status != 1){
+             $model->status = 1 ;
+            
+             $model = self::setOrderNewMember($model);
+             return $model->save(false) ? true : false ;
+        }
+        return false ; 
+     }
 
-    static function setManyMember($projet,$dataIds){
+     static function setManyMember($projet,$dataIds){
         foreach ($dataIds as $value){
             if(Personne::findOne(['id'=>$value]) !=null){
 
                 if(self::memberExist($value,$projet->id)){
-                    self::enableMember($value,$projet->id);
+                    self::enableMemberSimple($value,$projet->id);
                 }else{
                     $model = new MemberProjet();
                     $model->memberId = $value ;
@@ -165,11 +178,48 @@ class MemberProjet extends \yii\db\ActiveRecord
         Tontines::SetPrivateMember($projet);
         return true ; 
     }
+    static function setManyMemberNew($projet,$dataIds){
+        foreach ($dataIds as $value){
+            self::setMember($projet,$value);
+        }
+        Tontines::SetPrivateMember($projet);
+        return true ; 
+    }
+    static function getLastPlaceMember($projet,$memberId){
+        $models = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet->id,'status'=>1])->orderBy('memberPlace DESC')->limit(1)->one();
+        return $models->memberPlace;
+    }
+    static function getCurrentNewMemberAdd($projet,$memberId){
+
+        $modelsMemberCurrent = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet->id])->orderBy('memberPlace DESC')->all();
+        $cmptPlace = 0; // compteur du nombre de noms du membre dans la tontine
+        foreach ($modelsMemberCurrent as $value) {
+            // si 
+            if($value->status == 1 AND $cmptPlace==0){
+                //premier nom du membre actif 
+                $cmptPlace = $value->memberPlace + 1 ; // on prend l'ordre du ce nom et augmente de 1 
+            }elseif($value->status == 0 AND $cmptPlace!=0){
+                $value->memberPlace = $cmptPlace;
+                $value->status = 1;
+                 return $value->save(false);
+            }
+        }
+        return null;
+    }
     static function setMember($projet,$memberId){
             if(Personne::findOne(['id'=>$memberId]) !=null){
 
                 if(self::memberExist($memberId,$projet->id)){
-                    self::enableMember($memberId,$projet->id);
+                    $currentModel = self::getCurrentNewMemberAdd($projet,$memberId);
+                     if($currentModel == null){
+                        // tous les noms existants sont actifs, il faut en ajouter un nouveau
+                        $model = new MemberProjet();
+                        $model->memberId = $memberId ;
+                        $model->projetId = $projet->id ;
+                        $model->memberPlace =  self::getLastPlaceMember($model->projetId,$model->memberId) + 1; // prende le rnd du dernier nom du member et augmenter de 1
+                        $model->save(false);
+                     }
+                    
                 }else{
                     $model = new MemberProjet();
                     $model->memberId = $memberId ;
@@ -177,17 +227,16 @@ class MemberProjet extends \yii\db\ActiveRecord
                     $model->save(false);
                 }
             }
-        Tontines::SetPrivateMember($projet);
         return true ; 
     }
-    static function getData($tontineId, $memberId){
-        return self::findOne(['memberId'=>$memberId,'projetId'=>$tontineId,'status'=>1]);
+    static function getData($tontineId, $memberId,$memberPlace){
+        return self::findOne(['memberId'=>$memberId,'projetId'=>$tontineId,'status'=>1,'memberPlace'=>$memberPlace]);
     }
 
-    static function permutationMemberOrder($tontineId,$memberId1, $memberId2){
+    static function permutationMemberOrder($tontineId,$memberId1,$memberPlace1, $memberId2,$memberPlace2){
         
-        $memberTontine1 = self::getData($tontineId,$memberId1);
-        $memberTontine2 = self::getData($tontineId,$memberId2);
+        $memberTontine1 = self::getData($tontineId,$memberId1,$memberPlace1);
+        $memberTontine2 = self::getData($tontineId,$memberId2,$memberPlace2);
         $auxOrder = $memberTontine1->orderMember ;
         $memberTontine1->orderMember =  $memberTontine2->orderMember;
         $memberTontine2->orderMember =  $auxOrder;
@@ -203,10 +252,11 @@ class MemberProjet extends \yii\db\ActiveRecord
         if($modelActiveStep != null){
 
             foreach($modelsMembers as $value){
-                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace) == null){
                     return [
                         'member'=>$value->member,
                         'order'=>$value->orderMember,
+                        'memberPlace'=>$value->memberPlace,
                         'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
                         'step'=>$modelActiveStep
                     ];
@@ -229,7 +279,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             $datas = [];
             $cpt = 0 ;
             foreach($modelsMembers as $value){
-                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$orderMember) == null){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace,$orderMember) == null){
                     $cpt ++ ;
                     $datas[] = [
                         'member'=>$value->member,
@@ -255,7 +305,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             $datas = [];
             $cpt = 0 ;
             foreach($modelsMembers as $value){
-                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$orderMember) == null){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace,$orderMember) == null){
                     $cpt ++ ;
                     $datas[] = [
                         'member'=>$value->member->id,
@@ -279,7 +329,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             $datas = [];
             $cpt = 0 ;
             foreach($modelsMembers as $value){
-                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
+                if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->memberPlace,$value->orderMember) == null){
                     
                     return $value->orderMember;
                 }
@@ -292,7 +342,6 @@ class MemberProjet extends \yii\db\ActiveRecord
 
 
     static function getLastMemberCanReceive($tontineId){
-        return self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember DESC")->limit(1)->one();
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember DESC")->all();
          if($modelsMembers != null){
             foreach($modelsMembers as $value){
@@ -305,8 +354,8 @@ class MemberProjet extends \yii\db\ActiveRecord
          return null ;
         
     }    
-    static function getLastManyMemberCanReceive($tontineId,$orderMember){
-        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId,'orderMember'=>$orderMember])->orderBy("orderMember DESC")->all();
+    static function getLastManyMemberCanReceive($tontineId,$memberPlace,$orderMember){
+        $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId,'memberPlace'=>$memberPlace,'orderMember'=>$orderMember])->orderBy("orderMember DESC")->all();
          if($modelsMembers != null){
             $cpt = 0 ;
             $datas = [];
@@ -332,8 +381,8 @@ class MemberProjet extends \yii\db\ActiveRecord
             return null ;
         }
         foreach($modelsMembers as $value){
-            if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id) == null){
-                return $value->member ;
+            if(PayerReceiveTontine::ifReceivePayment($value->memberId,$modelActiveStep->id,$value->mem§berPlace,$value->orderMember) == null){
+                return $value ;
             }
         }
         return null ;
@@ -346,7 +395,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             // if it is ok, set the group order members
             // get the last group member orders
             $orderCurrent =  self::getNextOrderMember($this->projetId);
-            $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$orderCurrent);
+            $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$this->memberPlace,$orderCurrent);
 
             if($orderCurrent != null and $lastCountMember < $modelActiveStep->numberByRound){
                 $this->orderMember = $orderCurrent ;
@@ -379,7 +428,10 @@ class MemberProjet extends \yii\db\ActiveRecord
             $this->setOrderIsNewMember();
             $this->createdAt = DateManager::dateNowDateTime();
             
-        } else {
+        } elseif($this->status ==1) {
+            $this->setOrderIsNewMember();
+            $this->updatedAt = DateManager::dateNowDateTime();
+        }else{
             $this->updatedAt = DateManager::dateNowDateTime();
         }
 
