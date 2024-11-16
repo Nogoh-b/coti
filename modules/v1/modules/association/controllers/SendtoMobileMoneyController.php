@@ -38,6 +38,7 @@ class SendtoMobileMoneyController extends BaseActiveController
                     //Only for current structure : If solde available
                         'create',
                         'validate',
+                        'get-status'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -81,6 +82,11 @@ class SendtoMobileMoneyController extends BaseActiveController
         $actions += [
             'validate' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\ValidateSendToBankAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'get-status' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\SendToBankStatusAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

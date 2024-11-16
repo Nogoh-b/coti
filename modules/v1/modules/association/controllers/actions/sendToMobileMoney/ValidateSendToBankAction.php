@@ -5,7 +5,7 @@ namespace app\modules\v1\modules\association\controllers\actions\sendToMobileMon
 use Yii; 
 use app\modules\v1\modules\association\models\TransactionDepositToBank;
 
-class ValidateSendToBankWithCodeAction extends \app\modules\v1\base\BaseAction
+class ValidateSendToBankAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {

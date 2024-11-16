@@ -179,6 +179,7 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate',
+            'OPTIONS,GET get/status/{status}' => 'get-status',
 
             //...
         ],
