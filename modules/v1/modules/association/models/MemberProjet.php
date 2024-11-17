@@ -120,9 +120,10 @@ class MemberProjet extends \yii\db\ActiveRecord
         if($model != null){
              $model->status = 0 ;
              $model->clause = 0 ;
+             $model->memberPlace = 0 ;
              if($model->save(false)){
                     // update memberPlace for all
-                    self::updatePlaceMemberAfterDesable($projetId,$memberId);
+                   // self::updatePlaceMemberAfterDesable($projetId,$memberId);
                 return true ;
              }
         }
@@ -221,6 +222,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             }elseif($value->status == 0 AND $cmptPlace!=0){
                 $value->memberPlace = $cmptPlace;
                 $value->status = 1;
+                $value->clause = 1;
                 $value = self::setOrderNewMember($value);
                  return $value->save(false);
             }
@@ -237,6 +239,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                         $model = new MemberProjet();
                         $model->memberId = $memberId ;
                         $model->projetId = $projet->id ;
+                        $model->clause = 1 ;
                         $model->memberPlace =  self::getLastPlaceMember($model->projetId,$model->memberId) + 1; // prende le rnd du dernier nom du member et augmenter de 1
                         $model->save(false);
                      }
@@ -416,7 +419,7 @@ class MemberProjet extends \yii\db\ActiveRecord
             // if it is ok, set the group order members
             // get the last group member orders
             $orderCurrent =  self::getNextOrderMember($this->projetId);
-            $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$this->memberPlace);
+            $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$this->memberPlace,$this->orderMember);
 
             if($orderCurrent != null and $lastCountMember < $modelActiveStep->numberByRound){
                 $this->orderMember = $orderCurrent ;
