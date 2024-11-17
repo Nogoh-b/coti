@@ -10,16 +10,17 @@ class ValidateClauseAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
     {
-        $model=MemberProjet::findOne(['projetId'=>$id,'memberId'=>Yii::$app->user->id]) ;
-        if ($model == NULL ){
+        $models = MemberProjet::find(['projetId'=>$id,'memberId'=>Yii::$app->user->id,'status'=>1])->all() ;
+        if ($models == NULL ){
             return $this->notFound("This object  not found ");
         }
-        if ($model->status == 0 OR $model->clause == 1){
-            
-            return $this->Unauthorize(" You don't have access for this Action ! ");
+        foreach($models as $value){
+            if ($model->clause == 0){
+                $value->clause = 1;
+                $value->dateValidateClause =  DateManager::dateNowDateTime();
+                $value->save(false);
+
+            }
         }
-        $model->clause = 1;
-        $model->dateValidateClause =  DateManager::dateNowDateTime();
-        return  $model->save(false);
     }
 }
