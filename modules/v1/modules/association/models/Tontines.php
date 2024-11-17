@@ -725,7 +725,7 @@ class Tontines extends ActiveRecord
                 'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                 'stepTontineId'=>$lastStep->id,
                 'memberId'=>Yii::$app->user->id,
-                'memberReceiveTontineId'=>$member->id,
+                'memberReceiveTontineId'=>$member->memberId,
                 'memberPlace'=>$member->memberPlace
             ])->orWhere(
                 [
@@ -734,7 +734,7 @@ class Tontines extends ActiveRecord
                     'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                     'stepTontineId'=>$lastStep->id,
                     'memberId'=>Yii::$app->user->id,
-                    'memberReceiveTontineId'=>$member->id,
+                    'memberReceiveTontineId'=>$member->memberId,
                     'memberPlace'=>$member->memberPlace
                 ])->orderBy("createdAt DESC");
     }
@@ -750,7 +750,7 @@ class Tontines extends ActiveRecord
                                                                                         'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                         'stepTontineId'=>$lastStep->id,
                                                                                        // 'memberId'=>Yii::$app->user->id,memberPlace
-                                                                                        'memberReceiveTontineId'=>$member->id,
+                                                                                        'memberReceiveTontineId'=>$member->memberId,
                                                                                         'memberPlace'=>$member->memberPlace
                                                                                     ])->orderBy("createdAt DESC");
     }
