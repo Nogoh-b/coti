@@ -751,8 +751,8 @@ class Tontines extends ActiveRecord
                                                                                         'is_pay'=>PayerTontine::PAYMENT_SEND_TO_BANK_NO,
                                                                                         'stepTontineId'=>$lastStep->id,
                                                                                        // 'memberId'=>Yii::$app->user->id,memberPlace
-                                                                                        'memberReceiveTontineId'=>$member->memberId,                                                         'memberPlace'=>$member->memberPlace
-                                                                                        'memberPlace'=>$member->memberPlace                                                        'memberPlace'=>$member->memberPlace
+                                                                                        'memberReceiveTontineId'=>$member->memberId,                                        
+                                                                                        'memberPlace'=>$member->memberPlace                                            
                                                                                     ])->orderBy("createdAt DESC");
     }
     public function getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($lastStep,$member,$memberPlace=1)
