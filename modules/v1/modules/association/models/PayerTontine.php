@@ -649,6 +649,9 @@ class PayerTontine extends ActiveRecord
             $model->fromTontine = 1;
             $model->stepTontineId = $stepTontine->id;
             $model->memberPlace = $member->memberPlace;
+            if($this->memberPlacePay == null){
+                $model->memberPlacePay = $this->member->getMemberProjetsByPlace($this->tontineId)->limit(1)->one()->memberPlace;
+            }
         }
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
             //$model->memberId = $model->tontine->association->member;

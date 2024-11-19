@@ -446,6 +446,14 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(MemberProjet::class, ['memberId' => 'id']);
     }
+    public function getMemberProjetsByPlace()
+    {
+        return $this->hasMany(MemberProjet::class, ['memberId' => 'id'])->where(
+            [
+                'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS
+            ]
+        )->orderBy("memberPlace ASC");
+    }
       /**
      * Gets query for [[Projets]].
      *
