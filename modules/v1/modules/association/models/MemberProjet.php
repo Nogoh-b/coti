@@ -420,7 +420,6 @@ class MemberProjet extends \yii\db\ActiveRecord
             // get the last group member orders
             $orderCurrent =  self::getNextOrderMember($this->projetId);
             $lastCountMember = self::getLastManyMemberCanReceive($this->projetId,$this->memberPlace,$this->orderMember);
-
             if($orderCurrent != null and $lastCountMember < $modelActiveStep->numberByRound){
                 $this->orderMember = $orderCurrent ;
             }elseif($orderCurrent != null and $lastCountMember == $modelActiveStep->numberByRound){
