@@ -128,7 +128,7 @@ class PayerReceiveTontine extends ActiveRecord
                 $this->nameReceive = $this->dataBankMember->nameReceive;
                 $this->dataBankMemberId = $this->dataBankMember->id;
 
-        }else{
+        }else{      
             //get Token Disbursement
                 $dataToken = $this->getTokenDisbursement();
                 if(!isset($dataToken['access_token'])){
