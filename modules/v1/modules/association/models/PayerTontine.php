@@ -645,11 +645,19 @@ class PayerTontine extends ActiveRecord
         if($this->tontine->is_tontine == 1){
             $stepTontine = $this->tontine->getLastStepTontines()->one();
             $member = MemberProjet::getNextMember($this->tontineId);
-            $model->memberReceiveTontineId =  $member->id ;
+            $model->memberReceiveTontineId =  $member->memberId ;
             $model->fromTontine = 1;
             $model->stepTontineId = $stepTontine->id;
             $model->memberPlace = $member->memberPlace;
             if($this->memberPlacePay == null){
+
+                $modelMemberPlaces = $this->member->getMemberProjetsByPlace($this->tontineId);
+                if($this->){
+                    
+                }
+                foreach($modelMemberPlaces as $value){
+
+                }
                 $model->memberPlacePay = $this->member->getMemberProjetsByPlace($this->tontineId)->limit(1)->one()->memberPlace;
             }
         }
