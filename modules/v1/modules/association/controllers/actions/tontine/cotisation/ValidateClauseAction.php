@@ -15,7 +15,7 @@ class ValidateClauseAction extends \app\modules\v1\base\BaseAction
             return $this->notFound("This object  not found ");
         }
         foreach($models as $value){
-            if ($model->clause == 0){
+            if ($value->clause == 0){
                 $value->clause = 1;
                 $value->dateValidateClause =  DateManager::dateNowDateTime();
                 $value->save(false);
