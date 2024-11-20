@@ -608,7 +608,7 @@ class Associations extends \yii\db\ActiveRecord
         }
        foreach($models as $value){
     
-           if($value->allPeopleSee == 0 && MemberProjet::ifMember(Yii::$app->user->id,$value->id)){
+           if($value->allPeopleSee == 0 && MemberProjet::ifMember(Yii::$app->user->id,$value->id,1)){ // a revoir pour le memberPlace reel
                 $datas[] = $value ;
            }elseif($value->allPeopleSee == 1){
                 $datas[] = $value ;
@@ -901,8 +901,8 @@ class Associations extends \yii\db\ActiveRecord
        foreach ($projets as $value) {
             $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesAll()->sum('amount');
         }
-       // $sendTobankAmount = (integer)$this->getSendToBankSuccess()->sum('amount');
-        $sendTobankAmount = (integer)$this->getSendToBankProviderSuccess()->sum('amount');
+        $sendTobankAmount = (integer)$this->getSendToBankSuccess()->sum('amount');
+        $sendTobankAmountProvider = (integer)$this->getSendToBankProviderSuccess()->sum('amount');
         //deposit loans
         $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
         $feeTransactionDepositLoansRequest =(integer)$this->getTransactionDepositLoans()->sum('fee');
@@ -911,7 +911,7 @@ class Associations extends \yii\db\ActiveRecord
         $SendDepositSalariesAmount = (integer)$this->getTransactionDepositSalaries()->sum('amount');
         $feeTransactionDepositSalaryRequest = (integer)$this->getTransactionDepositSalaries()->sum('fee');
        
-        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
+        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $sendTobankAmountProvider + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
         return $collectionPaymentStandardProject- $debitAll;
     } 
     

@@ -116,7 +116,7 @@ class WantToPayReceiveTontine extends ActiveRecord
         $model->amount = $this->amount ;
         $model->wantToPayReceiveTontineId = $this->id ;
         
-        return $model->buyReceiveTontine($this->dateBegin, $this->dateEnd);        
+        return $model->buyReceiveTontine($this->dateBegin, $this->dateEnd);          
     }
          /**
      * Gets query for [[DataBankMember]].

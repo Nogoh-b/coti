@@ -120,7 +120,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         if($model != null){
              $model->status = 0 ;
              $model->clause = 0 ;
-             $model->memberPlace = 0 ;
+             $model->memberPlace = null ;
              if($model->save(false)){
                     // update memberPlace for all
                    // self::updatePlaceMemberAfterDesable($projetId,$memberId);
@@ -221,6 +221,13 @@ class MemberProjet extends \yii\db\ActiveRecord
                 $cmptPlace = $value->memberPlace + 1 ; // on prend l'ordre du ce nom et augmente de 1 
             }elseif($value->status == 0 AND $cmptPlace!=0){
                 $value->memberPlace = $cmptPlace;
+                $value->status = 1;
+                $value->clause = 1;
+                $value = self::setOrderNewMember($value);
+                 return $value->save(false);
+            }elseif($value->status == 0 AND $cmptPlace==0){
+                $value->memberPlace = 1;
+                $cmptPlace==1;
                 $value->status = 1;
                 $value->clause = 1;
                 $value = self::setOrderNewMember($value);

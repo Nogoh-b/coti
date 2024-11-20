@@ -451,7 +451,7 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(MemberProjet::class, ['memberId' => 'id'])->where(
             [
-                'status'=>PayerReceiveTontine::PAYMENT_STATUS_SUCCESS,
+                'status'=>1,
                 'projetId'=>$tontineId
             ]
         )->orderBy("memberPlace ASC");

@@ -630,12 +630,27 @@ class PayerTontine extends ActiveRecord
         $model = new self();
         $model->tontineId = $this->tontineId;
         if (!$fiolId) {
-            if ($externPay) {
+            if ($externPay and $this->tontine->is_tontine == 1)  {
+                $model->externPayId = Yii::$app->user->id;
+                $model->memberId = $this->memberId;
+                //$model->memberPlacePay =  \Yii::$app->request->post('memberPlacePay') ;
+                $model->memberPlacePay =  (integer)$this->memberPlacePay ;
+            } elseif($externPay) {
                 $model->externPayId = Yii::$app->user->id;
                 $model->memberId = $this->memberId;
             } else {
                 $model->memberId = Yii::$app->user->id;
                 $model->externPayId = NULL;
+				$modelMemberPlaces = $model->getMemberModel()->getMemberProjetsByPlace($model->tontineId)->all();
+                if($modelMemberPlaces != null){
+                      $cpt =0;
+                        foreach($modelMemberPlaces as  $value){
+                           if($cpt==0){
+                              $model->memberPlacePay = $value->memberPlace ;
+                              $cpt =1;
+                           }
+                        }
+                }
             }
         } else {
             $model->memberId = $fiolId;
@@ -649,17 +664,6 @@ class PayerTontine extends ActiveRecord
             $model->fromTontine = 1;
             $model->stepTontineId = $stepTontine->id;
             $model->memberPlace = $member->memberPlace;
-            if($this->memberPlacePay == null){
-
-                $modelMemberPlaces = $this->member->getMemberProjetsByPlace($this->tontineId);
-                if($this->){
-                    
-                }
-                foreach($modelMemberPlaces as $value){
-
-                }
-                $model->memberPlacePay = $this->member->getMemberProjetsByPlace($this->tontineId)->limit(1)->one()->memberPlace;
-            }
         }
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
             //$model->memberId = $model->tontine->association->member;

@@ -701,7 +701,7 @@ class Tontines extends ActiveRecord
                                                                                         'stepTontineId'=>$stepId
                                                                                     ])->orderBy("createdAt DESC");
     }
-    public function getPayerTontinesSendReceiveStepMemberNoPay($stepId,$memberId)
+    public function getPayerTontinesSendReceiveStepMemberNoPay($stepId,$memberId,$memberPlace)
     {
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
                                                                                     [
@@ -711,7 +711,7 @@ class Tontines extends ActiveRecord
                                                                                         'stepTontineId'=>$stepId,
                                                                                        // 'memberId'=>Yii::$app->user->id,
                                                                                         'memberReceiveTontineId'=>$memberId,
-                                                                                        'memberPlace'=>$member->memberPlace
+                                                                                        'memberPlace'=>$memberPlace
                                                                                     ])->orderBy("createdAt DESC");
     }
     public function getPayerTontinesSendReceiveStepMemberNoPayCurrent()

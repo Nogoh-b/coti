@@ -339,7 +339,8 @@ class PayerReceiveTontine extends ActiveRecord
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
 			$this->token = StringManager::setToken();
-            if($this->memberId == MemberProjet::getLastMemberCanReceive($this->tontineId)->memberId){
+            $memberCanReceive = MemberProjet::getLastMemberCanReceive($this->tontineId);
+            if($this->memberId == $memberCanReceive->memberId){
                 //if it is the last member in this round, desable current step
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
@@ -347,8 +348,9 @@ class PayerReceiveTontine extends ActiveRecord
                 $this->tontine->is_open = 1 ;
                 $this->tontine->save(false);
             }
-           
-            $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId)->all();
+            $nextMember = MemberProjet::getNextMember($this->tontineId);
+            $this->memberPlace = $nextMember->memberPlace;
+            $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId,$nextMember->memberPlace)->all();
             foreach($transactions as $value){
                 $value->is_pay = 1 ;
                 $value->datePayTontine = DateManager::dateNowDateTime();
