@@ -90,6 +90,9 @@ class TransactionDepositToBank extends ActiveRecord
         if($this->amount > TransactionDepositToBank::MAX_AMOUNT_REFUND_MOBILE){
             $this->addError('amount', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Amount can not grandtess than main amount to full tranfert  !');
         }
+        if(self::getElement($this->structureId)!=null){
+            $this->addError('amount', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : You have pending payment  !');
+        }
     }
 
     public function validatedataSendToBankStructureProvider(){
@@ -127,7 +130,9 @@ class TransactionDepositToBank extends ActiveRecord
             'updatedAt' => 'Updated At',
         ];
     }
-
+    static function getElement($structureId){
+        return self::findOne(['structureId'=>$structureId, 'status'=>0]);
+    }
     /**
      * Gets query for [[DataSendToBankStructureProvider]].
      *
