@@ -26,8 +26,8 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         if(TransactionDepositLoans::ifCurrentLoansDeposit($model->memberId) !=null ){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : This member have loans current !');
         }
-        
-        if($model->structure->getSoldeLoans() < $model->amount){
+        $amount= $model->amount + 200;
+        if($model->structure->getSoldeLoans() < $amount){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
         }
         if($model->project->totalAmount < $model->amount){
