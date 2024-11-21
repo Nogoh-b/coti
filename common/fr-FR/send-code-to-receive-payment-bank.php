@@ -11,7 +11,7 @@ if(isset($data) and $data!=null){
 
 
 <div class="container">
-    <h1>Code de validation du virement</h1>
+    <h1>Demande de virement des fonds</h1>
     <p>Chers partenaires, <?php echo $datas_set['structure']; ?> </p>
     
     <p>
