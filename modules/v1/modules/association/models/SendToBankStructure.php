@@ -323,11 +323,11 @@ class SendToBankStructure extends \yii\db\ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
             $this->generateTokenNumber();
         }else{
-            if($this->status ==1){
+            /*if($this->status ==1){
                 //a supprimer apres deploiement du nouveau solde/retrait partiel
                 $this->setAllValidateTransactionDepositLoans();
                 $this->setAllValidateTransactionDepositSalary();
-            }
+            }*/
             $this->updatedAt = DateManager::dateNowDateTime();
         }
 

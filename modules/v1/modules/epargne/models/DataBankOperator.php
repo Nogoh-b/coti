@@ -234,7 +234,16 @@ class DataBankOperator extends ActiveRecord
             return  $dataProviderReceive;
         }
 
-        return self::findAll(['memberId'=>$memberId,'status'=>1]);
+        $models = self::findAll(['memberId'=>$memberId,'status'=>1]);
+
+        foreach($models as $value){
+
+            if(BankOperator::ifIsValide($value->bankOperatorId)){
+                unset($value['member']);
+                $dataProviderReceive[] = $value; 
+            }
+        }
+        return $dataProviderReceive;
 
     }
     static function getOneByMember($memberId,$dataBankOperatorId){

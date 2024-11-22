@@ -77,4 +77,7 @@ class BankOperator extends ActiveRecord
     static function getAllData($status){
         return self::findAll(['status'=>$status]);
     }
+    static function ifIsValide($id){
+        return BankOperator::findOne(['id'=>$id, 'status'=>1]) != null ? true : false ;
+    }
 }

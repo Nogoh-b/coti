@@ -1064,7 +1064,7 @@ class Tontines extends ActiveRecord
         $amountAvaibleGlobal = 0;
         $lastStep = $this->getLastStepTontines()->one();
         //$member = MemberProjet::getNextMember($this->id);
-        $memberRecieve= MemberProjet::getNextMemberCanReceive($this->id,0);
+        $memberRecieve= MemberProjet::getNextMemberCanReceive($this->id,null);
         $countMember = $this->getMemberProjets()->count();
 
         if($memberRecieve == null OR $lastStep == null){
@@ -1255,7 +1255,7 @@ class Tontines extends ActiveRecord
                 'AmountMOMO'=>$amountsMOMO,
                 'TotalAmount'=>$TotalAmount
             ],
-            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id,$TotalAmount)
+            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id,null)
         ];
     }
     public  function statsManyTransactionsAmountNoSendReceive(){
