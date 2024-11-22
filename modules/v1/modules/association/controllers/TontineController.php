@@ -224,12 +224,12 @@ class TontineController extends BaseActiveController
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'add-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\AddMemberAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\AddMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'add-one-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\AddOneMemberAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\AddOneMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

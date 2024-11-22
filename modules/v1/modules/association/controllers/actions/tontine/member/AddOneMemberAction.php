@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine;
+namespace app\modules\v1\modules\association\controllers\actions\tontine\member;
 
 use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\Tontines;
