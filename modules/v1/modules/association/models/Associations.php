@@ -902,7 +902,9 @@ class Associations extends \yii\db\ActiveRecord
             $collectionPaymentStandardProject = $collectionPaymentStandardProject + (integer)$value->getPayerTontinesAll()->sum('amount');
         }
         $sendTobankAmount = (integer)$this->getSendToBankSuccess()->sum('amount');
-        $sendTobankAmountProvider = (integer)$this->getSendToBankProviderSuccess()->sum('amount');
+        $sendTobankAmountProvider = (integer)$this->getSendToBankProviderSuccess()->sum('amount'); 
+        $feeSendTobankAmountProvider = (integer)$this->getSendToBankProviderSuccess()->sum('fee');
+
         //deposit loans
         $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
         $feeTransactionDepositLoansRequest =(integer)$this->getTransactionDepositLoans()->sum('fee');
@@ -911,7 +913,7 @@ class Associations extends \yii\db\ActiveRecord
         $SendDepositSalariesAmount = (integer)$this->getTransactionDepositSalaries()->sum('amount');
         $feeTransactionDepositSalaryRequest = (integer)$this->getTransactionDepositSalaries()->sum('fee');
        
-        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $sendTobankAmountProvider + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
+        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $sendTobankAmountProvider + $feeSendTobankAmountProvider + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
         return $collectionPaymentStandardProject- $debitAll;
     } 
     
@@ -936,6 +938,8 @@ class Associations extends \yii\db\ActiveRecord
 
         }
         $sendTobankAmount = (integer)$this->getSendToBank()->sum('amount');
+        $sendTobankAmountProvider = (integer)$this->getSendToBankProviderSuccess()->sum('amount');
+        $sendTobankAmountProviderFee = (integer)$this->getSendToBankProviderSuccess()->sum('fee');
         //deposit loans
         $SendDepositLoansAmount = (integer)$this->getTransactionDepositLoans()->sum('amount');
         $feeTransactionDepositLoansRequest =(integer)$this->getTransactionDepositLoans()->sum('fee');
@@ -953,11 +957,11 @@ class Associations extends \yii\db\ActiveRecord
         }
         */
         $totalDepositReceive = $PayLoansAmount + $projetDepositPaymentAmount + $collectionPaymentStandardProject;
-        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $SendDepositSalariesAmount + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
+        $debitAll = $SendDepositLoansAmount + $sendTobankAmount + $sendTobankAmountProvider + $sendTobankAmountProviderFee + $SendDepositSalariesAmount + $feeTransactionDepositLoansRequest + $feeTransactionDepositSalaryRequest;
        return [
         "deposit"=>[
             //"collectionProject"=> $projetDepositPaymentAmount,
-            "paycollectionProject"=> $collectionPaymentStandardProject,
+            "paycollectionProject"=> $totalDepositReceive,
 
         ],
         'refund'=>[
