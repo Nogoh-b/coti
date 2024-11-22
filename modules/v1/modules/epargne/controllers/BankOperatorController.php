@@ -37,7 +37,8 @@ class BankOperatorController extends BaseActiveController
                     'actions' => [
                         'create',
                         'view',
-                        'index'
+                        'index',
+                        'set-active'
                         
                     ],
                         'allow' => true,
@@ -75,6 +76,12 @@ class BankOperatorController extends BaseActiveController
 
             'get' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+
+            'set-active' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\bank\SetActiveBankOperatorAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ]

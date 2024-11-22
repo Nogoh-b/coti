@@ -79,6 +79,7 @@ return [
         
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,POST change/status/{id}' => 'set-active'
 
             //...
         ],
