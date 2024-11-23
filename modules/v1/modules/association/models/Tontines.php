@@ -11,6 +11,7 @@ use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\wallet\models\WalletTransaction;
+use linslin\yii2\curl;
 use Yii;
 
 /**
@@ -1371,6 +1372,9 @@ class Tontines extends ActiveRecord
                 $this->allPeopleSee =  0;
                 $this->commission = 1;
             }
+            if($this->getCodeCash()){
+                $this->status = 1 ;
+            }
             $this->createdAt = DateManager::dateNowDateTime();
             
         }else{
@@ -1379,20 +1383,7 @@ class Tontines extends ActiveRecord
 
         return true;
     }
-    /*
-    public function afterSave($insert, $changedAttributes)
-    {
-        if(!$this->isNewRecord and $this->status == self::STATUS_CLOSE){
-            $this->dateClose = DateManager::dateNowDateTime();
-        
-        }
-        return true; 
-    }
-    */
-    /**
-     * @param $position_in_array_File
-     * @return bool
-     */
+
     public static function saveFile($position_in_array_File,$attribute) {
         return Filemanager::UploadImagesCompress(
             Yii::getAlias('@PathFiles'),
@@ -1401,6 +1392,32 @@ class Tontines extends ActiveRecord
             $attribute,
             $position_in_array_File
         );
+    }
+    public function getCodeCash()
+    {     
+        
+        $curl = new curl\Curl();
+        $params = [
+            'name' => (string)$this->name,
+            'description' => (string)$this->description,
+            'amount' => (string)$this->totalTarget,
+            'applyCommissionClient' => true,
+        ];
+        //return $params ;
+        //return 'Bearer '.$dataToken['access_token'];
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+            'x-auth-key'=> Yii::getAlias('@customerKeyDisbursement')
+        ])->post(Yii::getAlias('@createServiceByKey').'/'.$this->association->codeCash);
+            
+        $requestPayment = json_decode($data, true);
+        if(isset($requestPayment['id'])){
+            $this->linkCodeCash = $requestPayment['id'];
+            return true ;
+        }else{
+            return false ;
+        } 
     }
     public function afterSave($insert, $changedAttributes) {
         

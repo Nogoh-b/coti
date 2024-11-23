@@ -14,6 +14,7 @@ use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\salary\models\SalaryMember;
 use app\modules\v1\modules\salary\models\TransactionDepositSalary;
+use linslin\yii2\curl;
 use Yii;
 use yii\helpers\ArrayHelper;
 
@@ -1042,7 +1043,30 @@ class Associations extends \yii\db\ActiveRecord
        ];
          
     }
-   
+    public function getCodeCash()
+    {     
+        
+        $curl = new curl\Curl();
+        $params = [
+            'name' => (string)$this->name,
+            'description' => (string)$this->description,
+        ];
+        //return $params ;
+        //return 'Bearer '.$dataToken['access_token'];
+        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+            'Accept: */*',
+            'Content-Type' => 'application/json',
+            'x-auth-key'=> Yii::getAlias('@customerKeyDisbursement')
+        ])->post(Yii::getAlias('@createCategorieByKey'));
+            
+        $requestPayment = json_decode($data, true);
+        if(isset($requestPayment['id'])){
+            $this->codeCash = $requestPayment['id'];
+            return true ;
+        }else{
+            return false ;
+        } 
+    }
     public function beforeSave($insert)
     {
         // 
@@ -1052,6 +1076,7 @@ class Associations extends \yii\db\ActiveRecord
             $this->code = StringManager::setToken();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
+            // create from cash cashtoken and initialize it $codeCash attribut
         }
 
         return true;

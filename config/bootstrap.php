@@ -154,6 +154,12 @@ Yii::setAlias('@getTokenCashDisbursment', 'https://apicashdev.mendo.cm/withdrawa
 Yii::setAlias('@customerKeyDisbursement', 'c4fb20e6-b1ec-48d5-ba20-a9a0313d5e6f' );
 Yii::setAlias('@customerSecretDisbursement', '1221c00a50ba1a8c3d4a691c4311f8bb8a387881' );
 
+// CREATE CATEGORIE BY KEY 
+Yii::setAlias('@createCategorieByKey', 'https://apicashdev.mendo.cm/category/pubkey/create' );
+// CREATE SERVICE BY KEY 
+Yii::setAlias('@createServiceByKey', 'https://apicashdev.mendo.cm/services/pubkey' );
+
+
 // Number by provider 
 
 Yii::setAlias('@payementOMNumber', '6(9|5[5-9]|8[5-9])');
