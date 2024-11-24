@@ -185,6 +185,7 @@ class DataBankOperator extends ActiveRecord
     static function getAllByMember($memberId,$amount=null){
         
         $canReceive = 0 ;
+        $dataProviderReceive = [];
         if($amount != null){
             $dataProviderReceive = [];
             $models = self::find()->where(['memberId'=>$memberId,'status'=>1])->all();
