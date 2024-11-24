@@ -73,7 +73,7 @@ class Tontines extends ActiveRecord
     const TYPE_PROJET_TONTINE = 1;
     const TYPE_PROJET_LOANS = 2;
     const TYPE_PROJET_DEPOSIT = 3;
-    const TYPE_PROJET_SALE = 5;
+    const TYPE_PROJET_SALE = 4;
     /**
      * {@inheritdoc}
      */
@@ -1402,14 +1402,13 @@ class Tontines extends ActiveRecord
             'description' => (string)$this->description,
             'amount' => (string)$this->totalTarget,
             'applyCommissionClient' => true,
+			'notifUrl'=> "https://coti.mendo.cm"
         ];
-        //return $params ;
-        //return 'Bearer '.$dataToken['access_token'];
         $data = $curl->setRequestBody(json_encode($params))->setHeaders([
             'Accept: */*',
             'Content-Type' => 'application/json',
             'x-auth-key'=> Yii::getAlias('@customerKeyDisbursement')
-        ])->post(Yii::getAlias('@createServiceByKey').'/'.$this->association->codeCash);
+        ])->post(Yii::getAlias('@createServiceByKey').'/'.Associations::getCodeCashById($this->associationId));
             
         $requestPayment = json_decode($data, true);
         if(isset($requestPayment['id'])){
