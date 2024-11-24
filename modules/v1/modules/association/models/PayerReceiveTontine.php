@@ -119,16 +119,15 @@ class PayerReceiveTontine extends ActiveRecord
         if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
             return throw new ForbiddenHttpException('You are not allow to perform this action.');
         }
+        $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
+        $this->status = self::PAYMENT_STATUS_PENDING;
+        $this->paymentCode =StringManager::setToken(). " " ;
+        $this->nameReceive = $this->dataBankMember->nameReceive;
+        $this->dataBankMemberId = $this->dataBankMember->id;
+
         $this->provider = $this->dataBankMember->bankOperator->code;
-        if($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
-
-                $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
-                $this->status = self::PAYMENT_STATUS_SUCCESS;
-                $this->paymentCode =StringManager::setToken(). " " ;
-                $this->nameReceive = $this->dataBankMember->nameReceive;
-                $this->dataBankMemberId = $this->dataBankMember->id;
-
-        }else{      
+        $this->save();
+        if($this->dataBankMember->bankOperator->code == self::PROVIDER_OM){     
             //get Token Disbursement
                 $dataToken = $this->getTokenDisbursement();
                 if(!isset($dataToken['access_token'])){
@@ -166,20 +165,22 @@ class PayerReceiveTontine extends ActiveRecord
                 $this->nameReceive = $this->dataBankMember->nameReceive;
                 //$this->orderMember = $requestPayment['data']['id'];
                 $this->dataBankMemberId = $this->dataBankMember->id;
+
+                if ($this->validate() and $this->save()) {
+                    //send SMS or Mail 
+                    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
                 
+                    return $this;
+                } else {
+                    return $this->errors;
+                }
 
-        }
-
-        
-			
-        if ($this->validate() and $this->save()) {
-            //send SMS or Mail 
+        }elseif($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
             $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
-        
-            return $this;
-        } else {
-            return $this->errors;
         }
+        return $this;
+
+        
     }
 
     public function getTokenDisbursement()
