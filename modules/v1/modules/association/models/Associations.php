@@ -27,7 +27,8 @@ use yii\helpers\ArrayHelper;
  * @property int|null $parentStructureId
  * @property string|null $name
  * @property string|null $description
- * @property string|null $code 
+ * @property string|null $code
+ * @property string|null $codeCash
  * @property string|null $codeParrain
  * @property string|null $phone1
  * @property string|null $phone2
@@ -1042,6 +1043,9 @@ class Associations extends \yii\db\ActiveRecord
         'solde'=>$totalDeposit - $sendTobankAmount
        ];
          
+    }
+    static function getCodeCashById($id){
+        return Self::findOne(['id'=>$id])->codeCash;
     }
     public function getCodeCash()
     {     
