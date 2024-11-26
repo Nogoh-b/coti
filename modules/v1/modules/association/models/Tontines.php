@@ -92,7 +92,7 @@ class Tontines extends ActiveRecord
             [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine', 'expressLoansAmount','penalitiesLoansAmount','amountLoans','amountParrainMin','amountParrainSend'], 'integer'],
             [['dateValidation','dateClose', 'createdAt','dateExpired', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
-            [['linkCodeCash'], 'unique'],
+            //[['linkCodeCash'], 'unique'],
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['can_pay_other', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
