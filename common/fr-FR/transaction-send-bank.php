@@ -11,25 +11,23 @@ if(isset($data) and $data!=null){
 
 
 <div class="container">
-    <h1>Résumé du Virement</h1>
-    <p>Chers partenaires, <?php echo $datas_set['structure']; ?> </p>
+    <h1>Transfer Summary</h1>
+    <p>Dear partners, <?php echo $datas_set['structure']; ?></p>
     
-    <p>Nous venons d'effectuer un virement d'une somme de <strong><?php echo $datas_set['amount']; ?> FCFA </strong> 
-    dans votre compte bancaire/Mobile Money <strong><?php echo $datas_set['rib']; ?> </strong> de la banque
-     <strong><?php echo $datas_set['bank']; ?> </strong>.</p>
+    <p>We have just made a transfer of an amount of <strong><?php echo $datas_set['amount']; ?> XAF</strong> 
+    to your bank/Mobile Money account <strong><?php echo $datas_set['bank']; ?> </strong> at <strong><?php echo $datas_set['rib']; ?></strong>.</p>
 
-    <p>Les transactions virées vont du <strong><?php echo $datas_set['dateBegin']; ?> </strong> au
-     <strong><?php echo $datas_set['dateEnd']; ?></strong>, elles représentent <strong><?php echo $datas_set['transaction']; ?></strong> 
-     transactions pendant cette période.</p>
+    <p>The transferred transactions span from <strong><?php echo $datas_set['dateBegin']; ?></strong> to <strong><?php echo $datas_set['dateEnd']; ?></strong>,
+     totaling <strong><?php echo $datas_set['transaction']; ?></strong> transactions during this period.</p>
 
-    <p>Nous vous remercions pour votre confiance.</p>
+    <p>We appreciate your trust.</p>
 
-    <p class="thanks">Merci !</p>
+    <p class="thanks">Thank you!</p>
 
     <div class="links">
-        <p>Retrouvez-nous sur les réseaux sociaux et sites web :</p>
-        <?=  Html::a('Site web de Mendo-coti ' , 'https://coti.mendo.cm', ['class' => 'btn btn-lg']); ?> |
-        <?=  Html::a('Site web de Mendo Company ' , 'https://www.mendo.cm', ['class' => 'btn btn-lg']); ?> |
+        <p>Connect with us on social media :</p>
+        <?=  Html::a('Mendo-coti ' , 'https://coti.mendo.cm', ['class' => 'btn btn-lg']); ?> |
+        <?=  Html::a('Mendo Company ' , 'https://www.mendo.cm', ['class' => 'btn btn-lg']); ?> |
         <?=  Html::a('FaceBook ' , 'https://www.facebook.com/mendocoti', ['class' => 'btn btn-lg']); ?> |
         <?=  Html::a('Linkedin' , 'https://www.linkedin.com/company/mendocoti', ['class' => 'btn btn-lg']); ?>
 
