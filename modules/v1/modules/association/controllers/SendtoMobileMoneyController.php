@@ -34,35 +34,21 @@ class SendToMobileMoneyController extends BaseActiveController
             'class' => AccessControl::className(),
             'rules' => [
                 [
-                    'actions' => 
-                    //Only for current structure : If solde available
+                    'actions' => [
                         'create',
                         'validate',
                         'get-status'
                     ],
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => ['@'], // Only Associations or Tontine
                 ],
                 [
                     'actions' => [
                         'view',
-                    ],
-                    'allow' => true,
-                    'roles' => ['@'],
-                ],
-                [
-                    'actions' => [
-                        //'update',// if it is not already validate
-                    ],
-                        'allow' => true,
-                        'roles' => ['@'],
-                ],
-                [
-                    'actions' => [
                         'index',
                     ],
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => ['@'], //Only admin
                 ],
                 [
                     'actions' => [
@@ -70,15 +56,17 @@ class SendToMobileMoneyController extends BaseActiveController
                     'allow' => true,
                     'roles' => ['?'],
                 ]
+                    
+            ],
         ];
 
+                
         return $behaviors;
     }
     
     public function actions()
     {
         $actions = parent::actions();
-        
         $actions += [
             'validate' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\ValidateSendToBankAction',
@@ -90,8 +78,9 @@ class SendToMobileMoneyController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
-        ];
         
+        ];
+
         return $actions;
     }
 }

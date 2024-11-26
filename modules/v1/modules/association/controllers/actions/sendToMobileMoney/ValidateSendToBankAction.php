@@ -10,7 +10,7 @@ class ValidateSendToBankAction extends \app\modules\v1\base\BaseAction
     public function run($id)
     {
         // validate 
-        $data = TransactionDepositToBank::findOne(['statusSendTobank'=>1,'id'=>$id]);
+        $data = TransactionDepositToBank::findOne(['statusSendTobank'=>0,'token'=>$id]);
         if($data != NULL){
             
             if($data->structure->getSoldeLoans() < $data->amount){
@@ -22,6 +22,6 @@ class ValidateSendToBankAction extends \app\modules\v1\base\BaseAction
             return $data->validateSendToBankWithCode();
         }
 
-        return  $this->notFound("This item  doesn't exist ". $id );
+        return  $this->notFound("This item  doesn't exist or it is already validate ". $id );
     }
 }

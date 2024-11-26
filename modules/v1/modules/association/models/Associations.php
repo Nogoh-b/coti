@@ -894,8 +894,6 @@ class Associations extends \yii\db\ActiveRecord
 
     public function getSoldeLoans(){
         //get all payment loans plus get all deposit 
-        $PayLoansAmount = 0;
-        $projetDepositPaymentAmount =0;
         $collectionPaymentStandardProject = 0 ;
         $feeTransactionDepositSalaryRequest = 0 ;
         $feeTransactionDepositLoansRequest = 0 ;

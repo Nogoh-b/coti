@@ -22,7 +22,8 @@ use linslin\yii2\curl;
  * @property int $statusSendTobank  
  * @property int|null $fee
  * @property string|null $status
- * @property string $token
+ * @property string $token 
+ * @property string $provider
  * @property string|null $paymentCode
  * @property string|null $payTokenProvider
  * @property string $createdAt
@@ -57,7 +58,7 @@ class TransactionDepositToBank extends ActiveRecord
             [['createdAt', 'updatedAt'], 'safe'],
             [['amount'], 'validateAmount'],
             [['dataSendToBankStructureProviderId'], 'validatedataSendToBankStructureProvider'],
-            [['status'], 'string', 'max' => 45],
+            [['status','provider'], 'string', 'max' => 45],
             [['token', 'paymentCode', 'payTokenProvider'], 'string', 'max' => 100],
             [['dataSendToBankStructureProviderId'], 'exist', 'skipOnError' => true, 'targetClass' => DataSendToBankStructureProvider::class, 'targetAttribute' => ['dataSendToBankStructureProviderId' => 'id']],
             [['structureId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['structureId' => 'id']],
@@ -96,18 +97,18 @@ class TransactionDepositToBank extends ActiveRecord
     }
 
     public function validatedataSendToBankStructureProvider(){
-       $dataSendFund =  $this->structure->getDataSendToBankStructureProviderSuccess();
-       $exist = false;
-       foreach($dataSendFund as $value){
-            if($this->dataSendToBankStructureProvider->structureId == $value->structureId){
-                $exist = true ;
-            }
-       }
+        $dataSendFund =  $this->structure->getDataSendToBankStructureProviderSuccess();
+        $exist = false;
+         if($this->dataSendToBankStructureProvider->structureId == $this->structureId){
+             $exist = true ;
+         }
        if(!$exist){
-        $this->addError('amount', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
-       }
-        if($this->structure->getSoldeLoans() < $this->amount){
             $this->addError('dataSendToBankStructureProviderId', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION IN THIS DATA SEND TO BANK');
+        }
+        if($this->structure->getSoldeLoans() < $this->amount){
+
+            $this->addError('amount', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
+
         }
     }
     
@@ -131,7 +132,7 @@ class TransactionDepositToBank extends ActiveRecord
         ];
     }
     static function getElement($structureId){
-        return self::findOne(['structureId'=>$structureId, 'status'=>0]);
+        return self::findOne(['structureId'=>$structureId, 'statusSendTobank'=>0]);
     }
     /**
      * Gets query for [[DataSendToBankStructureProvider]].
@@ -197,7 +198,7 @@ class TransactionDepositToBank extends ActiveRecord
 
         $this->pinAccess = NULL;
         $this->sendNowToBank();
-        if($this->save()){
+        if($this->save(false)){
             //send mail 
             return true ;
             
@@ -207,26 +208,26 @@ class TransactionDepositToBank extends ActiveRecord
     }
     public function sendNowToBank()
     {
-        if($this->dataSendToBankStructureProvider->bankOperator->code == 'MOMO'){
+        
+        $this->statusSendTobank = 1;
+        $this->nameReceive = $this->dataSendToBankStructureProvider->nameReceive;
+        $this->provider = $this->dataSendToBankStructureProvider->bankOperator->code;
+        if($this->provider == 'MOMO'){
 
                 $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
                 $this->status = 'SUCCESSFULL';
                 $this->paymentCode =StringManager::setToken() ;
-                $this->nameReceive = $this->dataBankMember->nameReceive;
-                $this->statusSendTobank = 1;
 
         }else{
             //get Token Disbursement
             $dataToken = Payment::getTokenDisbursement();
-            //return $dataToken;
-            $this->provider = $this->code;
             // curl to Mendo-cash for buy service about this tontine
             $curl = new curl\Curl();
             $params = [
                 'recieverName' => (string)$this->dataSendToBankStructureProvider->nameReceive,
                 'phoneNumber' => (string)$this->dataSendToBankStructureProvider->bankNumber,
                 'amount' => (string)$this->amount,
-                'provider' => (string)$this->dataSendToBankStructureProvider->bankOperator->code,
+                'provider' => (string)$this->provider,
                 //'externalId' => (string)$this->token,
                 'urlNotify' => Yii::getAlias('@callBackTransaction')
             ];
@@ -246,7 +247,6 @@ class TransactionDepositToBank extends ActiveRecord
             $this->payTokenProvider = $requestPayment['data']['payToken'];
             $this->status = $requestPayment['data']['paymentStatus'];
             $this->paymentCode = $requestPayment['data']['id'];
-            $this->statusSendTobank = 1;
         }
     }
     
@@ -348,6 +348,7 @@ class TransactionDepositToBank extends ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
             $this->setFee();
             $this->generateTokenNumber();
+            $this->token = StringManager::setToken();
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
         }
