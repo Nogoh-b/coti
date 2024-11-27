@@ -4,6 +4,7 @@ namespace app\modules\v1\modules\association\controllers;
 
 use \app\modules\v1\base\ParamAuth;
 use app\modules\v1\base\BaseActiveController;
+use app\modules\v1\modules\association\models\Tontines;
 use yii\filters\AccessControl;
 
 
@@ -48,7 +49,6 @@ class TontineController extends BaseActiveController
                         'check-status-payment',
                         'get-status-payment',
                         'order-auto-member',
-                        'permute-member',
                         'check-round',
                         'can-pay-other',
                         'can-set-amount'
@@ -60,21 +60,13 @@ class TontineController extends BaseActiveController
                     'actions' => [
                         'check-status-payment-all',
                         'check-status-disbursement',
-                        'update',
                         'transaction-limit',
                         'member-with-data',
-                        'update-visibility',
-                        'update-commission',
                         'commission-projet',
                         'commission-grille',
                         'commission-projet-limit',
                         'validate',
-                        'close',
-                        'start-cotisation',
-                        'add-member',
-                        'add-one-member',
                         'set-token',
-                        'desable-member',
                         'see-all-member',
                         'transaction-pending',
                         'transaction-member-cotisation',
@@ -82,6 +74,33 @@ class TontineController extends BaseActiveController
                     ],
                         'allow' => true,
                         'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                        'permute-member',
+                        'add-member',
+                        'add-one-member',
+                        'desable-member',
+                        
+                    ],
+                    'allow' => true,
+                    'roles' => ['@']
+                ],
+                [
+                    'actions' => [
+                        'close',
+                        'start-cotisation',
+                        'update-visibility',
+                        'update-commission',
+                        'update',
+                        
+                    ],
+                    'allow' => true,
+                    'roles' => ['@']
+                    /*'roles' => ['updateRessource'],
+                    'roleParams' => function() {
+                        return ['author' => Tontines::findOne(['id' => \Yii::$app->request->get('id')])->associationId];
+                    },*/
                 ],
                 [
                     'actions' => [

@@ -3,9 +3,9 @@
 namespace app\modules\v1\modules\rbac\rules\profile;
 
 use yii\rbac\Rule;
-class AuthorDocumentRule extends Rule
+class AuthorRessourceRule extends Rule
 {
-    public $name = 'isAuthorDocument';
+    public $name = 'isAuthorRessource';
     /**
      * Executes the rule.
      *
@@ -18,6 +18,6 @@ class AuthorDocumentRule extends Rule
     public function execute($user, $item, $params)
     {
 
-        return isset($params['document']) ? $params['document']->user_account_id == $user : false;
+        return isset($params['author']) ? $params['author'] == $user : false;
     }
 }

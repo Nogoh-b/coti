@@ -74,7 +74,8 @@ class UserController extends BaseActiveController
                         'signup-sub-association', 
                     ],
                         'allow' => true,
-                        'roles' => ["@"],
+                        'roles' => ['@']
+                      // 'roles' => [AuthItem::RULE_USER],
                 ],
                 [
                     'actions' => [

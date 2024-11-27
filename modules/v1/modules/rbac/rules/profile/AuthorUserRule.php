@@ -18,6 +18,6 @@ class AuthorUserRule extends Rule
     public function execute($user, $item, $params)
     {
 
-        return isset($params['user']) ? $params['user']->id == $user : false;
+        return isset($params['id']) ? $params['id']->id == $user : false;
     }
 }

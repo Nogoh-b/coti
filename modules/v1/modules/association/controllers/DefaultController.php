@@ -27,7 +27,6 @@ class DefaultController extends BaseActiveController
        $behaviors['authenticator'] = [
            'class' => ParamAuth::className(),
            'optional' => [
-               'index',
                'view',
                'get',
                'search'
@@ -41,7 +40,6 @@ class DefaultController extends BaseActiveController
                 'actions' => [
                     'set-validate-auto-member',
                     'visibility',
-                    'update',
                     'members',
                     'project-close-user',
                     'export-member',
@@ -66,13 +64,17 @@ class DefaultController extends BaseActiveController
                ],
                [
                    'actions' => [
+                    'update',
                    ],
                        'allow' => true,
                        'roles' => ['@'],
+                       /*'roles' => ['updateRessource'],
+                       'roleParams' => function() {
+                           return ['author' => \Yii::$app->request->get('id')];
+                       },*/
                ],
                [
                    'actions' => [
-                    'index',
                     'get',
                     'view',
                     'search',

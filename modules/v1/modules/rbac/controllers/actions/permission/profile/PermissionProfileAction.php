@@ -4,6 +4,7 @@ namespace app\modules\v1\modules\rbac\controllers\actions\permission\profile;
 
 use app\modules\v1\modules\rbac\models\AuthItem;
 use app\modules\v1\modules\rbac\rules\profile\AuthorProfileRule;
+use app\modules\v1\modules\rbac\rules\profile\AuthorRessourceRule;
 use Yii;
 
 class PermissionProfileAction extends \app\modules\v1\base\BaseAction{
@@ -17,29 +18,34 @@ class PermissionProfileAction extends \app\modules\v1\base\BaseAction{
          */
 
         //update profile actor
-        $updateProfileMember = $auth->createPermission('updateProfileMember');
-        $updateProfileMember->description = "Mettre à jour les informations d'un profile actor";
-        $auth->add($updateProfileMember);
+        $updateRessource = $auth->createPermission('updateRessource');
+        $updateRessource->description = "Mettre à jour les informations d'une ressource";
+        $auth->add($updateRessource);
 
         // la règle associée
-        $ruleOwnProfile = new AuthorProfileRule();
-        $auth->add($ruleOwnProfile);
+        $ruleOwnAuthor = new AuthorRessourceRule();
+        $auth->add($ruleOwnAuthor);
 
         // ajoute la permission "updateOwnProfileMember" et associe lui la règle
-        $updateOwnProfileMember = $auth->createPermission('updateOwnProfileMember');
-        $updateOwnProfileMember->description = "Mettre à jour un des ses propres profile actor";
-        $updateOwnProfileMember->ruleName = $ruleOwnProfile->name;
-        $auth->add($updateOwnProfileMember);
+        $updateOwnRessource = $auth->createPermission('updateOwnRessource');
+        $updateOwnRessource->description = "Mettre à jour un des ses propres ressources";
+        $updateOwnRessource->ruleName = $ruleOwnAuthor->name;
+        $auth->add($updateOwnRessource);
 
 
 
         // "updateOwnProfile" sera ´eutilis depuis "updateProfileMember"
-        $auth->addChild($updateOwnProfileMember, $updateProfileMember);
+        $auth->addChild($updateOwnRessource, $updateRessource);
 
         /**
          * Assignment rule to permission utilisateur
          */
-        $auth->addChild($auth->getRole(AuthItem::RULE_PERSONNE),$updateOwnProfileMember);
+        $auth->addChild($auth->getRole(AuthItem::RULE_PERSONNE),$updateOwnRessource);
+        $auth->addChild($auth->getRole(AuthItem::RULE_STRUCTURE),$updateOwnRessource);
+        $auth->addChild($auth->getRole(AuthItem::RULE_SUB_STRUCTURE),$updateOwnRessource);
+        $auth->addChild($auth->getRole(AuthItem::RULE_E_COMMERCE),$updateOwnRessource);
+        $auth->addChild($auth->getRole(AuthItem::RULE_TONTINE),$updateOwnRessource);
+        $auth->addChild($auth->getRole(AuthItem::RULE_ENTREPRISE),$updateOwnRessource);
 
 
         return true;

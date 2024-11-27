@@ -39,8 +39,10 @@ class User extends \yii\db\ActiveRecord implements \yii\web\IdentityInterface
 
     const TYPE_ACCOUNT_PERSON = 'member';
     const TYPE_ACCOUNT_STRUCTURE = 'structure';
+    const TYPE_ACCOUNT_TONTINE = 'tontine';
     const TYPE_ACCOUNT_SUB_STRUCTURE = 'sub_structure';
     const TYPE_ACCOUNT_ADMIN = 'admin_base_coti';
+    const TYPE_ACCOUNT_ENTREPRISE = 'entreprise';
     const TYPE_ACCOUNT_SUPER_ADMIN = 'super_base_admin_coti';
 
     

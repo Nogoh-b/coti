@@ -2,10 +2,11 @@
 
 namespace app\modules\v1\modules\rbac\rules\profile;
 
+use app\modules\v1\modules\association\models\MemberProjet;
 use yii\rbac\Rule;
-class AuthorProfileRule extends Rule
+class ViewCotisationceRule extends Rule
 {
-    public $name = 'isAuthorProfile';
+    public $name = 'canViewCotisation';
     /**
      * Executes the rule.
      *
@@ -17,7 +18,15 @@ class AuthorProfileRule extends Rule
      */
     public function execute($user, $item, $params)
     {
-
-        return isset($params['profile']) ? $params['profile']->id == $user : false;
+        //if it is member or it is author in the current tontine
+        $member = MemberProjet::memberExistValidate($params['author'],$params['tontine']);
+        
+        if(isset($params['author']) and isset($params['tontine']) ){
+            if($params['author'] == $user OR $member!=null){
+                return true ;
+            }else{
+                return false ;
+            }
+        } 
     }
 }

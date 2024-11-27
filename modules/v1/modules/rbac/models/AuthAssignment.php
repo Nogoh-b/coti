@@ -84,7 +84,13 @@ class AuthAssignment extends \yii\db\ActiveRecord
             if( $user->role == User::TYPE_ACCOUNT_PERSON){
                 $auth->assign($auth->getRole(AuthItem::RULE_PERSONNE),$user_id); // attribution du rôle à actor
             }elseif( $user->role == User::TYPE_ACCOUNT_ADMIN){
-                $auth->assign($auth->getRole(AuthItem::RULE_ADMIN),$user_id); // attribution du rôle à une association
+                $auth->assign($auth->getRole(AuthItem::RULE_ADMIN),$user_id); // attribution du rôle à un admin
+            }elseif( $user->role == User::TYPE_ACCOUNT_ENTREPRISE){
+                $auth->assign($auth->getRole(AuthItem::RULE_ENTREPRISE),$user_id); // attribution du rôle à une entreprise
+            }elseif( $user->role == User::TYPE_ACCOUNT_STRUCTURE){
+                $auth->assign($auth->getRole(AuthItem::RULE_STRUCTURE),$user_id); // attribution du rôle à une association ou groupe associatif legalise
+            }elseif( $user->role == User::TYPE_ACCOUNT_TONTINE){
+                $auth->assign($auth->getRole(AuthItem::RULE_TONTINE),$user_id); // attribution du rôle à une tontine
             }
         }
         return true;

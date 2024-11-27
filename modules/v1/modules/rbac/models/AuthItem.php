@@ -28,11 +28,15 @@ use Yii;
 class AuthItem extends \yii\db\ActiveRecord
 {
 
+    const RULE_USER = 'user_base';
     const RULE_PERSONNE = 'member';
     const RULE_ADMIN = 'admin_base_coti';
     const RULE_SUP_ADMIN = 'sup_admin_base_coti';
-    const RULE_STRUCTURE = 'structure';
-    const RULE_SUB_STRUCTURE = 'sub_structure';
+    const RULE_STRUCTURE = 'structure'; // no saler product
+    const RULE_SUB_STRUCTURE = 'sub_structure'; 
+    const RULE_E_COMMERCE = 'e-commerce'; // full option
+    const RULE_TONTINE = 'tontine';
+    const RULE_ENTREPRISE = 'entreprise';
     /**
      * {@inheritdoc}
      */
