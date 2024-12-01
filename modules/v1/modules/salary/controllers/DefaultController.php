@@ -38,10 +38,8 @@ class DefaultController extends BaseActiveController
             'rules' => [
                 [
                     'actions' => [
-                        'create',
+                       
                         'get',
-                        'send-salary',
-                        'set-base-salary',
                         'check-status-salary'
                         
                     ],
@@ -50,9 +48,15 @@ class DefaultController extends BaseActiveController
                 ],
                 [
                     'actions' => [
+                        'send-salary',
+                        'set-base-salary',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
+                        /*'roles' => ['updateRessource'],
+                        'roleParams' => function() {
+                            return ['author' => Tontines::findOne(['id' => \Yii::$app->request->get('id')])->associationId];
+                        },*/
                 ],
                 [
                     'actions' => [

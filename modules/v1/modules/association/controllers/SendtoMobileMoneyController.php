@@ -35,20 +35,22 @@ class SendToMobileMoneyController extends BaseActiveController
             'rules' => [
                 [
                     'actions' => [
-                        'create',
                         'validate',
                         'get-status'
                     ],
                         'allow' => true,
                         'roles' => ['@'], // Only Associations or Tontine
+                        //'roles' => [AuthItem::RULE_ADMIN],
                 ],
                 [
                     'actions' => [
-                        'view',
+                        'validate',
                         'index',
+                        'view',
                     ],
                         'allow' => true,
-                        'roles' => ['@'], //Only admin
+                        'roles' => ['@'], // Only Associations or Tontine
+                        //'roles' => [AuthItem::RULE_ADMIN],
                 ],
                 [
                     'actions' => [

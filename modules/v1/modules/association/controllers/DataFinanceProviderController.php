@@ -37,6 +37,7 @@ class DataFinanceProviderController extends BaseActiveController
                     'actions' => [
                         'get',
                         'create',
+                        'view',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -44,11 +45,18 @@ class DataFinanceProviderController extends BaseActiveController
                 [
                     'actions' => [
                         'update',
-                        'view',
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        //'roles' => [AuthItem::RULE_ADMIN],
+                ],
+                [
+                    'actions' => [
                         'validate-data-bank',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
+                        //'roles' => [AuthItem::RULE_ADMIN],
                 ],
                 [
                     'actions' => [

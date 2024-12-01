@@ -49,12 +49,21 @@ class WantPayReceiveTontineController extends BaseActiveController
                     'actions' => [
                         'index',
                         'view',
-                        'validate-pay-receive',
                         'stats-pay-receive',
                         'get'
                     ],
                         'allow' => true,
                         'roles' => ['@'], //Only admin
+                        //'roles' => [AuthItem::RULE_ADMIN],
+                ],
+                [
+                    'actions' => [
+                        'index',
+                        'validate-pay-receive',
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'], //Only admin
+                        //'roles' => [AuthItem::RULE_ADMIN],
                 ],
                 [
                     'actions' => [

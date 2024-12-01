@@ -38,7 +38,6 @@ class DepositLoansController extends BaseActiveController
                         'create',
                         'validate',
                         'get',
-                        'send-loans',
                         'check-status-loans' 
                         
                     ],
@@ -47,9 +46,14 @@ class DepositLoansController extends BaseActiveController
                 ],
                 [
                     'actions' => [
+                        'send-loans',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
+                        /*'roles' => ['updateRessource'],
+                        'roleParams' => function() {
+                            return ['author' => Tontines::findOne(['id' => \Yii::$app->request->get('id')])->associationId];
+                        },*/
                 ],
                 [
                     'actions' => [
