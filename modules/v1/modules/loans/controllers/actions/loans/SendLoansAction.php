@@ -4,6 +4,7 @@ namespace app\modules\v1\modules\loans\controllers\actions\loans;
 
 use app\components\StringManager;
 use app\modules\v1\modules\association\models\MemberProjet;
+use app\modules\v1\modules\loans\models\Commission;
 use Yii;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 
@@ -14,10 +15,8 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         // validate 
         $model = new TransactionDepositLoans();
         $model->load(Yii::$app->getRequest()->getBodyParams(), '');
-        //return TransactionDepositLoans::getTokenDisbursementTest();
-
         $model->token = (string)StringManager::setToken();
-        if(!MemberProjet::ifMember($model->memberId,$model->projectId) ){
+        if(MemberProjet::findOne(['memberId'=>$model->memberId,'projetId'=>$model->projectId,'status'=>1])) {
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Member does not member in this project!');
         }
         /*if($model->amount > TransactionDepositLoans::MAX_SEND_LOANS ){
@@ -26,7 +25,7 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         if(TransactionDepositLoans::ifCurrentLoansDeposit($model->memberId) !=null ){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : This member have loans current !');
         }
-        $amount= $model->amount + 200;
+        $amount= $model->amount + Commission::COMMISSION_EXTERN;
         if($model->structure->getSoldeLoans() < $amount){
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : insuffisant fund !');
         }
