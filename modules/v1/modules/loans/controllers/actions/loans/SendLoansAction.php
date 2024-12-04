@@ -16,7 +16,7 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         $model = new TransactionDepositLoans();
         $model->load(Yii::$app->getRequest()->getBodyParams(), '');
         $model->token = (string)StringManager::setToken();
-        if(MemberProjet::findOne(['memberId'=>$model->memberId,'projetId'=>$model->projectId,'status'=>1])) {
+        if(MemberProjet::findOne(['memberId'=>$model->memberId,'projetId'=>(integer)$model->projectId,'status'=>1])==null) {
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Member does not member in this project!');
         }
         /*if($model->amount > TransactionDepositLoans::MAX_SEND_LOANS ){
