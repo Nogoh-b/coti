@@ -85,7 +85,9 @@ class PayerTontine extends ActiveRecord
     const COMMISSION_BLACK = 3;
     const COMMISSION_PLUS_10001_ = 3;
     const COMMISSION_PLUS_2900_10000 = 3.5;
-    const COMMISSION_CASH = 1.5;
+    const COMMISSION_CASH = 1.82;
+    const COMMISSION_CASH_MOMO = 1.2;
+    const COMMISSION_CASH_OM = 1.82;
     const COMMISSION_COTI = 0.5;
     const COMMISSION_COTI_TONTINE = 0.3;
     const INTERVAL_MIN_PAYMENT = 1000;
@@ -439,8 +441,16 @@ class PayerTontine extends ActiveRecord
        
         return $this->commission = $this->calculCommission();
     }
+
     public function calculCommissionCash()
     {
+        if ($this->provider == self::PROVIDER_OM) {
+
+            return ($this->amount * self::COMMISSION_CASH_OM) / 100;
+        } elseif ($this->provider == self::PROVIDER_MOMO) {
+
+            return ($this->amount * self::COMMISSION_CASH_MOMO) / 100;
+        }
         return ($this->amount * self::COMMISSION_CASH) / 100;
     }
 
@@ -1131,6 +1141,7 @@ class PayerTontine extends ActiveRecord
         $amountOM = 0;
         $amountMOMO = 0;
         $commissions = 0;
+        $commissionsCash = 0;
         $OM = 0 ;
         $MOMO = 0 ;
         if($projet !=null){
@@ -1160,6 +1171,7 @@ class PayerTontine extends ActiveRecord
         }
         foreach ($datas as $value){
             $commissions = $commissions + $value->commission ;
+            $commissionsCash = $commissionsCash + $value->commissionCash ;
             if($value->provider == self::PROVIDER_MOMO){
                 $amountMOMO = $amountMOMO + $value->amount;
                 $MOMO ++ ;
@@ -1170,6 +1182,7 @@ class PayerTontine extends ActiveRecord
         } 
         return [
             'commissions'=>$commissions, 
+            'commissionsCash'=>$commissionsCash, 
             'transactions'=>[
                 'om'=>$OM,
                 'momo'=>$MOMO,
