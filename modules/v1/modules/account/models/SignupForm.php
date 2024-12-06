@@ -229,6 +229,12 @@ class SignupForm extends \app\modules\v1\base\BaseModel
                 $this->scenario = self::SCENARIO_SIGNUP_ASSOCIATION;
                                             
                 break;
+            case User::TYPE_ACCOUNT_ENTREPRISE:        
+                $this->_userProfile = new Associations();   
+                                        
+                $this->scenario = self::SCENARIO_SIGNUP_ASSOCIATION;
+                                            
+                break;
             case User::TYPE_ACCOUNT_SUB_STRUCTURE:        
                 $this->_userProfile = new Associations();   
                                         
