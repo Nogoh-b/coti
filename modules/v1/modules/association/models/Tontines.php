@@ -1420,8 +1420,8 @@ class Tontines extends ActiveRecord
         ])->post(Yii::getAlias('@createServiceByKey').'/'.Associations::getCodeCashById($this->associationId));
             
         $requestPayment = json_decode($data, true);
-        if(isset($requestPayment['id'])){
-            $this->linkCodeCash = $requestPayment['id'];
+        if(isset($requestPayment['data']['id'])){
+            $this->linkCodeCash = $requestPayment['data']['id'];
             return true ;
         }else{
             return false ;

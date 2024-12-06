@@ -1062,8 +1062,8 @@ class Associations extends \yii\db\ActiveRecord
         ])->post(Yii::getAlias('@createCategorieByKey'));
             
         $requestPayment = json_decode($data, true);
-        if(isset($requestPayment['id'])){
-            $this->codeCash = $requestPayment['id'];
+        if(isset($requestPayment['data']['id'])){
+            $this->codeCash = $requestPayment['data']['id'];
             return true ;
         }else{
             return false ;
@@ -1076,6 +1076,7 @@ class Associations extends \yii\db\ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
             $this->status = 0;
             $this->code = StringManager::setToken();
+
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
             // create from cash cashtoken and initialize it $codeCash attribut
