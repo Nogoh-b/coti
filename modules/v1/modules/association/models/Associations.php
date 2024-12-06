@@ -1047,7 +1047,9 @@ class Associations extends \yii\db\ActiveRecord
     }
     public function getCodeCash()
     {     
-        
+        if($this->description== null){
+            $this->description = $this->name ;
+        }
         $curl = new curl\Curl();
         $params = [
             'name' => (string)$this->name,
