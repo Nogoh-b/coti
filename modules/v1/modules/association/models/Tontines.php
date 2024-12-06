@@ -1424,6 +1424,8 @@ class Tontines extends ActiveRecord
             $this->linkCodeCash = $requestPayment['data']['id'];
             return true ;
         }else{
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileCreateCashCode.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
+
             return false ;
         } 
     }
