@@ -108,6 +108,7 @@ class Associations extends \yii\db\ActiveRecord
         unset(
             $fields['districtId'],
             $fields['parent_id'],
+            $fields['codeCash'],
             $fields['catgoryDocumentId'],
         );
         
