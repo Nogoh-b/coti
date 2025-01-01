@@ -110,6 +110,7 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_SEND_TO_BANK_OK = 1;
     const PAYMENT_SEND_TO_BANK_NO = 0;
     const KNY_GROUPE_ID = 809;
+    const MENDO_FINANCE_PROJECT = 234;
 
     const VALIDATE_STATUS_PENDING = 2 ;
     const VALIDATE_STATUS_USED = 0 ;
@@ -457,9 +458,17 @@ class PayerTontine extends ActiveRecord
     public function calculCommission()
     {
 
-        if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
+        if($this->tontineId == self::MENDO_FINANCE_PROJECT AND $this->provider == self::PROVIDER_OM){
+            
+            $this->commission = $this->amount * 0.020;
+            return round($this->commission, 0);
+        }elseif($this->tontineId == self::MENDO_FINANCE_PROJECT AND $this->provider == self::PROVIDER_MOMO){
+            $this->commission = $this->amount * 0.015;
+            return round($this->commission, 0);
+        }elseif($this->tontine->type == Tontines::TYPE_PROJET_LOANS){
             if($this->amount >= self::NEW_GRILLE_PRICE_PROJET[2]['min']){
-                $this->commission = self::COMMISSION_BLACK + ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_COLLECTION)->valeur);
+                //$this->commission = self::COMMISSION_BLACK + ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_COLLECTION)->valeur);
+                $this->commission = ($this->amount * self::NEW_GRILLE_PRICE_PROJET[2]['percent']) + self::COMMISSION_BLACK;
                 return round($this->commission, 0);
             }else{
                 if ($this->amount >= self::NEW_GRILLE_PRICE_PROJET[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_PROJET[0]['max']) {
