@@ -17,7 +17,7 @@ class GetTransactionMemberCotisationAction extends \app\modules\v1\base\BaseActi
             if($member == null){
                 $this->notFound("This ressources don't have next member");
             }
-            return $this->PrepareDataProvider($tontine->getPayerTontinesSendReceiveStepMemberNoPay($step,$member->id));
+            return $this->PrepareDataProvider($tontine->getPayerTontinesSendReceiveStepMemberNoPay($step,$member->id,$member->memberPlace));
         }else{
             return $this->notFound("This ressources don't exist : tontine");
         }
