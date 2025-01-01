@@ -406,39 +406,51 @@ class TransactionDepositLoans extends  ActiveRecord
     public function sendLoans()
     {
         
-
-        //get Token Disbursement
-        $dataToken = $this->getTokenDisbursement();
-		//return $dataToken;
         $this->provider = $this->dataBankMember->bankOperator->code;
-        // curl to Mendo-cash for buy service about this tontine
-        $curl = new curl\Curl();
-        $params = [
-            'recieverName' => (string)$this->dataBankMember->nameReceive,
-            'phoneNumber' => (string)$this->dataBankMember->bankNumber,
-            'amount' => (string)$this->amount,
-            'provider' => (string)$this->provider,
-            //'externalId' => (string)$this->token,
-            'urlNotify' => Yii::getAlias('@callBackTransaction')
-        ];
-        
-        $data = $curl->setRequestBody(json_encode($params))->setHeaders([
-            'Accept: */*',
-            'Content-Type' => 'application/json',
-            'Authorization'=> 'Bearer '.$dataToken['access_token']
-        ])->post(Yii::getAlias('@WithdrawalUrl'));
-            
-        $requestPayment = json_decode($data, true);
-        if (!isset($requestPayment['data']['payToken'])) {
-            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
-            $this->status = PayerTontine::PAYMENT_STATUS_PENDING;
-            return  $requestPayment;
+       
+        if($this->provider == self::PROVIDER_OM){  
+                    //get Token Disbursement
+                $dataToken = $this->getTokenDisbursement();
+                //return $dataToken;
+            // $this->provider = $this->dataBankMember->bankOperator->code;
+                // curl to Mendo-cash for buy service about this tontine
+                $curl = new curl\Curl();
+                $params = [
+                    'recieverName' => (string)$this->dataBankMember->nameReceive,
+                    'phoneNumber' => (string)$this->dataBankMember->bankNumber,
+                    'amount' => (string)$this->amount,
+                    'provider' => (string)$this->provider,
+                    //'externalId' => (string)$this->token,
+                    'urlNotify' => Yii::getAlias('@callBackTransaction')
+                ];
+                
+                $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+                    'Accept: */*',
+                    'Content-Type' => 'application/json',
+                    'Authorization'=> 'Bearer '.$dataToken['access_token']
+                ])->post(Yii::getAlias('@WithdrawalUrl'));
+                    
+                $requestPayment = json_decode($data, true);
+                if (!isset($requestPayment['data']['payToken'])) {
+                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+                    $this->status = PayerTontine::PAYMENT_STATUS_PENDING;
+                    return  $requestPayment;
+                }
+                $this->payTokenProvider = $requestPayment['data']['payToken'];
+                $this->status = $requestPayment['data']['paymentStatus'];
+                $this->paymentCode = $requestPayment['data']['id'];
+                $this->statusloans = 0;
+                return $requestPayment;
+        }else{
+
+            $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
+            $this->status = self::PAYMENT_STATUS_PENDING;
+            $this->paymentCode =StringManager::setToken(). " " ;
+            //$this->nameReceive = $this->dataBankMember->nameReceive;
+            $this->dataBankMemberId = $this->dataBankMember->id;
+            $this->statusloans = 0;
         }
-        $this->payTokenProvider = $requestPayment['data']['payToken'];
-        $this->status = $requestPayment['data']['paymentStatus'];
-        $this->paymentCode = $requestPayment['data']['id'];
-		$this->statusloans = 0;
-        return $requestPayment;
+        
         /*if ($this->validate() and $this->save()) {
             //send SMS or Mail 
             $this->sendEmail(); 
