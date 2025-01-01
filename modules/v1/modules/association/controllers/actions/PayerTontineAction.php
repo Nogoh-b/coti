@@ -23,6 +23,15 @@ class PayerTontineAction extends \app\modules\v1\base\BaseAction
             if($model->tontineId == 52 && $model->amount<5000){
                 return $this->Unauthorize("Amount must be more than 5000 fcfa!");
             }
+            /*if($model->tontineId == PayerTontine::MENDO_FINANCE_PROJECT && $model->provider==PayerTontine::PROVIDER_OM){
+                return $this->Unauthorize("Provider must be only MOMO for this project !");
+            }*/
+            /*if($model->provider==PayerTontine::PROVIDER_OM){
+                return $this->Unauthorize("Provider must be only MOMO now !");
+            }*/
+            if($model->tontineId == 52 && $model->amount<5000){
+                return $this->Unauthorize("Amount must be more than 5000 fcfa!");
+            }
             // verify if is member in current Project/tontine before make payment else send unAuthorize exception
             return $model->buyTontine(false,$externPay);
         } 
