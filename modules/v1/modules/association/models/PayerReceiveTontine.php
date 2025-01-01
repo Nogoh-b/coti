@@ -116,9 +116,9 @@ class PayerReceiveTontine extends ActiveRecord
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
 
-        if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
+        /*if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
             return throw new ForbiddenHttpException('You are not allow to perform this action.');
-        }
+        }*/
         $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
         $this->status = self::PAYMENT_STATUS_PENDING;
         $this->paymentCode =StringManager::setToken(). " " ;
@@ -156,7 +156,8 @@ class PayerReceiveTontine extends ActiveRecord
                 $requestPayment = json_decode($data, true);
                 //return $requestPayment ;
                 if (!isset($requestPayment['data']['payToken'])) {
-                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND);
+					$this->save();
                     return  $requestPayment;
                 }
                 $this->payTokenProvider = $requestPayment['data']['payToken'];
@@ -166,7 +167,7 @@ class PayerReceiveTontine extends ActiveRecord
                 //$this->orderMember = $requestPayment['data']['id'];
                 $this->dataBankMemberId = $this->dataBankMember->id;
 
-                if ($this->validate() and $this->save()) {
+                if ($this->validate() and $this->save(false)) {
                     //send SMS or Mail 
                     $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
                 
@@ -176,6 +177,7 @@ class PayerReceiveTontine extends ActiveRecord
                 }
 
         }elseif($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
+			$this->save();
             $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
         }
         return $this;
@@ -339,7 +341,7 @@ class PayerReceiveTontine extends ActiveRecord
     {
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
-			$this->token = StringManager::setToken();
+			$this->token = (string)StringManager::setToken();
             $nextMember = MemberProjet::getNextMember($this->tontineId);
             $this->memberPlace = $nextMember->memberPlace;
             $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId,$nextMember->memberPlace)->all();
