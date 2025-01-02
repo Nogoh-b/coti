@@ -657,7 +657,7 @@ class PayerTontine extends ActiveRecord
             } elseif($externPay) {
                 $model->externPayId = Yii::$app->user->id;
                 $model->memberId = $this->memberId;
-            } else {
+            } elseif($this->tontine->is_tontine == 1) {
                 $model->memberId = Yii::$app->user->id;
                 $model->externPayId = NULL;
 				$modelMemberPlaces = $model->getMemberModel()->getMemberProjetsByPlace($model->tontineId)->all();
