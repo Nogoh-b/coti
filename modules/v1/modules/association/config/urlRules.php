@@ -180,6 +180,7 @@ return [
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate',
+            'OPTIONS,POST revoke/{id}' => 'revoke',
             'OPTIONS,GET get/transaction' => 'get-status',
 
             //...

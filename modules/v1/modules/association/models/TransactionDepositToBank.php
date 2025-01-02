@@ -198,7 +198,7 @@ class TransactionDepositToBank extends ActiveRecord
 
         $this->pinAccess = NULL;
         $this->sendNowToBank();
-        if($this->save(false)){
+        if($this->save()){
             //send mail 
             return true ;
             

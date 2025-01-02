@@ -36,6 +36,7 @@ class SendToMobileMoneyController extends BaseActiveController
                 [
                     'actions' => [
                         'validate',
+                        'revoke',
                         'get-status'
                     ],
                         'allow' => true,
@@ -72,6 +73,11 @@ class SendToMobileMoneyController extends BaseActiveController
         $actions += [
             'validate' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\ValidateSendToBankAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'revoke' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\RevokeSendToBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
