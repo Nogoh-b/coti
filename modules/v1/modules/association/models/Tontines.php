@@ -1250,7 +1250,8 @@ class Tontines extends ActiveRecord
     }
     public function membersDetailByStepMemberPlace($step, $member, $memberPlace){
         $datas = [];
-        $members = $this->members;
+        $members = $this->getMemberProjets()->all();
+
         foreach($members as $value){
             $transactions = $this->getPayerTontinesByMemberStep($step,$value->memberId,$value->memberPlace,$member,$memberPlace);
             $datas[] = [
@@ -1259,6 +1260,7 @@ class Tontines extends ActiveRecord
                 "transactions"=>$transactions->all() 
             ];
         }
+        return $datas;
 
     }
     public  function statsTransactionsAmountNoSendReceive(){
