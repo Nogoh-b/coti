@@ -1261,7 +1261,7 @@ class PayerTontine extends ActiveRecord
     }
     public function afterSave($insert, $changedAttributes)
     {
-        if ($this->tontineId == self::MENDO_FINANCE_PROJECT  and $this->status == self::PAYMENT_STATUS_SUCCESS) {{
+        if ($this->tontineId == self::MENDO_FINANCE_PROJECT  and $this->status == self::PAYMENT_STATUS_SUCCESS) {
             //send mail with all transactions for this user
             $this->sendEmailAllPaymentCurrentUser();
         }

@@ -10,7 +10,7 @@ class GetSendToBankStatusAllAction extends \app\modules\v1\base\BaseAction
     public function run($status)
     {
 
-       return $this->PrepareDataProvider(TransactionDepositToBank::find()->where(['statusSendTobank'=>$status]))->orderBy("createdAt DESC");
+       return $this->PrepareDataProvider(TransactionDepositToBank::find()->where(['statusSendTobank'=>$status])->orderBy("createdAt DESC"));
 
     }
 }
