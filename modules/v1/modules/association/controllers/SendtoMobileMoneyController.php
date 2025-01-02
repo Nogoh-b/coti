@@ -76,7 +76,7 @@ class SendToMobileMoneyController extends BaseActiveController
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'get-status' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\SendToBankStatusAction',
+                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\GetSendToBankStatusAllAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
