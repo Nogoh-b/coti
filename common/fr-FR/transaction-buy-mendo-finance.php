@@ -39,6 +39,20 @@ if(isset($data) and $data!=null){
         <b>Montant total investi : <?php echo $datas_set['total_cotise']; ?> </b>
     </li>
 </ul> 
+<hr />
+
+<h2>Résumé de la levée de fonds à ce jour</h2>
+<ul>
+    <li>
+        <b>Nombre de parts souscrites : <?php echo $datas_set['total_part_all']; ?> </b>
+    </li>
+    <li>
+        <b>Montant total investi : <?php echo $datas_set['total_cotise_all']; ?> </b>
+    </li>
+    <li>
+        <b>Pourcentage d'évolution : <?php echo $datas_set['pourcentage']; ?> </b>
+    </li>
+</ul> 
 
 <h2>LISTE DES TRANSACTIONS A CE JOUR :</h2>  
 <p>

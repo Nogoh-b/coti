@@ -70,7 +70,8 @@ class TontineController extends BaseActiveController
                         'see-all-member',
                         'transaction-pending',
                         'transaction-member-cotisation',
-                        'validate-clause'
+                        'validate-clause',
+                        'get-tranasaction-round-by-member-place'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -289,6 +290,11 @@ class TontineController extends BaseActiveController
             ],
             'check-round' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CheckStepBeforeStartTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'get-tranasaction-round-by-member-place' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\GetDataByMemberCotisationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -74,7 +74,8 @@ return [
             'OPTIONS,GET check/round' => 'check-round', 
             'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation', 
             'OPTIONS,POST call/back/transaction' => 'call-back-transaction',
-            'OPTIONS,POST set/all/solde/transaction' => 'set-all-transation'
+            'OPTIONS,POST set/all/solde/transaction' => 'set-all-transation',
+            'OPTIONS,GET get/transactions/by/member' => 'get-tranasaction-round-by-member-place'
             
 
             //...

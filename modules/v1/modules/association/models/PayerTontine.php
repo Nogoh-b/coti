@@ -1230,8 +1230,14 @@ class PayerTontine extends ActiveRecord
             'tontineId'=>$this->tontineId,
             'memberId'=>$this->memberId,
         ])->orderBy("createdAt DESC") ;
+        $paiementsAll = self::find()->where([
+            'status'=> self::PAYMENT_STATUS_SUCCESS,
+            'tontineId'=>$this->tontineId,
+        ])->orderBy("createdAt DESC") ;
         $totalAmount =$paiements->sum('amount');
-        $totalPartBuy =$paiements->sum('amount')/5000;
+        $totalAmountAll =$paiements->sum('amount');
+        $totalPartBuy =$totalAmount/5000;
+        $totalPartBuyAll =$totalAmountAll/5000;
         $data = [
             //'structure'=>$association['name'],
             'member'=>$member->first_name . ' '. $member->name ,
@@ -1240,6 +1246,9 @@ class PayerTontine extends ActiveRecord
             //'tontine'=>$this->tontine->name,
             'total_cotise'=>$totalAmount,
             'total_part'=>$totalPartBuy,
+            'total_cotise_all'=>$totalAmountAll,
+            'total_part_all'=>$totalPartBuyAll,
+            'pourcentage'=>($totalAmountAll/20000000)*100,
             'paiements'=>$paiements->all(),
 
         ] ; 

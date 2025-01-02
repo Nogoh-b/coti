@@ -360,6 +360,15 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
+    public function fullName()
+    {
+        return $this->first_name." ".$this->name;
+    }
+    /**
+     * Gets query for [[Parrainage]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
     public function getParrainage()
     {
         return $this->hasOne(Parrainage::class, ['memberFiolId' => 'id']);

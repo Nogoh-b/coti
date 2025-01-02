@@ -826,6 +826,20 @@ class Tontines extends ActiveRecord
                     'memberPlacePay'=>$memberPlace
                 ])->orderBy("createdAt DESC");
     }
+    public function getPayerTontinesByMemberStep($stepId,$memberPay,$memberPayPLace,$memberReceiveId,$memberReceivePlace)
+    {
+
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                [
+                    'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                    'fromTontine'=>1,
+                    'stepTontineId'=>$stepId,
+                    'memberReceiveTontineId'=>$memberReceiveId,
+                    'memberId'=>$memberPay,
+                     'memberPlace'=>$memberReceivePlace,
+                    'memberPlacePay'=>$memberPayPLace
+                ])->orderBy("createdAt DESC");
+    }
     public function getProjets()
     {
         return $this->hasMany(ProjetActiviteStructure::class, ['tontineId' => 'id'])->where(
@@ -1233,6 +1247,19 @@ class Tontines extends ActiveRecord
 
         }
         return  ['amountAvailable'=>$amountAvaible, 'SendPay'=> $amountAvaibleSendPay];
+    }
+    public function membersDetailByStepMemberPlace($step, $member, $memberPlace){
+        $datas = [];
+        $members = $this->members;
+        foreach($members as $value){
+            $transactions = $this->getPayerTontinesByMemberStep($step,$value->memberId,$value->memberPlace,$member,$memberPlace);
+            $datas[] = [
+                "member"=>$value->member->fullName(),
+                "total"=>$transactions->sum("amount"),
+                "transactions"=>$transactions->all() 
+            ];
+        }
+
     }
     public  function statsTransactionsAmountNoSendReceive(){
         $transactionsOM = 0 ;
