@@ -1219,9 +1219,52 @@ class PayerTontine extends ActiveRecord
 
         return true;
     }
+    public function sendEmailAllPaymentCurrentUser()
+    {
 
+        //$association = $this->tontine->association;
+        $member = $this->member;
+        $users = $member->user ; 
+        $paiements = self::find()->where([
+            'status'=> self::PAYMENT_STATUS_SUCCESS,
+            'tontineId'=>$this->tontineId,
+            'memberId'=>$this->memberId,
+        ])->orderBy("createdAt DESC") ;
+        $totalAmount =$paiements->sum('amount');
+        $totalPartBuy =$paiements->sum('amount')/5000;
+        $data = [
+            //'structure'=>$association['name'],
+            'member'=>$member->first_name . ' '. $member->name ,
+            'amount'=>$this->amount,
+            'date'=>$this->createdAt,
+            //'tontine'=>$this->tontine->name,
+            'total_cotise'=>$totalAmount,
+            'total_part'=>$totalPartBuy,
+            'paiements'=>$paiements->all(),
+
+        ] ; 
+        
+        $model = new ContactForm();
+        $from = 'noreplyEmail' ;
+        $viewName = 'transaction-buy-mendo-finance';
+        
+        $model->name = Yii::$app->params['senderName'];
+        $model->email = Yii::$app->params[$from]['username'];
+        $model->subject = Yii::t('app', 'Confirmation de votre participation à la levée de fonds – Mendo Finances COOP-CA sur  {appId} ', ['appId' => Yii::$app->id]);
+        $model->body = '...';
+        
+        $password = Yii::$app->params[$from]['pass']; 
+        
+        Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport($model->email, $password));
+        
+        $model->contactUsers1($users, $viewName,[],$data);
+    }
     public function afterSave($insert, $changedAttributes)
     {
+        if ($this->tontineId == self::MENDO_FINANCE_PROJECT  and $this->status == self::PAYMENT_STATUS_SUCCESS) {{
+            //send mail with all transactions for this user
+            $this->sendEmailAllPaymentCurrentUser();
+        }
         if($this->depositLoansId !=null){
             $collectPayment = $this->getMemberModel()->getPayerTontinesLoans($this->depositLoansId);
             if($collectPayment != null){
