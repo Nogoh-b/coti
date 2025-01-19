@@ -19,7 +19,7 @@ class RevokeSendToBankAction extends \app\modules\v1\base\BaseAction
             if($data->amount > TransactionDepositToBank::MAX_AMOUNT_REFUND_MOBILE){
                 return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Amount can not grandtess than main amount to full tranfert  !');
             }
-             $data->status = 2;
+             $data->statusSendTobank = 2;
              return $data->save();
         }
 
