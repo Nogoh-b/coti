@@ -7,6 +7,7 @@ use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
 use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\account\models\ContactForm;
 use app\modules\v1\modules\business\models\LocationProductSend;
 use app\modules\v1\modules\business\models\MemberValidatorProduct;
 use app\modules\v1\modules\loans\models\Commission;
@@ -106,7 +107,8 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_STATUS_INIT = "INIT";
     const PAYMENT_STATUS_CORRUPTED = "Error corrupted";
     const PAYMENT_STATUS_ERROR = "ERROR";
-    const PAYMENT_STATUS_CANCELLED = "CANCELLED";
+    const PAYMENT_STATUS_CANCELLED = "CANCELLED"; 
+    const PAYMENT_STATUS_INITIATED = "INITIATED"; 
     const PAYMENT_SEND_TO_BANK_OK = 1;
     const PAYMENT_SEND_TO_BANK_NO = 0;
     const KNY_GROUPE_ID = 809;
