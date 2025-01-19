@@ -521,8 +521,14 @@ class Associations extends \yii\db\ActiveRecord
     public function getTontines()
     {
         return $this->hasMany(Tontines::class, ['associationId' => 'id'])
-        ->where(['status'=>Tontines::STATUS_VALIDATE])
-        ->orWhere(['status'=>Tontines::STATUS_CLOSE]);
+        ->where([
+            'status'=>Tontines::STATUS_VALIDATE,
+            'is_tontine'=>0
+            ])
+        ->orWhere([
+            'status'=>Tontines::STATUS_CLOSE,
+            'is_tontine'=>0
+        ]);
     }
 
     /*
