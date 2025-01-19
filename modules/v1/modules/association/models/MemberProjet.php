@@ -120,7 +120,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         if($model != null){
              $model->status = 0 ;
              $model->clause = 0 ;
-             $model->memberPlace = null ;
+             //$model->memberPlace = null ;
              if($model->save(false)){
                     // update memberPlace for all
                    // self::updatePlaceMemberAfterDesable($projetId,$memberId);
