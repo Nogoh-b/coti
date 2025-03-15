@@ -819,10 +819,9 @@ class Tontines extends ActiveRecord
             $stepId = $_GET['stepId'];
             $memberId = $_GET['memberId'];
             $memberPlace = $_GET['memberPlace'];
-            $data = $this->membersDetailByStepMemberPlace($stepId,$memberId,$memberPlace);
+            $datas = $this->membersDetailByStepMemberPlace($stepId,$memberId,$memberPlace);
         }elseif (isset($_GET['stepId'])){
             $stepId = $_GET['stepId'];
-            $datas = [];
             // for one step and all member place and member
             $members = $this->getMemberProjets()->all();
             foreach ($members as $value) {
