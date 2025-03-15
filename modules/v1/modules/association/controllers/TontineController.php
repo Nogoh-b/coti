@@ -82,6 +82,7 @@ class TontineController extends BaseActiveController
                         'add-member',
                         'add-one-member',
                         'desable-member',
+                        'reporting-cotisation'
                         
                     ],
                     'allow' => true,
@@ -295,6 +296,11 @@ class TontineController extends BaseActiveController
             ],
             'get-tranasaction-round-by-member-place' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\GetDataByMemberCotisationAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'reporting-cotisation' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ReportingTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

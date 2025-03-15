@@ -811,6 +811,27 @@ class Tontines extends ActiveRecord
         }
         return null;
     }
+
+    public function generatePdfStepTontineByMemberAll(){
+        $datas = [];
+        // for un member place and member
+        if(isset($_GET['stepId']) and isset($_GET['memberId']) and isset($_GET['memberPlace'])){
+            $stepId = $_GET['stepId'];
+            $memberId = $_GET['memberId'];
+            $memberPlace = $_GET['memberPlace'];
+            $data = $this->membersDetailByStepMemberPlace($stepId,$memberId,$memberPlace);
+        }elseif (isset($_GET['stepId'])){
+            $stepId = $_GET['stepId'];
+            $datas = [];
+            // for one step and all member place and member
+            $members = $this->getMemberProjets()->all();
+            foreach ($members as $value) {
+                $datas [] = $this->membersDetailByStepMemberPlace($stepId,$value->memberId,$value->memberPlace);
+            }
+        }
+        return $datas ;
+    }
+
     public function getPayerTontinesSendReceiveStepOneMemberParam($stepId,$memberId,$memberPlace)
     {
         $member = MemberProjet::getNextMember($this->id);
@@ -1316,7 +1337,7 @@ class Tontines extends ActiveRecord
             $amountsMOMO = 0 ;
             $amountsOM = 0 ;
             
-            $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParam($modelActiveStep->id,$value['member']->id,$value['memberPlace'])->all();
+            $transactionsProject = $this->getPayerTontinesSendReceiveStepAllNoPayCurrentParam($modelActiveStep->id,$value['member']->id,$value['memberPlace'])->all();
         
             foreach ($transactionsProject as $valueTransaction) {
                 if($valueTransaction->provider == PayerTontine::PROVIDER_MOMO){

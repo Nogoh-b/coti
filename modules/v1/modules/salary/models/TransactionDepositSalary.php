@@ -220,7 +220,7 @@ class TransactionDepositSalary extends ActiveRecord
             
         $requestPayment = json_decode($data, true);
         if (!isset($requestPayment['data']['payToken'])) {
-            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendLoans.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileSendSalary.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND); 
            // $this->status = PayerTontine::PAYMENT_STATUS_CANCELLED;
 
             return  $requestPayment;

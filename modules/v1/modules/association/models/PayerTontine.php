@@ -109,6 +109,7 @@ class PayerTontine extends ActiveRecord
     const PAYMENT_STATUS_ERROR = "ERROR";
     const PAYMENT_STATUS_CANCELLED = "CANCELLED"; 
     const PAYMENT_STATUS_INITIATED = "INITIATED"; 
+    const PAYMENT_STATUS_PROCESSING = "PROCESSING"; 
     const PAYMENT_SEND_TO_BANK_OK = 1;
     const PAYMENT_SEND_TO_BANK_NO = 0;
     const KNY_GROUPE_ID = 809;
@@ -236,7 +237,7 @@ class PayerTontine extends ActiveRecord
             ['statusProduct', 'in', 'range' => [0, 1,2]], //1=actif, 2=PENDDING AFTER SEND VALIDATION, 0= used
             ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
-            ['status', 'in', 'range' => [self::PAYMENT_STATUS_ERROR, self::PAYMENT_STATUS_CANCELLED,self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_ERROR,self::PAYMENT_STATUS_INIT,self::PAYMENT_STATUS_FAILED, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
+            ['status', 'in', 'range' => [self::PAYMENT_STATUS_ERROR,self::PAYMENT_STATUS_PROCESSING,self::PAYMENT_STATUS_CANCELLED,self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_ERROR,self::PAYMENT_STATUS_INIT,self::PAYMENT_STATUS_FAILED, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'token', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'token']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['memberReceiveTontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberReceiveTontineId' => 'id']],
@@ -494,13 +495,13 @@ class PayerTontine extends ActiveRecord
                 
             }
 
-        }elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
-             /*
+        }/*elseif($this->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
+             
                 $this->commission = ($this->amount * Commission::getElement($this->tontine->associationId,Commission::TYPE_COMMISSION_DEPOSIT)->valeur);
                 return round($this->commission, 0);
-             */
+             
              return 0;
-        }elseif($this->tontine->is_tontine === 1){
+        }*/elseif($this->tontine->is_tontine === 1){
             
             if ($this->amount >= self::NEW_GRILLE_PRICE_TONTINE[0]['min'] && $this->amount <= self::NEW_GRILLE_PRICE_TONTINE[0]['max']) {
                 
@@ -688,7 +689,7 @@ class PayerTontine extends ActiveRecord
         }
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
             //$model->memberId = $model->tontine->association->member;
-            $model->memberId = $model->tontine->association->member;
+            $model->memberId = Yii::$app->user->id;
             //$model->memberId = 813;
         }
         // update fee about project if user can't supported fee 
@@ -704,7 +705,7 @@ class PayerTontine extends ActiveRecord
         $model->status = self::PAYMENT_STATUS_PENDING;
         if($this->tontine->type == Tontines::TYPE_PROJET_SALE){
             $model->validateCode = StringManager::generateNumberRand(5);
-        }
+        } 
         $model->token = (string)StringManager::setToken();
         //$model->depositLoansId = 1;
         if($this->tontine->type == Tontines::TYPE_PROJET_LOANS){

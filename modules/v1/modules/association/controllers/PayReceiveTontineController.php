@@ -45,6 +45,7 @@ class PayReceiveTontineController extends BaseActiveController
                     'actions' => [
                         'index',
                         'view',
+                        'conflic-pay-receive'
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -70,6 +71,11 @@ class PayReceiveTontineController extends BaseActiveController
         $actions += [
             'stats-pay-receive' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\StatsSendReceiveTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'conflic-pay-receive' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ConflicSendToReceiveAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

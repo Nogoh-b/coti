@@ -17,6 +17,7 @@ class CheckStatusPaymentAllAction extends \app\modules\v1\base\BaseAction
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INIT,'tontineId'=>$_GET['id']])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED,'tontineId'=>$_GET['id']])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INITIATED,'tontineId'=>$_GET['id']])
+            ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_PROCESSING,'tontineId'=>$_GET['id']])
             ->all();
             //$modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING,'tontineId'=>$_GET['id']])->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED,'tontineId'=>$_GET['id']])->all();
         }else{
@@ -25,6 +26,7 @@ class CheckStatusPaymentAllAction extends \app\modules\v1\base\BaseAction
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INIT])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INITIATED])
+            ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_PROCESSING])
             ->all();
             //$modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING])->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED])->all();
         }

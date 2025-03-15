@@ -13,6 +13,7 @@ use Yii;
  * @property string $name
  * @property string $code
  * @property int $status 
+ * @property int $solde 
  *
  * @property DataBankOperator[] $dataBankOperators
  */
@@ -41,7 +42,7 @@ class BankOperator extends ActiveRecord
     {
         return [
             [['id', 'name', 'code'], 'required'],
-            [['id','countryId'], 'integer'],
+            [['id','countryId','solde'], 'integer'],
             [['name'], 'string', 'max' => 100],
             [['name'], 'unique'],
            // ['name', 'in', 'range' => [self::CODE_BANK_OPERATOR_MOMO, self::CODE_BANK_OPERATOR_OM, self::CODE_BANK_OPERATOR_UBA]],

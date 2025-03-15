@@ -48,6 +48,7 @@ class PayerReceiveTontine extends ActiveRecord
     const PAYMENT_STATUS_PENDING = "PENDING";
     const PAYMENT_STATUS_EXPIRED = "EXPIRED";
     const PAYMENT_STATUS_SUCCESS = "SUCCESSFULL";
+    const PAYMENT_STATUS_CONFLIC = "CONFLIC";
     /**
      * {@inheritdoc}
      */
@@ -156,8 +157,9 @@ class PayerReceiveTontine extends ActiveRecord
                 $requestPayment = json_decode($data, true);
                 //return $requestPayment ;
                 if (!isset($requestPayment['data']['payToken'])) {
-                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).',',FILE_APPEND);
-					$this->save();
+                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND);
+                    $this->status = self::PAYMENT_STATUS_CONFLIC;
+                    $this->save();
                     return  $requestPayment;
                 }
                 $this->payTokenProvider = $requestPayment['data']['payToken'];

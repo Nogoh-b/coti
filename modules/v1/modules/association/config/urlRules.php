@@ -71,6 +71,7 @@ return [
             'OPTIONS,GET order/member/auto' => 'order-auto-member',
             'OPTIONS,POST permute/member' => 'permute-member', 
             'OPTIONS,GET start/cotisation/{id}' => 'start-cotisation',
+            'OPTIONS,GET reporting/cotisation/{id}' =>  'reporting-cotisation',
             'OPTIONS,GET check/round' => 'check-round', 
             'OPTIONS,GET transaction/cotisation/member' => 'transaction-member-cotisation', 
             'OPTIONS,POST call/back/transaction' => 'call-back-transaction',
@@ -198,6 +199,16 @@ return [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             
 
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/pay/receive' =>'v1/association/pay-receive-tontine'],
+        'except' => ['delete','update'],
+        'extraPatterns' => [
+            'OPTIONS,GET conflics' => 'conflic-pay-receive',
+            'OPTIONS,GET stats' => 'stats-pay-receive',            
             //...
         ],
     ],
