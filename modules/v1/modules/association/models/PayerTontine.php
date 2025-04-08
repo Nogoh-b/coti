@@ -718,8 +718,10 @@ class PayerTontine extends ActiveRecord
                     if ($alreadyReceivedAmount < $tontineModel->totalAmount) {
                         $member = $value;
                         $model->amount = $this->getAmountToSetForUserMany($alreadyReceivedAmount,$tontineModel->totalAmount, $model->amount); 
+                        $model->memberReceiveTontineId =  $value['member'] ;
+                        $model->memberPlace = $value['memberPlace'];
 
-                        // return ['index'=>$i ,'memberReceiveId' =>$value['member'],  'memberPlace' => $value['memberPlace'], 'memberId'=>$model->memberId, 'alreadyReceivedAmount'=>$alreadyReceivedAmount];
+                        // return ['index'=>$i ,'memberReceiveId' =>$value['member'],  'memberPlace' => $value['memberPlace'], 'memberId'=>$model->memberId, 'alreadyReceivedAmount'=>$alreadyReceivedAmount, 'amountToSet'=>$model->amount];
                         // return $member;
                         break;
                     }
@@ -917,6 +919,8 @@ class PayerTontine extends ActiveRecord
         // Create all transaction member by member
         $amount = $model->amount ;
         $remainingAmountMany = $model->amountMany;
+        if($remainingAmountMany <= $amount)
+          return true;
 
         foreach ($listMembers as $value) {
             // get data amount stats 
@@ -942,28 +946,8 @@ class PayerTontine extends ActiveRecord
             if ($remainingAmountMany <= 0) {
                 break; // all the amountMany has been assigned
             }
-                    /*$amountMemberCurrent = $this->tontine->statsTransactionsAmountNoSendReceiveByOne($this->stepTontineId,$value['member'],$value['memberPlace']);
-            
-           //get amount available for current member
-            // verify if the amount is valid
-            // verify if member don't have already amount completed
-            if($amountMemberCurrent < $this->tontine->totalAmount){
-                
-                if($amount >= $this->tontine->totalAmount){
-                    $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
-                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member'],$value['memberPlace']);
-                    $amount = $amount - $currentAmount ;
-                }else{
-                    
-                    $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
-                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member'],$value['memberPlace']);
-                    $amount = 0 ;
-                }
-            }
-            return true ;*/
-            
+ 
         }
-        return $data;
 
         return true ;
     }

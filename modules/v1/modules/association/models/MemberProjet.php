@@ -67,7 +67,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                 return $model->member->getDataBankOperatorSuccess()->all();
             },
             'stats' => function ($model) {
-                // return $model->projet->totalAmountMemberCotisationCurrent($model->memberId,$model->memberPlace);
+                return $model->projet->totalAmountMemberCotisationCurrent($model->memberId,$model->memberPlace);
             }
         ];
     }
