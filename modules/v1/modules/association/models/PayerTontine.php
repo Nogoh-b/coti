@@ -722,16 +722,12 @@ class PayerTontine extends ActiveRecord
                         $model->memberPlace = $value['memberPlace'];
 
                         // return ['index'=>$i ,'memberReceiveId' =>$value['member'],  'memberPlace' => $value['memberPlace'], 'memberId'=>$model->memberId, 'alreadyReceivedAmount'=>$alreadyReceivedAmount, 'amountToSet'=>$model->amount];
-                        // return $member;
                         break;
                     }
                     $i++;
                 }
             }
             
-            // $amountMemberCurrent = $this->tontine->statsTransactionsAmountNoSendReceiveByOne($model->stepTontineId,$member,$member->memberPlace);
-            // return $data[] = ['amountMemberCurrent'=>$amountMemberCurrent ,'memberReceive'=>$member->memberId,  'memberPlace'=>$member->memberPlace, 'totalAmount'=>$tontineModel->totalAmount,  'amount'=>$model->amount];
-            // $model->amount = $this->getAmountToSetForUserMany($amountMemberCurrent,$tontineModel->totalAmount, $model->amount); 
         }
 
         $model->commission = isset($commissionCoti) ? $commissionCoti : 0;
@@ -952,26 +948,6 @@ class PayerTontine extends ActiveRecord
         return true ;
     }
 
-    public function initChildPaiement($tontineId,$amount, $totalAmount , $stepTontineId, $orderCurrentMember, $member, $memberPlace,$amountMemberCurrent){
-
-        //get amount available for current member
-        // verify if the amount is valid
-        // verify if member don't have already amount completed
-        if($amountMemberCurrent < $totalAmount){
-            
-            if($amount >= $totalAmount){
-                $currentAmount = $totalAmount - $amountMemberCurrent;
-                $this->setTransactionTontine($stepTontineId,$currentAmount,$member,$memberPlace);
-                $amount = $amount - $currentAmount ;
-            }else{
-                
-                $currentAmount = $totalAmount - $amountMemberCurrent;
-                $this->setTransactionTontine($stepTontineId,$currentAmount,$member,$memberPlace);
-                $amount = 0 ;
-            }
-        }
-        return true ;
-    }
     public  function getAmountToSetForUserMany(int $amountAlreadyReceived, int $totalToReceive, int $amountPaidNow): int
     {
         $remainingToReceive = $totalToReceive - $amountAlreadyReceived;
