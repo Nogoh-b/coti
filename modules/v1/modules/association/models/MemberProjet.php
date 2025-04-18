@@ -26,6 +26,9 @@ use Yii;
  */
 class MemberProjet extends \yii\db\ActiveRecord
 {
+    const STATUS_MEMBER=0;
+    const STATUS_PARRAIN=2;
+    const STATUS_CHILD = 1;
     /**
      * {@inheritdoc}
      */
@@ -245,7 +248,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
         return null;
     }
-    static function setMember($projet,$memberId){
+    static function setMember($projet,$memberId, $parentId = NULL, $role = NULL){
             if(Personne::findOne(['id'=>$memberId]) !=null){
 
                 if(self::memberExist($memberId,$projet->id)){
@@ -255,6 +258,8 @@ class MemberProjet extends \yii\db\ActiveRecord
                         $model = new MemberProjet();
                         $model->memberId = $memberId ;
                         $model->projetId = $projet->id ;
+                        $model->role = $role;
+                        $model->parentId = $parentId ;
                         $model->clause = 1 ;
                         $model->memberPlace =  self::getLastPlaceMember($model->projetId,$model->memberId) + 1; // prende le rnd du dernier nom du member et augmenter de 1
                         $model->save(false);

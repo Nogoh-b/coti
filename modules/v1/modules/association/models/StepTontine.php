@@ -157,7 +157,7 @@ class StepTontine extends ActiveRecord
     public function beforeValidate()
     {
         $tontine = Tontines::find(['id' => $this->tontineId])->one();
-        if ($this->isNewRecord && $tontine->type != Tontines::TYPE_PROJET_PRIVATE_TONTINE ) {
+        if ($this->isNewRecord && !$tontine->is_premium) {
             $this->numberByRound = 1;
         } 
         return true ;

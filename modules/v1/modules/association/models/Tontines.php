@@ -9,6 +9,7 @@ use app\modules\v1\components\Filemanager;
 use app\modules\v1\modules\account\models\Image;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v1\modules\association\models\AssociationSubscriptions;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\wallet\models\WalletTransaction;
 use app\modules\v1\modules\association\models\GlobalSettingsTontines;
@@ -31,6 +32,7 @@ use Yii;
  * @property string|null $amountParrainMin
  * @property int|null $set_amount
  * @property string|null $totalTarget
+ * @property string|null $is_premium
  * @property int|null $status
  * @property int|null $is_open
  * @property int|null $canStartStep
@@ -95,7 +97,7 @@ class Tontines extends ActiveRecord
             [['associationId', 'categoryId','totalAmount','totalTarget','amountBreackTontine', 'expressLoansAmount','penalitiesLoansAmount','amountLoans','amountParrainMin','amountParrainSend'], 'integer'],
             [['dateValidation','dateClose', 'createdAt','dateExpired', 'updatedAt', 'deletedAt'], 'safe'],
             [['linkCodeCash', 'name', 'code', 'description'], 'string', 'max' => 255],
-            //[['linkCodeCash'], 'unique'],
+            [['is_premium'], 'boolean'],
             ['visibility', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['can_pay_other', 'in', 'range' => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
@@ -198,6 +200,9 @@ class Tontines extends ActiveRecord
             'montant_total_momo'=>function ($model) {
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO) ;
             },
+            'is_premium'=>function ($model) {
+                return AssociationSubscriptions::getCurrentSubscriptionPlan($this->associationId) != NULL ;
+            },
             'montant_total_om'=>function ($model) {
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
             },
@@ -276,7 +281,20 @@ class Tontines extends ActiveRecord
             }
         ];
     }
-    
+    public function extraFields()
+    {
+        return [
+            'is_premium' => function ($model) {
+                return AssociationSubscriptions::getCurrentSubscriptionPlan($model->associationId) !== null;
+            }
+        ];
+    }
+
+    public function getIs_premium()
+    {
+        return AssociationSubscriptions::getCurrentSubscriptionPlan($this->associationId) !== null;
+    }
+
     /**
      * @return \yii\db\ActiveQuery
      */

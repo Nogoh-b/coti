@@ -94,4 +94,30 @@ class AssociationSubscriptions extends ActiveRecord
     {
         return $this->hasOne(SubscriptionPlans::class, ['id' => 'subscription_plan_id']);
     }
+    static function getCurrentSubscriptionPlan($id)
+    {
+                // Trouver l'abonnement le plus récent et valide de l'association
+        $subscription = self::find()
+            ->where(['association_id' => $id])
+            ->andWhere(['status' => 'pending']) // S'assurer que l'abonnement est encore actif
+            ->orderBy(['end_date' => SORT_DESC]) // Trier par date de fin décroissante pour prendre le dernier
+            ->one();
+
+        // Vérifier si un abonnement a été trouvé
+        if (!$subscription) {
+            throw new NotFoundHttpException("Subscription not found for this association.");
+        }
+                // Vérifier si l'abonnement a expiré
+        $currentDateTime = new \DateTime();
+        $expirationDateTime = new \DateTime($subscription->end_date);
+
+        // Si l'abonnement est expiré, on met à jour son statut
+        if ($currentDateTime >= $expirationDateTime) {
+            // Mettre à jour le statut de l'abonnement à 'expired'
+            $subscription->status = 'expired';
+            $subscription->save();
+            return ['status' => false]; // L'abonnement a expiré
+        }
+        return $subscription;
+    }
 }
