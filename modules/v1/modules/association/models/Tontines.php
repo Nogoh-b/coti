@@ -11,6 +11,7 @@ use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\wallet\models\WalletTransaction;
+use app\modules\v1\modules\association\models\GlobalSettingsTontines;
 use linslin\yii2\curl;
 use Yii;
 
@@ -32,6 +33,7 @@ use Yii;
  * @property string|null $totalTarget
  * @property int|null $status
  * @property int|null $is_open
+ * @property int|null $canStartStep
  * @property int|null $allPeopleSee 
  * @property int|null $commission
  * @property int|null $is_tontine
@@ -74,6 +76,7 @@ class Tontines extends ActiveRecord
     const TYPE_PROJET_LOANS = 2;
     const TYPE_PROJET_DEPOSIT = 3;
     const TYPE_PROJET_SALE = 4;
+    const TYPE_PROJET_PRIVATE_TONTINE = 5;
     /**
      * {@inheritdoc}
      */
@@ -105,10 +108,12 @@ class Tontines extends ActiveRecord
                         self::TYPE_PROJET_LOANS,
                         self::TYPE_PROJET_STANDARD,
                         self::TYPE_PROJET_TONTINE,
-                        self::TYPE_PROJET_SALE
+                        self::TYPE_PROJET_SALE,
+                        self::TYPE_PROJET_PRIVATE_TONTINE
                     ]
             ],
             ['is_open', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
+            ['canStartStep', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['is_tontine', 'in', 'range'  => [self::STATUS_VISIBILITY_YES, self::STATUS_VISIBILITY_NO]],
             ['status', 'in', 'range' => [self::STATUS_CLOSE, self::STATUS_PENDING,self::STATUS_VALIDATE]],
             ['allPeopleSee', 'in', 'range' => [0, 1]],
@@ -144,6 +149,9 @@ class Tontines extends ActiveRecord
         return $fields +[
             'totalAmount'=>function ($model) {
                 return (integer)$model->totalAmount;
+            },
+            'step_settings_default'=>function ($model) {
+                return GlobalSettingsTontines::getSettings();
             },
             'amountParraiSend'=>function ($model) {
                 return (integer)$model->amountParrainSend;
@@ -781,7 +789,7 @@ class Tontines extends ActiveRecord
                                                                                         'memberPlace'=>$memberPlace
                                                                                     ])->orderBy("createdAt DESC");
     }   
-    public function getPayerTontinesSendReceiveStepMemberNoPayCurrentParamByMember($lastStep,$member,$memberReceiveTontineId,$memberPlace=1)
+    public function getPayerTontinesSendReceiveStepMemberNoPayCurrentParamByMember($lastStep,$member,$memberPlace=1,$memberReceiveTontineId = NULL)
     {
         
         return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
@@ -792,7 +800,7 @@ class Tontines extends ActiveRecord
                                                                                         'stepTontineId'=>$lastStep,
                                                                                         'memberId'=>$member,
                                                                                         // 'memberId'=>Yii::$app->user->id,
-                                                                                        'memberReceiveTontineId'=>$memberReceiveTontineId,
+                                                                                        'memberReceiveTontineId'=>$memberReceiveTontineId ? $memberReceiveTontineId : Yii::$app->user->id ,
                                                                                         'memberPlace'=>$memberPlace
                                                                                     ])->orderBy("createdAt DESC");
     }
@@ -1003,7 +1011,27 @@ class Tontines extends ActiveRecord
             }
         }
         return $totalTransactions;
+    }    
+
+
+    
+    static function SetTontineCanStartStep($tontineId){
+        $modelTontine = Tontines::findOne(['id'=> $tontineId]);
+        // Vérifier si la tontine est de privée
+        if (StepTontine::canStartStepPrivateTontine($tontineId)) {
+            $modelTontine->canStartStep = 1;
+        }
+        // Vérifier si la tontine est de privée
+        else {
+                $modelTontine->canStartStep = 0;
+        }
+        if($modelTontine->save())
+            return $modelTontine;
+        return $modelTontine->errors;
+        
     }
+
+    
     public function TotalAmountProviderCurrentGolds(){
         $models = $this->getPayerTontinesMemberNotUsedProduct(Yii::$app->user->id)->all();
         $amountMOMO =0 ;
@@ -1402,12 +1430,12 @@ class Tontines extends ActiveRecord
         }
         return $amountAvaible ;
     }
-    public  function statsTransactionsAmountNoSendReceiveByOneFromMember($stepId,$memberId,$memberReceiveTontineId,$memberPlace=1){
+    public  function statsTransactionsAmountNoSendReceiveByOneFromMember($stepId,$memberId,$memberPlace=1,$memberReceiveTontineId = NULL){
         
         $amountAvaible = 0 ;
         
         //$transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
-        $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParamByMember($stepId,$memberId,$memberReceiveTontineId,$memberPlace)->all();
+        $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentParamByMember($stepId,$memberId,$memberPlace,$memberReceiveTontineId)->all();
         foreach ($transactionsProject as $valueTransaction) {
             
             $amountAvaible = $amountAvaible + $valueTransaction->amount ;

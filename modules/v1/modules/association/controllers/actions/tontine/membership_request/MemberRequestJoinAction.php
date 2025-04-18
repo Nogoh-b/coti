@@ -1,0 +1,32 @@
+<?php
+
+namespace app\modules\v1\modules\association\controllers\actions\tontine\membership_request;
+
+use Yii;
+use yii\base\Action;
+use app\modules\v1\modules\association\models\MembershipRequest;
+use yii\web\BadRequestHttpException;
+
+class MemberRequestJoinAction extends Action
+{
+    public function run()
+    {
+        $request = Yii::$app->request;
+
+        $model = new MembershipRequest();
+        $model->tontine_id = $request->post('tontine_id');
+        $model->sender_id = Yii::$app->user->id;
+        $model->target_id = null; // Aucun parrain ou fiol
+        $model->role = 'member';
+        $model->action = 'join';
+        $model->origin = 'member';
+        $model->status = 'pending';
+        $model->reason = $request->post('reason');
+
+        if ($model->save(false)) {
+            return ['success' => true, 'message' => "Demande d'adhésion envoyée à l'administration."];
+        }
+
+        throw new BadRequestHttpException(json_encode($model->errors));
+    }
+}

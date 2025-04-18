@@ -185,7 +185,7 @@ class MemberProjet extends \yii\db\ActiveRecord
     }
     static function setManyMemberNew($projet,$dataIds){
         foreach ($dataIds as $value){
-            self::setMember($projet,$value);
+           return self::setMember($projet,$value);
         }
         Tontines::SetPrivateMember($projet);
         return true ; 
@@ -213,6 +213,15 @@ class MemberProjet extends \yii\db\ActiveRecord
     static function getCurrentNewMemberAdd($projet,$memberId){
 
         $modelsMemberCurrent = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet->id])->orderBy('memberPlace DESC')->all();
+        $modelsMemberDesable = [];
+        foreach ($modelsMemberCurrent as $value) {
+            if($value->status == 0) {
+                $value->status = 1;
+                $value->clause = 1;
+                return $value->save(false);
+            }
+        }
+
         $cmptPlace = 0; // compteur du nombre de noms du membre dans la tontine
         foreach ($modelsMemberCurrent as $value) {
             // si 
@@ -224,7 +233,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                 $value->status = 1;
                 $value->clause = 1;
                 $value = self::setOrderNewMember($value);
-                 return $value->save(false);
+                return $value->save(false);
             }elseif($value->status == 0 AND $cmptPlace==0){
                 $value->memberPlace = 1;
                 $cmptPlace==1;
@@ -483,5 +492,21 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
 
         return true;
+    }    
+    
+public function afterSave($insert, $changedAttributes)
+{
+    parent::afterSave($insert, $changedAttributes);
+    Tontines::SetTontineCanStartStep($this->projetId);
+    $modelActiveStep = StepTontine::getEndModel($this->projetId);
+    $modelActiveStep->updateEndDate();
+    $modelActiveStep->save(false);
+
+    if ($this->isNewRecord) {
+
     }
+
+    return true;
+}
+
 }

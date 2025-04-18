@@ -14,7 +14,6 @@ class CheckBeforeInitSendAction extends \app\modules\v1\base\BaseAction
         if($model == null){
             return $this->notFound("This Project not found : ".$id);
         }
-        // return [$id, $idMember];
         if($idMember != NULL){
             return $model->statsTransactionsAmountNoSendReceive($idMember);
         }

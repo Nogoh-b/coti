@@ -714,7 +714,7 @@ class PayerTontine extends ActiveRecord
 
                 //recupère l'utilisateur qui n'a pas encore recu toute sa part
                 foreach ($listMembers as $value) {
-                    $alreadyReceivedAmount = $model->tontine->statsTransactionsAmountNoSendReceiveByOneFromMember($model->stepTontineId,$model->memberId,$value['member'],$value['memberPlace']);
+                    $alreadyReceivedAmount = $model->tontine->statsTransactionsAmountNoSendReceiveByOneFromMember($model->stepTontineId,$model->memberId,$value['memberPlace'],$value['member']);
                     if ($alreadyReceivedAmount < $tontineModel->totalAmount) {
                         $member = $value;
                         $model->amount = $this->getAmountToSetForUserMany($alreadyReceivedAmount,$tontineModel->totalAmount, $model->amount); 

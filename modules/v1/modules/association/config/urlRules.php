@@ -225,4 +225,57 @@ return [
             //...
         ],
     ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/subscription-plans-associations' => 'v1/association/subscription-plan'],
+        'pluralize' => false,
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations' =>'v1/association/association-subscriptions'],
+        'pluralize' => false,
+        'extraPatterns' => [
+            'GET  {id}/all-subscriptions' => 'by-association',
+            'GET  all-subscriptions' => 'by-associations',
+            'GET  test' => 'test',
+            'POST {id}/subscriptions/suscribe' => 'suscribe',
+            'GET  {id}/subscriptions/check-subscription-state' => 'check-status',
+            'POST {id}/subscriptions/cancel' => 'cancel',
+            'POST {id}/subscriptions/renew' => 'renew',
+            'GET {person_id}/by-person' => 'by-person',
+            'GET subscriptions' => 'by-person',
+        ],
+    ],
+
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine' =>'v1/association/reasons'],
+        'pluralize' => false,
+        'extraPatterns' => [
+            'POST  reasons' => 'get-reasons',
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine/requests' =>'v1/association/membership-request'],
+        'pluralize' => false,
+        'extraPatterns' => [
+            'POST  admin/join/parrain' => 'admin-request-join-parrain',
+            'POST  admin/join/member' => 'admin-request-join-member',
+            'POST  admin/exit' => 'admin-request-exit',
+            'GET   admin/accept/{id}' => 'admin-accept',
+            'GET   admin/refuse/{id}' => 'admin-refuse',
+            'POST  parrain/join/fiol' => 'parrain-request-join-fiol',
+            'POST  parrain/join/admin' => 'parrain-request-join-admin',
+            'POST  parrain/exit/fiol' => 'parrain-request-exit-fiol',
+            'GET   parrain/accept/{id}' => 'parrain-accept',
+            'GET   parrain/refuse/{id}' => 'parrain-refuse',
+            'POST  fiol/join' => 'fiol-request-join',
+            'POST  fiol/exit' => 'fiol-request-exit',
+            'POST  member/join' => 'member-request-join',
+            'POST  member/exit' => 'member-request-exit',
+            'POST  get/all' => 'get-all-requests',
+        ],
+    ],
+
 ];
