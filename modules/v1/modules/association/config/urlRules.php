@@ -38,7 +38,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine' =>'v1/association/member-projet'],
+        'controller' => ['v1/associations/tontine/members' =>'v1/association/member-projet'],
         'pluralize' => false,
         'extraPatterns' => [
             'POST  reasons' => 'get-reasons',
