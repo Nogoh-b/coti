@@ -76,8 +76,15 @@ class MembershipReasons extends \yii\db\ActiveRecord
      */
     public static function getReasons($role, $type)
     {
+        $conditions = [];
+        if(!is_null($role)){
+            $conditions['action'] = $role; 
+        }
+        if(!is_null($type)){
+            $conditions['type'] = $type; 
+        }
         return self::find()
-            ->where(['action' => $role, 'type' => $type])
+            ->where($conditions)
             ->all(); // Récupérer toutes les raisons qui correspondent
     }
 }

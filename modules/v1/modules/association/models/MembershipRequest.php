@@ -153,10 +153,10 @@ class MembershipRequest extends ActiveRecord
     {
         return $this->hasOne(MembershipReasons::class, ['id' => 'reason_id']);
     }
-public function getReason0()
-{
-    return $this->hasOne(MembershipReasons::class, ['id' => 'reason_id']);
-}
+    public function getReason0()
+    {
+        return $this->hasOne(MembershipReasons::class, ['id' => 'reason_id']);
+    }
     /**
      * column role ENUM value labels
      * @return string[]

@@ -43,7 +43,7 @@ return [
         'extraPatterns' => [
             'POST  reasons' => 'get-reasons',
             // 'OPTIONS,GET {id}/members' => 'get-all-member',
-            'OPTIONS,GET {id}/member-projets/<memberId:\d+>' => 'get-member',
+            'OPTIONS,GET {id}' => 'get-member',
         ],
     ],
     [
