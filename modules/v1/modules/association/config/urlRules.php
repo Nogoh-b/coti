@@ -38,6 +38,16 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/associations/tontine' =>'v1/association/member-projet'],
+        'pluralize' => false,
+        'extraPatterns' => [
+            'POST  reasons' => 'get-reasons',
+            // 'OPTIONS,GET {id}/members' => 'get-all-member',
+            'OPTIONS,GET {id}/member-projets/<memberId:\d+>' => 'get-member',
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/tontine' =>'v1/association/tontine'],
         'except' => ['index','delete'],
         'extraPatterns' => [
@@ -46,6 +56,7 @@ return [
             'OPTIONS,POST buy' => 'payer' ,
             'OPTIONS,POST buy/fiol/{id}' => 'payer-fiol' ,
             'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,GET {id}/members/<memberId:\d+>' => 'get-member',
             'OPTIONS,POST check/status/payment' => 'check-status-payment',
             'OPTIONS,POST check/status/disbursement' => 'check-status-disbursement',
             'OPTIONS,GET get/status/payment' => 'get-status-payment',
@@ -240,7 +251,7 @@ return [
             'GET  test' => 'test',
             'POST {id}/subscriptions/suscribe' => 'suscribe',
             'GET  {id}/subscriptions/check-subscription-state' => 'check-status',
-            'POST {id}/subscriptions/cancel' => 'cancel',
+            'GET subscriptions/{id}/cancel' => 'cancel',
             'POST {id}/subscriptions/renew' => 'renew',
             'GET {person_id}/by-person' => 'by-person',
             'GET subscriptions' => 'by-person',
@@ -255,6 +266,7 @@ return [
             'POST  reasons' => 'get-reasons',
         ],
     ],
+
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/associations/tontine/requests' =>'v1/association/membership-request'],
@@ -270,8 +282,12 @@ return [
             'POST  parrain/exit/fiol' => 'parrain-request-exit-fiol',
             'GET   parrain/accept/{id}' => 'parrain-accept',
             'GET   parrain/refuse/{id}' => 'parrain-refuse',
+            'GET   fiol/accept/{id}' => 'fiol-accept',
+            'GET   fiol/refuse/{id}' => 'fiol-refuse',
             'POST  fiol/join' => 'fiol-request-join',
             'POST  fiol/exit' => 'fiol-request-exit',
+            'GET   member/accept/{id}' => 'member-accept',
+            'GET   member/refuse/{id}' => 'member-refuse',
             'POST  member/join' => 'member-request-join',
             'POST  member/exit' => 'member-request-exit',
             'POST  get/all' => 'get-all-requests',

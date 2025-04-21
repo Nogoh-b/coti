@@ -22,8 +22,8 @@ class m250412_120331_create_association_subscriptions_table extends Migration
             'association_id' => $this->integer()->notNull(),
             'subscription_plan_id' => $this->bigInteger()->notNull(),
             'person_id' => $this->integer()->notNull(),
-            'start_date' => $this->date()->notNull(),
-            'end_date' => $this->date()->notNull(),
+            'start_date' => $this->dateTime()->notNull(),
+            'end_date' => $this->dateTime()->notNull(),
             'amount' => $this->decimal(10, 2)->notNull(),
             'payment_method' => $this->string()->notNull(),
             'status' => $this->string()->notNull(), // Remplace enum par string

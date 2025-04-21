@@ -4,6 +4,8 @@ namespace app\modules\v1\modules\association\controllers;
 use yii\filters\auth\HttpBearerAuth;
 use yii\filters\AccessControl;
 use \app\modules\v1\base\ParamAuth;
+use app\modules\v1\modules\association\models\Associations;
+use app\modules\v1\modules\association\models\SubscriptionPlans;
 use app\modules\v1\modules\association\models\AssociationSubscriptions;
 use app\modules\v1\modules\association\models\StepTontine;
 use app\modules\v1\modules\association\models\Tontines;
@@ -50,42 +52,56 @@ class AssociationSubscriptionsController extends BaseActiveController
 
     public function actionSuscribe($id)
     {
-    // Récupérer l'identifiant de l'utilisateur connecté
-        $person_id = 81;// Yii::$app->user->id;
-        // Récupérer l'association avec l'ID de l'association
+        // Récupérer l'identifiant de l'utilisateur connecté
+        $person_id = Yii::$app->user->id;
+
+        // Récupérer l'association
         $association = Associations::findOne($id);
         if (!$association) {
             throw new NotFoundHttpException('Association not found.');
         }
 
-        // Vérifier si la personne est déjà abonnée à cette association (si nécessaire)
-        /*$existingSubscription = AssociationSubscriptions::find()
+        // Chercher le dernier abonnement actif
+        $lastSubscription = AssociationSubscriptions::find()
             ->where(['association_id' => $id, 'person_id' => $person_id])
+            ->orderBy(['end_date' => SORT_DESC])
             ->one();
-        if ($existingSubscription) {
-            throw new BadRequestHttpException('Already subscribed to this association.');
-        }*/
+        // Charger les données du formulaire
+        $request = Yii::$app->request->post();
+        $subscription_plan = SubscriptionPlans::findOne(['id' => (int)$request['subscription_plan_id']]);
+        if (!$subscription_plan) {
+            throw new BadRequestHttpException('Invalid subscription plan.');
+        }
 
-        // Créer un nouvel enregistrement de souscription
         $subscription = new AssociationSubscriptions();
-        $subscription->load(Yii::$app->request->post());
-        $subscription->association_id = $id;
-        $subscription->subscription_plan_id = 1;
-        $subscription->person_id = $person_id;
-        $subscription->start_date = date('Y-m-d'); // Date actuelle
-        $subscription->end_date = date('Y-m-d', strtotime('+1 year')); // Date de fin (1 an)
-        $subscription->amount = 15000; // Exemple de montant, il pourrait provenir du plan choisi
-        $subscription->payment_method = 'mobile money'; // Exemple de méthode de paiement
-        $subscription->status = 'pending'; // Initialiser comme 'pending'
-        $subscription->subscription_type = 'premium'; // Type d'abonnement, par exemple
+        $subscription->load($request);
 
-        // Sauvegarder l'abonnement
+        // Déterminer la date de début avec heure
+        $start_date = $lastSubscription ? $lastSubscription->end_date : date('Y-m-d H:i:s');
+
+        // Calculer la date de fin : 1 an après la date de début
+        $end_date = date('Y-m-d H:i:s', strtotime('+1 year', strtotime($start_date)));
+
+        // Remplir les infos de l'abonnement
+        $subscription->association_id = $id;
+        $subscription->subscription_plan_id = $subscription_plan->id;
+        $subscription->person_id = $person_id;
+        $subscription->start_date = $start_date;
+        $subscription->end_date = $end_date;
+        $subscription->amount = $subscription_plan->price;
+        $subscription->payment_method = 'mobile money';
+        $subscription->status = 'pending';
+        $subscription->subscription_type = 'premium';
+
+        // Sauvegarder
         if ($subscription->save()) {
             return $subscription;
         }
 
         return $subscription->errors;
     }
+
+
 
 
     public function actionCheckStatus($id)
@@ -99,6 +115,7 @@ class AssociationSubscriptionsController extends BaseActiveController
 
         // Vérifier si un abonnement a été trouvé
         if (!$subscription) {
+            return ['status' => false]; // L'abonnement a expiré
             throw new NotFoundHttpException("Subscription not found for this association.");
         }
 
@@ -123,7 +140,7 @@ class AssociationSubscriptionsController extends BaseActiveController
     public function actionCancel($id)
     {
         $subscription = AssociationSubscriptions::find()
-            ->where(['association_id' => $id])
+            ->where(['id' => $id])
             ->andWhere(['status' => 'pending']) // S'assurer que l'abonnement est encore actif
             ->orderBy(['end_date' => SORT_DESC]) // Trier par date de fin décroissante pour prendre le dernier
             ->one();

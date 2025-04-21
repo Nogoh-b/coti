@@ -17,10 +17,10 @@ class MemberRequestExitAction extends Action
         $model->tontine_id = $request->post('tontine_id');
         $model->sender_id = Yii::$app->user->id;
         $model->target_id = null; // Aucun lien hiérarchique
-        $model->role = 'member';
-        $model->action = 'exit';
-        $model->origin = 'member';
-        $model->status = 'pending';
+        $model->role = MembershipRequest::ROLE_MEMBER;
+        $model->action = MembershipRequest::ACTION_EXIT;
+        $model->origin = MembershipRequest::ORIGIN_MEMBER;
+        $model->status = MembershipRequest::STATUS_PENDING;
         $model->reason = $request->post('reason');
 
         if ($model->save(false)) {

@@ -17,10 +17,10 @@ class ParrainRequestJoinAdminAction extends Action
         $model->tontine_id = (int)$request->post('tontine_id');
         $model->sender_id = Yii::$app->user->id;
         $model->target_id = (int)$request->post('target_id');
-        $model->role = 'parent';
-        $model->action = 'join';
-        $model->origin = 'parent';
-        $model->status = 'pending';
+        $model->role = MembershipRequest::ROLE_PARENT;
+        $model->action = MembershipRequest::ACTION_JOIN;
+        $model->origin = MembershipRequest::ORIGIN_PARENT;
+        $model->status = MembershipRequest::STATUS_PENDING;
         $model->reason = $request->post('reason') ? $request->post('reason') : NULL;
         $model->reason_id = (int)$request->post('reason_id') ? $request->post('reason_id') : NULL;
 

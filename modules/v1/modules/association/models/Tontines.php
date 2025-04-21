@@ -379,9 +379,29 @@ class Tontines extends ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getMemberProjets()
+    public function getMemberProjets($memberId = null)
     {
-        return $this->hasMany(MemberProjet::class, ['projetId' => 'id'])->where(['status'=>1])->orderBy("orderMember ASC");
+        $conditions = ['status' => 1];
+        $models;
+        if(!is_null($memberId)){
+            $conditions['memberId'] = (int)$memberId; 
+            $models = MemberProjet::findOne($conditions); // $this->findOne(MemberProjet::class, ['projetId' => 'id'])->where($conditions)->orderBy("orderMember ASC");
+        }
+        else{
+            $models = $this->hasMany(MemberProjet::class, ['projetId' => 'id'])->where($conditions)->orderBy("orderMember ASC");
+        }
+        return $models;
+    }
+
+    public function getOneMemberProjets($memberId)
+    {
+        $conditions = ['status' => 1];
+        $models;
+        if(!is_null($memberId)){
+            $conditions['memberId'] = (int)$memberId; 
+            $models = MemberProjet::findOne($conditions); // $this->findOne(MemberProjet::class, ['projetId' => 'id'])->where($conditions)->orderBy("orderMember ASC");
+        }
+        return $models;
     }
     /**
      * Gets query for [[MemberProjets]].

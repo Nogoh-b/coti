@@ -20,11 +20,10 @@ class AdminRequestJoinParrainAction extends Action
         $model->target_id = (int)$request->post('target_id');
         $model->reason_id = (int)$request->post('reason_id') ? $request->post('reason_id') : NULL;
         $model->reason = $request->post('reason') ? $request->post('reason') : NULL;
-        $model->role = 'parent';
-        $model->action = 'join';
-        $model->origin = 'admin';
-        $model->status = 'pending';
-
+        $model->role = MembershipRequest::ROLE_PARENT;
+        $model->action = MembershipRequest::ACTION_JOIN;
+        $model->origin = MembershipRequest::ORIGIN_ADMIN;
+        $model->status = MembershipRequest::STATUS_PENDING;
         if ($model->save()) {
             return $model;
             return ['success' => true, 'message' => 'Demande envoyée avec succès.'];

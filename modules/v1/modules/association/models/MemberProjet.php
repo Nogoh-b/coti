@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\association\models;
 use app\components\DateManager;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\member\models\Parrainage;
 use Yii;
 
 /**
@@ -18,17 +19,20 @@ use Yii;
  * @property int $orderMember
  * @property int $memberPlace
  * @property string $createdAt 
+ * @property int $isParent 
  * @property string $dateValidateClause
  * @property string|null $updatedAt
  *
  * @property Personne $member
+ * @property Personne[] $childs
  * @property Tontines $projet 
  */
 class MemberProjet extends \yii\db\ActiveRecord
 {
-    const STATUS_MEMBER=0;
-    const STATUS_PARRAIN=2;
-    const STATUS_CHILD = 1;
+    const STATUS_MEMBER='member';
+    const STATUS_ADMIN='admin';
+    const STATUS_PARRAIN='parent';
+    const STATUS_CHILD = 'child';
     /**
      * {@inheritdoc}
      */
@@ -44,7 +48,7 @@ class MemberProjet extends \yii\db\ActiveRecord
     {
         return [
             [['memberId', 'projetId'], 'required'],
-            [['memberId', 'projetId', 'status','orderMember','clause'], 'integer'],
+            [['memberId', 'projetId', 'status','orderMember','clause', 'isParent'], 'integer'],
             [['memberPlace'], 'integer','max'=>5,'message'=>"memberPlace can't to be more than 5"],
             [['createdAt', 'updatedAt','dateValidateClause'], 'safe'],
             [['memberId', 'projetId','memberPlace'], 'unique', 'targetAttribute' => ['memberId', 'projetId','memberPlace']],
@@ -69,8 +73,20 @@ class MemberProjet extends \yii\db\ActiveRecord
             'dataOperator'=>function ($model) {
                 return $model->member->getDataBankOperatorSuccess()->all();
             },
+
             'stats' => function ($model) {
                 return $model->projet->totalAmountMemberCotisationCurrent($model->memberId,$model->memberPlace);
+            },
+            'fiols' => function ($model) {
+                if($this->isParent)
+                    return $model->childs;
+                return null;
+
+            },
+            'parent' => function ($model) {
+                if(!$this->isParent)
+                    return $model->parent;
+                    return null;
             }
         ];
     }
@@ -97,6 +113,30 @@ class MemberProjet extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
     }
+
+    public function getChilds()
+    {
+        return Personne::find()
+        ->innerJoin('parrainage', 'parrainage.memberFiolId = personne.id')
+        ->where([
+            'parrainage.memberParrainId' => $this->memberId,
+            'parrainage.tontineId' => $this->projetId,
+            'parrainage.status' => 1,
+        ])
+        ->all();
+    }
+    public function getParent()
+    {
+        return Personne::find()
+        ->innerJoin('parrainage', 'parrainage.memberFiolId = personne.id')
+        ->where([
+            'parrainage.memberFiolId' => $this->memberId,
+            'parrainage.tontineId' => $this->projetId,
+            'parrainage.status' => 1,
+        ])
+        ->all();
+    }
+
 
     /**
      * Gets query for [[Projet]].
@@ -125,6 +165,7 @@ class MemberProjet extends \yii\db\ActiveRecord
              $model->clause = 0 ;
              //$model->memberPlace = null ;
              if($model->save(false)){
+                self::resetMemberStatusInParrainage($memberId);
                     // update memberPlace for all
                    // self::updatePlaceMemberAfterDesable($projetId,$memberId);
                 return true ;
@@ -132,7 +173,19 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
         return false ; 
      }
- 
+
+    public static function resetMemberStatusInParrainage($id)
+    {
+        Yii::$app->db->createCommand()
+        ->update('parrainage', 
+            ['status' => 0], 
+            ['or',
+                ['memberParrainId' => $id],
+                ['memberFiolId' => $id]
+            ])
+        ->execute();
+
+    } 
      static function setOrderNewMember($model){
         // $lastMember = self::getLastMemberCanReceive($model->projetId);
         // All validate member in the projet, order by orderMember DESC
@@ -248,7 +301,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
         return null;
     }
-    static function setMember($projet,$memberId, $parentId = NULL, $role = NULL){
+    static function setMember($projet,$memberId, $role = self::STATUS_MEMBER,$parrentId = null) {
             if(Personne::findOne(['id'=>$memberId]) !=null){
 
                 if(self::memberExist($memberId,$projet->id)){
@@ -258,8 +311,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                         $model = new MemberProjet();
                         $model->memberId = $memberId ;
                         $model->projetId = $projet->id ;
-                        $model->role = $role;
-                        $model->parentId = $parentId ;
+                        $model->isParent = self::STATUS_PARRAIN == $role ;
                         $model->clause = 1 ;
                         $model->memberPlace =  self::getLastPlaceMember($model->projetId,$model->memberId) + 1; // prende le rnd du dernier nom du member et augmenter de 1
                         $model->save(false);
@@ -268,8 +320,18 @@ class MemberProjet extends \yii\db\ActiveRecord
                 }else{
                     $model = new MemberProjet();
                     $model->memberId = $memberId ;
+                    $model->isParent = self::STATUS_PARRAIN == $role ;
                     $model->projetId = $projet->id ;
                     $model->save(false);
+                }
+                if(self::STATUS_CHILD == $role){
+                    $parrainage = new Parrainage();
+
+                    $parrainage->memberParrainId = $parrentId; // ou une autre source
+                    $parrainage->memberFiolId = $memberId; // par exemple
+                    $parrainage->tontineId = $projet->id; // par exemple
+                    $parrainage->status = 1; // si tu veux la date actuelle
+                    $parrainage->save(false);
                 }
             }
         return true ; 
@@ -462,7 +524,7 @@ class MemberProjet extends \yii\db\ActiveRecord
     }
     public function setOrderIsNewMember(){
         $modelActiveStep = StepTontine::getEndModel($this->projetId);
-        if($modelActiveStep->numberByRound >1){
+        if($modelActiveStep && $modelActiveStep->numberByRound >1){
             // verify if current steptontine have many payment by round
             // if it is ok, set the group order members
             // get the last group member orders

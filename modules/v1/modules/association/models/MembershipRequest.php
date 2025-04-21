@@ -45,6 +45,7 @@ class MembershipRequest extends ActiveRecord
     const ORIGIN_ADMIN = 'admin';
     const ORIGIN_PARENT = 'parent';
     const ORIGIN_MEMBER = 'member';
+    const ORIGIN_CHILD = 'child';
     const STATUS_PENDING = 'pending';
     const STATUS_ACCEPTED = 'accepted';
     const STATUS_REFUSED = 'refused';

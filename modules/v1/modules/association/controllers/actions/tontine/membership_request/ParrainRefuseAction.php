@@ -21,14 +21,8 @@ class ParrainRefuseAction extends Action
             throw new NotFoundHttpException("Cette demande ne vous est pas destiné " . (string) Yii::$app->user->id);
         }
 
-        if ($model->origin == 'member') {
-            // return 'demande de parrainage pour un enfant';
-        }
-        if ($model->origin == 'admin') {
-            // return 'demande de parrainage par admin';
-        }
 
-        $model->status = 'accepted';
+        $model->status = MembershipRequest::STATUS_REFUSED;
         $model->processed_at = date('Y-m-d H:i:s');
 
         if ($model->save()) {

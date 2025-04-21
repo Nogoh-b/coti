@@ -16,13 +16,8 @@ class AdminRefuseAction extends Action
         if (!$model) {
             throw new NotFoundHttpException("Demande introuvable ou déjà traitée.");
         }
-        if ($model->origin == 'member') {
-            // return 'demande de parrainage pour un enfant';
-        }
-        if ($model->origin == 'parent') {
-            // return 'demande de parrainage par admin';
-        }
-        $model->status = 'refused';
+
+        $model->status = MembershipRequest::STATUS_REFUSED;
         $model->processed_at = date('Y-m-d H:i:s');
         $model->processed_by = Yii::$app->user->id;
         

@@ -345,10 +345,20 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getParrain()
+    public function getParrain($tontineId = null)
     {
         $data = $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
                                                                                         $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE]);
+                                                                                    })->limit(1)->one();
+        if($data !== NUll){
+            return ['id'=>$data->id, 'fullName'=>$data->first_name." ".$data->name] ; 
+        }
+        return null ;                                                                            
+    }
+    public function getParrainTontine()
+    {
+        $data = $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
+                                                                                        $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE, ]);
                                                                                     })->limit(1)->one();
         if($data !== NUll){
             return ['id'=>$data->id, 'fullName'=>$data->first_name." ".$data->name] ; 

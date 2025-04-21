@@ -20,13 +20,14 @@ class AdminRequestExitAction extends Action
         $model->sender_id = Yii::$app->user->id;
         $model->target_id = (int)$request->post('target_id');
         $model->role = $request->post('role');
-        $model->action = 'exit';
-        $model->origin = 'admin';
-        $model->status = 'pending';
+        $model->action = MembershipRequest::ACTION_EXIT;
+        $model->origin = MembershipRequest::ORIGIN_ADMIN;
+        $model->status = MembershipRequest::STATUS_ACCEPTED;
         $model->reason = $request->post('reason') ? $request->post('reason') : NULL;
         $model->reason_id = (int)$request->post('reason_id') ? $request->post('reason_id') : NULL;
 
         if ($model->save()) {
+            return $model;
         }
 
         throw new BadRequestHttpException(json_encode($model->errors));

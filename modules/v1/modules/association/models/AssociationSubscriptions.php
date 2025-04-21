@@ -105,7 +105,7 @@ class AssociationSubscriptions extends ActiveRecord
 
         // Vérifier si un abonnement a été trouvé
         if (!$subscription) {
-            throw new NotFoundHttpException("Subscription not found for this association.");
+            return false;
         }
                 // Vérifier si l'abonnement a expiré
         $currentDateTime = new \DateTime();

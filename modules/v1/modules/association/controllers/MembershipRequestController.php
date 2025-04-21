@@ -44,11 +44,13 @@ class MembershipRequestController extends \app\modules\v1\base\BaseActiveControl
             // FIOL actions
             'fiol-request-join' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolRequestJoinAction',
             'fiol-request-exit' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolRequestExitAction',
-
+            'fiol-accept' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolAcceptAction',
+            'fiol-refuse' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolRefuseAction',
             // MEMBER (ni parrain ni fiol) actions
             'member-request-join' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberRequestJoinAction',
             'member-request-exit' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberRequestExitAction',
-            
+            'member-accept' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberAcceptAction',
+            'member-refuse' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberRefuseAction',
             'get-requests' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\GetRequestsAction',
         ];
     }

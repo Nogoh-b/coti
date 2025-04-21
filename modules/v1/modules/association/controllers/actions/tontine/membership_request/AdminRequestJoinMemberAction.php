@@ -17,10 +17,10 @@ class AdminRequestJoinMemberAction extends Action
         $model->tontine_id = (int)$request->post('tontine_id');
         $model->sender_id = Yii::$app->user->id;
         $model->target_id = (int)$request->post('target_id');
-        $model->role = 'child'; // On considère les membres standards comme 'child' ici
-        $model->action = 'join';
-        $model->origin = 'admin';
-        $model->status = 'pending';
+        $model->role = MembershipRequest::ROLE_CHILD;
+        $model->action = MembershipRequest::ACTION_JOIN;
+        $model->origin = MembershipRequest::ORIGIN_ADMIN;
+        $model->status = MembershipRequest::STATUS_PENDING;
         $model->reason = $request->post('reason') ? $request->post('reason') : NULL;
         $model->reason_id = (int)$request->post('reason_id') ? $request->post('reason_id') : NULL;
 
