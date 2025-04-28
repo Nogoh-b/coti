@@ -21,6 +21,7 @@ class CheckBeforeInitSendAction extends \app\modules\v1\base\BaseAction
 
             $modelActiveStep = StepTontine::getEndModel($id);
             if($modelActiveStep->numberByRound >1){
+
                 return $model->statsManyTransactionsAmountNoSendReceive();
             }else{
                 return $model->statsTransactionsAmountNoSendReceive();

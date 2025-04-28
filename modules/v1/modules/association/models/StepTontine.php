@@ -224,6 +224,9 @@ class StepTontine extends ActiveRecord
         parent::afterSave($insert, $changedAttributes);
 
         if ($this->isNewRecord) {
+            $this->parentsNumber = null;
+            $this->fiolsNumber = null;
+            $this->save(false);
             Tontines::SetTontineCanStartStep($this->tontineId);
         }
 

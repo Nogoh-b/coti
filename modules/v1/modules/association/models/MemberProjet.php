@@ -400,6 +400,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                     $datas[] = [
                         'member'=>$value->member,
                         'order'=>$value->orderMember,
+                        'memberPlace'=>$value->orderMember,
                        // 'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
                         'step'=>$modelActiveStep
                     ];

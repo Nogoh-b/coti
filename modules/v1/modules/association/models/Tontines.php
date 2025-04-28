@@ -1408,6 +1408,7 @@ class Tontines extends ActiveRecord
         // get all trasaction for current member
         // add data stats
         //send all
+
         $orderCurrent =  MemberProjet::getNextOrderMember($this->id);
 
         $listMembersCanReceive = MemberProjet::getNextManyMemberCanReceive($this->id,$orderCurrent);
@@ -1453,6 +1454,7 @@ class Tontines extends ActiveRecord
                 ]
             ];
         }
+
         return $datas;
     }
 
