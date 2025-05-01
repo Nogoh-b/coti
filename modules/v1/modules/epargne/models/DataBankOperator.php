@@ -199,9 +199,9 @@ class DataBankOperator extends ActiveRecord
                     'fromTontine'=>1,
                     'is_pay'=>0
                 ])->sum('amount');
-                
-                if($amountAll >= $amount){
+                if(BankOperator::hasSufisantFundOnProvider($value->bankOperatorId,$amount) ){
                     unset($value['member']);
+                    unset($value['bankOperator']['solde']);
                     $dataProviderReceive[] = $value; 
                     $canReceive = 1;
                 }
@@ -218,8 +218,10 @@ class DataBankOperator extends ActiveRecord
                         'sendToBank'=>0
                     ])->sum('amount');
                     
-                    if($amountAll >= $amount){
+                    if( BankOperator::hasSufisantFundOnProvider($value->bankOperatorId,$amount) ){
                         unset($value['member']);
+                        unset($value['bankOperator']['solde']);
+
                         $dataProviderReceive[] = $value; 
                         $canReceive = 1;
                     }
@@ -239,7 +241,7 @@ class DataBankOperator extends ActiveRecord
 
         foreach($models as $value){
 
-            if(BankOperator::ifIsValide($value->bankOperatorId)){
+            if(BankOperator::ifIsValide($value->bankOperatorId) ){
                 unset($value['member']);
                 $dataProviderReceive[] = $value; 
             }

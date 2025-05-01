@@ -13,6 +13,8 @@ use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\association\models\Tontines;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\epargne\models\BankOperator;
+
 use linslin\yii2\curl;
 use Yii;
 
@@ -405,6 +407,9 @@ class TransactionDepositLoans extends  ActiveRecord
     }
     public function sendLoans()
     {
+        if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
+            return NULL;
+        }
         
         $this->provider = $this->dataBankMember->bankOperator->code;
        
@@ -479,7 +484,6 @@ class TransactionDepositLoans extends  ActiveRecord
         // send pin by mail
         
        if($this->isNewRecord){
-            
             Mail::sendEmail(
                 $this->datasendEmail(),
                 Mail::TEMPLATE_MAIL_SEND_LOANS_OK,
@@ -487,6 +491,7 @@ class TransactionDepositLoans extends  ActiveRecord
                 $this->member->user,
                 $this->project->association->user
             );
+            BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
 
         }else{
             // if validate token, send money 

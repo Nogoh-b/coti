@@ -12,7 +12,7 @@ class DesableMemberAction extends \app\modules\v1\base\BaseAction
     {
         if ($model=Tontines::findOne(['id'=>$id])){
             
-            MemberProjet::desableMember($memberId,$id,$memberPlace);
+            return MemberProjet::desableMember($memberId,$id,$memberPlace);
             return true ;
         }
         return $this->notFound("This object  not found ");

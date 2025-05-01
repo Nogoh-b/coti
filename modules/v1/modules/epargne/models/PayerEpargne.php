@@ -6,6 +6,7 @@ use Yii;
 use app\components\DateManager;
 use linslin\yii2\curl;
 use app\modules\v1\modules\epargne\models\ProjetEpargne;
+use app\modules\v1\modules\epargne\models\BankOperator;
 
 /**
  * This is the model class for table "payer_epargne".
@@ -210,7 +211,6 @@ class PayerEpargne extends \yii\db\ActiveRecord
     public function  updateStatus(){
 
         $this->status = self::PAYMENT_STATUS_SUCCESS ;
-        
         return $this->save() ? true : $this->errors;
     }
 
@@ -240,5 +240,10 @@ class PayerEpargne extends \yii\db\ActiveRecord
         }
 
         return true;
+    }
+    public function afterSave($insert, $changedAttributes)
+    {
+        BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$this->amount);
+        return true ;
     }
 }
