@@ -792,6 +792,18 @@ class Tontines extends ActiveRecord
                                                                                         'memberPlace'=>$memberPlace
                                                                                     ])->orderBy("createdAt DESC");
     }
+    public function getPayerTontinesByStepMember($step,$member,$memberPlace)
+    {
+        
+        return $this->hasMany(PayerTontine::class, ['tontineId' => 'id'])->where(
+                                                                                    [
+                                                                                        'status'=>PayerTontine::PAYMENT_STATUS_SUCCESS,
+                                                                                        'fromTontine'=>1,
+                                                                                        'stepTontineId'=>$step,
+                                                                                        'memberReceiveTontineId'=>$member,
+                                                                                        'memberPlace'=>$memberPlace
+                                                                                    ])->orderBy("createdAt DESC");
+    }
 
     public function getPayerTontinesSendReceiveStepOneMember()
     {
@@ -819,13 +831,14 @@ class Tontines extends ActiveRecord
             $stepId = $_GET['stepId'];
             $memberId = $_GET['memberId'];
             $memberPlace = $_GET['memberPlace'];
-            $datas = $this->membersDetailByStepMemberPlace($stepId,$memberId,$memberPlace);
+            $memberModel = MemberProjet::findOne(['memberId'=>$memberId,'projetId'=>$this->id,'memberPlace'=>$memberPlace]);
+            $datas = $this->membersDetailByStepMemberPlace($stepId,$memberModel,$memberPlace);
         }elseif (isset($_GET['stepId'])){
             $stepId = $_GET['stepId'];
             // for one step and all member place and member
             $members = $this->getMemberProjets()->all();
             foreach ($members as $value) {
-                $datas [] = $this->membersDetailByStepMemberPlace($stepId,$value->memberId,$value->memberPlace);
+                $datas [] = $this->membersDetailByStepMemberPlace($stepId,$value,$value->memberPlace);
             }
         }
         return $datas ;
@@ -1268,19 +1281,14 @@ class Tontines extends ActiveRecord
         }
         return  ['amountAvailable'=>$amountAvaible, 'SendPay'=> $amountAvaibleSendPay];
     }
-    public function membersDetailByStepMemberPlace($step, $member, $memberPlace){
-        $datas = [];
-        $members = $this->getMemberProjets()->all();
-
-        foreach($members as $value){
-            $transactions = $this->getPayerTontinesByMemberStep($step,$value->memberId,$value->memberPlace,$member,$memberPlace);
-            $datas[] = [
-                "member"=>$value->member->fullName(),
+    public function membersDetailByStepMemberPlace($step, $memberModel, $memberPlace){
+        
+            $transactions = $this->getPayerTontinesByStepMember($step,$memberModel->memberId,$memberPlace);
+            return [
+                "member"=>$memberModel->member->fullName(),
                 "total"=>$transactions->sum("amount"),
                 "transactions"=>$transactions->all() 
             ];
-        }
-        return $datas;
 
     }
     public  function statsTransactionsAmountNoSendReceive(){
