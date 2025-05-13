@@ -14,7 +14,6 @@ use app\modules\v1\modules\epargne\models\PayerEpargne;
 use app\modules\v1\modules\epargne\models\EpargneMember;
 use app\modules\v1\modules\epargne\models\ProjetEpargne;
 use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\admin\models\Documents;
 use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\association\models\NotationProjetActivities;
 use app\modules\v1\modules\association\models\PayerReceiveTontine;
@@ -23,6 +22,7 @@ use app\modules\v1\modules\business\models\LocationProductSend;
 use app\modules\v1\modules\business\models\MemberValidatorProduct;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\epargne\models\DocumentEpargne;
+use app\modules\v1\modules\epargne\models\Documents;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\location\models\Country;
 use app\modules\v1\modules\wallet\models\Wallet;
@@ -33,6 +33,7 @@ use Yii;
  *
  * @property int $id 
  * @property int $countryId
+ * @property int|null $kyc_status
  * @property string|null $birth_day
  * @property string|null $name
  * @property string|null $birth_day
@@ -96,6 +97,7 @@ class Personne extends \yii\db\ActiveRecord
             [['id'], 'unique'],
             //[['phone1'], 'unique'],
             //[['phone2'], 'unique'],
+            [['id', 'kyc_status'], 'integer'],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['id' => 'id']],
             [['countryId'], 'exist', 'skipOnError' => true, 'targetClass' => Country::class, 'targetAttribute' => ['countryId' => 'id']],
         ];
@@ -249,7 +251,44 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_epargne', ['memberId' => 'id']);
     }
+    	   /**
+    * Gets query for [[DocumentKycs]].
+    *
+    * @return \yii\db\ActiveQuery
+    */
+   public function getDocumentKycs()
+   {
+       return $this->hasMany(DocumentKyc::class, ['memberId' => 'id']);
+   }
+   /**
+     * Gets query for [[Documents0]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDocuments0()
+    {
+        return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_kyc', ['memberId' => 'id']);
+    }
 
+    /**
+     * Gets query for [[EflashPersonnes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getEflashPersonnes()
+    {
+        return $this->hasMany(EflashPersonne::class, ['personne_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[EpargneAccounts]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getEpargneAccounts()
+    {
+        return $this->hasMany(EpargneAccount::class, ['memberId' => 'id']);
+    }
     /**
      * Gets query for [[EpargneMember]].
      *
