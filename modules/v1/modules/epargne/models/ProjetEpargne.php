@@ -116,14 +116,4 @@ class ProjetEpargne extends \yii\db\ActiveRecord
     {
         return $this->hasOne(ProductMarket::class, ['idproduct_market' => 'product_market']);
     }
-
-    /**
-     * Gets query for [[SendToBankEpargnes]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getSendToBankEpargnes()
-    {
-        return $this->hasMany(SendToBankEpargne::class, ['projetId' => 'id']);
-    }
 }

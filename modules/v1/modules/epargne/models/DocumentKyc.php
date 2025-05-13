@@ -1,13 +1,14 @@
 <?php
 
-namespace app\modules\v1\modules\member\models;
+namespace app\modules\v1\modules\epargne\models;
 
 use Yii;
 
 /**
  * This is the model class for table "document_kyc".
  *
- * @property int $memberId
+ * @property int $profilId
+ * @property string $profil_type
  * @property int $documentId
  * @property string $file
  * @property string $file_type cni_passpord_recto, cni_passpord_verso, NUI, selfi_cni, location_plan
@@ -17,7 +18,6 @@ use Yii;
  * @property string|null $updatedAt
  *
  * @property Documents $document
- * @property Personne $member
  */
 class DocumentKyc extends \yii\db\ActiveRecord
 {
@@ -35,13 +35,13 @@ class DocumentKyc extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'documentId', 'file', 'file_type', 'file_size', 'createdAt'], 'required'],
-            [['memberId', 'documentId', 'file_size', 'status'], 'integer'],
+            [['profilId', 'profil_type', 'documentId', 'file', 'file_type', 'file_size', 'createdAt'], 'required'],
+            [['profilId', 'documentId', 'file_size', 'status'], 'integer'],
             [['createdAt', 'updatedAt'], 'safe'],
+            [['profil_type'], 'string', 'max' => 45],
             [['file'], 'string', 'max' => 255],
             [['file_type'], 'string', 'max' => 10],
-            [['memberId', 'documentId'], 'unique', 'targetAttribute' => ['memberId', 'documentId']],
-            [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
+            [['profilId', 'profil_type', 'documentId'], 'unique', 'targetAttribute' => ['profilId', 'profil_type', 'documentId']],
             [['documentId'], 'exist', 'skipOnError' => true, 'targetClass' => Documents::class, 'targetAttribute' => ['documentId' => 'id']],
         ];
     }
@@ -52,7 +52,8 @@ class DocumentKyc extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'memberId' => 'Member ID',
+            'profilId' => 'Profil ID',
+            'profil_type' => 'Profil Type',
             'documentId' => 'Document ID',
             'file' => 'File',
             'file_type' => 'File Type',
@@ -71,15 +72,5 @@ class DocumentKyc extends \yii\db\ActiveRecord
     public function getDocument()
     {
         return $this->hasOne(Documents::class, ['id' => 'documentId']);
-    }
-
-    /**
-     * Gets query for [[Member]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getMember()
-    {
-        return $this->hasOne(Personne::class, ['id' => 'memberId']);
     }
 }
