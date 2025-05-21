@@ -153,7 +153,15 @@ class Tontines extends ActiveRecord
                 return (integer)$model->totalAmount;
             },
             'step_settings_default'=>function ($model) {
-                return GlobalSettingsTontines::getSettings();
+                return GlobalSettingsTontines::getSettings()->toArray([
+                'id',
+                'required_parents',
+                'required_children',
+                'min_saving_percent',
+                'reserve_deduction',
+                'delay_before_cover',
+                'allow_auto_cover',
+            ]);
             },
             'amountParraiSend'=>function ($model) {
                 return (integer)$model->amountParrainSend;
@@ -1248,8 +1256,31 @@ class Tontines extends ActiveRecord
             'amountAvailable'=>$amountAvaible, 
             'amountAvailableGlobal'=>$amountAvaibleGlobal, 
             'reste'=> $this->totalAmount - $amountAvaible,
-            'nextReceiveMember'=> $memberRecieve['member'],
-            'dataBank'=> $memberRecieve['dataBank'],
+            'nextReceiveMember' => (function() use ($memberRecieve) {
+                /** @var \app\models\MemberProjet $m */
+                $m = $memberRecieve['member'];
+                if (!$m) {
+                    return null;
+                }
+                // on ne prend que ces colonnes (ignore countParrainage, epargne, validatorMember…)
+                return $m->toArray([
+                    'id',
+                    'countryId',
+                    'first_name',
+                    'name',
+                    'birth_day',
+                    'gender',
+                    'residence',
+                    'phone1',
+                    'phone2',
+                    'code',
+                    'codeParrain',
+                    'mail',
+                    'image_logo',
+                    'image_banner',
+                ]);
+            })(),
+            // 'dataBank'=> $memberRecieve['dataBank'],
             'OrderMember'=> $memberRecieve['order'],
             'memberPlace'=> $memberRecieve['memberPlace'],
             'step'=>$lastStep,

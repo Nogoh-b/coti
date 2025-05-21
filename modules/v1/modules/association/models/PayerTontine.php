@@ -292,9 +292,9 @@ class PayerTontine extends ActiveRecord
             'member' => function ($model) {
                 return $model->member;
             },
-            'tontine'=>function ($model) {
-                return $model->tontine;
-            },
+            // 'tontine'=>function ($model) {
+            //     return $model->tontine;
+            // },
             'depositLoansId'=>function ($model) {
                 return $model->depositLoansId;
             },
