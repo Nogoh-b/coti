@@ -1,0 +1,16 @@
+<?php
+namespace $NS;
+
+use yii\rest\Action;
+
+class $class extends Action
+{
+    /**
+     * {@inheritdoc}
+     * TODO: implémenter la logique de $class
+     */
+    public function run($id = null)
+    {
+        // …
+    }
+}
