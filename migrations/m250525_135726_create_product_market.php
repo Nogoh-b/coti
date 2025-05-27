@@ -11,6 +11,10 @@ class m250525_135726_create_product_market extends Migration
             'idproduct_market' => $this->primaryKey(),
             'name'             => $this->string(45),
             'code'             => $this->string(45),
+            'status'        => $this->tinyInteger(1)->defaultValue(1),
+            'createdAt'     => $this->timestamp()->defaultExpression('CURRENT_TIMESTAMP'),
+            'updatedAt'     => $this->timestamp()->defaultExpression('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
+
         ]);
     }
 

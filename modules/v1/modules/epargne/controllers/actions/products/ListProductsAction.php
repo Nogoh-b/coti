@@ -1,16 +1,24 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\products;
 
-use yii\rest\Action;
+use Yii;
+use yii\web\NotFoundHttpException;
+use app\modules\v1\base\BaseAction;
 
-class ListProductsAction extends Action
+/**
+ * ListProductsAction lists active financial products.
+ */
+class ListProductsAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de ListProductsAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run()
     {
-        // …
+        // Build query for active products
+        $query = $this->modelClass::find()
+            ->where(['status' => 1]);
+
+        // Use BaseAction to prepare data provider
+        return $this->prepareDataProvider($query);
     }
 }
+

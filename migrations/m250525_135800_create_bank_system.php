@@ -11,6 +11,10 @@ class m250525_135800_create_bank_system extends Migration
             'idbank_system' => $this->primaryKey(),
             'name'          => $this->string(45),
             'country_id'    => $this->integer(),
+            'status'        => $this->tinyInteger(1)->defaultValue(1),
+            'createdAt'     => $this->timestamp()->defaultExpression('CURRENT_TIMESTAMP'),
+            'updatedAt'     => $this->timestamp()->defaultExpression('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
+
         ]);
     }
 

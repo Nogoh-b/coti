@@ -1,16 +1,20 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\products;
 
-use yii\rest\Action;
-
-class ListDisabledProductsAction extends Action
+use Yii;
+use yii\web\NotFoundHttpException;
+use app\modules\v1\base\BaseAction;
+/**
+ * ListDisabledProductsAction lists products marked as inactive.
+ */
+class ListDisabledProductsAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de ListDisabledProductsAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run()
     {
-        // …
+        $query = $this->modelClass::find()
+            ->where(['status' => 0]);
+
+        return $this->prepareDataProvider($query);
     }
 }

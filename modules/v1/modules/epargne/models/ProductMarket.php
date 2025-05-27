@@ -3,20 +3,20 @@
 namespace app\modules\v1\modules\epargne\models;
 
 use Yii;
+use yii\db\ActiveRecord;
 
 /**
  * This is the model class for table "product_market".
  *
  * @property int $idproduct_market
- * @property string|null $name
- * @property string|null $code
+ * @property string $name
+ * @property string $code
+ * @property int $status
  *
  * @property ProjetEpargne[] $projetEpargnes
  */
-class ProductMarket extends \yii\db\ActiveRecord
+class ProductMarket extends ActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
@@ -31,8 +31,10 @@ class ProductMarket extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'code'], 'default', 'value' => null],
+            [['name', 'code'], 'required'],
             [['name', 'code'], 'string', 'max' => 45],
+            ['status', 'default', 'value' => 1],
+            ['status', 'integer'],
         ];
     }
 
@@ -42,9 +44,10 @@ class ProductMarket extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'idproduct_market' => 'Idproduct Market',
-            'name' => 'Name',
-            'code' => 'Code',
+            'idproduct_market' => 'ID',
+            'name'             => 'Product Name',
+            'code'             => 'Product Code',
+            'status'           => 'Status',
         ];
     }
 
@@ -57,5 +60,4 @@ class ProductMarket extends \yii\db\ActiveRecord
     {
         return $this->hasMany(ProjetEpargne::class, ['product_market' => 'idproduct_market']);
     }
-
 }

@@ -1,16 +1,25 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\products;
 
-use yii\rest\Action;
+use Yii;
+use yii\web\NotFoundHttpException;
+use app\modules\v1\base\BaseAction;
 
-class DisableProductAction extends Action
+class DisableProductAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de DisableProductAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run($id)
     {
-        // …
+        $model = $this->modelClass::findOne(['idproduct_market' => $id]);
+        if (!$model) {
+            throw new NotFoundHttpException("Product not found: $id");
+        }
+        $model->status = 0;
+        if ($model->save(false, ['status'])) {
+            // Return the updated model
+            return $model;
+        }
+        throw new ServerErrorHttpException('Failed to disable the product for unknown reasons.');
     }
 }
+

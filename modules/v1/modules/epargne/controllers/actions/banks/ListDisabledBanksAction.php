@@ -1,16 +1,15 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\banks;
+namespace app\modules\v1\modules\association\controllers\actions;
 
-use yii\rest\Action;
-
-class ListDisabledBanksAction extends Action
+use app\modules\v1\modules\association\models\Associations;
+use Yii;
+use linslin\yii2\curl;
+use yii\web\NotFoundHttpException;
+class SearchAction extends \app\modules\v1\base\BaseAction
 {
-    /**
-     * TODO: implémenter la logique de ListDisabledBanksAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
-    {
-        // …
+    public function run($key,$category)
+    {   
+       return  $this->PrepareDataProvider(Associations::search($key,$category));
     }
+
 }

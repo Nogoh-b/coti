@@ -3,21 +3,20 @@
 namespace app\modules\v1\modules\epargne\models;
 
 use Yii;
+use yii\db\ActiveRecord;
 
 /**
  * This is the model class for table "bank_system".
  *
  * @property int $idbank_system
- * @property string|null $name
- * @property int|null $country_id
+ * @property string $name
+ * @property int $country_id
  *
  * @property PersonneInBankSystem[] $personneInBankSystems
  * @property Personne[] $personnes
  */
-class BankSystem extends \yii\db\ActiveRecord
+class BankSystem extends ActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
@@ -32,7 +31,7 @@ class BankSystem extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'country_id'], 'default', 'value' => null],
+            [['name', 'country_id'], 'required'],
             [['country_id'], 'integer'],
             [['name'], 'string', 'max' => 45],
         ];
@@ -44,9 +43,9 @@ class BankSystem extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'idbank_system' => 'Idbank System',
-            'name' => 'Name',
-            'country_id' => 'Country ID',
+            'idbank_system' => 'ID',
+            'name'          => 'Bank Name',
+            'country_id'    => 'Country ID',
         ];
     }
 
@@ -67,7 +66,7 @@ class BankSystem extends \yii\db\ActiveRecord
      */
     public function getPersonnes()
     {
-        return $this->hasMany(Personne::class, ['id' => 'personne_id'])->viaTable('personne_in_bank_system', ['bank_system_idbank_system' => 'idbank_system']);
+        return $this->hasMany(Personne::class, ['id' => 'personne_id'])
+                    ->via('personneInBankSystems');
     }
-
 }

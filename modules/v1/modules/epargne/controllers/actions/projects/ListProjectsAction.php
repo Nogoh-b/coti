@@ -1,16 +1,22 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\projects;
 
-use yii\rest\Action;
+use Yii;
+use yii\web\NotFoundHttpException;
+use yii\web\ServerErrorHttpException;
+use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\epargne\models\ProjetEpargne;
 
-class ListProjectsAction extends Action
+/**
+ * ListProjectsAction lists active savings projects.
+ */
+class ListProjectsAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de ListProjectsAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run()
     {
-        // …
+        $query = $this->modelClass::find()
+            ->where(['status' => 1]);
+        return $this->prepareDataProvider($query);
     }
 }

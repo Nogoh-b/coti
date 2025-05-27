@@ -1,16 +1,26 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\products;
 
-use yii\rest\Action;
-
-class EnableProductAction extends Action
+use Yii;
+use yii\web\NotFoundHttpException;
+use app\modules\v1\base\BaseAction;
+/**
+ * EnableProductAction reactivates a previously disabled product.
+ */
+class EnableProductAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de EnableProductAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run($id)
     {
-        // …
+        $model = $this->modelClass::findOne(['idproduct_market' => $id]);
+        if (!$model) {
+            throw new NotFoundHttpException("Product not found: $id");
+        }
+        $model->status = 1;
+        if ($model->save(false, ['status'])) {
+            return $model;
+        }
+        throw new ServerErrorHttpException('Failed to enable the product for unknown reasons.');
     }
 }
+

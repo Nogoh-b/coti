@@ -1,16 +1,23 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\projects;
 
-use yii\rest\Action;
-
-class StatusProjectAction extends Action
+use Yii;
+use yii\web\NotFoundHttpException;
+use yii\web\ServerErrorHttpException;
+use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\epargne\models\ProjetEpargne;
+/**
+ * StatusProjectAction returns project progression metrics.
+ */
+class StatusProjectAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de StatusProjectAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run($id)
     {
-        // …
+        $model = $this->modelClass::findOne(['id' => $id]);
+        if (!$model) {
+            throw new NotFoundHttpException("Project not found: $id");
+        }
+        return $model; // includes computed fields like solde_disponible, targetAmount fileciteturn23file0
     }
 }

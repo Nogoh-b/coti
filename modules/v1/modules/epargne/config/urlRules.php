@@ -1,0 +1,110 @@
+<?php
+// Aggregated URL rules for module épargne
+// File: modules/v1/modules/epargne/config/urlRules.php
+
+return [
+    // Comptes d'épargne fileciteturn18file1
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => ['v1/epargne/epargne-accounts' => 'v1/epargne/epargne-account'],
+        'pluralize'   => false,
+        'extraPatterns' => [
+            'PATCH {id}/disable'   => 'disable',   // Désactiver un compte
+            'PATCH {id}/enable'    => 'enable',    // Réactiver un compte
+            'GET inactives'        => 'inactives', // Comptes désactivés
+            'GET {id}/balance'     => 'balance',   // Voir solde actuel
+            'GET {id}/activity'    => 'activity',  // Historique d’activités
+            'GET {id}/summary'     => 'summary',   // Résumé complet
+        ],
+    ],
+
+    // Transactions d'épargne fileciteturn18file1
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => ['v1/epargne/epargne-transactions' => 'v1/epargne/transaction-epargne'],
+        'pluralize'   => false,
+        'extraPatterns' => [
+            'PATCH {id}/disable'        => 'disable',  // Désactiver une transaction
+            'GET account/{accountId}'   => 'account',  // Transactions d’un compte
+            'GET member/{personneId}'   => 'member',   // Transactions d’un membre
+            'GET search'                => 'search',   // Filtrer par date, type, statut
+            'POST transfer'             => 'transfer', // Virement entre comptes
+        ],
+    ],
+
+    // Projets d'épargne fileciteturn18file1
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => ['v1/epargne/epargne-projects' => 'v1/epargne/projet-epargne'],
+        'pluralize'   => false,
+        'extraPatterns' => [
+            'PATCH {id}/disable'      => 'disable',      // Désactiver un projet
+            'PATCH {id}/enable'       => 'enable',       // Réactiver un projet
+            'GET member/{memberId}'   => 'member',       // Projets d’un membre
+            'GET {id}/status'         => 'status',       // Progression du projet
+            'GET {id}/transactions'   => 'transactions', // Historique de transaction projet
+        ],
+    ],
+
+    // Systèmes bancaires fileciteturn18file1
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => ['v1/epargne/bank-systems' => 'v1/epargne/bank-system'],
+        'pluralize'   => false,
+        'extraPatterns' => [
+            'PATCH {id}/disable'    => 'disable',   // Désactiver une banque
+            'PATCH {id}/enable'     => 'enable',    // Réactiver une banque
+            'GET inactives'         => 'inactives', // Banques désactivées
+        ],
+    ],
+
+    // Produits financiers fileciteturn18file2
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => ['v1/epargne/product-market' => 'v1/epargne/product-market'],
+        'pluralize'   => false,
+        'extraPatterns' => [
+            'PATCH {id}/disable'    => 'disable',    // Désactiver un produit
+            'PATCH {id}/enable'     => 'enable',     // Réactiver un produit
+            'GET inactives'         => 'inactives',  // Produits désactivés
+        ],
+    ],
+
+    // Reporting et statistiques fileciteturn18file2
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => [
+            'v1/epargne/reports/epargne'  => 'v1/epargne/reports-epargne',
+            'v1/epargne/reports/projects' => 'v1/epargne/reports-projects',
+            'v1/epargne/reports/members'  => 'v1/epargne/reports-members',
+            'v1/epargne/dashboard'        => 'v1/epargne/dashboard-epargne',
+        ],
+        'pluralize'   => false,
+    ],
+
+    // Notifications & alertes fileciteturn18file2
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => ['v1/epargne/notifications' => 'v1/epargne/notifications'],
+        'pluralize'   => false,
+        'extraPatterns' => [
+            'POST epargne-reminder' => 'epargne-reminder',   // Relancer un membre
+            'POST goal-reached'     => 'goal-reached',       // Objectif atteint
+            'POST account-status'   => 'account-status',     // Alerte changement de statut compte
+        ],
+    ],
+
+    // Sécurité & audit fileciteturn18file2
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => ['v1/epargne/audit' => 'v1/epargne/audit'],
+        'pluralize'   => false,
+        'extraPatterns' => [
+            'GET epargne/account/{id}'     => 'account',       // Log d’un compte
+            'GET epargne/project/{id}'     => 'project',       // Historique d’un projet
+            'GET epargne/transaction/{id}' => 'transaction',   // Historique d’une transaction
+            'GET security/verify-access'   => 'verify-access', // Vérifier droit d’accès
+            'GET security/token-usage'     => 'token-usage',   // Historique des jetons utilisés
+        ],
+    ],
+];
