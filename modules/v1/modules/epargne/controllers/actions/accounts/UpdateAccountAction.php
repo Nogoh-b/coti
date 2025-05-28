@@ -1,16 +1,40 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\accounts;
 
-use yii\rest\Action;
-
-class UpdateAccountAction extends Action
+use Yii;
+use yii\web\NotFoundHttpException;
+use yii\web\ServerErrorHttpException;
+use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\epargne\models\EpargneAccount;
+/**
+ * UpdateAccountAction updates an existing savings account.
+ */
+class UpdateAccountAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de UpdateAccountAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run($id)
     {
-        // …
+        $model = $this->modelClass::findOne(['id' => $id]);
+        if (!$model) {
+            throw new NotFoundHttpException("Account not found: $id");
+        }
+        $params = Yii::$app->request->getBodyParams();
+        if (empty($params)) {
+            $params = Yii::$app->request->post();
+        }
+        $form = $model->formName();
+        if (isset($params[$form])) {
+            $model->load($params, $form);
+        } else {
+            $model->load($params, '');
+        }
+        if ($model->save()) {
+            return $model;
+        }
+        if (!$model->hasErrors()) {
+            throw new ServerErrorHttpException('Failed to update the account for unknown reasons.');
+        }
+        return $model;
     }
 }
+

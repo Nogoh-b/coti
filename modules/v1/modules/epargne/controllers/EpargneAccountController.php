@@ -1,4 +1,5 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers;
 
 use app\modules\v1\base\ParamAuth;
@@ -7,43 +8,101 @@ use yii\filters\AccessControl;
 
 class EpargneAccountController extends BaseActiveController
 {
+    /**
+     * @var string the model class name
+     */
     public $modelClass = 'app\modules\v1\modules\epargne\models\EpargneAccount';
 
+    /**
+     * {@inheritdoc}
+     */
     public function behaviors()
     {
         $behaviors = parent::behaviors();
-        $behaviors['authenticator'] = ['class' => ParamAuth::class];
+
+        // Auth via token
+        $behaviors['authenticator'] = [
+            'class' => ParamAuth::class,
+        ];
+
+        // Access control
         $behaviors['access'] = [
             'class' => AccessControl::class,
             'rules' => [
                 [
-                    'actions' => ['create','disable','enable'],
+                    // Publicly accessible read actions (require token)
+                    'actions' => ['index', 'view', 'balance', 'activity', 'summary', 'inactives'],
                     'allow'   => true,
                     'roles'   => ['@'],
                 ],
                 [
-                    'actions' => ['index','view','balance','activity','summary','inactives'],
+                    // Authenticated write actions
+                    'actions' => ['create', 'update', 'disable', 'enable'],
                     'allow'   => true,
-                    'roles'   => ['?','@'],
+                    'roles'   => ['@'],
                 ],
             ],
         ];
+
         return $behaviors;
     }
 
+    /**
+     * {@inheritdoc}
+     */
     public function actions()
     {
         $actions = parent::actions();
-        // On ajoute nos actions custom (les stubs générés dans controllers/actions/accounts)
-        unset($actions['delete']);
-        $actions += [
-            'disable'  => ['class' => 'app\modules\v1\modules\epargne\controllers\actions\accounts\DisableAccountAction','modelClass'=>$this->modelClass],
-            'enable'   => ['class' => 'app\modules\v1\modules\epargne\controllers\actions\accounts\EnableAccountAction','modelClass'=>$this->modelClass],
-            'inactives'=> ['class' => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ListInactiveAccountsAction','modelClass'=>$this->modelClass],
-            'balance'  => ['class' => 'app\modules\v1\modules\epargne\controllers\actions\accounts\BalanceAction','modelClass'=>$this->modelClass],
-            'activity' => ['class' => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ActivityAction','modelClass'=>$this->modelClass],
-            'summary'  => ['class' => 'app\modules\v1\modules\epargne\controllers\actions\accounts\SummaryAction','modelClass'=>$this->modelClass],
-        ];
-        return $actions;
+        // disable default CRUD actions
+        unset(
+            $actions['index'],
+            $actions['view'],
+            $actions['create'],
+            $actions['update'],
+            $actions['delete']
+        );
+
+        return array_merge($actions, [
+            'index'     => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ListAccountsAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'view'      => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ViewAccountAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'create'    => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\CreateAccountAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'update'    => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\UpdateAccountAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'disable'   => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\DisableAccountAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'enable'    => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\EnableAccountAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'inactives' => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ListInactiveAccountsAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'balance'   => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\BalanceAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'activity'  => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ActivityAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'summary'   => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\SummaryAction',
+                'modelClass' => $this->modelClass,
+            ],
+        ]);
     }
 }

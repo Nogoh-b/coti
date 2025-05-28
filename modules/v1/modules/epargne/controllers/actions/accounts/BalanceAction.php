@@ -1,16 +1,25 @@
 <?php
+
 namespace app\modules\v1\modules\epargne\controllers\actions\accounts;
 
-use yii\rest\Action;
-
-class BalanceAction extends Action
+use Yii;
+use yii\web\NotFoundHttpException;
+use yii\web\ServerErrorHttpException;
+use app\modules\v1\base\BaseAction;
+use app\modules\v1\modules\epargne\models\EpargneAccount;
+/**
+ * BalanceAction returns the current balance of an account.
+ */
+class BalanceAction extends BaseAction
 {
-    /**
-     * TODO: implémenter la logique de BalanceAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
-    public function run($id = null)
+    public function run($id)
     {
-        // …
+        $model = $this->modelClass::findOne(['id' => $id]);
+        if (!$model) {
+            throw new NotFoundHttpException("Account not found: $id");
+        }
+        // TODO: implement getBalance() in model
+        return ['balance' => $model->getBalance()];
     }
 }
+
