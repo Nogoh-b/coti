@@ -3,7 +3,7 @@
 namespace app\modules\v1\modules\association\models;
 
 use app\components\DateManager;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
+// use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\member\models\Parrainage;
 use Yii;
@@ -70,9 +70,9 @@ class MemberProjet extends \yii\db\ActiveRecord
             'member' => function ($model) {
                 return $model->member;
             },
-            'dataOperator'=>function ($model) {
+            /*'dataOperator'=>function ($model) {
                 return $model->member->getDataBankOperatorSuccess()->all();
-            },
+            },*/
 
             'stats' => function ($model) {
                 return $model->projet->totalAmountMemberCotisationCurrent($model->memberId,$model->memberPlace);
@@ -364,7 +364,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                         'member'=>$value->member,
                         'order'=>$value->orderMember,
                         'memberPlace'=>$value->memberPlace,
-                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
+                        // 'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
                         'step'=>$modelActiveStep
                     ];
                 }                
@@ -373,7 +373,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                         'member'=>$value->member,
                         'order'=>$value->orderMember,
                         'memberPlace'=>$value->memberPlace,
-                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
+                        // 'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
                         'step'=>$modelActiveStep
                     ];
                 }
@@ -383,7 +383,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         
     }
     static function getDataBankMemberCanReceive($memberId,$amount){
-       return  DataBankOperator::getAllByMember($memberId,$amount);
+       return null;//  DataBankOperator::getAllByMember($memberId,$amount);
         
     }
 

@@ -1,8 +1,12 @@
 <?php
 
 namespace app\modules\v1\modules\epargne\models;
+use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\epargne\models\EpargneAccount;
+use app\modules\v1\modules\epargne\models\ProductMarket;
 
 use Yii;
+use yii\db\ActiveRecord;
 
 /**
  * This is the model class for table "projet_epargne".
@@ -21,10 +25,8 @@ use Yii;
  * @property Personne $member
  * @property ProductMarket $productMarket
  */
-class ProjetEpargne extends \yii\db\ActiveRecord
+class ProjetEpargne extends ActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
@@ -39,15 +41,11 @@ class ProjetEpargne extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'code', 'epargne_accountId', 'product_market', 'objectif', 'endAt', 'targetAmount'], 'default', 'value' => null],
-            [['memberId'], 'required'],
+            [['memberId', 'product_market', 'targetAmount'], 'required'],
             [['memberId', 'epargne_accountId', 'product_market', 'targetAmount'], 'integer'],
+            [['objectif'], 'string'],
             [['endAt'], 'safe'],
-            [['name'], 'string', 'max' => 255],
-            [['code', 'objectif'], 'string', 'max' => 45],
-            [['epargne_accountId'], 'exist', 'skipOnError' => true, 'targetClass' => EpargneAccount::class, 'targetAttribute' => ['epargne_accountId' => 'id']],
-            [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
-            [['product_market'], 'exist', 'skipOnError' => true, 'targetClass' => ProductMarket::class, 'targetAttribute' => ['product_market' => 'idproduct_market']],
+            [['name', 'code'], 'string', 'max' => 255],
         ];
     }
 
@@ -57,16 +55,31 @@ class ProjetEpargne extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'id' => 'ID',
-            'memberId' => 'Member ID',
-            'name' => 'Name',
-            'code' => 'Code',
-            'epargne_accountId' => 'Epargne Account ID',
-            'product_market' => 'Product Market',
-            'objectif' => 'Objectif',
-            'endAt' => 'End At',
-            'targetAmount' => 'Target Amount',
+            'id'                  => 'ID',
+            'memberId'            => 'Member ID',
+            'name'                => 'Project Name',
+            'code'                => 'Project Code',
+            'epargne_accountId'   => 'Epargne Account ID',
+            'product_market'      => 'Product Market',
+            'objectif'            => 'Objective',
+            'endAt'               => 'End At',
+            'targetAmount'        => 'Target Amount',
         ];
+    }
+
+    /**
+     * Default fields for API output, including related objects.
+     *
+     * @return array
+     */
+    public function fields()
+    {
+        $fields = parent::fields();
+        // Include relations by default
+        $fields['epargneAccount'] = 'epargneAccount';
+        $fields['member'] = 'member';
+        $fields['productMarket'] = 'productMarket';
+        return $fields;
     }
 
     /**
@@ -98,5 +111,4 @@ class ProjetEpargne extends \yii\db\ActiveRecord
     {
         return $this->hasOne(ProductMarket::class, ['idproduct_market' => 'product_market']);
     }
-
 }

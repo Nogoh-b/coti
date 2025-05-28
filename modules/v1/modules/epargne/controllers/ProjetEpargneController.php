@@ -29,7 +29,7 @@ class ProjetEpargneController extends BaseActiveController
             'class' => AccessControl::class,
             'rules' => [
                 [
-                    'actions' => ['index','view','inactives','search','status','transactions'],
+                    'actions' => ['index','view','inactives','search','status',"member",'transactions'],
                     'allow'   => true,
                     'roles'   => ['@'],
                 ],
@@ -97,6 +97,10 @@ class ProjetEpargneController extends BaseActiveController
             // ],
             'transactions'  => [
                 'class'      => 'app\modules\v1\modules\epargne\controllers\actions\projects\ProjectTransactionsAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'member'  => [
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\projects\MemberProjectsEpargneAction',
                 'modelClass' => $this->modelClass,
             ],
         ]);

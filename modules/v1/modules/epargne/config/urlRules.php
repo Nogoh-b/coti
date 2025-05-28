@@ -40,7 +40,7 @@ return [
         'extraPatterns' => [
             'PATCH {id}/disable'      => 'disable',      // Désactiver un projet
             'PATCH {id}/enable'       => 'enable',       // Réactiver un projet
-            'GET member/{memberId}'   => 'member',       // Projets d’un membre
+            'GET member/<memberId:\d+>'   => 'member',       // Projets d’un membre
             'GET {id}/status'         => 'status',       // Progression du projet
             'GET {id}/transactions'   => 'transactions', // Historique de transaction projet
         ],

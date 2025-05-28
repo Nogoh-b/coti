@@ -17,6 +17,10 @@ class m250525_135727_create_projet_epargne extends Migration
             'objectif'           => $this->string(45),
             'endAt'              => $this->date(),
             'targetAmount'       => $this->integer(),
+            'status'        => $this->tinyInteger(1)->defaultValue(1),
+            'createdAt'     => $this->timestamp()->defaultExpression('CURRENT_TIMESTAMP'),
+            'updatedAt'     => $this->timestamp()->defaultExpression('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'),
+
         ]);
         $this->addForeignKey(
             'fk_projet_member',
