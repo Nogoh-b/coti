@@ -26,6 +26,9 @@ use app\modules\v1\modules\epargne\models\DocumentEpargne;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\location\models\Country;
 use app\modules\v1\modules\wallet\models\Wallet;
+use app\modules\v1\modules\epargne\models\BankSystem;
+use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
+
 use Yii;
 
 /**
@@ -760,4 +763,20 @@ class Personne extends \yii\db\ActiveRecord
 
         return true;
     }
+
+    public function getPersonneInBankSystems()
+    {
+        return $this->hasMany(PersonneInBankSystem::class, [
+            'personne_id' => 'id'
+        ]);
+    }
+
+    public function getBankSystems()
+    {
+        return $this->hasMany(BankSystem::class, [
+            'idbank_system' => 'bank_system_idbank_system'
+        ])->via('personneInBankSystems');
+    }
+
+
 }

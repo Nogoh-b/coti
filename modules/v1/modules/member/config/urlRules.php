@@ -13,7 +13,24 @@ return [
             'OPTIONS,GET stats/{id}' => 'stats',
             'OPTIONS,GET search' => 'search',
             //'OPTIONS,GET set/code' => 'set-code'
-            //...
+            
+            
+
+            // KYC endpoints 
+            'OPTIONS,GET {id}/kyc'                                  => 'kyc_index',
+            'OPTIONS,GET {id}/kyc/<documentId:\d+>'                   => 'kyc_view',
+            'OPTIONS,POST {id}/kyc/upload'                        => 'kyc_upload', 
+            'OPTIONS,PATCH {id}/kyc/<documentId:\d+>/validate'        => 'kyc_validate',
+            'OPTIONS,PATCH {id}/kyc/<documentId:\d+>/refuse'          => 'kyc_refuse',
+            'OPTIONS,GET {id}/kyc/pending'                        => 'kyc_pending',
+            'OPTIONS,GET {id}/kyc/validated'                      => 'kyc_validated',
+            'OPTIONS,GET {id}/kyc/refused'                        => 'kyc_refused',
+            // KYC statistics for a user: validated, refused, missing counts
+            'OPTIONS,GET {id}/kyc/stats'                          => 'kyc-stats',
+            // List total pending KYC documents across all accounts
+            'OPTIONS,GET kyc/pending-list'                        => 'kyc-pending-list',
+            'OPTIONS,POST {id}/bank-systems/<bankSystemId>/validate-account' => 'validate-account-epargne',
+
         ],
     ],
     [

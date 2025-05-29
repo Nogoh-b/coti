@@ -43,7 +43,19 @@ class DefaultController extends BaseActiveController
                        'transaction-tontine',
                        'transaction-structure',
                        'transaction-fiol-tontine',
-                       'update'
+                       'update',
+                        // KYC actions
+                        'kyc_index',
+                        'kyc_view',
+                        'kyc_upload',
+                        'kyc_validate',
+                        'kyc_refuse',
+                        'kyc_pending',
+                        'kyc_validated',
+                        'kyc_refused',
+                        'kyc-stats',                        
+                        'kyc-pending-list',
+                        'validate-account-epargne',
                       ],
                           'allow' => true,
                           'roles' => ['@'],
@@ -120,7 +132,54 @@ class DefaultController extends BaseActiveController
                'class' => 'app\modules\v1\modules\member\controllers\actions\SearchAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
-           ]
+           ],
+
+                       // KYC actions integrated
+            'kyc_index' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\IndexAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc_view' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\ViewAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc_upload' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\UploadAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc_validate' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\ValidateAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc_refuse' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\RefuseAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc_pending' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\PendingAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc_validated' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\ValidatedAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc_refused' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\RefusedAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+
+            'kyc-stats' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\KycStatsAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
+            'kyc-pending-list' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\PendingListAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],            
+            'validate-account-epargne' => [
+                'class'      => 'app\modules\v1\modules\member\controllers\actions\epargne\ValidateAccountAction',
+                'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
+            ],
        ];
 
        return $actions;
