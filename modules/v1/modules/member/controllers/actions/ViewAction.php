@@ -6,7 +6,7 @@ use Yii;
 use yii\web\NotFoundHttpException;
 class ViewAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($id, $documentId)
+    public function run($id)
     {
         $model= $this->modelClass::find()->orWhere(['id'=>$id])->orWhere(['code'=>$id])->one();
         if($model == null){

@@ -11,12 +11,16 @@ use app\modules\v1\modules\epargne\models\ProjetEpargne;
 /**
  * ListProjectsAction lists active savings projects.
  */
-class ListProjectsAction extends BaseAction
+class ListProjectsAction extends \app\modules\v1\base\BaseAction
 {
     public function run()
     {
         $query = $this->modelClass::find()
             ->where(['status' => 1]);
-        return $this->prepareDataProvider($query);
+        try{
+            return $this->PrepareDataProvider($query);
+        } catch (InvalidConfigException $e){
+            return $query;  
+        }
     }
 }

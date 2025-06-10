@@ -3,7 +3,7 @@
 // File: modules/v1/modules/epargne/config/urlRules.php
 
 return [
-    // Comptes d'épargne fileciteturn18file1
+    // Comptes d'épargne 
     [
         'class'       => 'yii\\rest\\UrlRule',
         'controller'  => ['v1/epargne/epargne-accounts' => 'v1/epargne/epargne-account'],
@@ -18,7 +18,7 @@ return [
         ],
     ],
 
-    // Transactions d'épargne fileciteturn18file1
+    // Transactions d'épargne 
     [
         'class'       => 'yii\\rest\\UrlRule',
         'controller'  => ['v1/epargne/epargne-transactions' => 'v1/epargne/transaction-epargne'],
@@ -32,7 +32,7 @@ return [
         ],
     ],
 
-    // Projets d'épargne fileciteturn18file1
+    // Projets d'épargne 
     [
         'class'       => 'yii\\rest\\UrlRule',
         'controller'  => ['v1/epargne/epargne-projects' => 'v1/epargne/projet-epargne'],
@@ -46,7 +46,7 @@ return [
         ],
     ],
 
-    // Systèmes bancaires fileciteturn18file1
+    // Systèmes bancaires 
     [
         'class'       => 'yii\\rest\\UrlRule',
         'controller'  => ['v1/epargne/bank-systems' => 'v1/epargne/bank-system'],

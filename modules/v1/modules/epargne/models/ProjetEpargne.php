@@ -41,7 +41,7 @@ class ProjetEpargne extends ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'product_market', 'targetAmount'], 'required'],
+            [['memberId', 'product_market', 'targetAmount', 'epargne_accountId'], 'required'],
             [['memberId', 'epargne_accountId', 'product_market', 'targetAmount'], 'integer'],
             [['objectif'], 'string'],
             [['endAt'], 'safe'],
