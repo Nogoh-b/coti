@@ -2,7 +2,7 @@
 
 use yii\db\Migration;
 
-class m250525_140055_create_wallet extends Migration
+class m250525_140052_create_wallet extends Migration
 {
     public function safeUp()
     {

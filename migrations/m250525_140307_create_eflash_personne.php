@@ -36,10 +36,45 @@ class m250525_140307_create_eflash_personne extends Migration
         );
     }
 
-    public function safeDown()
-    {
-        $this->dropForeignKey('fk_eflash_personne','eflash_personne');
-        $this->dropForeignKey('fk_eflash_deposit','eflash_personne');
-        $this->dropTable('eflash_personne');
+public function safeDown()
+{
+    // Désactiver temporairement les vérifications de clés étrangères
+    $this->execute('SET FOREIGN_KEY_CHECKS = 0');
+    
+    try {
+        // Supprimer les clés étrangères si elles existent
+        $this->dropForeignKeyIfExists('fk_eflash_personne', 'eflash_personne');
+        $this->dropForeignKeyIfExists('fk_eflash_deposit', 'eflash_personne');
+        
+        // Supprimer la table si elle existe
+        if (Yii::$app->db->getTableSchema('eflash_personne') !== null) {
+            $this->dropTable('eflash_personne');
+        }
+    } catch (\Exception $e) {
+        Yii::error('Erreur lors de la réversion de la migration: ' . $e->getMessage());
+        throw $e;
+    } finally {
+        // Réactiver les vérifications de clés étrangères
+        $this->execute('SET FOREIGN_KEY_CHECKS = 1');
     }
+}
+
+/**
+ * Méthode helper pour supprimer une clé étrangère seulement si elle existe
+ */
+protected function dropForeignKeyIfExists($fkName, $tableName)
+{
+    $db = Yii::$app->db;
+    $schema = $db->schema;
+    $tableSchema = $schema->getTableSchema($tableName);
+    
+    if ($tableSchema !== null) {
+        foreach ($tableSchema->foreignKeys as $fk) {
+            if (isset($fk[$fkName])) {
+                $this->dropForeignKey($fkName, $tableName);
+                return;
+            }
+        }
+    }
+}
 }

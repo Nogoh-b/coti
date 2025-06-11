@@ -2,7 +2,7 @@
 
 use yii\db\Migration;
 
-class m250525_135646_create_document_kyc_saving_account extends Migration
+class m250525_155434_create_document_kyc_saving_account extends Migration
 {
  public function safeUp()
     {
