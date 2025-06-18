@@ -1,6 +1,7 @@
 <?php
 
 namespace app\modules\v1\modules\epargne\models;
+use app\modules\v1\modules\member\models\Personne;
 
 use Yii;
 use yii\db\ActiveRecord;
@@ -11,6 +12,8 @@ use yii\db\ActiveRecord;
  * @property int $personne_id
  * @property int $bank_system_idbank_system
  * @property string $code_customer
+ * @property string $status
+ * @property string $number_saving_account
  * @property string $date
  *
  * @property Personne $personne
@@ -42,6 +45,9 @@ class PersonneInBankSystem extends ActiveRecord
             [['bank_system_idbank_system'], 'exist', 'skipOnError' => true,
                 'targetClass' => BankSystem::class,
                 'targetAttribute' => ['bank_system_idbank_system' => 'idbank_system']],
+            [['status'], 'integer'],
+            [['number_saving_account'], 'string', 'max' => 45],
+            ['status', 'default', 'value' => 1],
         ];
     }
 

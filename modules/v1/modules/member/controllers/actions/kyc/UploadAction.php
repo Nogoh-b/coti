@@ -24,6 +24,7 @@ class UploadAction extends BaseAction
         $existing = $this->modelClass::findOne([
             'document_type_name'     => $type,
             'bank_system_idbank_system' => $bankSystemId,
+            'personneId' => $id,
         ]);
         if ($existing && $existing->status != 2) {
             throw new ServerErrorHttpException("Document type '{$type}' already submitted and not rejected.");

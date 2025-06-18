@@ -6,6 +6,7 @@ return [
         'controller' => ['v1/member' =>'v1/member/default'],
        // 'except' => ['index', 'create','delete'],
         'extraPatterns' => [
+            'OPTIONS,GET {id}/kyc'                                  => 'kyc_index',
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,GET transaction/tontine/{id}' => 'transaction-tontine',
             'OPTIONS,GET transaction/structure' => 'transaction-structure',
@@ -17,7 +18,6 @@ return [
             
 
             // KYC endpoints 
-            'OPTIONS,GET {id}/kyc'                                  => 'kyc_index',
             'OPTIONS,GET {id}/kyc/<documentId:\d+>'                   => 'kyc_view',
             'OPTIONS,POST {id}/kyc/upload'                        => 'kyc_upload', 
             'OPTIONS,PATCH {id}/kyc/<documentId:\d+>/validate'        => 'kyc_validate',

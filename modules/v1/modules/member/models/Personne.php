@@ -199,7 +199,10 @@ class Personne extends \yii\db\ActiveRecord
                     'Base'=> Yii::getAlias('@PathFilesOutSend'),
                     'PartialLogo' =>Yii::getAlias('@PathLogo')
                 ] ;
-            }
+            },
+            'bank_systems' => function ($model) {
+                return $model->getPersonneInBankSystems() ;
+            },
 
         ];
     }

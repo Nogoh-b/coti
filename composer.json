@@ -22,7 +22,8 @@
         "yii2mod/yii2-swagger": "*",
         "linslin/yii2-curl": "*",
         "php-curl-class/php-curl-class": "^9.14",
-        "yiithings/yii2-dotenv": "^1.1"
+        "yiithings/yii2-dotenv": "^1.1",
+        "yiisoft/yii2-httpclient": "^2.0"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
