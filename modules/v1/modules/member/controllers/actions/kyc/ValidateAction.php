@@ -27,9 +27,9 @@ class ValidateAction extends BaseAction
         if (!$model) {
             throw new NotFoundHttpException("KYC document not found: $documentId for account $id");
         }
-        return Personne::findOne([
-            'id' => 7,
-        ]);
+        // return Personne::findOne([
+        //     'id' => 7,
+        // ]);
         return $this->createCustomer($id, 1);
         if ($model->status !== 0) {
             throw new ServerErrorHttpException('Only pending documents can be validated.');
@@ -54,7 +54,7 @@ class ValidateAction extends BaseAction
 
         if ($validatedCount === count($totalTypes)) {
             return ['Document validated. Continue to CoreBanking.'];
-            $this->createCustomer($id);
+            $this->createCustomer($id, $model->bank_system_idbank_system );
         } else {
             // tous les types sont validés => on peut déclencher l'étape CoreBanking
             // TODO: appeler votre service ici

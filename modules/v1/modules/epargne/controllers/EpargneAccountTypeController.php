@@ -28,7 +28,7 @@ class EpargneAccountTypeController extends BaseActiveController
 
         // on redéfinit index pour notre action custom
         $actions['index'] = [
-            'class'      => 'app\modules\v1\modules\epargne\controllers\actions\epargne\ListAccountTypesAction',
+            'class'      => 'app\modules\v1\modules\epargne\controllers\actions\ListAccountTypesAction',
             'modelClass' => $this->modelClass,
         ];
 

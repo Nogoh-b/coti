@@ -3,10 +3,12 @@
 // File: modules/v1/modules/epargne/config/urlRules.php
 
 return [
-    // Comptes d'épargne 
+
     [
         'class'       => 'yii\\rest\\UrlRule',
-        'controller'  => ['v1/epargne/epargne-accounts' => 'v1/epargne/epargne-account'],
+        'controller'  => [
+            'v1/epargne/epargne-accounts' => 'v1/epargne/epargne-account',
+            ],
         'pluralize'   => false,
         'extraPatterns' => [
             'PATCH {id}/disable'   => 'disable',   // Désactiver un compte
@@ -15,6 +17,17 @@ return [
             'GET {id}/balance'     => 'balance',   // Voir solde actuel
             'GET {id}/activity'    => 'activity',  // Historique d’activités
             'GET {id}/summary'     => 'summary',   // Résumé complet
+            'GET {id}/summary'     => 'summary',   // Résumé complet
+        ],
+    ],
+
+    [
+        'class'       => 'yii\\rest\\UrlRule',
+        'controller'  => [
+            'v1/epargne/account-types'    => 'v1/epargne/epargne-account-type',
+            ],
+        'pluralize'   => false,
+        'extraPatterns' => [
         ],
     ],
 

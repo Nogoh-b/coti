@@ -66,6 +66,7 @@ use Yii;
  * @property PayerTontine[] $payerTontines
  * @property PayerTontine[] $validateProduct
  * @property ProjetEpargne[] $projets
+ * @property BankSystem[] $bank_systems
  * @property SendToBank[] $sendToBank
  * @property NotationProjetActivities[] $notationProjetActivities
  * @property ProjetActiviteStructure[] $projetActiviteStructures
@@ -201,7 +202,7 @@ class Personne extends \yii\db\ActiveRecord
                 ] ;
             },
             'bank_systems' => function ($model) {
-                return $model->getPersonneInBankSystems() ;
+                return $model->personneInBankSystems; 
             },
 
         ];
@@ -769,17 +770,12 @@ class Personne extends \yii\db\ActiveRecord
 
     public function getPersonneInBankSystems()
     {
-        return $this->hasMany(PersonneInBankSystem::class, [
-            'personne_id' => 'id'
-        ]);
+        return $this->hasMany(PersonneInBankSystem::class, ['personne_id' => 'id'])
+            ->with('bankSystem') // Charge la relation bankSystem en eager loading
+            ->asArray(); // Optionnel : retourne un tableau plutôt qu'un objete
     }
 
-    public function getBankSystems()
-    {
-        return $this->hasMany(BankSystem::class, [
-            'idbank_system' => 'bank_system_idbank_system'
-        ])->via('personneInBankSystems');
-    }
+
 
 
 }
