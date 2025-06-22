@@ -62,7 +62,7 @@ class ProductMarketController extends BaseActiveController
 
         return array_merge($actions, [
             'index' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\ListProductsAction',
+                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\ListAccountTypesAction',
                 'modelClass' => $this->modelClass,
             ],
             'view' => [

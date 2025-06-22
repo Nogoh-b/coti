@@ -31,13 +31,13 @@ class EpargneAccountController extends BaseActiveController
             'rules' => [
                 [
                     // Publicly accessible read actions (require token)
-                    'actions' => ['index', 'view', 'balance', 'activity', 'summary', 'inactives'],
+                    'actions' => ['index','view', 'view-account', 'balance', 'activity', 'summary', 'inactives'],
                     'allow'   => true,
                     'roles'   => ['@'],
                 ],
                 [
                     // Authenticated write actions
-                    'actions' => ['create', 'update', 'disable', 'enable'],
+                    'actions' => ['create',  'view-account', 'update', 'disable', 'enable'],
                     'allow'   => true,
                     'roles'   => ['@'],
                 ],
@@ -67,7 +67,7 @@ class EpargneAccountController extends BaseActiveController
                 'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ListAccountsAction',
                 'modelClass' => $this->modelClass,
             ],
-            'view'      => [
+            'view-account'      => [
                 'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ViewAccountAction',
                 'modelClass' => $this->modelClass,
             ],

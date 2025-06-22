@@ -21,7 +21,7 @@ class CreateAccountAction extends BaseAction
         }
 
         // 1) Validation des paramètres obligatoires
-        foreach (['type_savings_account_id','bank_system_id','memberId'] as $key) {
+        foreach (['type_savings_account_id','bank_system_id','memberId', 'location_city_id'] as $key) {
             if (!isset($body[$key])) {
                 throw new BadRequestHttpException("Paramètre manquant : {$key}");
             }
@@ -29,6 +29,7 @@ class CreateAccountAction extends BaseAction
         $typeId      = $body['type_savings_account_id'];
         $bankSystem  = $body['bank_system_id'];
         $personneId  = $body['memberId'];
+        $locationId  = $body['location_city_id'];
 
         // 2) Récupérer le code_customer
         $mapping = PersonneInBankSystem::findOne([
@@ -47,6 +48,7 @@ class CreateAccountAction extends BaseAction
         $payload = [
             'customer_code'             => $mapping->code_customer,
             'type_savings_account_id'   => $typeId,
+            'location_city_id'   => $locationId,
         ];
         $client = new Client([
             'baseUrl'        => Yii::$app->params['coreApiBaseUrl'],

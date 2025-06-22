@@ -18,6 +18,8 @@ return [
             'GET {id}/activity'    => 'activity',  // Historique d’activités
             'GET {id}/summary'     => 'summary',   // Résumé complet
             'GET {id}/summary'     => 'summary',   // Résumé complet
+            'GET <number_saving_account>' => 'view-account',
+
         ],
     ],
 
@@ -121,4 +123,34 @@ return [
             'GET security/token-usage'     => 'token-usage',   // Historique des jetons utilisés
         ],
     ],
+
+    [
+        'class'         => 'yii\rest\UrlRule',
+        'controller'    => ['v1/epargne/location' => 'v1/epargne/location'],
+        'pluralize'     => false,
+        'extraPatterns' => [
+            'GET countries'                              => 'countries',
+            'GET countries/<countryId:\d+>/regions'      => 'regions',
+            'GET regions/<regionId:\d+>/divisions'   => 'divisions',
+            'GET divisions/<divisionId:\d+>/districts'       => 'districts',
+            'GET districts/<districtId:\d+>/cities'      => 'location-cities',
+            'GET cities/search'                          => 'search-location-city',
+        ],
+    ],
+    [
+    'class'      => 'yii\\rest\\UrlRule',
+    'controller' => ['v1/epargne/document-kyc-saving-account' => 'v1/epargne/document-kyc-saving-account'],
+    'pluralize'  => false,
+    'extraPatterns' => [
+        'GET pending'                => 'pending',
+        'GET validated'              => 'validated',
+        'GET list-customers'         => 'list-customers',
+        'GET <id>'                   => 'view',
+        'POST'                       => 'create',
+        'POST <id>/upload'           => 'upload',
+        'PATCH <id>/validate'        => 'validate',
+        'PATCH <id>/refuse'          => 'refuse',
+        'GET <accountId>/stats'      => 'stats',
+    ],
+],
 ];

@@ -1,0 +1,51 @@
+<?php
+
+namespace app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account;
+
+
+use app\modules\v1\base\BaseAction;
+use app\modules\v1\base\CoreApiHelper;
+use Yii;
+use yii\web\UploadedFile;
+use yii\httpclient\Client;
+
+class CreateAction extends BaseAction
+{
+    use CoreApiHelper;
+    public $modelClass = Country::class;
+
+    public function run()
+    {
+
+ $dto = Yii::$app->request->getBodyParams();  
+        // par ex. ['accountId'=>123, 'type'=>'ID_CARD', …]
+
+        // 2) Récupérer le fichier uploadé (name="file")
+        /** @var UploadedFile $file */
+        $file = UploadedFile::getInstanceByName('file');
+        if (!$file) {
+            throw new BadRequestHttpException('Aucun fichier uploadé.');
+        }
+
+        $params = array_merge($dto, [
+            'file' => $file,
+        ]);
+
+        // On envoie en multipart/form-data
+        $coreResponse = $this->callCore(
+            'POST',
+            'documents/savings-accounts',
+            $params,
+            true  // multipart
+        );
+
+        // Renvoi au client : au minimum le fileName
+        return [
+            'fileName'     => $file->name,
+            'coreResponse' => $coreResponse,
+        ];
+        // return $data;
+        return $this->callCore('POST', 'documents/savings-accounts', $data,true);
+    }
+}
+

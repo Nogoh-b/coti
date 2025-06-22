@@ -62,6 +62,18 @@ class DocumentKyc extends ActiveRecord
         ];
     }
 
+    public function fields() {
+
+        $fields=parent::fields();
+
+        return $fields +[
+        
+            'member'=>function ($model) {
+                return $model->personne ;
+            },
+        ];
+    }
+
     public function getPersonne()
     {
         return $this->hasOne(Personne::class, ['id' => 'personneId']);
