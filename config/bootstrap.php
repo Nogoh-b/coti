@@ -1,17 +1,9 @@
 <?php
-/*
-Yii::setAlias('@UrlApplication', 'https://cotiapi.mendo.cm');
-Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/cotiapi.mendo.cm/');
-Yii::setAlias('@NameApplication','coti.mendo.cm');
+Yii::setAlias('@UrlApplication', 'https://apicotidevcdn.mendofinances.com');
+Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/apicotidevcdn.mendofinances.com/');
+Yii::setAlias('@NameApplication','coti.mendofinances.com');
 
-Yii::setAlias('@password-reset-url','https://coti.mendo.cm/reset-password');
-*/
-
-Yii::setAlias('@UrlApplication', 'http://localhost:8888/Mendo-coti-api-php');
-Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/Mendo-coti-api-php/');
-Yii::setAlias('@NameApplication','coti.mendo.cm');
-
-Yii::setAlias('@password-reset-url','https://coti.mendo.cm/reset-password');
+Yii::setAlias('@password-reset-url','https://coti.mendofinances.com/reset-password');
 //Front-end urlsPathFiles
 Yii::setAlias('@Home','https://coti.mendo.cm');
 Yii::setAlias('@HomeURL','https://coti.mendo.cm');
@@ -151,9 +143,13 @@ Yii::setAlias('@checkStatutWithdrawal', 'https://apicashdev.mendo.cm/withdrawal/
 Yii::setAlias('@getTokenCashDisbursment', 'https://apicashdev.mendo.cm/withdrawal/disbursement/token' );
 
 //KEY CUSTOMER AND SECRET KEY
-Yii::setAlias('@customerKeyDisbursement', 'c4fb20e6-b1ec-48d5-ba20-a9a0313d5e6f' );
-Yii::setAlias('@customerSecretDisbursement', '1221c00a50ba1a8c3d4a691c4311f8bb8a387881' );
 
+Yii::setAlias('@customerKeyDisbursement', '385a0cfc-b73c-444c-bad9-845f77996f1d' );
+Yii::setAlias('@customerSecretDisbursement', 'fa11af63b166957921e17e00155c91ea72a5a3ba' );
+
+// category epargne et wallet
+Yii::setAlias('@categoryEpargneMfinances', '3a9bef00-c930-4df3-9dc5-03f5de15f5ef' );
+Yii::setAlias('@categoryWAlletMcoti', 'c3a35b4d-6c8e-4456-83c6-30b8c8ee5508');
 // CREATE CATEGORIE BY KEY 
 Yii::setAlias('@createCategorieByKey', 'https://apicashdev.mendo.cm/category/pubkey/create' );
 // CREATE SERVICE BY KEY 

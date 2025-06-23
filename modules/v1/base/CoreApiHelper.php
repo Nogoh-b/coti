@@ -55,7 +55,7 @@ trait CoreApiHelper
     foreach ($params as $key => $value) {
         if ($value instanceof \yii\web\UploadedFile) {
             // construit un CURLFile avec le chemin, le mimeType et le nom
-            return $value;
+            //return $value;
             $payload[$key] = new \CURLFile(
                 $value->tempName,
                 $value->type,
@@ -87,5 +87,64 @@ trait CoreApiHelper
         }
 
         return $response->data;
+    }
+
+
+    protected function callCoreMultipartCurl(
+        string $method,
+        string $url,
+        array $dtoParams,
+        string $fileField = 'file'
+    ) {
+        // Retrieve UploadedFile
+        /** @var UploadedFile $file */
+        $file = UploadedFile::getInstanceByName($fileField);
+        if (!$file) {
+            throw new ServerErrorHttpException("Fichier '$fileField' manquant.");
+        }
+
+        // Build POST fields with CURLFile
+        $postFields = [];
+        foreach ($dtoParams as $k => $v) {
+            $postFields[$k] = $v;
+        }
+        $postFields[$fileField] = new \CURLFile(
+            $file->tempName,
+            $file->type,
+            $file->name
+        );
+
+        // Full URL
+        $fullUrl = rtrim(Yii::$app->params['coreApiBaseUrl'], '/') . '/' . ltrim($url, '/');
+
+        // Initialize cURL
+        $ch = curl_init($fullUrl);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: Bearer ' . Yii::$app->params['coreApiToken'],
+            // cURL sets Content-Type for multipart
+        ]);
+
+        $resp = curl_exec($ch);
+        if ($resp === false) {
+            $err = curl_error($ch);
+            curl_close($ch);
+            throw new ServerErrorHttpException('Curl error: ' . $err);
+        }
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($code < 200 || $code >= 300) {
+            throw new ServerErrorHttpException("Core API a répondu $code : $resp");
+        }
+
+        $data = json_decode($resp, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new ServerErrorHttpException('JSON decode error: ' . json_last_error_msg());
+        }
+
+        return $data;
     }
 }

@@ -32,11 +32,11 @@ class CreateAction extends BaseAction
         ]);
 
         // On envoie en multipart/form-data
-        $coreResponse = $this->callCore(
-            'POST',
-            'documents/savings-accounts',
-            $params,
-            true  // multipart
+        $coreResponse = $this->callCoreMultipartCurl(
+        'POST',
+        'documents/savings-accounts',
+        $params,
+        'file'
         );
 
         // Renvoi au client : au minimum le fileName
@@ -45,7 +45,6 @@ class CreateAction extends BaseAction
             'coreResponse' => $coreResponse,
         ];
         // return $data;
-        return $this->callCore('POST', 'documents/savings-accounts', $data,true);
     }
 }
 

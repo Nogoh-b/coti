@@ -19,6 +19,7 @@ return [
             'GET {id}/summary'     => 'summary',   // Résumé complet
             'GET {id}/summary'     => 'summary',   // Résumé complet
             'GET <number_saving_account>' => 'view-account',
+            'GET <number_saving_account>/get-code-cash' => 'get-code-cash',
 
         ],
     ],
