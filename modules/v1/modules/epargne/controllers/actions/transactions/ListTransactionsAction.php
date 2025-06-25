@@ -1,16 +1,16 @@
 <?php
 namespace app\modules\v1\modules\epargne\controllers\actions\transactions;
-
+use app\modules\v1\base\CoreApiHelper;
 use yii\rest\Action;
+use Yii;
 
 class ListTransactionsAction extends Action
 {
-    /**
-     * TODO: implémenter la logique de ListTransactionsAction
-     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
-     */
+    use CoreApiHelper;
+
     public function run($id = null)
     {
-        // …
+        $params = Yii::$app->request->getQueryParams();
+        return  $this->callCore('GET', 'transaction-saving-account', [], $params);
     }
 }

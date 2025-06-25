@@ -35,9 +35,9 @@ return [
     ],
 
     // Transactions d'épargne 
-    [
-        'class'       => 'yii\\rest\\UrlRule',
-        'controller'  => ['v1/epargne/epargne-transactions' => 'v1/epargne/transaction-epargne'],
+    /*[
+        'class'       => 'yii\rest\UrlRule',
+        'controller'  => ['v1/epargne/epargne-transactions' => 'v1/epargne/transaction-epargne-account'],
         'pluralize'   => false,
         'extraPatterns' => [
             'PATCH {id}/disable'        => 'disable',  // Désactiver une transaction
@@ -45,6 +45,31 @@ return [
             'GET member/{personneId}'   => 'member',   // Transactions d’un membre
             'GET search'                => 'search',   // Filtrer par date, type, statut
             'POST transfer'             => 'transfer', // Virement entre comptes
+        ],
+    ],*/
+    [
+        'class'      => 'yii\rest\UrlRule',
+        'controller'  => ['v1/epargne/transactions' => 'v1/epargne/transaction-epargne-account'],
+        'pluralize'  => false,
+        'extraPatterns' => [
+            'POST transactions'        => 'transactions',
+            'POST withdraw_cash'       => 'withdraw-cash',
+            'POST deposit_cheque'      => 'deposit-cheque',
+            'POST momo_deposit'        => 'momo-deposit',
+            'POST om_deposit'          => 'om-deposit',
+            'POST credit_interest'     => 'credit-interest',
+            'POST e_wallet_deposit'    => 'e-wallet-deposit',
+            'POST e_wallet_withdrawal' => 'e-wallet-withdrawal',
+            'POST internal_transfer'   => 'internal-transfer',
+            'GET'                      => 'index',
+            'GET om'                 => 'transactions-om',
+            'GET momo'                   => 'transactions-momo',
+            'GET wallet_deposit'       => 'wallet-deposit',
+            'GET wallet_withdrawal'    => 'wallet-withdrawal',
+            'GET <id>'                 => 'view',
+            'GET account/<code_customer:\d+>' => 'transactions-account',
+            'GET account/<code_customer:\d+>/om' => 'transactions-account-om',
+            'GET account/<code_customer:\d+>/momo' => 'transactions-account-momo',
         ],
     ],
 
@@ -139,19 +164,109 @@ return [
         ],
     ],
     [
-    'class'      => 'yii\\rest\\UrlRule',
-    'controller' => ['v1/epargne/document-kyc-saving-account' => 'v1/epargne/document-kyc-saving-account'],
-    'pluralize'  => false,
-    'extraPatterns' => [
-        'GET pending'                => 'pending',
-        'GET validated'              => 'validated',
-        'GET list-customers'         => 'list-customers',
-        'GET <id>'                   => 'view',
-        'POST'                       => 'create',
-        'POST <id>/upload'           => 'upload',
-        'PATCH <id>/validate'        => 'validate',
-        'PATCH <id>/refuse'          => 'refuse',
-        'GET <accountId>/stats'      => 'stats',
+        'class'      => 'yii\\rest\\UrlRule',
+        'controller' => ['v1/epargne/document-kyc-saving-account' => 'v1/epargne/document-kyc-saving-account'],
+        'pluralize'  => false,
+        'extraPatterns' => [
+            'GET pending'                => 'pending',
+            'GET validated'              => 'validated',
+            'GET list-customers'         => 'list-customers',
+            'GET <id>'                   => 'view',
+            'POST'                       => 'create',
+            'POST <id>/upload'           => 'upload',
+            'PATCH <id>/validate'        => 'validate',
+            'PATCH <id>/refuse'          => 'refuse',
+            'GET <accountId>/stats'      => 'stats',
+        ],
     ],
-],
+
+
+
+
+
+[
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne' =>'v1/epargne/default'],
+        //'except' => ['delete', 'create', 'update', ],
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/documents' =>'v1/epargne/document'],
+        'except' => ['view','index'],
+        'extraPatterns' => [
+            'OPTIONS,POST desable/{id}' => 'desable',
+            'OPTIONS,POST send' => 'send',
+            'OPTIONS,GET get/type' => 'get-type',
+            'OPTIONS,POST validate' => 'validate',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/send' =>'v1/epargne/epargne'],
+        'except' => ['view','index','delete','update'],
+        'extraPatterns' => [
+            'OPTIONS,POST desable/{id}' => 'desable',
+            'OPTIONS,POST validate/{id}' => 'validate',
+            'OPTIONS,POST validate' => 'validate' ,
+            'OPTIONS,GET get/code/cash' => 'get-code-cash' ,
+            'OPTIONS,POST buy' => 'payer' ,
+            'OPTIONS,POST check/status/payment' => 'check-status-payment',
+            'OPTIONS,GET transaction/limit/{id}' => 'transaction-limit',
+            'OPTIONS,POST check/status/payment/all' => 'check-status-payment-all',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/projets' =>'v1/epargne/projet'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,GET transaction/limit/{id}' => 'epargne-transaction-limit',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/data/bank' =>'v1/epargne/data-bank-operator'],
+        'except' => ['delete'],
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/data/bank/member' =>'v1/epargne/data-bank-member'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET check/pin' => 'check-pin-access-bank', 
+            'OPTIONS,GET set/default/{id}' => 'set-default-data'
+
+            //...
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => ['v1/epargne/bank/operator' =>'v1/epargne/bank-operator'],
+        
+        'extraPatterns' => [
+            'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,POST change/status/{id}' => 'set-active'
+
+            //...
+        ],
+    ],
+
+
 ];

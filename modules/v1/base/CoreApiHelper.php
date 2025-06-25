@@ -25,69 +25,91 @@ trait CoreApiHelper
      * @return mixed            Decoded JSON response
      * @throws ServerErrorHttpException on HTTP error
      */
-    protected function callCore(
-        string $method,
-        string $url,
-        array $params = [],
-        bool $multipart = false,
-        string $format = Client::FORMAT_JSON
-    ) {
-        // Configure HTTP client with base URL and default headers
-        $client = new Client([
-            'baseUrl'        => Yii::$app->params['coreApiBaseUrl'],
-            'requestConfig'  => [
-                'headers' => [
-                    'Authorization' => 'Bearer ' . Yii::$app->params['coreApiToken'],
-                ],
+protected function callCore(
+    string $method,
+    string $url,
+    array $params = [],
+    array $queryParams = [],
+    bool $multipart = false,
+    string $format = Client::FORMAT_JSON,
+) {
+    // Configure HTTP client with base URL and default headers
+    $client = new Client([
+        'baseUrl'        => Yii::$app->params['coreApiBaseUrl'],
+        'requestConfig'  => [
+            'headers' => [
+                'Authorization' => 'Bearer ' . Yii::$app->params['coreApiToken'],
             ],
-            'responseConfig' => ['format' => Client::FORMAT_JSON],
-        ]);
+        ],
+        'responseConfig' => ['format' => Client::FORMAT_JSON],
+    ]);
 
-        // Build request
-        /** @var Request $request */
-        $request = $client->createRequest()
-            ->setMethod(strtoupper($method))
-            ->setUrl($url);
+    // Parse URL to handle existing query parameters
+    $parsedUrl = parse_url($url);
+    $path = $parsedUrl['path'] ?? $url;
+    $existingQuery = [];
 
+    if (isset($parsedUrl['query'])) {
+        parse_str($parsedUrl['query'], $existingQuery);
+    }
+
+    // Merge existing query params with new ones
+    $mergedQueryParams = array_merge($existingQuery, $queryParams);
+
+    // Build request
+    /** @var Request $request */
+    $request = $client->createRequest()
+        ->setMethod(strtoupper($method))
+        ->setUrl($path);
+
+    // Add query parameters if any
+    if (!empty($mergedQueryParams)) {
+        $request->setUrl($path . '?' . http_build_query($mergedQueryParams));
+    }
+
+    // Handle request body
+    if (in_array(strtoupper($method), ['POST', 'PUT', 'PATCH'])) {
         if ($multipart) {
-    // Prépare un tableau où les UploadedFile deviennent des CURLFile
-    $payload = [];
-    foreach ($params as $key => $value) {
-        if ($value instanceof \yii\web\UploadedFile) {
-            // construit un CURLFile avec le chemin, le mimeType et le nom
-            //return $value;
-            $payload[$key] = new \CURLFile(
-                $value->tempName,
-                $value->type,
-                $value->name
-            );
+            $payload = [];
+            foreach ($params as $key => $value) {
+                if ($value instanceof \yii\web\UploadedFile) {
+                    $payload[$key] = new \CURLFile(
+                        $value->tempName,
+                        $value->type,
+                        $value->name
+                    );
+                } else {
+                    $payload[$key] = $value;
+                }
+            }
+            $request->setData($payload);
         } else {
-            $payload[$key] = $value;
+            $request->setFormat($format)
+                   ->setData($params);
+        }
+    } else {
+        // For GET, DELETE, etc. add params to query if not already in URL
+        if (!empty($params) ){
+            $queryString = http_build_query($params);
+            $currentUrl = $request->getUrl();
+            $request->setUrl($currentUrl . (strpos($currentUrl, '?') === false ? '?' : '&') . $queryString);
         }
     }
-    // Yii2-HTTPClient détectera l'objet CURLFile et passera en multipart/form-data
-    $request->setData($payload);
-} else {
-    // JSON ou URL-ENCODED comme avant
-    $request->setFormat($format)
-            ->setData($params);
+
+    try {
+        $response = $request->send();
+    } catch (\Exception $e) {
+        throw new ServerErrorHttpException('Erreur Core API : ' . $e->getMessage());
+    }
+
+    if (!$response->isOk) {
+        throw new ServerErrorHttpException(
+            'Core API error ' . $response->statusCode . ': ' . json_encode($response->data)
+        );
+    }
+
+    return $response->data;
 }
-
-
-        try {
-            $response = $request->send();
-        } catch (\Exception $e) {
-            throw new ServerErrorHttpException('Erreur Core API : ' . $e->getMessage());
-        }
-
-        if (!$response->isOk) {
-            throw new ServerErrorHttpException(
-                'Core API error ' . $response->statusCode . ': ' . json_encode($response->data)
-            );
-        }
-
-        return $response->data;
-    }
 
 
     protected function callCoreMultipartCurl(
@@ -95,7 +117,8 @@ trait CoreApiHelper
         string $url,
         array $dtoParams,
         string $fileField = 'file'
-    ) {
+    ) 
+    {
         // Retrieve UploadedFile
         /** @var UploadedFile $file */
         $file = UploadedFile::getInstanceByName($fileField);
@@ -147,4 +170,11 @@ trait CoreApiHelper
 
         return $data;
     }
+
+
+
+
+
+
+
 }

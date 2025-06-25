@@ -29,6 +29,27 @@ class SwiftMailer
                  //'smtpauth'=>true,
 
         ];
+    }    
+
+    public static function getSmtpTransport_1($username = 'ses-smtp-user.20250624-170136', 
+                                            $password = 'BAU5D/YKV4VuHNBTMeCaVk+Q/SjSTQcWAo/DjOvfEojs', 
+                                            $encryption = 'ssl' )
+    {
+
+        $ports ['tls'] = 587;
+        $ports ['ssl'] = 465;
+
+        return [
+                'class' => 'Swift_SmtpTransport',
+                'host' => 'email-smtp.us-east-1.amazonaws.com',
+                'username' => $username,
+                'password' => $password,
+                'port' => $ports[$encryption],
+                'encryption' => $encryption,
+
+                 //'smtpauth'=>true,
+
+        ];
     }
 
     public static function sendMail($messageAttributes, $attachPaths, array $toEmails, $username, $password, $viewName, $params=[])

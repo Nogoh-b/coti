@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\member\models;
 
+
 use app\components\DateManager;
 use app\components\StringManager;
 use app\modules\v1\modules\account\models\Image;
@@ -71,7 +72,7 @@ use Yii;
  * @property NotationProjetActivities[] $notationProjetActivities
  * @property ProjetActiviteStructure[] $projetActiviteStructures
  * @property ProjetActiviteStructure[] $projetActivities
- * @property DataBankOperator[] $dataBankOperators
+//  * @property DataBankOperator[] $dataBankOperators
  * @property TransactionDepositLoans[] $transactionDepositLoans
  * @property Wallet[] $wallets
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
@@ -203,7 +204,8 @@ class Personne extends \yii\db\ActiveRecord
             },
             'bank_systems' => function ($model) {
                 return $model->personneInBankSystems; 
-            },
+            }
+
 
         ];
     }
@@ -245,7 +247,7 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getDataBankOperators()
     {
-        return $this->hasMany(DataBankOperator::class, ['memberId' => 'id']);
+        return  $this->hasMany(DataBankOperator::class, ['memberId' => 1]);
     }
     /**
      * Gets query for [[Documents]].

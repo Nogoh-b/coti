@@ -206,6 +206,7 @@ class PayerReceiveTontine extends ActiveRecord
         return  json_decode($data, true);
           
     }
+    
     public function checkStatusPayment($codePaymenCash)
     {
 

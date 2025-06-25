@@ -1,0 +1,18 @@
+<?php
+namespace app\modules\v1\modules\epargne\controllers\actions\transactions;
+use app\modules\v1\base\CoreApiHelper;
+use yii\rest\Action;
+use Yii;
+class AccountTransactionsOmAction extends Action
+{
+    use CoreApiHelper;
+    /**
+     * TODO: implémenter la logique de AccountTransactionsAction
+     * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
+     */
+    public function run($code_customer = null)
+    {
+        $params = Yii::$app->request->getQueryParams();
+        $response = $this->callCore('GET', 'savings-accounts/'. $code_customer .'/transactions/om', [], $params);
+    }
+}

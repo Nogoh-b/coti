@@ -17,34 +17,34 @@ class CreateAction extends BaseAction
     public function run()
     {
 
- $dto = Yii::$app->request->getBodyParams();  
-        // par ex. ['accountId'=>123, 'type'=>'ID_CARD', …]
+        $dto = Yii::$app->request->getBodyParams();  
+            // par ex. ['accountId'=>123, 'type'=>'ID_CARD', …]
 
-        // 2) Récupérer le fichier uploadé (name="file")
-        /** @var UploadedFile $file */
-        $file = UploadedFile::getInstanceByName('file');
-        if (!$file) {
-            throw new BadRequestHttpException('Aucun fichier uploadé.');
+            // 2) Récupérer le fichier uploadé (name="file")
+            /** @var UploadedFile $file */
+            $file = UploadedFile::getInstanceByName('file');
+            if (!$file) {
+                throw new BadRequestHttpException('Aucun fichier uploadé.');
+            }
+
+            $params = array_merge($dto, [
+                'file' => $file,
+            ]);
+
+            // On envoie en multipart/form-data
+            $coreResponse = $this->callCoreMultipartCurl(
+            'POST',
+            'documents/savings-accounts',
+            $params,
+            'file'
+            );
+
+            // Renvoi au client : au minimum le fileName
+            return [
+                'fileName'     => $file->name,
+                'coreResponse' => $coreResponse,
+            ];
+            // return $data;
         }
-
-        $params = array_merge($dto, [
-            'file' => $file,
-        ]);
-
-        // On envoie en multipart/form-data
-        $coreResponse = $this->callCoreMultipartCurl(
-        'POST',
-        'documents/savings-accounts',
-        $params,
-        'file'
-        );
-
-        // Renvoi au client : au minimum le fileName
-        return [
-            'fileName'     => $file->name,
-            'coreResponse' => $coreResponse,
-        ];
-        // return $data;
     }
-}
 

@@ -88,7 +88,7 @@ class ContactForm extends Model
             //compteur
             $i = 0; 
                 $messages[$i] = Yii::$app->mailer->compose($viewName, ['user' => $users,'data'=>$datas]+$params)
-                    ->setTo($users->email)
+                    ->setTo($users['email'])
                     ->setFrom([$this->email => $this->name])
                     ->setSubject($this->subject)
                     ->setTextBody($this->body);
