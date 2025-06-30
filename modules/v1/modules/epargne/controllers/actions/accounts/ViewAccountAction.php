@@ -69,7 +69,7 @@ class ViewAccountAction extends BaseAction
 
         // 3) Enrichir avec le mapping PersonneInBankSystem basé sur code_customer = number_saving_account
         $mapping = PersonneInBankSystem::find()
-            ->where(['number_saving_account' => (string)($number_saving_account), 'status' => 0])
+            ->where(['number_saving_account' => (string)($number_saving_account)])
             ->one();
         $account['data']['bank_system'] = $mapping->bank_system_idbank_system ;//? $mapping->attributes : null;
         $account['data']['personne_id'] = $mapping->personne_id ;//? $mapping->attributes : null;

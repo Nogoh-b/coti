@@ -7,7 +7,7 @@ use app\modules\v1\base\ParamAuth;
 use app\modules\v1\base\BaseActiveController;
 use yii\filters\AccessControl;
 
-class DocumentKycSavingAccountController extends BaseActiveController
+class DocumentController extends BaseActiveController
 {
     /**
      * @var string the model class name
@@ -28,8 +28,8 @@ class DocumentKycSavingAccountController extends BaseActiveController
             'rules' => [
                 [
                     'actions' => [
-                        'pending', 'validated', 'list-customers',
-                        'view', 'create', 'upload', 'validate', 'refuse', 'stats'
+                        'pending', 'validated', 'saving-account',
+                        'view', 'create', 'index', 'upload', 'validate', 'refuse', 'stats'
                     ],
                     'allow' => true,
                     'roles' => ['@'],
@@ -52,11 +52,17 @@ class DocumentKycSavingAccountController extends BaseActiveController
             'pending' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\ListPendingAction',
             ],
+            'index' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\ListPendingAction',
+            ],
+            'rejected' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\ListPendingAction',
+            ],
             'validated' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\ListValidatedAction',
             ],
-            'list-customers' => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\ListCustomersPendingAction',
+            'saving-account' => [
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\ListPendingAction',
                 'modelClass' => 'app\modules\v1\modules\epargne\models\Personne',
             ],
             'view' => [
@@ -66,7 +72,7 @@ class DocumentKycSavingAccountController extends BaseActiveController
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\CreateAction',
             ],
             'upload' => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\UploadAction',
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\CreateAction',
             ],
             'validate' => [
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account\ValidateAction',

@@ -8,6 +8,7 @@ use app\modules\v1\base\CoreApiHelper;
 use Yii;
 use yii\web\UploadedFile;
 use yii\httpclient\Client;
+use yii\web\BadRequestHttpException;
 
 class CreateAction extends BaseAction
 {

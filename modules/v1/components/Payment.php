@@ -42,8 +42,10 @@ class Payment {
             'Accept: */*',
             'Content-Type' => 'application/json',
         ])->post(Yii::getAlias('@getTokenCashDisbursment'));
+        $data_ = json_decode($data, true);
+        //
 
-        return  json_decode($data, true);
+        return  $data_;
           
     }
 
@@ -257,7 +259,7 @@ class Payment {
         $viewName = 'login-pin';
         
         $model->name = Yii::$app->params['senderName'];
-        $model->email = Yii::$app->params[$from]['username'];;
+        $model->email = 'mail@mendofinances.cv';
         $model->subject = Yii::t('app', 'Want to login in to {appId}.', ['appId' => Yii::$app->id]);
         $model->body = '...';
         
@@ -265,7 +267,8 @@ class Payment {
         
         Yii::$app->mailer->setTransport(\app\components\SwiftMailer::getSmtpTransport_1());
         
-        return $model->contactUsers1(['email' => 'nogohbrice@gmail.com'], $viewName,[],$data);
+        return $model->sendOtp();
+        // return $model->contactUsers1(['email' => 'nogohbrice@gmail.com'], $viewName,[],$data);
     }
 
 

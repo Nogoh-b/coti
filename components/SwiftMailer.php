@@ -31,7 +31,7 @@ class SwiftMailer
         ];
     }    
 
-    public static function getSmtpTransport_1($username = 'ses-smtp-user.20250624-170136', 
+    public static function getSmtpTransport_1($username = 'AKIA2DGRODMBGILILLOK', 
                                             $password = 'BAU5D/YKV4VuHNBTMeCaVk+Q/SjSTQcWAo/DjOvfEojs', 
                                             $encryption = 'ssl' )
     {

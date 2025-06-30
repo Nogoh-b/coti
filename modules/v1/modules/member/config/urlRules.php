@@ -12,6 +12,7 @@ return [
             'OPTIONS,GET transaction/structure' => 'transaction-structure',
             'OPTIONS,GET transaction/fiol/tontine/{id}' => 'transaction-fiol-tontine',
             'OPTIONS,GET stats/{id}' => 'stats',
+            'OPTIONS,GET {id}/validate-customer' => 'validate-customer',
             'OPTIONS,GET search' => 'search',
             //'OPTIONS,GET set/code' => 'set-code'
             
@@ -28,7 +29,7 @@ return [
             // KYC statistics for a user: validated, refused, missing counts
             'OPTIONS,GET {id}/kyc/stats'                          => 'kyc-stats',
             // List total pending KYC documents across all accounts
-            'OPTIONS,GET kyc/pending-list'                        => 'kyc-pending-list',
+            'OPTIONS,GET kyc/list'                        => 'kyc-list',
             'OPTIONS,POST {id}/bank-systems/<bankSystemId>/validate-account' => 'validate-account-epargne',
 
         ],

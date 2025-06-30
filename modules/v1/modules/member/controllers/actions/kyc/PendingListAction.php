@@ -15,10 +15,16 @@ class PendingListAction extends BaseAction
 {
     public function run()
     {
+
+        $status = Yii::$app->request->queryParams['status'];
         // Récupère tous les documents en attente
-        $pendingDocs = $this->modelClass::find()
-            ->where(['status' => 0])
-            ->all();
+        $q = $this->modelClass::find();
+        if(isset($status)){
+            $q->where(['status' => $status]);
+        }
+            
+        $pendingDocs =   $q->all();
+        return $pendingDocs;
 
         // Groupe par personneId
         $grouped = [];

@@ -44,6 +44,7 @@ class DefaultController extends BaseActiveController
                        'transaction-structure',
                        'transaction-fiol-tontine',
                        'update',
+                       'validate-customer',
                         // KYC actions
                         'kyc_index',
                         'kyc_view',
@@ -54,7 +55,7 @@ class DefaultController extends BaseActiveController
                         'kyc_validated',
                         'kyc_refused',
                         'kyc-stats',                        
-                        'kyc-pending-list',
+                        'kyc-list',
                         'validate-account-epargne',
                       ],
                           'allow' => true,
@@ -105,6 +106,11 @@ class DefaultController extends BaseActiveController
            ],
            'transaction-tontine' => [
                'class' => 'app\modules\v1\modules\member\controllers\actions\TransactionAction',
+               'modelClass' => $this->modelClass,
+               'checkAccess' => [$this, 'checkAccess'],
+           ],
+            'validate-customer' => [
+               'class' => 'app\modules\v1\modules\member\controllers\actions\ValidateCustomerAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
@@ -172,7 +178,7 @@ class DefaultController extends BaseActiveController
                 'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\KycStatsAction',
                 'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
             ],
-            'kyc-pending-list' => [
+            'kyc-list' => [
                 'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\PendingListAction',
                 'modelClass' => 'app\modules\v1\modules\member\models\DocumentKyc',
             ],            

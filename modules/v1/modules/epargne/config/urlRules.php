@@ -18,6 +18,7 @@ return [
             'GET {id}/activity'    => 'activity',  // Historique d’activités
             'GET {id}/summary'     => 'summary',   // Résumé complet
             'GET {id}/summary'     => 'summary',   // Résumé complet
+            'GET {id}/pending-docs'     => 'summary',   // Résumé complet
             'GET <number_saving_account>' => 'view-account',
             'GET <number_saving_account>/update-code-cash' => 'update-code-cash',
 
@@ -59,7 +60,9 @@ return [
             'POST om_deposit'          => 'om-deposit',
             'POST credit_interest'     => 'credit-interest',
             'POST e_wallet_deposit'    => 'e-wallet-deposit',
-            'POST e_wallet_withdrawal' => 'e-wallet-withdrawal',
+            'POST momo_withdrawal' => 'momo-withdrawal',
+            'POST init-withdrawal' => 'init-withdrawal',
+            'POST validate-withdrawal' => 'validate-withdrawal',
             'POST internal_transfer'   => 'internal-transfer',
             'GET'                      => 'index',
             'GET om'                 => 'transactions-om',
@@ -165,15 +168,16 @@ return [
     ],
     [
         'class'      => 'yii\\rest\\UrlRule',
-        'controller' => ['v1/epargne/document-kyc-saving-account' => 'v1/epargne/document-kyc-saving-account'],
+        'controller' => ['v1/epargne/documents' => 'v1/epargne/document'],
         'pluralize'  => false,
         'extraPatterns' => [
             'GET pending'                => 'pending',
-            'GET validated'              => 'validated',
-            'GET list-customers'         => 'list-customers',
+            'GET validated'              => 'pending',
+            'GET refused'                => 'pending',
+            'GET saving-account/<id>'    => 'saving-account',
             'GET <id>'                   => 'view',
             'POST'                       => 'create',
-            'POST <id>/upload'           => 'upload',
+            'POST upload'                => 'upload',
             'PATCH <id>/validate'        => 'validate',
             'PATCH <id>/refuse'          => 'refuse',
             'GET <accountId>/stats'      => 'stats',
@@ -194,19 +198,19 @@ return [
             //...
         ],
     ],
-    [
+    /*[
         'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/epargne/documents' =>'v1/epargne/document'],
         'except' => ['view','index'],
         'extraPatterns' => [
             'OPTIONS,POST desable/{id}' => 'desable',
-            'OPTIONS,POST send' => 'send',
+            'OPTIONS,POST upload' => 'upload',
             'OPTIONS,GET get/type' => 'get-type',
             'OPTIONS,POST validate' => 'validate',
 
             //...
         ],
-    ],
+    ],*/
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => ['v1/epargne/send' =>'v1/epargne/epargne'],

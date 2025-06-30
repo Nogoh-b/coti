@@ -69,11 +69,15 @@ class PersonneInBankSystem extends ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getPersonne()
+    /*public function getPersonne()
     {
         return $this->hasOne(Personne::class, ['id' => 'personne_id']);
+    }*/
+    public function getPersonne()
+    {
+        // Adaptez ceci selon votre schéma de base de données
+        return $this->hasOne(Personne::className(), ['id' => 'personne_id']);
     }
-
     /**
      * Gets query for [[BankSystem]].
      *

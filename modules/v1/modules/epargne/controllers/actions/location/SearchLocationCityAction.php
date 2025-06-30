@@ -8,11 +8,11 @@ use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
 use app\modules\v1\base\BaseAction;
 use app\modules\v1\modules\location\models\LocationCity;
-
+use app\modules\v1\base\CoreApiHelper;
 class SearchLocationCityAction extends BaseAction
 {
     public $modelClass = LocationCity::class;
-
+    use CoreApiHelper;
     public function run()
     {
         // 1) Récupérer le terme de recherche
@@ -32,47 +32,13 @@ class SearchLocationCityAction extends BaseAction
             'take' => $take,
         ];
 
-        // 4) Appel à l'API core
-        $client = new Client([
-            'baseUrl'        => Yii::$app->params['coreApiBaseUrl'],
-            'requestConfig'  => [
-                'format'  => Client::FORMAT_JSON,
-                'headers' => [
-                    'Authorization' => 'Bearer ' . Yii::$app->params['coreApiToken'],
-                ],
-            ],
-            'responseConfig' => ['format' => Client::FORMAT_JSON],
-        ]);
-        try {
-            $params = [
-                'term'       => $q,
-                'skip'       => $skip,
-                'take'       => $take,
-            ];
+        $params = [
+            'term'       => $q,
+            'skip'       => $skip,
+            'take'       => $take,
+        ];
 
-            $url = 'location-cities/search?' . http_build_query($params);
-
-            Yii::info('URL Core appelée : ' . Yii::$app->params['coreApiBaseUrl'] . $url, __METHOD__);
-
-            $response = $client
-                ->get($url)
-                ->addHeaders([
-                    'Authorization' => 'Bearer ' . Yii::$app->params['coreApiToken'],
-                    'Accept'        => 'application/json',
-                ])
-                ->send();
-
-
-        } catch (HttpClientException $e) {
-            throw new ServerErrorHttpException("Impossible de joindre l'API core : " . $e->getMessage());
-        }
-
-        // 5) Vérifier le code HTTP
-        if (!$response->isOk) {
-            throw new ServerErrorHttpException("Erreur core: " . $response->statusCode);
-        }
-
-        // 6) Retourner les données JSON
-        return $response->data;
+        $url = 'location-cities/search?' . http_build_query($params);
+        return $this->callCore('GET', $url);
     }
 }

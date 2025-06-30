@@ -14,10 +14,9 @@ class EpargneTransactionService
 {
     use CoreApiHelper;
 
-    public function processDepositCash(array $data , $provider)
+    public function processDepositCash(array $data , $provider, $isCredit = true)
     {
 
-        // return Payment::sendEmail('ookok');
         // Payment::buy(data)
         $dto = Yii::$app->request->getBodyParams();
         $json = Yii::$app->request->getRawBody();
@@ -25,26 +24,28 @@ class EpargneTransactionService
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \yii\web\BadRequestHttpException('Invalid JSON data');
         }
+
         $sA = Yii::$app->runAction(
             'v1/epargne/epargne-account/view-account',
             [
                 'number_saving_account' => $dto['target_savings_account_code'],
             ]
         );
-
         // Recherche du compte opérateur
         $dataBank = $this->findBankOperator($sA['data']['personne_id'], $provider);
         
         if (!$dataBank) {
             throw new \yii\web\NotFoundHttpException('Aucun Compte '. $provider.' associé à ce compte');
         }
+        
 
-       $paymentData = $provider != Payment::PROVIDER_MOMO ? (object)[
+       $paymentData = true ? (object)[
+    //    $paymentData = $provider != Payment::PROVIDER_MOMO ? (object)[
             'provider' => $provider,  // ou Payment::PROVIDER_MOMO
             'type' => 234,        // type de transaction pour calcul commission
             'amount' => $dto['amount'],                  // montant de la transaction
             'number' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
-            'linkCodeCash' => '106b5d5c-a903-4ddc-bca4-773d86358203'          // code de lien de paiement
+            'linkCodeCash' => $sA['data']['code_cash']          // code de lien de paiement
         ]
         : (object)[
             'provider' => $provider,  // ou Payment::PROVIDER_MOMO
@@ -53,14 +54,15 @@ class EpargneTransactionService
             'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
         ];
 
-        $result = $provider == Payment::PROVIDER_MOMO ? Payment::withdrawal($paymentData) : Payment::buy($paymentData);
-        return $result;
+        $result =  Payment::buy($paymentData);
+        // $result = $provider == Payment::PROVIDER_MOMO ? Payment::withdrawal($paymentData) : Payment::buy($paymentData);
         $dto['token'] = $result['request_payload']['externalId'];
-        $response = $this->callCore('POST', 'transaction-saving-account/om_deposit', $dto);
+        $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_deposit' : 'transaction-saving-account/om_deposit';
+        $responseCore = $this->callCore('POST', $endpoint, $dto);
         $txModel = new TransactionEpargneAccount();
     
-        if(isset($response)){
-            $tx = $response['data'];
+        if(isset($responseCore)){
+            $tx = $responseCore['data'];
             $amount = $tx['amount'];
             $txModel->amount = $amount;
             $txModel->target_credit_debit_id = intval($dto['target_savings_account_code']);
@@ -77,6 +79,69 @@ class EpargneTransactionService
         return $txModel;
     }
 
+
+    public function processWithdrawalCash(array $data , $provider, $isCredit = true)
+    {
+
+        // return Payment::sendEmail('ookok');
+        // Payment::buy(data)
+        if(!isset($data)){
+            $dto = Yii::$app->request->getBodyParams();
+            $json = Yii::$app->request->getRawBody();
+            $dto = json_decode($json,true);
+        }
+        else{
+
+          $dto = $data;  
+        }
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \yii\web\BadRequestHttpException('Invalid JSON data');
+        }
+
+        $sA = Yii::$app->runAction(
+            'v1/epargne/epargne-account/view-account',
+            [
+                'number_saving_account' => $dto['origin_savings_account_code'],
+            ]
+        );
+        // Recherche du compte opérateur
+        $dataBank = $this->findBankOperator($sA['data']['personne_id'], $provider);
+        
+        if (!$dataBank) {
+            throw new \yii\web\NotFoundHttpException('Aucun Compte '. $provider.' associé à ce compte');
+        }
+
+       $paymentData = (object)[
+            'provider' => $provider,  // ou Payment::PROVIDER_MOMO
+            'nameReceive' => $dataBank->nameReceive,        // type de transaction pour calcul commission
+            'amount' => intval($dto['amount']),                  // montant de la transaction
+            'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
+        ];
+
+        $result = Payment::withdrawal($paymentData);
+        $dto['token'] = $result['request_payload']['externalId'];
+        $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
+        $response = $this->callCore('POST', $endpoint, $dto);
+        $txModel = new TransactionEpargneAccount();
+    
+        if(isset($response)){
+            $tx = $response['data'];
+            $amount = $tx['amount'];
+            $txModel->amount = $amount;
+            $txModel->target_credit_debit_id = intval($dto['target_savings_account_code']);
+            $txModel->type = 'credit';
+            $txModel->token = $dto['token'];
+            $txModel->etat = (String) $tx['status'];
+            $txModel->payTokenProvider = $tx['payment_token_provider'];
+            $txModel->provider = $provider;
+            $txModel->paymentCode = $tx['payment_code'];
+            $txModel->number = $dataBank->bankNumber;
+            $txModel->personne_id = $sA['data']['personne_id'];
+            $txModel->save(false);
+        }
+        // return [11, $txModel];
+        return $txModel;
+    }
     protected function findBankOperator(int $personneId, string $providerCode): ?DataBankOperator
     {
         $dataBanks = DataBankOperator::find()

@@ -18,8 +18,6 @@ class IndexAction extends BaseAction
     public function run($id)
     {
         // return [];
-        $datas = Personne::findOne(['id'=>1]) ;
-        return $datas;
         $query = $this->modelClass::find()
             ->where(['personneId' => $id]);
         return $this->prepareDataProvider($query);

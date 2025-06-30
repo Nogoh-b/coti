@@ -30,7 +30,7 @@ class ValidateAction extends BaseAction
         // return Personne::findOne([
         //     'id' => 7,
         // ]);
-        return $this->createCustomer($id, 1);
+        // return $this->createCustomer($id, 1);
         if ($model->status !== 0) {
             throw new ServerErrorHttpException('Only pending documents can be validated.');
         }
@@ -53,8 +53,8 @@ class ValidateAction extends BaseAction
             ->count();
 
         if ($validatedCount === count($totalTypes)) {
-            return ['Document validated. Continue to CoreBanking.'];
-            $this->createCustomer($id, $model->bank_system_idbank_system );
+            // return ['Document validated. Continue to CoreBanking.'];
+            return $this->createCustomer($id, $model->bank_system_idbank_system );
         } else {
             // tous les types sont validés => on peut déclencher l'étape CoreBanking
             // TODO: appeler votre service ici

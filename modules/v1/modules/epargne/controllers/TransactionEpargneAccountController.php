@@ -30,8 +30,8 @@ class TransactionEpargneAccountController extends BaseActiveController
                         'deposit-cash','withdraw-cash','deposit-cheque',
                         'momo-deposit','om-deposit','credit-interest',
                         'e-wallet-deposit','e-wallet-withdrawal','internal-transfer',
-                        'index','momo','om','wallet-deposit','wallet-withdrawal','view', 'transactions-account',
-                        'transactions-account-om','transactions-account-momo', 'transactions-om', 'transactions-momo'
+                        'index','momo','om','wallet-deposit','momo-withdrawal', 'init-withdrawal','om-withdrawal','view', 'transactions-account',
+                        'transactions-account-om', 'validate-withdrawal','transactions-account-momo', 'transactions-om', 'transactions-momo'
                     ],
                     'allow'   => true,
                     'roles'   => ['@'],
@@ -76,9 +76,18 @@ class TransactionEpargneAccountController extends BaseActiveController
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ListTransactionsMomoAction',
             ],
 
+            'init-withdrawal' => [
+                'modelClass' => $this->modelClass,
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\InitWithDrawalAction',
+            ],
+
             'index' => [
                 'modelClass' => $this->modelClass,
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ListTransactionsAction',
+            ],
+            'validate-withdrawal' => [
+                'modelClass' => $this->modelClass,
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ValidateWithDrawalAction',
             ],
             'momo-deposit' => [
                 'modelClass' => $this->modelClass,
@@ -88,13 +97,13 @@ class TransactionEpargneAccountController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\OmDepositAction',
             ],
-            'wallet-deposit' => [
+            'om-withdrawal' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ListWalletDepositAction',
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\OmWithDrawalAction',
             ],
-            'wallet-withdrawal' => [
+            'momo-withdrawal' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ListWalletWithdrawalAction',
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\MomoWithDrawalAction',
             ],
             'view' => [
                 'modelClass' => $this->modelClass,
