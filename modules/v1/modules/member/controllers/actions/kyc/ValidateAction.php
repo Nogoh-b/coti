@@ -12,11 +12,13 @@ use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
 use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
 
+use app\modules\v1\base\CoreApiHelper;
 /**
  * Validate a KYC document.
  */
 class ValidateAction extends BaseAction
 {
+    use CoreApiHelper;
     public function run($id, $documentId)
     {
 
@@ -81,29 +83,9 @@ class ValidateAction extends BaseAction
             'location_city_id'  => $personne->location_city_id ?? 1,
             'type_customer_id'  => $personne->type_customer_id ?? 1,
         ];
-        $client = new Client([
-            'baseUrl' => Yii::$app->params['coreApiBaseUrl'],  // ex. "https://core.example.com/v1/"
-            'requestConfig'  => ['format' => Client::FORMAT_JSON],
-            'responseConfig' => ['format' => Client::FORMAT_JSON],
-        ]);
-        try {
-            $response = $client
-                ->post('customer', $payload)   // endpoint : POST /customers
-                ->addHeaders(['Authorization' => 'Bearer '.Yii::$app->params['coreApiToken']])
-                ->send();
-        } catch (HttpClientException $e) {
-            throw new ServerErrorHttpException("Erreur de connexion à l’API core : " . $e->getMessage());
-        }
 
-        if (!$response->isOk) {
-            Yii::$app->response->setStatusCode($response->statusCode);
-            return [
-                'error'   => true,
-                'message' => $response->data['message'] ?? 'Erreur lors de la synchronisation',
-                'details' => $response->data,
-            ];
-        }
-         
+        $response = $this->callCore('POST', 'customer', $payload);
+
         //  Vérifier unicité de la liaison
         $existing = PersonneInBankSystem::findOne([
             'personne_id' => $personne->id,
@@ -120,12 +102,12 @@ class ValidateAction extends BaseAction
         }       
 
         //  Enregistrement dans PersonneInBankSystem
-        $coreData = $response->data;
+        $coreData = $response['data'];
         $mapping = new PersonneInBankSystem();
         $mapping->personne_id               = $personne->id;
         $mapping->bank_system_idbank_system = $bankSystemId;
         // Suppose que l'API renvoie "customer_code"
-        $mapping->code_customer             = $coreData['data']['customer_code'] ?? ($coreData['data']['code_customer'] ?? '');
+        $mapping->code_customer             = $coreData['customer_code'] ?? ($coreData['code_customer'] ?? '');
         $mapping->date                      = date('Y-m-d H:i:s');
         if (!$mapping->save()) {
             // Si la sauvegarde échoue, on retourne une 500 avec les erreurs
@@ -134,7 +116,7 @@ class ValidateAction extends BaseAction
         }
         
         Yii::$app->response->setStatusCode(201);
-        return $response->data;               
+        return $response['data'];               
     }
 }
 
