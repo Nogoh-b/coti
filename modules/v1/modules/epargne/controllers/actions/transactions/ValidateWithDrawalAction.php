@@ -31,13 +31,13 @@ class ValidateWithDrawalAction extends Action
             throw new \yii\web\BadRequestHttpException('Compte Inexistant');
         $person = Personne::findOne($person_in_bank->personne_id);
         $params = [
-            "email" => 'nogohbrice@gmail.com',//$person->user->email,
+            "email" => $person->user->email,
             "code" => $dto['code'],
         ];
 
         $resp = $this->callCore('POST', 'otp/verify', $params);
-        if(!isset($resp['data']['amount']))
-            throw new \yii\web\BadRequestHttpException($resp['data']['message']);
+         if(!isset($resp['data']['amount']))
+             throw new \yii\web\BadRequestHttpException($resp['data']['message']);
         $dto = [
             "origin_savings_account_code" => $dto['origin_savings_account_code'],//$person->user->email,
             "amount" => $resp['data']['amount'],
@@ -47,6 +47,7 @@ class ValidateWithDrawalAction extends Action
             throw new \yii\web\BadRequestHttpException('Invalid JSON data');
         }
         $service = new EpargneTransactionService();
+        // $result = $service->processWithdrawalCash($dto, 'MOMO');
         $result = $service->processWithdrawalCash($dto, $resp['data']['provider']);
         return $result;
 

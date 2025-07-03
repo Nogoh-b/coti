@@ -31,8 +31,9 @@ class EpargneTransactionService
                 'number_saving_account' => $dto['target_savings_account_code'],
             ]
         );
+
         // Recherche du compte opérateur
-        $dataBank = $this->findBankOperator($sA['data']['personne_id'], $provider);
+        $dataBank = $this->findBankOperator($sA['personne_id'], $provider);
         
         if (!$dataBank) {
             throw new \yii\web\NotFoundHttpException('Aucun Compte '. $provider.' associé à ce compte');
@@ -45,7 +46,7 @@ class EpargneTransactionService
             'type' => 234,        // type de transaction pour calcul commission
             'amount' => $dto['amount'],                  // montant de la transaction
             'number' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
-            'linkCodeCash' => $sA['data']['code_cash']          // code de lien de paiement
+            'linkCodeCash' => $sA['code_cash']          // code de lien de paiement
         ]
         : (object)[
             'provider' => $provider,  // ou Payment::PROVIDER_MOMO
@@ -59,6 +60,8 @@ class EpargneTransactionService
         $dto['token'] = $result['request_payload']['externalId'];
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_deposit' : 'transaction-saving-account/om_deposit';
         $responseCore = $this->callCore('POST', $endpoint, $dto);
+        return $result;
+        return $responseCore;
         $txModel = new TransactionEpargneAccount();
     
         if(isset($responseCore)){
@@ -72,7 +75,7 @@ class EpargneTransactionService
             $txModel->provider = $provider;
             $txModel->paymentCode = $tx['payment_code'];
             $txModel->number = $dataBank->bankNumber;
-            $txModel->personne_id = $sA['data']['personne_id'];
+            $txModel->personne_id = $sA['personne_id'];
             $txModel->save(false);
         }
         // return [11, $txModel];
@@ -104,8 +107,10 @@ class EpargneTransactionService
                 'number_saving_account' => $dto['origin_savings_account_code'],
             ]
         );
+  
+
         // Recherche du compte opérateur
-        $dataBank = $this->findBankOperator($sA['data']['personne_id'], $provider);
+        $dataBank = $this->findBankOperator($sA['personne_id'], $provider);
         
         if (!$dataBank) {
             throw new \yii\web\NotFoundHttpException('Aucun Compte '. $provider.' associé à ce compte');
@@ -128,19 +133,19 @@ class EpargneTransactionService
             $tx = $response['data'];
             $amount = $tx['amount'];
             $txModel->amount = $amount;
-            $txModel->target_credit_debit_id = intval($dto['target_savings_account_code']);
+            $txModel->target_credit_debit_id = intval($dto['origin_savings_account_code']);
             $txModel->type = 'credit';
-            $txModel->token = $dto['token'];
+            // $txModel->token = $dto['token'];
             $txModel->etat = (String) $tx['status'];
             $txModel->payTokenProvider = $tx['payment_token_provider'];
             $txModel->provider = $provider;
             $txModel->paymentCode = $tx['payment_code'];
             $txModel->number = $dataBank->bankNumber;
-            $txModel->personne_id = $sA['data']['personne_id'];
+            $txModel->personne_id = $sA['personne_id'];
             $txModel->save(false);
         }
         // return [11, $txModel];
-        return $txModel;
+        return $result;
     }
     protected function findBankOperator(int $personneId, string $providerCode): ?DataBankOperator
     {

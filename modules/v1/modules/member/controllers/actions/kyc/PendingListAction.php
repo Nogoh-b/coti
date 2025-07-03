@@ -16,8 +16,7 @@ class PendingListAction extends BaseAction
     public function run()
     {
 
-        $status = Yii::$app->request->queryParams['status'];
-        // Récupère tous les documents en attente
+        $status = Yii::$app->request->get('status');        // Récupère tous les documents en attente
         $q = $this->modelClass::find();
         if(isset($status)){
             $q->where(['status' => $status]);

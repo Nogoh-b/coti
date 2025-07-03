@@ -36,9 +36,32 @@ class InitWithDrawalAction extends BaseAction
             ->one();
         if(!isset($person_in_bank))
             throw new \yii\web\BadRequestHttpException('Compte Inexistant');
+
+        $saAvalaibleBalance = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['savings_account_code'].'/avalaible-balance', []);
+
+         $avalaibleFundBo =BankOperator::hasSufisantFundOnProviderByCode($dto['type'],intval($dto['amount'])) ;
+
+        if(!$avalaibleFundBo){
+            $otherBankOperatorCode = $dto['type'] == 'MOMO' ? 'OM' : 'MOMO';  // Missing semicolon here
+            $avalaibleFundBoOther = BankOperator::hasSufisantFundOnProviderByCode($otherBankOperatorCode, intval($dto['amount']));
+            if(!$avalaibleFundBoOther) {
+                throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard');
+            }
+        }
+
+  
+         if(!$avalaibleFundBo)
+             throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard' );
+
+         if(intval($saAvalaibleBalance) <= intval($dto['amount'])  )
+             throw new \yii\web\BadRequestHttpException('Solde indisponible');
+
+         if(intval($saAvalaibleBalance) <= intval($dto['amount'])  )
+             throw new \yii\web\BadRequestHttpException('Solde indisponible');
+
         $person = Personne::findOne($person_in_bank->personne_id);
         $params = [
-            "email" => 'nogohbrice@gmail.com',//$person->user->email,
+            "email" => $person->user->email,
             "transactionType" => 0,
             "amount" => $dto['amount'],
             "provider" => $dto['type'],

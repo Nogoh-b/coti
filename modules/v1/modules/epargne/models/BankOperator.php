@@ -91,6 +91,12 @@ class BankOperator extends ActiveRecord
         return $model->solde >= $amount ? true : false;
     }
 
+    static function hasSufisantFundOnProviderByCode($code, $amount)
+    {
+        $model = BankOperator::findOne(['code'=>$code, 'status'=>1]);
+         
+        return $model->solde >= $amount ? true : false;
+    }
 
 
     static function getAllData($status){

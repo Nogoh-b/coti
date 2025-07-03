@@ -102,7 +102,7 @@ class Payment {
             $commission = 0.020;
             return round($commission, 0);
         }elseif($type == Payment::MENDO_FINANCE_PROJECT AND $provider == Payment::PROVIDER_MOMO){
-            $commission =  0.015;
+            $commission =  0.020;
             return round($commission, 0);
         } 
         
@@ -244,7 +244,8 @@ class Payment {
         return [
             'success' => true,
             'transaction' => $requestPayment['data'],
-            'debug_info' => $debugInfo
+            'debug_info' => $debugInfo,
+            'request_payload' => $params
         ];
     }
 
