@@ -45,22 +45,22 @@ class EpargneTransactionService
             'provider' => $provider,  // ou Payment::PROVIDER_MOMO
             'type' => 234,        // type de transaction pour calcul commission
             'amount' => $dto['amount'],                  // montant de la transaction
-            'number' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
+            'number' => $dto['phoneNumber'],            // numéro de l'abonné (OM ou MOMO)
             'linkCodeCash' => $sA['code_cash']          // code de lien de paiement
         ]
         : (object)[
             'provider' => $provider,  // ou Payment::PROVIDER_MOMO
             'nameReceive' => $dataBank->nameReceive,        // type de transaction pour calcul commission
             'amount' => $dto['amount'],                  // montant de la transaction
-            'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
+            'number' => $dto['phoneNumber'],            // numéro de l'abonné (OM ou MOMO)
         ];
 
         $result =  Payment::buy($paymentData);
+        // return $result;
         // $result = $provider == Payment::PROVIDER_MOMO ? Payment::withdrawal($paymentData) : Payment::buy($paymentData);
         $dto['token'] = $result['request_payload']['externalId'];
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_deposit' : 'transaction-saving-account/om_deposit';
         $responseCore = $this->callCore('POST', $endpoint, $dto);
-        return $result;
         return $responseCore;
         $txModel = new TransactionEpargneAccount();
     

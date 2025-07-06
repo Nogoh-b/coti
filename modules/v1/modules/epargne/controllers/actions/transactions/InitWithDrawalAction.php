@@ -53,10 +53,7 @@ class InitWithDrawalAction extends BaseAction
          if(!$avalaibleFundBo)
              throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard' );
 
-         if(intval($saAvalaibleBalance) <= intval($dto['amount'])  )
-             throw new \yii\web\BadRequestHttpException('Solde indisponible');
-
-         if(intval($saAvalaibleBalance) <= intval($dto['amount'])  )
+         if(intval($saAvalaibleBalance['data']) <= intval($dto['amount'])  )
              throw new \yii\web\BadRequestHttpException('Solde indisponible');
 
         $person = Personne::findOne($person_in_bank->personne_id);
