@@ -10,9 +10,10 @@ class AccountTransactionsAction extends Action
      * TODO: implémenter la logique de AccountTransactionsAction
      * Vous pouvez récupérer $this->modelClass ou injecter vos modèles custom.
      */
-    public function run($code_customer = null)
+    public function run($id = null)
     {
         $params = Yii::$app->request->getQueryParams();
-        $response = $this->callCore('GET', 'savings-accounts/'. $code_customer .'/transactions', [], $params);
+        $response = $this->callCore('GET', 'savings-accounts/'. $id .'/transactions', [], $params);
+        return $response;
     }
 }

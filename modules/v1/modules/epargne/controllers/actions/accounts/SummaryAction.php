@@ -7,18 +7,20 @@ use yii\web\NotFoundHttpException;
 use yii\web\ServerErrorHttpException;
 use app\modules\v1\base\BaseAction;
 use app\modules\v1\modules\epargne\models\EpargneAccount;
+use app\modules\v1\base\CoreApiHelper;
 /**
  * SummaryAction returns a summary of the account (e.g., balance, total deposits).
  */
 class SummaryAction extends BaseAction
 {
-    public function run($id)
+    use CoreApiHelper;
+    public function run()
     {
-        $model = $this->modelClass::findOne(['id' => $id]);
-        if (!$model) {
-            throw new NotFoundHttpException("Account not found: $id");
-        }
-        // TODO: implement getSummary() in model
-        return $model->getSummary();
+
+
+        // Pass the decoded array instead of raw JSON string
+        $response = $this->callCore('GET', 'branch/1/stats', [], []);
+        
+        return $response;
     }
 }

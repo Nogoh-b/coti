@@ -30,7 +30,7 @@ class TransactionEpargneAccountController extends BaseActiveController
                         'deposit-cash','withdraw-cash','deposit-cheque',
                         'momo-deposit','om-deposit','credit-interest',
                         'e-wallet-deposit','e-wallet-withdrawal','internal-transfer',
-                        'index','momo','om','wallet-deposit','momo-withdrawal', 'init-withdrawal','om-withdrawal','view', 'transactions-account',
+                        'index','momo','om','wallet-deposit','momo-withdrawal', 'init-withdrawal','internal-transfer','om-withdrawal','view', 'transactions-account',
                         'transactions-account-om', 'validate-withdrawal','transactions-account-momo', 'transactions-om', 'transactions-momo'
                     ],
                     'allow'   => true,
@@ -79,6 +79,11 @@ class TransactionEpargneAccountController extends BaseActiveController
             'init-withdrawal' => [
                 'modelClass' => $this->modelClass,
                 'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\InitWithDrawalAction',
+            ],
+
+            'internal-transfer' => [
+                'modelClass' => $this->modelClass,
+                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\InternalTransferAction',
             ],
 
             'index' => [

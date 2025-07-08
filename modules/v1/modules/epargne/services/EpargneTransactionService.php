@@ -33,11 +33,11 @@ class EpargneTransactionService
         );
 
         // Recherche du compte opérateur
-        $dataBank = $this->findBankOperator($sA['personne_id'], $provider);
+        /*$dataBank = $this->findBankOperator($sA['personne_id'], $provider);
         
         if (!$dataBank) {
             throw new \yii\web\NotFoundHttpException('Aucun Compte '. $provider.' associé à ce compte');
-        }
+        }*/
         
 
        $paymentData = true ? (object)[

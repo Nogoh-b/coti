@@ -16,8 +16,8 @@ return [
             'GET inactives'        => 'inactives', // Comptes désactivés
             'GET {id}/balance'     => 'balance',   // Voir solde actuel
             'GET {id}/activity'    => 'activity',  // Historique d’activités
-            'GET {id}/summary'     => 'summary',   // Résumé complet
-            'GET {id}/summary'     => 'summary',   // Résumé complet
+            'GET {id}/summary'     => 'summary-account',   // Résumé complet
+            'GET summary'     => 'summary',   // Résumé complet
             'GET {id}/pending-docs'     => 'summary',   // Résumé complet
             'GET <number_saving_account>' => 'view-account',
             'GET <number_saving_account>/update-code-cash' => 'update-code-cash',
@@ -70,9 +70,9 @@ return [
             'GET wallet_deposit'       => 'wallet-deposit',
             'GET wallet_withdrawal'    => 'wallet-withdrawal',
             'GET <id>'                 => 'view',
-            'GET account/<code_customer:\d+>' => 'transactions-account',
-            'GET account/<code_customer:\d+>/om' => 'transactions-account-om',
-            'GET account/<code_customer:\d+>/momo' => 'transactions-account-momo',
+            'GET account/<id>' => 'transactions-account',
+            // 'GET account/<code_customer:\d+>/om' => 'transactions-account-om',
+            // 'GET account/<code_customer:\d+>/momo' => 'transactions-account-momo',
         ],
     ],
 
