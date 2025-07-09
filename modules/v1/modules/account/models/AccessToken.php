@@ -93,6 +93,7 @@ class AccessToken extends \app\modules\v1\base\ActiveRecord
         // 
         if($this->isNewRecord){
             $this->created_at = DateManager::dateNowDateTime();
+            $this->updated_at = DateManager::dateNowDateTime();
         }else{
             $this->updated_at = DateManager::dateNowDateTime();
         }
