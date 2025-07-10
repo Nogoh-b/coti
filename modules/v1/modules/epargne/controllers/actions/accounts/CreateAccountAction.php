@@ -10,9 +10,13 @@ use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
 use app\modules\v1\base\BaseAction;
 use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v1\components\CodeCash;
+use app\modules\v1\base\CoreApiHelper;
 
 class CreateAccountAction extends BaseAction
 {
+    use CoreApiHelper;
+
     public function run()
     {
         $body = Yii::$app->request->getBodyParams();
@@ -41,7 +45,7 @@ class CreateAccountAction extends BaseAction
         }
 
         if ($mapping->number_saving_account) {
-            throw new ServerErrorHttpException("Vous avez deja un compte En ligne de la bank {$bankSystem}");
+            // throw new ServerErrorHttpException("Vous avez deja un compte En ligne de la bank {$bankSystem}");
         }
 
         // 3) Préparer l’appel à l’API core
@@ -85,8 +89,14 @@ class CreateAccountAction extends BaseAction
                 );
             }
         }
+        $sA =$response->data['data'];
+        // return $sA;
+        $description = $sA['customer']['first_name'] . ' '.$sA['customer']['last_name'];
+        $code_cash = CodeCash::getCodeCash($sA['number_savings_account'] , $description,'10000000',Yii::getAlias('@categoryEpargneMfinances'));
+        $responseSA = $this->callCore('GET', 'savings-accounts/'. $sA['id'] .'/upadate-code-cash/'. $code_cash, [], []);
 
-        return $response->data;
+
+        return $responseSA;
 
         // 4) Création locale de EpargneAccount
         /** @var \app\modules\v1\modules\epargne\models\EpargneAccount $model */

@@ -31,7 +31,7 @@ class CodeCash {
         
         $curl = new curl\Curl();
         $params = [
-            'name' => 'MF-'.$name,
+            'name' => 'MFINANCE-'. $name,
             'description' => $description,
             'amount' => $totalTarget,
             'applyCommissionClient' => true,
