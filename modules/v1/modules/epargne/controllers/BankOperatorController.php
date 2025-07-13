@@ -70,7 +70,7 @@ class BankOperatorController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();        
-        // $actions['index']['class'] = 'app\modules\v1\modules\epargne\controllers\actions\bank\IndexAction';
+        $actions['index']['class'] = 'app\modules\v1\modules\epargne\controllers\actions\bank\IndexAction';
 
         $actions += [
 

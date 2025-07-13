@@ -12,7 +12,6 @@ use linslin\yii2\curl;
 use Yii;
 use yii\web\ForbiddenHttpException;
 use yii\web\UnauthorizedHttpException;
-use app\modules\v1\modules\epargne\models\BankOperator;
 
 /**
  * This is the model class for table "payer_Receive_Tontine".
@@ -119,7 +118,7 @@ class PayerReceiveTontine extends ActiveRecord
     {
 
         /*if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
-            return throw new ForbiddenHttpException('You are not allow to perform this action.');
+            retiurn throw new ForbiddenHttpException('You are not allow to perform this action.');
         }*/
         $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
         $this->status = self::PAYMENT_STATUS_PENDING;
@@ -129,7 +128,7 @@ class PayerReceiveTontine extends ActiveRecord
 
         $this->provider = $this->dataBankMember->bankOperator->code;
         $this->save();
-        if($this->dataBankMember->bankOperator->code == self::PROVIDER_OM){     
+       // if($this->dataBankMember->bankOperator->code == self::PROVIDER_OM){     
             //get Token Disbursement
                 $dataToken = $this->getTokenDisbursement();
                 if(!isset($dataToken['access_token'])){
@@ -172,19 +171,19 @@ class PayerReceiveTontine extends ActiveRecord
 
                 if ($this->validate() and $this->save(false)) {
                     //send SMS or Mail 
-                    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
+                //    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
                 
                     return $this;
                 } else {
                     return $this->errors;
                 }
 
-        }elseif($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
+       /* }elseif($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
 			$this->save();
             $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
         }
         return $this;
-
+        */
         
     }
 
@@ -206,7 +205,6 @@ class PayerReceiveTontine extends ActiveRecord
         return  json_decode($data, true);
           
     }
-    
     public function checkStatusPayment($codePaymenCash)
     {
 
@@ -356,7 +354,7 @@ class PayerReceiveTontine extends ActiveRecord
             }
 
             $memberCanReceive = MemberProjet::getLastMemberCanReceive($this->tontineId);
-            if($this->memberId == $memberCanReceive->memberId){
+            if($this->memberId == $memberCanReceive->memberId and $this->memberPlace == $memberCanReceive->memberPlace){
                 //if it is the last member in this round, desable current step
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
@@ -371,16 +369,6 @@ class PayerReceiveTontine extends ActiveRecord
         }
 
         return true;
-    }
-
-    public function afterSave($insert, $changedAttributes)
-    {
-        
-       if($this->isNewRecord){
-            BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
-        }else{
-        }
-        return true ;
     }
     
 }

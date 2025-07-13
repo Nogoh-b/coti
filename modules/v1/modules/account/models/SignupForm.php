@@ -172,7 +172,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             return $this->_userProfile ;
         }
         //notification de l'utilsateur par un email de bienvenu.
-        if(! $this->sendWelcomeMail())
+       /* if(! $this->sendWelcomeMail())
         {
             // echec d'envoie dde l'email de bienvenu.
             //$this->serverError("Impossible d\'envoyer un email à l\'adresse :$this->email");      
@@ -180,7 +180,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             $this->addError('email', Yii::t('app','email invalide ou pas de connexion internet.'));
             // On peut supprimer l'utilisateur qui vient d'être créé
             return $this;
-        }
+	}*/
         
         //logger l'utilisateur
          

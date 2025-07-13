@@ -3,11 +3,7 @@
 namespace app\modules\v1\modules\epargne;
 
 /**
- * Class Module
- * @package app\modules\v1\modules\epargne
- * @version v1.0.0
- * @author  hugues cedric ngbwahugues@gmail.com
- * @copyright MendoLearn Ltd
+ * epargne module definition class
  */
 class Module extends \yii\base\Module
 {

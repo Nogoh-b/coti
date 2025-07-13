@@ -10,8 +10,6 @@ use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\epargne\models\BankOperator;
-
 use linslin\yii2\curl;
 use Yii;
 
@@ -186,7 +184,6 @@ class TransactionDepositSalary extends ActiveRecord
         //return $requestStatusPayment['data']['paymentStatus'];
         if($requestStatusPayment !=null ){
             if ($requestStatusPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS) {
-                
                 // the payment is done
                  $this->updateStatus();
                  return $this->status;
@@ -199,10 +196,6 @@ class TransactionDepositSalary extends ActiveRecord
     }
     public function sendSalary()
     {
-
-        if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
-            return NULL;
-        }
         
         //get Token Disbursement
         $dataToken = $this->getTokenDisbursement();
@@ -291,14 +284,5 @@ class TransactionDepositSalary extends ActiveRecord
         }
 
         return true;
-    }
-    public function afterSave($insert, $changedAttributes)
-    {
-        
-       if($this->isNewRecord){
-            BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
-        }else{
-        }
-        return true ;
     }
 }

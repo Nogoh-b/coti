@@ -13,7 +13,6 @@ use app\components\StringManager;
 use Exception;
 use Yii;
 use yii\web\UploadedFile;
-use yii\helpers\FileHelper;
 
 /**
  * Make all methods for all actions the file manage file (create, delete, merge,redimension...)
@@ -300,88 +299,42 @@ class Filemanager {
      * @copyright (c) 2019, Hugues  Ngbwa
      * @author Hugues Ngbwa Ngbwa ngbwahugues@gmail.com
      */
-
-    public static function UploadSimpleFile($path, $pathInterDoc, $attribute, $name) {
-        if (!isset($_FILES[$attribute])) {
+    public static function UploadSimpleFile($path,$pathInterDoc,$attribute,$name) {
+        if(!ISSET($_FILES[$attribute])){
             return false;
         }
-        
         $file = $_FILES[$attribute];
-        $fichier = new \yii\web\UploadedFile([
-            'name' => $file['name'],
-            'tempName' => $file['tmp_name'],
-            'type' => $file['type'],
-            'size' => $file['size'],
-            'error' => $file['error'],
-        ]);
-        
-        $CurrentExtension = StringManager::uppercaseString($fichier->extension);
-        
-        if (in_array($CurrentExtension, self::EXTENSION_FILE_IMG_DOC_PDF)) {
-            // Handle all allowed file types with the same path
-            $pathInter = $pathInterDoc . '/';
-            $fullDirectory = rtrim($path, '/\\') . '/' . $pathInter;
-            
-            // Create directory if it doesn't exist
-            if (!FileHelper::createDirectory($fullDirectory)) {
-                return false;
-            }
-
-            $data['file_type'] = self::setTypeFile($CurrentExtension);
-            $data['file_size'] = $file['size'];
-            $data['name_init'] = $file['name'];
-            $namePath = $fullDirectory . $name . "." . $fichier->extension;
-            
-            if ($fichier->saveAs($namePath)) {
-                $data['name'] = $pathInter . $name . "." . $fichier->extension;
-                return $data;
-            } else {
+            $fichier= new \yii\web\UploadedFile( [
+                    'name' => $file['name'],
+                    'tempName' => $file['tmp_name'],
+                    'type' => $file['type'],
+                    'size' => $file['size'],
+                    'error' => $file['error'],
+                    ]);
+           $CurrentExtension= StringManager::uppercaseString($fichier->extension);
+         if(in_array($CurrentExtension,self::EXTENSION_FILE_IMG_DOC_PDF)){
+             
+            if(in_array($CurrentExtension, self::EXTENSION_FILE_DOC_PDF)){
+                $pathInter =$pathInterDoc.'/'; // cest un fichier doc ou pdf
+            }/*if (in_array($CurrentExtension,self::EXTENSION_FILE_IMG)){
+                 $pathInter =$pathInterImg.'/'; // cest un fichier imaage
+            }*/
+             $data['file_type']= self::setTypeFile($CurrentExtension);
+             $data['file_size']=$file['size'];
+             $data['name_init'] =$file['name'];
+            $namePath=$path.$pathInter.$name.".".$fichier->extension;
+             if ($fichier->saveAs($namePath)) {
+                 $data['name'] =$pathInter.$name.".".$fichier->extension;
+                 return $data;
+            }else{
                 return false;
             }  
-        } else {
-            return false;
-        }                  
+         }else{
+                return false;
+         }  
+                  
     }
 
-    public static function UploadSimpleFile_old($path, $pathInterDoc, $attribute, $name) {
-        if (!isset($_FILES[$attribute])) {
-            return false;
-        }
-        
-        $file = $_FILES[$attribute];
-        $fichier = new \yii\web\UploadedFile([
-            'name' => $file['name'],
-            'tempName' => $file['tmp_name'],
-            'type' => $file['type'],
-            'size' => $file['size'],
-            'error' => $file['error'],
-        ]);
-        
-        $CurrentExtension = StringManager::uppercaseString($fichier->extension);
-        
-        if (in_array($CurrentExtension, self::EXTENSION_FILE_IMG_DOC_PDF)) {
-            $pathInter = trim($pathInterDoc, '/') . '/';
-            $fullDirectory = rtrim($path, '/\\') . DIRECTORY_SEPARATOR . $pathInter;
-            
-            // Création du répertoire si nécessaire
-            if (!is_dir($fullDirectory)) {
-                FileHelper::createDirectory($fullDirectory);
-            }
-
-            $data['file_type'] = self::setTypeFile($CurrentExtension);
-            $data['file_size'] = $file['size'];
-            $data['name_init'] = $file['name'];
-            $namePath = $fullDirectory . $name . "." . $fichier->extension;
-            
-            if ($fichier->saveAs($namePath)) {
-                // Retourne le chemin complet au lieu du chemin relatif
-                $data['name'] = $namePath; // Chemin complet
-                $data['relative_path'] = $pathInter . $name . "." . $fichier->extension; // Chemin relatif
-                return $data;
-            }
-        }
-        return false;
-    }
     /**
      * @param $extension
      * @return string|null7

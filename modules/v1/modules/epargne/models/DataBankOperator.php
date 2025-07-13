@@ -10,8 +10,6 @@ use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
 use Faker\Provider\Uuid;
-use app\modules\v1\modules\epargne\models\BankOperator;
-
 use Yii;
 
 /**
@@ -62,7 +60,7 @@ class DataBankOperator extends ActiveRecord
     {
 
         $fields = parent::fields();
-        return  $fields + [
+        return $fields + [
             'member' => function ($model) {
                 return $model->member;
             },
@@ -184,8 +182,8 @@ class DataBankOperator extends ActiveRecord
     {
         return $this->hasMany(SendToBankEpargne::class, ['dataBankOperatorId' => 'id']);
     }
-
     static function getAllByMember($memberId,$amount=null){
+        
         $canReceive = 0 ;
         $dataProviderReceive = [];
         if($amount != null){
@@ -201,9 +199,9 @@ class DataBankOperator extends ActiveRecord
                     'fromTontine'=>1,
                     'is_pay'=>0
                 ])->sum('amount');
-                if(BankOperator::hasSufisantFundOnProvider($value->bankOperatorId,$amount) ){
+                
+                if($amountAll >= $amount){
                     unset($value['member']);
-                    unset($value['bankOperator']['solde']);
                     $dataProviderReceive[] = $value; 
                     $canReceive = 1;
                 }
@@ -220,10 +218,8 @@ class DataBankOperator extends ActiveRecord
                         'sendToBank'=>0
                     ])->sum('amount');
                     
-                    if( BankOperator::hasSufisantFundOnProvider($value->bankOperatorId,$amount) ){
+                    if($amountAll >= $amount){
                         unset($value['member']);
-                        unset($value['bankOperator']['solde']);
-
                         $dataProviderReceive[] = $value; 
                         $canReceive = 1;
                     }
@@ -243,7 +239,7 @@ class DataBankOperator extends ActiveRecord
 
         foreach($models as $value){
 
-            if(BankOperator::ifIsValide($value->bankOperatorId) ){
+            if(BankOperator::ifIsValide($value->bankOperatorId)){
                 unset($value['member']);
                 $dataProviderReceive[] = $value; 
             }
