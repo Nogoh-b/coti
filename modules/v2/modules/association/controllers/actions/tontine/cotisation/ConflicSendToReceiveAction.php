@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\cotisation;
+namespace app\modules\v2\modules\association\controllers\actions\tontine\cotisation;
 
-use app\modules\v1\modules\association\models\PayerReceiveTontine;
+use app\modules\v2\modules\association\models\PayerReceiveTontine;
 use Yii;
-use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
+use app\modules\v2\modules\association\models\WantToPayReceiveTontine;
 use yii\web\NotFoundHttpException;
 
-class ConflicSendToReceiveAction extends \app\modules\v1\base\BaseAction
+class ConflicSendToReceiveAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

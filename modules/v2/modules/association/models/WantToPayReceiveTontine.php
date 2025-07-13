@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\association\models\PayerTontine;
 
 use Yii;
 

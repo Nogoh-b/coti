@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\ads\models;
+namespace app\modules\v2\modules\ads\models;
 
-use app\modules\v1\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\Associations;
 use Yii;
 
 /**

@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class PayReceiveTontineController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\PayerReceiveTontine';
+    public $modelClass = 'app\modules\v2\modules\association\models\PayerReceiveTontine';
     
 /**
  * 
@@ -70,12 +70,12 @@ class PayReceiveTontineController extends BaseActiveController
         
         $actions += [
             'stats-pay-receive' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\StatsSendReceiveTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\StatsSendReceiveTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'conflic-pay-receive' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ConflicSendToReceiveAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\ConflicSendToReceiveAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

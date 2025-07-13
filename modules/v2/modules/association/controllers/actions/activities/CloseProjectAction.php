@@ -1,14 +1,14 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\activities;
+namespace app\modules\v2\modules\association\controllers\actions\activities;
 
-use app\modules\v1\modules\association\models\AssociationMembers;
-use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v2\modules\association\models\AssociationMembers;
+use app\modules\v2\modules\association\models\Tontines;
 use app\components\DateManager;
-use app\modules\v1\modules\association\models\ProjetActiviteStructure;
+use app\modules\v2\modules\association\models\ProjetActiviteStructure;
 use Yii;
 
-class DesableActivityAction extends \app\modules\v1\base\BaseAction
+class DesableActivityAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

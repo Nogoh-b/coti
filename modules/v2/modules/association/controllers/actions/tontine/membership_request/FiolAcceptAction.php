@@ -1,14 +1,14 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\membership_request;
+namespace app\modules\v2\modules\association\controllers\actions\tontine\membership_request;
 
 use Yii;
 use yii\base\Action;
-use app\modules\v1\modules\association\models\MembershipRequest;
-use app\modules\v1\modules\association\models\MemberProjet;
+use app\modules\v2\modules\association\models\MembershipRequest;
+use app\modules\v2\modules\association\models\MemberProjet;
 use yii\web\NotFoundHttpException;
 use yii\web\BadRequestHttpException;
-use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v2\modules\association\models\Tontines;
 class FiolAcceptAction extends Action
 {
     public function run($id)

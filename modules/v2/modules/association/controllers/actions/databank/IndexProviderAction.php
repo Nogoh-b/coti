@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\databank;
+namespace app\modules\v2\modules\association\controllers\actions\databank;
 
 
 use yii\web\NotFoundHttpException;
 use Yii;
-class IndexProviderAction extends \app\modules\v1\base\BaseAction
+class IndexProviderAction extends \app\modules\v2\base\BaseAction
 {
     public function run($status)
     {

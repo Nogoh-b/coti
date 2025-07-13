@@ -1,8 +1,8 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
-use app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 class TransactionEpargneAccountController extends BaseActiveController
@@ -10,7 +10,7 @@ class TransactionEpargneAccountController extends BaseActiveController
     /**
      * Nous n'utilisons pas de modèle local, les actions appellent le Core
      */
-    public $modelClass = 'app\modules\v1\modules\epargne\models\EpargneAccount';
+    public $modelClass = 'app\modules\v2\modules\epargne\models\EpargneAccount';
 
     public function behaviors()
     {
@@ -57,62 +57,62 @@ class TransactionEpargneAccountController extends BaseActiveController
         return array_merge($actions, [
             'transactions-account' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\AccountTransactionsAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\AccountTransactionsAction',
             ],
             'transactions-account-om' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\AccountTransactionsOmAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\AccountTransactionsOmAction',
             ],
             'transactions-account-momo' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\AccountTransactionsMomoAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\AccountTransactionsMomoAction',
             ],
             'transactions-om' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ListTransactionsOMAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\ListTransactionsOMAction',
             ],
             'transactions-momo' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ListTransactionsMomoAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\ListTransactionsMomoAction',
             ],
 
             'init-withdrawal' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\InitWithDrawalAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\InitWithDrawalAction',
             ],
 
             'internal-transfer' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\InternalTransferAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\InternalTransferAction',
             ],
 
             'index' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ListTransactionsAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\ListTransactionsAction',
             ],
             'validate-withdrawal' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ValidateWithDrawalAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\ValidateWithDrawalAction',
             ],
             'momo-deposit' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\MomoDepositAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\MomoDepositAction',
             ],
             'om-deposit' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\OmDepositAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\OmDepositAction',
             ],
             'om-withdrawal' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\OmWithDrawalAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\OmWithDrawalAction',
             ],
             'momo-withdrawal' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\MomoWithDrawalAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\MomoWithDrawalAction',
             ],
             'view' => [
                 'modelClass' => $this->modelClass,
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\transactions\ViewTransactionAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\transactions\ViewTransactionAction',
             ],
         ]);
     }

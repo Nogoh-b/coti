@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions\user;
+namespace app\modules\v2\modules\account\controllers\actions\user;
 
-use app\modules\v1\modules\actors\models\FollowUser;
+use app\modules\v2\modules\actors\models\FollowUser;
 use Yii;
 
-class FollowAction extends \app\modules\v1\base\BaseAction
+class FollowAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

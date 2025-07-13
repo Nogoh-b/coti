@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use Yii;
 use yii\db\ActiveRecord;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\member\models\Personne;
 
 /**
  * This is the model class for table "association_subscriptions".

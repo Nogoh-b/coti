@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\accounts;
+namespace app\modules\v2\modules\epargne\controllers\actions\accounts;
 
 use Yii;
 use yii\web\BadRequestHttpException;
@@ -8,10 +8,10 @@ use yii\web\NotFoundHttpException;
 use yii\web\ServerErrorHttpException;
 use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
-use app\modules\v1\components\CodeCash;
-use app\modules\v1\base\CoreApiHelper;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\components\CodeCash;
+use app\modules\v2\base\CoreApiHelper;
 
 class CreateAccountAction extends BaseAction
 {
@@ -99,7 +99,7 @@ class CreateAccountAction extends BaseAction
         return $responseSA;
 
         // 4) Création locale de EpargneAccount
-        /** @var \app\modules\v1\modules\epargne\models\EpargneAccount $model */
+        /** @var \app\modules\v2\modules\epargne\models\EpargneAccount $model */
         /*$model = new $this->modelClass();
         $model->memberId               = $personneId;
         $model->bank_system_id         = $bankSystem;

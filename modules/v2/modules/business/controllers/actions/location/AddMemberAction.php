@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\business\controllers\actions\location;
+namespace app\modules\v2\modules\business\controllers\actions\location;
 
-use app\modules\v1\modules\business\models\LocationProductSend;
-use app\modules\v1\modules\business\models\MemberValidatorProduct;
+use app\modules\v2\modules\business\models\LocationProductSend;
+use app\modules\v2\modules\business\models\MemberValidatorProduct;
 use Yii;
 
-class AddMemberAction extends \app\modules\v1\base\BaseAction
+class AddMemberAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

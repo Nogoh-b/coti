@@ -6,7 +6,7 @@
  * and open the template in the editor.
  */
 
-namespace app\modules\v1\base;
+namespace app\modules\v2\base;
 
 /**
  * Description of HttpHeaderAuth|QueryParamAuth

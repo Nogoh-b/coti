@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\admin\controllers;
+namespace app\modules\v2\modules\admin\controllers;
 
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\modules\rbac\models\AuthItem;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use yii\filters\AccessControl;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\BaseActiveController;
 
 /**
  * Default controller for the `admin` module
@@ -16,7 +16,7 @@ class DefaultController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\account\models\User';
+    public $modelClass = 'app\modules\v2\modules\account\models\User';
     
 /**
  * 
@@ -75,7 +75,7 @@ class DefaultController extends BaseActiveController
 
         $actions += [
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass
             ],
         ];

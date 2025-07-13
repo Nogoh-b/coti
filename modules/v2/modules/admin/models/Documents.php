@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\admin\models;
+namespace app\modules\v2\modules\admin\models;
 
 use app\components\DateManager;
 use Yii;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\association\models\AssociationDocuments;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\AssociationDocuments;
 
 /**
  * This is the model class for table "documents".

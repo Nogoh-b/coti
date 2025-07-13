@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
 use yii\rest\Controller;
 
@@ -17,22 +17,22 @@ class LocationController extends Controller
     {
         return [
             'countries'          => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\location\CountriesAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\location\CountriesAction',
             ],
             'regions'            => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\location\RegionsAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\location\RegionsAction',
             ],
             'districts'          => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\location\DistrictsAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\location\DistrictsAction',
             ],
             'divisions'          => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\location\DivisionsAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\location\DivisionsAction',
             ],
             'location-cities'    => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\location\LocationCitiesAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\location\LocationCitiesAction',
             ],
             'search-location-city' => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\location\SearchLocationCityAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\location\SearchLocationCityAction',
             ],
         ];
     }

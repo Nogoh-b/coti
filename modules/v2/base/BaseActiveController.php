@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\base;
+namespace app\modules\v2\base;
 
-use app\modules\v1\modules\account\models\User;
+use app\modules\v2\modules\account\models\User;
 use Yii;
 use yii\rest\ActiveController;
 
@@ -22,7 +22,7 @@ class BaseActiveController extends ActiveController
      */
     public $serializer = [
         //'class' => 'yii\rest\Serializer',
-        'class' => 'app\modules\v1\base\Serializer',
+        'class' => 'app\modules\v2\base\Serializer',
         'collectionEnvelope' => 'items',
         'linksEnvelope' => 'links',
         'metaEnvelope' => 'meta',

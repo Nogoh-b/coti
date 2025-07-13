@@ -1,20 +1,20 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\member\models\Parrainage;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\member\models\Parrainage;
+use app\modules\v2\modules\member\models\Personne;
 
 class MemberController extends BaseActiveController
 {
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\AssociationMembers';
+    public $modelClass = 'app\modules\v2\modules\association\models\AssociationMembers';
     
 /**
  * 
@@ -102,7 +102,7 @@ class MemberController extends BaseActiveController
         
         $actions += [
             'update-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\UpdateMemberAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\UpdateMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

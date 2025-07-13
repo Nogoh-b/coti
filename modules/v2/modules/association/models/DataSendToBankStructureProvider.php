@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
-use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
 use Yii;
 
 /**

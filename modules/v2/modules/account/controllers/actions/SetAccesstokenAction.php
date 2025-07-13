@@ -1,20 +1,20 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions;
+namespace app\modules\v2\modules\account\controllers\actions;
 
-use app\modules\v1\modules\account\models\AccessToken;
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\account\models\UserOfficial;
+use app\modules\v2\modules\account\models\AccessToken;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\account\models\UserOfficial;
 use Yii;
 
 /**
  * Class SetAccesstokenAction
- * @package app\modules\v1\modules\account\controllers\actions
+ * @package app\modules\v2\modules\account\controllers\actions
  * @author hugues cédric ngbwahugues@gmail.com
  * @copyright Mendolearn Ltd
  * @version v1.0.0
  */
-class SetAccesstokenAction extends \app\modules\v1\base\BaseAction
+class SetAccesstokenAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

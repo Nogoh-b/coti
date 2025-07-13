@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions\user;
+namespace app\modules\v2\modules\account\controllers\actions\user;
 
 use Yii;
 use yii\base\Model;
 use yii\db\ActiveRecord;
-use app\modules\v1\modules\account\models\ResetPasswordForm;
+use app\modules\v2\modules\account\models\ResetPasswordForm;
 use yii\rest\ViewAction;
 use yii\base\InvalidParamException;
 /**
@@ -14,14 +14,14 @@ use yii\base\InvalidParamException;
  * 
  * Ce service permet de recupérer le mot de passe oublié.
  *
- * - **Url** : `POST serverUrl/v1/users/login`
+ * - **Url** : `POST serverUrl/v2/users/login`
  * - **Paramètres** : `email`.
  * - **Résultat** : `boolean` 'TRUE|FALSE'.
  * - **Exemple** : 
  * 
  * 
  */
-class CheckPinPasswordForgotAction extends \app\modules\v1\base\BaseAction
+class CheckPinPasswordForgotAction extends \app\modules\v2\base\BaseAction
 {
     
     public function run($token) 

@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions;
+namespace app\modules\v2\modules\account\controllers\actions;
 
 use Yii;
 use yii\web\ServerErrorHttpException;
-use app\modules\v1\modules\modules\v1\modules\actors\models\Collaboration;
+use app\modules\v2\modules\modules\v2\modules\actors\models\Collaboration;
 use yii\web\ForbiddenHttpException;
-use app\modules\v1\modules\modules\v1\modules\actors\models\Actor;
+use app\modules\v2\modules\modules\v2\modules\actors\models\Actor;
 use yii\web\NotFoundHttpException;
 use yii\base\InvalidConfigException;
 
@@ -18,7 +18,7 @@ use yii\base\InvalidConfigException;
  * - `ressource` : contient le nom de la ressource sollicitée;
  * - `tag` : contient un paramètre facultatif qui sera envoyé au modèle.
  */
-class GetAction extends \app\modules\v1\base\BaseAction
+class GetAction extends \app\modules\v2\base\BaseAction
 {
     
     /**

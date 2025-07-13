@@ -6,7 +6,7 @@
  * and open the template in the editor.
  */
 
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 use app\components\SwiftMailer;
 use Yii;
 use yii\base\Model;
@@ -23,7 +23,7 @@ class UsernameResset extends Model {
     {
         return [
             [['username'], 'required'],
-            ['username', 'unique', 'targetClass' => 'app\modules\v1\modules\account\models\User', 'message' => 'This username has already been taken.'],
+            ['username', 'unique', 'targetClass' => 'app\modules\v2\modules\account\models\User', 'message' => 'This username has already been taken.'],
             [['username'], 'string', 'min'=>6,'max' => 20]
         ];
     }

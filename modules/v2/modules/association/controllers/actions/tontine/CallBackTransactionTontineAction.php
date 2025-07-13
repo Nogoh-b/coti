@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine;
+namespace app\modules\v2\modules\association\controllers\actions\tontine;
 
-use app\modules\v1\modules\association\models\PayerReceiveTontine; 
-use app\modules\v1\modules\association\models\PayerTontine; 
+use app\modules\v2\modules\association\models\PayerReceiveTontine; 
+use app\modules\v2\modules\association\models\PayerTontine; 
 use Yii;
-class CallBackTransactionTontineAction extends \app\modules\v1\base\BaseAction
+class CallBackTransactionTontineAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

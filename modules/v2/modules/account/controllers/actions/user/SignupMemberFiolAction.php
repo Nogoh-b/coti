@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions\user;
+namespace app\modules\v2\modules\account\controllers\actions\user;
 
-use app\modules\v1\modules\account\models\SignupForm;
+use app\modules\v2\modules\account\models\SignupForm;
 
-class SignupMemberFiolAction extends \app\modules\v1\base\BaseAction
+class SignupMemberFiolAction extends \app\modules\v2\base\BaseAction
 {
 
     

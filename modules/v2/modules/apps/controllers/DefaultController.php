@@ -1,19 +1,19 @@
 <?php
 
-namespace app\modules\v1\modules\apps\controllers;
+namespace app\modules\v2\modules\apps\controllers;
 
 use yii\filters\AccessControl;
-use \app\modules\v1\base\ParamAuth;
+use \app\modules\v2\base\ParamAuth;
 
 /**
  * Default controller for the `institutions` module
  */
-class DefaultController extends \app\modules\v1\base\BaseActiveController
+class DefaultController extends \app\modules\v2\base\BaseActiveController
 {
     /**
      * @var string the model classe name.
      */
-    public $modelClass = 'app\modules\v1\modules\apps\models\AppInfo';
+    public $modelClass = 'app\modules\v2\modules\apps\models\AppInfo';
 
     /**
      *
@@ -61,7 +61,7 @@ class DefaultController extends \app\modules\v1\base\BaseActiveController
 
         $actions += [
             'info' => [
-                'class' => 'app\modules\v1\modules\apps\controllers\actions\AppInfoAction',
+                'class' => 'app\modules\v2\modules\apps\controllers\actions\AppInfoAction',
                 'modelClass' => $this->modelClass
             ]
         ];

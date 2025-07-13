@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use Yii;
-use app\modules\v1\components\Filemanager;
+use app\modules\v2\components\Filemanager;
 /**
  * This is the model class for table "document_Tontine".
  *
@@ -17,7 +17,7 @@ use app\modules\v1\components\Filemanager;
  *
  * @property Tontine $Tontine
  */
-class DocumentTontine extends \app\modules\v1\base\ActiveRecord
+class DocumentTontine extends \app\modules\v2\base\ActiveRecord
 {
     /**
      * {@inheritdoc}

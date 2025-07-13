@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use yii;
 use yii\base\Model;
@@ -13,7 +13,7 @@ class ResetPasswordForm extends Model
     public $password;
 
     /**
-     * @var \modules\v1\modules\account\models\User
+     * @var \modules\v2\modules\account\models\User
      */
     private $_user;
 

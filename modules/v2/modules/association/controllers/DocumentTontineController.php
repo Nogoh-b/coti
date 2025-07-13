@@ -1,16 +1,16 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
+use \app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
 
-class DocumentTontineController extends \app\modules\v1\base\BaseActiveController
+class DocumentTontineController extends \app\modules\v2\base\BaseActiveController
 {
      /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\DocumentTontine';
+    public $modelClass = 'app\modules\v2\modules\association\models\DocumentTontine';
 
     public function behaviors()
     {
@@ -52,7 +52,7 @@ class DocumentTontineController extends \app\modules\v1\base\BaseActiveControlle
 
         $actions += [
             'add' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\document\AddAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\document\AddAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

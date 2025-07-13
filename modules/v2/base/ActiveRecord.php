@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\base;
+namespace app\modules\v2\base;
 
 
-use app\modules\v1\components\Filemanager;
-use \app\modules\v1\base\Query;
+use app\modules\v2\components\Filemanager;
+use \app\modules\v2\base\Query;
 
 
 class ActiveRecord extends \yii\db\ActiveRecord

@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class ActivityController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\ProjetActiviteStructure';
+    public $modelClass = 'app\modules\v2\modules\association\models\ProjetActiviteStructure';
     
 /**
  * 
@@ -84,17 +84,17 @@ class ActivityController extends BaseActiveController
         
         $actions += [
         'validate' => [
-            'class' => 'app\modules\v1\modules\association\controllers\actions\activities\ValidateActivityAction',
+            'class' => 'app\modules\v2\modules\association\controllers\actions\activities\ValidateActivityAction',
             'modelClass' => $this->modelClass,
             'checkAccess' => [$this, 'checkAccess'],
         ],
         'close' => [
-            'class' => 'app\modules\v1\modules\association\controllers\actions\activities\CloseProjectAction',
+            'class' => 'app\modules\v2\modules\association\controllers\actions\activities\CloseProjectAction',
             'modelClass' => $this->modelClass,
             'checkAccess' => [$this, 'checkAccess'],
         ],
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

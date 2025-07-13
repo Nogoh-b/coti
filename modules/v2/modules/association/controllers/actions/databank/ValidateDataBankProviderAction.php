@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\databank;
+namespace app\modules\v2\modules\association\controllers\actions\databank;
 
 use Yii;
-use app\modules\v1\modules\association\models\DataSendToBankStructureProvider;
+use app\modules\v2\modules\association\models\DataSendToBankStructureProvider;
 
-class ValidateDataBankProviderAction extends \app\modules\v1\base\BaseAction
+class ValidateDataBankProviderAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

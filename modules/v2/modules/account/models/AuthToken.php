@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use app\components\DateManager;
 use Yii;
@@ -15,7 +15,7 @@ use Yii;
  *
  * @property User $user
  */
-class AuthToken extends \app\modules\v1\base\ActiveRecord
+class AuthToken extends \app\modules\v2\base\ActiveRecord
 {
     /**
      * {@inheritdoc}

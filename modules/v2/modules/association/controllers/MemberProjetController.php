@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
-use app\modules\v1\modules\association\models\MemberProjet;
-use app\modules\v1\modules\association\models\MembershipReasons;
+namespace app\modules\v2\modules\association\controllers;
+use app\modules\v2\modules\association\models\MemberProjet;
+use app\modules\v2\modules\association\models\MembershipReasons;
 use Yii;
 
-class MemberProjetController extends \app\modules\v1\base\BaseActiveController
+class MemberProjetController extends \app\modules\v2\base\BaseActiveController
 {
-    public $modelClass = 'app\modules\v1\modules\association\models\MemberProjet';
+    public $modelClass = 'app\modules\v2\modules\association\models\MemberProjet';
     public function actions()
     {
         $actions = parent::actions();

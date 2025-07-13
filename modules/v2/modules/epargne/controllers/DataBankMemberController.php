@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class DataBankMemberController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\epargne\models\DataBankOperator';
+    public $modelClass = 'app\modules\v2\modules\epargne\models\DataBankOperator';
     
 /**
  * 
@@ -79,22 +79,22 @@ class DataBankMemberController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();        
-       //$actions['delete']['class'] = 'app\modules\v1\modules\epargne\controllers\actions\document\DeleteAction';
+       //$actions['delete']['class'] = 'app\modules\v2\modules\epargne\controllers\actions\document\DeleteAction';
 
         $actions += [
 
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-pin-access-bank' => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\bank\CheckPinAccessBankAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\bank\CheckPinAccessBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'set-default-data' => [
-                'class' => 'app\modules\v1\modules\epargne\controllers\actions\bank\SetDefaultDataBankAction',
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\bank\SetDefaultDataBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ]

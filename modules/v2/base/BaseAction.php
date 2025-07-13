@@ -1,7 +1,7 @@
 <?php
 
 
-namespace app\modules\v1\base;
+namespace app\modules\v2\base;
 
 use Yii;
 use yii\base\InvalidValueException;

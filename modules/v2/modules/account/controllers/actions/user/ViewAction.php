@@ -1,15 +1,15 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions\user;
+namespace app\modules\v2\modules\account\controllers\actions\user;
 
 
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\actors\models\Actor;
-use app\modules\v1\modules\institutions\models\Institution;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\actors\models\Actor;
+use app\modules\v2\modules\institutions\models\Institution;
 
 /**
  * Class ViewAction
- * @package app\modules\v1\modules\account\controllers\actions\user
+ * @package app\modules\v2\modules\account\controllers\actions\user
  */
 class ViewAction extends \yii\rest\ViewAction
 {

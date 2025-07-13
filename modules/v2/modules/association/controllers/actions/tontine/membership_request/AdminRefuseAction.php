@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\membership_request;
+namespace app\modules\v2\modules\association\controllers\actions\tontine\membership_request;
 
-use app\modules\v1\modules\association\models\MembershipRequest;
+use app\modules\v2\modules\association\models\MembershipRequest;
 use yii\base\Action;
 use yii\web\NotFoundHttpException;
 use yii\web\BadRequestHttpException;

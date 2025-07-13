@@ -1,16 +1,16 @@
 <?php
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
 use yii\filters\auth\HttpBearerAuth;
 use yii\filters\AccessControl;
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\association\models\SubscriptionPlans;
-use app\modules\v1\modules\association\models\AssociationSubscriptions;
-use app\modules\v1\modules\association\models\StepTontine;
-use app\modules\v1\modules\association\models\Tontines;
-use app\modules\v1\modules\association\models\GlobalSettingsTontines;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\SubscriptionPlans;
+use app\modules\v2\modules\association\models\AssociationSubscriptions;
+use app\modules\v2\modules\association\models\StepTontine;
+use app\modules\v2\modules\association\models\Tontines;
+use app\modules\v2\modules\association\models\GlobalSettingsTontines;
+use app\modules\v2\base\BaseActiveController;
 use yii\web\NotFoundHttpException;
 use yii\web\BadRequestHttpException;
 use yii\web\OkHttpException;
@@ -18,7 +18,7 @@ use Yii;
 
 class AssociationSubscriptionsController extends BaseActiveController
 {
-    public $modelClass = 'app\modules\v1\modules\association\models\AssociationSubscriptions';
+    public $modelClass = 'app\modules\v2\modules\association\models\AssociationSubscriptions';
 
     // Ajouter le filter d'authentification JWT
     public function behaviors()

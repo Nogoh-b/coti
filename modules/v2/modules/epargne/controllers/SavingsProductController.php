@@ -1,7 +1,7 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\BaseActiveController;
 
 class SavingsProductController extends BaseActiveController
 {
@@ -12,7 +12,7 @@ class SavingsProductController extends BaseActiveController
         unset($actions['index']);
         // on le remplace par notre ListSavingsProductsAction
         $actions['index'] = [
-            'class' => 'app\modules\v1\modules\epargne\controllers\actions\epargne\ListSavingsProductsAction',
+            'class' => 'app\modules\v2\modules\epargne\controllers\actions\epargne\ListSavingsProductsAction',
         ];
         return $actions;
     }

@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\activities;
+namespace app\modules\v2\modules\association\controllers\actions\activities;
 
 use app\components\DateManager;
-use app\modules\v1\modules\association\models\ProjetActiviteStructure;
+use app\modules\v2\modules\association\models\ProjetActiviteStructure;
 
 
-class ValidateActivityAction extends \app\modules\v1\base\BaseAction
+class ValidateActivityAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

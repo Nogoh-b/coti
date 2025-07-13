@@ -1,7 +1,7 @@
 <?php
 
 
-namespace app\modules\v1\components;
+namespace app\modules\v2\components;
 
 use app\models\ContactForm;
 use Yii;

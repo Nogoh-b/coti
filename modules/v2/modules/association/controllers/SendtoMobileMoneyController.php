@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class SendToMobileMoneyController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\TransactionDepositToBank';
+    public $modelClass = 'app\modules\v2\modules\association\models\TransactionDepositToBank';
     
 /**
  * 
@@ -72,17 +72,17 @@ class SendToMobileMoneyController extends BaseActiveController
         $actions = parent::actions();
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\ValidateSendToBankAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\sendToMobileMoney\ValidateSendToBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'revoke' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\RevokeSendToBankAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\sendToMobileMoney\RevokeSendToBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'get-status' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\sendToMobileMoney\GetSendToBankStatusAllAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\sendToMobileMoney\GetSendToBankStatusAllAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

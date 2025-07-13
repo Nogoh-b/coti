@@ -1,27 +1,27 @@
 <?php
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use app\components\VerifyEmail;
-use app\modules\v1\modules\rbac\models\AuthAssignment;
+use app\modules\v2\modules\rbac\models\AuthAssignment;
 use yii\base\Model;
 use Yii;
 use yii\base\Security;
 use yii\web\ServerErrorHttpException;
 
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\account\models\LoginForm;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\institutions\models\Institution;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\schoolParams\models\Category;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\account\models\LoginForm;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\institutions\models\Institution;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\schoolParams\models\Category;
 use app\components\StringManager;
-use app\modules\v1\modules\association\models\DataSendToBankStructure;
-use app\modules\v1\modules\member\models\Parrainage;
+use app\modules\v2\modules\association\models\DataSendToBankStructure;
+use app\modules\v2\modules\member\models\Parrainage;
 
 /**
  * Signup form
  */
-class SignupForm extends \app\modules\v1\base\BaseModel
+class SignupForm extends \app\modules\v2\base\BaseModel
 {
     //---- USER STATUS
     const STATUS_DELETED = 0;
@@ -91,8 +91,8 @@ class SignupForm extends \app\modules\v1\base\BaseModel
             ['phone1', 'string', 'max' => 45],
            // ['sex', 'in', 'range' => [Personne::SEX_ACTOR_FEMALE, Personne::SEX_ACTOR_MALE]],
             
-            ['email', 'unique', 'targetClass' => 'app\modules\v1\modules\account\models\User', 'message' => 'This email address has already been taken.'],
-           // ['phone1', 'unique', 'targetClass' => 'app\modules\v1\modules\member\models\Personne', 'message' => 'This phone number has already been taken.'],
+            ['email', 'unique', 'targetClass' => 'app\modules\v2\modules\account\models\User', 'message' => 'This email address has already been taken.'],
+           // ['phone1', 'unique', 'targetClass' => 'app\modules\v2\modules\member\models\Personne', 'message' => 'This phone number has already been taken.'],
     
             ['password', 'string', 'min' => 6, 'message' => 'Passwor must contant minimum six char .'],
         ];

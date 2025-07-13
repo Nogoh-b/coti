@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\banks;
+namespace app\modules\v2\modules\epargne\controllers\actions\banks;
 
 use Yii;
 use yii\rest\Action;
@@ -10,7 +10,7 @@ use yii\web\ServerErrorHttpException;
 /**
  * ListBanksAction handles listing active banks.
  */
-class ListBanksAction extends \app\modules\v1\base\BaseAction
+class ListBanksAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

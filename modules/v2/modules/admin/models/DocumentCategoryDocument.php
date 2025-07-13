@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\admin\models;
+namespace app\modules\v2\modules\admin\models;
 
 use Yii;
 

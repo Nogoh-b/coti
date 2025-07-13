@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\stats;
+namespace app\modules\v2\modules\association\controllers\actions\stats;
 
 use Yii;
-use app\modules\v1\modules\admin\models\CategoryDocument;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v2\modules\admin\models\CategoryDocument;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\PayerTontine;
 
-class StatsStructureSendBankAction extends \app\modules\v1\base\BaseAction
+class StatsStructureSendBankAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id,$date_start_recent, $date_end_recent,$status=true)
     {

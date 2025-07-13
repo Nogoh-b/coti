@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
-use app\modules\v1\components\Payment;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\components\Payment;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\member\models\Personne;
 use linslin\yii2\curl;
 use Yii;
 use yii\web\ForbiddenHttpException;

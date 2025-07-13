@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class CategoryController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\Category';
+    public $modelClass = 'app\modules\v2\modules\association\models\Category';
     
 /**
  * 
@@ -91,22 +91,22 @@ class CategoryController extends BaseActiveController
         
         $actions += [
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'commission-category' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionCategoryAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionCategoryAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'commission-category-limit' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionCategoryLimitAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionCategoryLimitAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'projets' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\category\ProjectUserAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\category\ProjectUserAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

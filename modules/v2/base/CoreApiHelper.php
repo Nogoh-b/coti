@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\base;
+namespace app\modules\v2\base;
 
 use yii\httpclient\Client;
 use yii\httpclient\Request;

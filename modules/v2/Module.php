@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1;
+namespace app\modules\v2;
 
 /**
  * v1 module definition class
@@ -10,7 +10,7 @@ class Module extends \yii\base\Module
     /**
      * {@inheritdoc}
      */
-    public $controllerNamespace = 'app\modules\v1\controllers';
+    public $controllerNamespace = 'app\modules\v2\controllers';
 
     /**
      * {@inheritdoc}
@@ -28,7 +28,7 @@ class Module extends \yii\base\Module
          */
        \Yii::$app->set('user', [
            'class'=>'yii\web\User',
-           'identityClass' => 'app\modules\v1\modules\account\models\User',
+           'identityClass' => 'app\modules\v2\modules\account\models\User',
            'enableAutoLogin' => false,//disable cookie-based login
            'enableSession' => false,//disable session-based login
            'loginUrl' => null,

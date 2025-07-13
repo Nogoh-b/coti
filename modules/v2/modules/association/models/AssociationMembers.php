@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\member\models\Personne;
 use Yii;
 use linslin\yii2\curl;
 

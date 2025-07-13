@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\business\controllers;
+namespace app\modules\v2\modules\business\controllers;
 
-use app\modules\v1\base\BaseActiveController;
-use app\modules\v1\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
 
 /**
@@ -14,7 +14,7 @@ class LocationController extends BaseActiveController
    /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\business\models\LocationProductSend';
+    public $modelClass = 'app\modules\v2\modules\business\models\LocationProductSend';
     
 /**
  * 
@@ -78,17 +78,17 @@ class LocationController extends BaseActiveController
         // disable the "delete" and "create" actions        
         $actions += [
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'add-member' => [
-                'class' => 'app\modules\v1\modules\business\controllers\actions\location\AddMemberAction',
+                'class' => 'app\modules\v2\modules\business\controllers\actions\location\AddMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'desable-member' => [
-                'class' => 'app\modules\v1\modules\business\controllers\actions\location\DesableMemberAction',
+                'class' => 'app\modules\v2\modules\business\controllers\actions\location\DesableMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -1,9 +1,9 @@
 <?php
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use Yii;
 use yii\base\Model;
-use app\modules\v1\modules\account\models\ContactForm;
+use app\modules\v2\modules\account\models\ContactForm;
 /**
  * Password reset request form
  */
@@ -22,7 +22,7 @@ class PasswordResetRequestForm extends Model
             ['email', 'required'],
             ['email', 'email'],
             ['email', 'exist',
-                'targetClass' => '\app\modules\v1\modules\account\models\User',
+                'targetClass' => '\app\modules\v2\modules\account\models\User',
                 'filter' => ['status' => User::STATUS_ACTIVE],
                 'message' => 'Aucun compte ne correspond à cette adresse Email.'
             ],

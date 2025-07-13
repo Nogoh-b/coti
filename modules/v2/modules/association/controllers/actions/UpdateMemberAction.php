@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions;
+namespace app\modules\v2\modules\association\controllers\actions;
 
-use app\modules\v1\modules\association\models\AssociationMembers;
+use app\modules\v2\modules\association\models\AssociationMembers;
 use Yii;
 
-class UpdateMemberAction extends \app\modules\v1\base\BaseAction
+class UpdateMemberAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

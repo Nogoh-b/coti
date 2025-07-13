@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\banks;
+namespace app\modules\v2\modules\epargne\controllers\actions\banks;
 
 use Yii;
 use yii\rest\Action;
@@ -16,7 +16,7 @@ class CreateBankAction extends Action
      */
     public function run()
     {
-        /* @var $model \app\modules\v1\modules\epargne\models\BankSystem */
+        /* @var $model \app\modules\v2\modules\epargne\models\BankSystem */
         $model = new $this->modelClass();
         $params = Yii::$app->getRequest()->getBodyParams();
         $model->load($params, '');

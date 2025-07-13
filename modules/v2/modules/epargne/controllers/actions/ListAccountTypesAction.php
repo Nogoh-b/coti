@@ -1,8 +1,8 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions;
+namespace app\modules\v2\modules\epargne\controllers\actions;
 
 use Yii;
-use app\modules\v1\base\BaseAction;
+use app\modules\v2\base\BaseAction;
 use yii\httpclient\Client;
 use yii\web\ServerErrorHttpException;
 
@@ -16,7 +16,7 @@ class ListAccountTypesAction extends BaseAction
     public function run()
     {
         $client = new Client([
-            'baseUrl'         => Yii::$app->params['coreApiBaseUrl'],   // ex. "https://core.example.com/v1/"
+            'baseUrl'         => Yii::$app->params['coreApiBaseUrl'],   // ex. "https://core.example.com/v2/"
             'requestConfig'   => ['format' => Client::FORMAT_JSON],
             'responseConfig'  => ['format' => Client::FORMAT_JSON],
         ]);

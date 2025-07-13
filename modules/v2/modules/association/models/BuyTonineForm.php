@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 
 
-class BuyTonineForm extends \app\modules\v1\base\BaseModel
+class BuyTonineForm extends \app\modules\v2\base\BaseModel
 {
     public $tontine;
     public $provider;

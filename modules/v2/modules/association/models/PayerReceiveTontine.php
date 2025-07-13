@@ -1,18 +1,18 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\modules\account\models\ContactForm;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\modules\account\models\ContactForm;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\member\models\Personne;
 use app\components\StringManager;
 use linslin\yii2\curl;
 use Yii;
 use yii\web\ForbiddenHttpException;
 use yii\web\UnauthorizedHttpException;
-use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
 
 /**
  * This is the model class for table "payer_Receive_Tontine".

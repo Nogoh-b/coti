@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
-use app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 class EpargneAccountController extends BaseActiveController
@@ -11,7 +11,7 @@ class EpargneAccountController extends BaseActiveController
     /**
      * @var string the model class name
      */
-    public $modelClass = 'app\modules\v1\modules\epargne\models\EpargneAccount';
+    public $modelClass = 'app\modules\v2\modules\epargne\models\EpargneAccount';
 
     /**
      * {@inheritdoc}
@@ -73,51 +73,51 @@ class EpargneAccountController extends BaseActiveController
 
         return array_merge($actions, [
             'index'     => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ListAccountsAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\ListAccountsAction',
                 'modelClass' => $this->modelClass,
             ],
             'view-account'      => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ViewAccountAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\ViewAccountAction',
                 'modelClass' => $this->modelClass,
             ],
             'create'    => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\CreateAccountAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\CreateAccountAction',
                 'modelClass' => $this->modelClass,
             ],
             'update'    => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\UpdateAccountAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\UpdateAccountAction',
                 'modelClass' => $this->modelClass,
             ],
             'disable'   => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\DisableAccountAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\DisableAccountAction',
                 'modelClass' => $this->modelClass,
             ],
             'enable'    => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\EnableAccountAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\EnableAccountAction',
                 'modelClass' => $this->modelClass,
             ],
             'inactives' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ListInactiveAccountsAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\ListInactiveAccountsAction',
                 'modelClass' => $this->modelClass,
             ],
             'balance'   => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\BalanceAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\BalanceAction',
                 'modelClass' => $this->modelClass,
             ],
             'activity'  => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\ActivityAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\ActivityAction',
                 'modelClass' => $this->modelClass,
             ],
             'summary'   => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\SummaryAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\SummaryAction',
                 'modelClass' => $this->modelClass,
             ],
             'summary-account'   => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\SummaryAccountAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\SummaryAccountAction',
                 'modelClass' => $this->modelClass,
             ],
             'update-code-cash'   => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\accounts\UpdateCodeCash',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\UpdateCodeCash',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
 

@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
-use app\modules\v1\base\BaseActiveController;
-use app\modules\v1\modules\association\models\MembershipReasons;
+namespace app\modules\v2\modules\association\controllers;
+use app\modules\v2\base\BaseActiveController;
+use app\modules\v2\modules\association\models\MembershipReasons;
 
 
 class ReasonsController extends BaseActiveController
 {
-    public $modelClass = 'app\modules\v1\modules\association\models\MembershipReasons';
+    public $modelClass = 'app\modules\v2\modules\association\models\MembershipReasons';
 
     // Méthode pour récupérer les raisons
     public function actionGetReasons()

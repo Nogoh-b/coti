@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions\user;
+namespace app\modules\v2\modules\account\controllers\actions\user;
 
 use Yii;
-use app\modules\v1\modules\account\models\Image;
+use app\modules\v2\modules\account\models\Image;
 
 
-class UpdateImageAction extends \app\modules\v1\base\BaseAction
+class UpdateImageAction extends \app\modules\v2\base\BaseAction
 {
     
     public function run() 

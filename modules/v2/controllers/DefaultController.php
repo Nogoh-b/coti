@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\controllers;
+namespace app\modules\v2\controllers;
 
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\BaseActiveController;
 
 /**
  * Default controller for the `v1` module

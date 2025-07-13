@@ -1,8 +1,8 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
-use app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 class BankSystemController extends BaseActiveController
@@ -10,7 +10,7 @@ class BankSystemController extends BaseActiveController
     /**
      * @var string the model class name
      */
-    public $modelClass = 'app\modules\v1\modules\epargne\models\BankSystem';
+    public $modelClass = 'app\modules\v2\modules\epargne\models\BankSystem';
 
     /**
      * {@inheritdoc}
@@ -63,41 +63,41 @@ class BankSystemController extends BaseActiveController
         return array_merge($actions, [
             // List active banks
             'index' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\ListBanksAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\ListBanksAction',
                 'modelClass' => $this->modelClass,
             ],
             // View bank details
             'view' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\ViewBankAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\ViewBankAction',
                 'modelClass' => $this->modelClass,
             ],
             // Create a new bank
             'create' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\CreateBankAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\CreateBankAction',
                 'modelClass' => $this->modelClass,
             ],
             // Update a bank
             'update' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\UpdateBankAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\UpdateBankAction',
                 'modelClass' => $this->modelClass,
             ],
             // Disable a bank
             'disable' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\DisableBankAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\DisableBankAction',
                 'modelClass' => $this->modelClass,
             ],
             // Enable a bank
             'enable' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\EnableBankAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\EnableBankAction',
                 'modelClass' => $this->modelClass,
             ],
             // List disabled banks
             'inactives' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\ListDisabledBanksAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\ListDisabledBanksAction',
                 'modelClass' => $this->modelClass,
             ],
             'list-customers' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\banks\ListCustomersAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\ListCustomersAction',
                 'modelClass' => $this->modelClass,
             ],
         ]);

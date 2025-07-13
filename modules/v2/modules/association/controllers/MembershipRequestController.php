@@ -1,14 +1,14 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 use yii\filters\auth\HttpBearerAuth;
-use \app\modules\v1\base\ParamAuth;
+use \app\modules\v2\base\ParamAuth;
 use Yii;
-use app\modules\v1\modules\association\models\MembershipRequest;
+use app\modules\v2\modules\association\models\MembershipRequest;
 
-class MembershipRequestController extends \app\modules\v1\base\BaseActiveController
+class MembershipRequestController extends \app\modules\v2\base\BaseActiveController
 {
-    public $modelClass = 'app\modules\v1\modules\association\models\MembershipRequest';
+    public $modelClass = 'app\modules\v2\modules\association\models\MembershipRequest';
 
     public function behaviors()
     {
@@ -28,30 +28,30 @@ class MembershipRequestController extends \app\modules\v1\base\BaseActiveControl
 
         return [
             // ADMIN actions
-            'admin-request-join-parrain' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\AdminRequestJoinParrainAction',
-            'admin-request-join-member' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\AdminRequestJoinMemberAction',
-            'admin-request-exit' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\AdminRequestExitAction',
-            'admin-accept' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\AdminAcceptAction',
-            'admin-refuse' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\AdminRefuseAction',
+            'admin-request-join-parrain' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\AdminRequestJoinParrainAction',
+            'admin-request-join-member' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\AdminRequestJoinMemberAction',
+            'admin-request-exit' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\AdminRequestExitAction',
+            'admin-accept' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\AdminAcceptAction',
+            'admin-refuse' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\AdminRefuseAction',
 
             // PARRAIN actions
-            'parrain-request-join-fiol' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\ParrainRequestJoinFiolAction',
-            'parrain-request-join-admin' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\ParrainRequestJoinAdminAction',
-            'parrain-request-exit-fiol' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\ParrainRequestExitFiolAction',
-            'parrain-accept' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\ParrainAcceptAction',
-            'parrain-refuse' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\ParrainRefuseAction',
+            'parrain-request-join-fiol' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\ParrainRequestJoinFiolAction',
+            'parrain-request-join-admin' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\ParrainRequestJoinAdminAction',
+            'parrain-request-exit-fiol' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\ParrainRequestExitFiolAction',
+            'parrain-accept' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\ParrainAcceptAction',
+            'parrain-refuse' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\ParrainRefuseAction',
 
             // FIOL actions
-            'fiol-request-join' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolRequestJoinAction',
-            'fiol-request-exit' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolRequestExitAction',
-            'fiol-accept' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolAcceptAction',
-            'fiol-refuse' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\FiolRefuseAction',
+            'fiol-request-join' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\FiolRequestJoinAction',
+            'fiol-request-exit' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\FiolRequestExitAction',
+            'fiol-accept' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\FiolAcceptAction',
+            'fiol-refuse' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\FiolRefuseAction',
             // MEMBER (ni parrain ni fiol) actions
-            'member-request-join' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberRequestJoinAction',
-            'member-request-exit' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberRequestExitAction',
-            'member-accept' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberAcceptAction',
-            'member-refuse' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\MemberRefuseAction',
-            'get-requests' => 'app\modules\v1\modules\association\controllers\actions\tontine\membership_request\GetRequestsAction',
+            'member-request-join' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\MemberRequestJoinAction',
+            'member-request-exit' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\MemberRequestExitAction',
+            'member-accept' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\MemberAcceptAction',
+            'member-refuse' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\MemberRefuseAction',
+            'get-requests' => 'app\modules\v2\modules\association\controllers\actions\tontine\membership_request\GetRequestsAction',
         ];
     }
 

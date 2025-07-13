@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use app\components\DateManager;
 use app\components\ImageManager;
 use app\components\StringManager;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\association\models\Associations;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\association\models\Associations;
 use Yii;
 
 /**

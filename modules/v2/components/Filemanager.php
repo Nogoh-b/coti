@@ -6,7 +6,7 @@
  * and open the template in the editor.
  */
 
-namespace app\modules\v1\components;
+namespace app\modules\v2\components;
 
 use app\components\DateManager;
 use app\components\StringManager;

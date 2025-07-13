@@ -6,7 +6,7 @@
  * and open the template in the editor.
  */
 
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use Yii;
 use yii\base\Model;

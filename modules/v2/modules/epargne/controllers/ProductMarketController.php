@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
-use app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 class ProductMarketController extends BaseActiveController
@@ -11,7 +11,7 @@ class ProductMarketController extends BaseActiveController
     /**
      * @var string the model class name
      */
-    public $modelClass = 'app\modules\v1\modules\epargne\models\ProductMarket';
+    public $modelClass = 'app\modules\v2\modules\epargne\models\ProductMarket';
 
     /**
      * {@inheritdoc}
@@ -62,35 +62,35 @@ class ProductMarketController extends BaseActiveController
 
         return array_merge($actions, [
             'index' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\ListAccountTypesAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\ListAccountTypesAction',
                 'modelClass' => $this->modelClass,
             ],
             'view' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\ViewProductAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\ViewProductAction',
                 'modelClass' => $this->modelClass,
             ],
             'create' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\CreateProductAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\CreateProductAction',
                 'modelClass' => $this->modelClass,
             ],
             /*'update1' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\UpdateProductAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\UpdateProductAction',
                 'modelClass' => $this->modelClass,
             ],*/
             'disable' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\DisableProductAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\DisableProductAction',
                 'modelClass' => $this->modelClass,
             ],
             'enable' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\EnableProductAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\EnableProductAction',
                 'modelClass' => $this->modelClass,
             ],
             'inactives' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\ListDisabledProductsAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\ListDisabledProductsAction',
                 'modelClass' => $this->modelClass,
             ],
             'search' => [
-                'class'      => 'app\modules\v1\modules\epargne\controllers\actions\products\SearchProductsAction',
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\SearchProductsAction',
                 'modelClass' => $this->modelClass,
             ],
         ]);

@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\sendToMobileMoney;
+namespace app\modules\v2\modules\association\controllers\actions\sendToMobileMoney;
 
-use app\modules\v1\modules\association\models\TransactionDepositToBank;
+use app\modules\v2\modules\association\models\TransactionDepositToBank;
 use Yii; 
 
-class GetSendToBankStatusAllAction extends \app\modules\v1\base\BaseAction
+class GetSendToBankStatusAllAction extends \app\modules\v2\base\BaseAction
 {
     public function run($status)
     {

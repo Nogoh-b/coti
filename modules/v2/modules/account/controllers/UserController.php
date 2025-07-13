@@ -1,25 +1,25 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers;
+namespace app\modules\v2\modules\account\controllers;
 
-use app\modules\v1\modules\rbac\models\AuthItem;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use Yii;
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\account\models\ContactForm;
-use \app\modules\v1\base\ParamAuth;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\account\models\ContactForm;
+use \app\modules\v2\base\ParamAuth;
 use app\components\SwiftMailer;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 use yii\filters\auth\HttpBearerAuth;
 
 /**
- * Users implémente un ensemble de servives d'accès à la ressource user décrite ici [[\app\modules\v1\modules\account\models\User]];
+ * Users implémente un ensemble de servives d'accès à la ressource user décrite ici [[\app\modules\v2\modules\account\models\User]];
  * 
  * Cet ensemble offre des services d'accès à la ressource user :
  * 
  * 
- * - `users/login` [[\app\modules\v1\modules\controllers\Actions\user\LoginAction]]
- * - `users/logout` [[\app\modules\v1\modules\controllers\Actions\user\LogoutAction]]
+ * - `users/login` [[\app\modules\v2\modules\controllers\Actions\user\LoginAction]]
+ * - `users/logout` [[\app\modules\v2\modules\controllers\Actions\user\LogoutAction]]
  * - `...` 
  * 
  * 
@@ -29,7 +29,7 @@ class UserController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\account\models\User';
+    public $modelClass = 'app\modules\v2\modules\account\models\User';
     
 /**
  * 
@@ -118,118 +118,118 @@ class UserController extends BaseActiveController
         
         $actions += [
             'login' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\LoginAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\LoginAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'login-pin' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\LoginPinAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\LoginPinAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'login-desable' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\LoginDesableAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\LoginDesableAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'refresh-token' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\refreshTokenAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\refreshTokenAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'logout' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\LogoutAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\LogoutAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'signup-member' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupMemberAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\SignupMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'signup-association' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupAssociationAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\SignupAssociationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'signup-sub-association' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupSubAssociationAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\SignupSubAssociationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'signup-member-fiol' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupMemberFiolAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\SignupMemberFiolAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'signup-admin' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SignupAdminAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\SignupAdminAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'forgot-password' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\ForgotPasswordAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\ForgotPasswordAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'reset-email' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\ResetEmailAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\ResetEmailAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'reset-password' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\ResetPasswordAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\ResetPasswordAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'reset-phone' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\ResetPhoneAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\ResetPhoneAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'reset-username' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\ResetUsernameAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\ResetUsernameAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'reset-password-forgot' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\ResetPasswordForgotAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\ResetPasswordForgotAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-pin-password-forgot' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\CheckPinPasswordForgotAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\CheckPinPasswordForgotAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-pin-login' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\CheckPinLoginAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\CheckPinLoginAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'update-image' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\UpdateImageAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\UpdateImageAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'delete-image' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\DeleteImageAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\DeleteImageAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'send-desable-account' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\user\SendDesableAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\user\SendDesableAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             
             'set-access-token' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\SetAccesstokenAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\SetAccesstokenAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'unset-official' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\UnSetOfficialsAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\UnSetOfficialsAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ]

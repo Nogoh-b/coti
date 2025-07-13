@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\apps\controllers\actions;
+namespace app\modules\v2\modules\apps\controllers\actions;
 
 
-use app\modules\v1\modules\apps\models\AppInfo;
+use app\modules\v2\modules\apps\models\AppInfo;
 
-class AppInfoAction extends \app\modules\v1\base\BaseAction
+class AppInfoAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

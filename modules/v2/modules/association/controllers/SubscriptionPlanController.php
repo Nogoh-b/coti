@@ -1,17 +1,17 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
 use Yii;
 use yii\rest\ActiveController;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\VerbFilter;
 use yii\filters\ContentNegotiator;
 use yii\web\Response;
 
 class SubscriptionPlanController extends BaseActiveController
 {
-    public $modelClass = 'app\modules\v1\modules\association\models\SubscriptionPlans';
+    public $modelClass = 'app\modules\v2\modules\association\models\SubscriptionPlans';
 
     public function behaviors()
     {

@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use app\modules\v1\base\BaseActiveController;
-use app\modules\v1\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
 
 /**
@@ -13,7 +13,7 @@ class DefaultController extends BaseActiveController
 {   /**
     * @var string the model classe name. 
     */
-   public $modelClass = 'app\modules\v1\modules\association\models\Associations';
+   public $modelClass = 'app\modules\v2\modules\association\models\Associations';
    
 /**
 * 
@@ -95,93 +95,93 @@ class DefaultController extends BaseActiveController
    public function actions()
    {
        $actions = parent::actions();
-       $actions['view']['class'] = 'app\modules\v1\modules\association\controllers\actions\ViewAction';
-       $actions['index']['class'] = 'app\modules\v1\modules\association\controllers\actions\IndexAction';
+       $actions['view']['class'] = 'app\modules\v2\modules\association\controllers\actions\ViewAction';
+       $actions['index']['class'] = 'app\modules\v2\modules\association\controllers\actions\IndexAction';
 
        $actions += [
            'get' => [
-               'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+               'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'validate' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateAssociationAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\ValidateAssociationAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'export-member' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\ExportMembersAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\ExportMembersAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'visibility' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\visibilityAssociationAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\visibilityAssociationAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'set-validate-auto-member' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\SetValidateMemberAutoAssociationAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\SetValidateMemberAutoAssociationAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'pending' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\IndexPendingAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\IndexPendingAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'members' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\GetMembreAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\GetMembreAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'search' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\SearchAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\SearchAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'commission-structure' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionStructureAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionStructureAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'commission-structure-limit' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionStructureLimitAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionStructureLimitAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'commission-all' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionAllAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionAllAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'commission-all-limit' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionAllLimitAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionAllLimitAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'project-close-user' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\ProjectCloseUserAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\ProjectCloseUserAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            
            'send-to-banck-transaction' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\stats\TransactionStructureSendBankAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\stats\TransactionStructureSendBankAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'send-to-banck-stats' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\stats\StatsStructureSendBankAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\stats\StatsStructureSendBankAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'data-bank' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\databank\GetDataBankAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\databank\GetDataBankAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],
            'get-all-transactions-structure' => [
-               'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetAllTransactionStructuresAction',
+               'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\GetAllTransactionStructuresAction',
                'modelClass' => $this->modelClass,
                'checkAccess' => [$this, 'checkAccess'],
            ],

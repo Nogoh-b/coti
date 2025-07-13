@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\sendtobank;
+namespace app\modules\v2\modules\association\controllers\actions\sendtobank;
 
 use Yii;
-use app\modules\v1\modules\admin\models\CategoryDocument;
-use app\modules\v1\modules\association\models\SendToBankStructure;
+use app\modules\v2\modules\admin\models\CategoryDocument;
+use app\modules\v2\modules\association\models\SendToBankStructure;
 
-class ValidateSendToBankAction extends \app\modules\v1\base\BaseAction
+class ValidateSendToBankAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id,$date_start_recent, $date_end_recent)
     {

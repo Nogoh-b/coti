@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
-use app\modules\v1\components\Payment;
-use app\modules\v1\modules\account\models\ContactForm;
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
-use app\modules\v1\modules\salary\models\TransactionDepositSalary;
+use app\modules\v2\components\Payment;
+use app\modules\v2\modules\account\models\ContactForm;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\salary\models\TransactionDepositSalary;
 use linslin\yii2\curl;
 use Yii;
 

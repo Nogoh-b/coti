@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\accounts;
+namespace app\modules\v2\modules\epargne\controllers\actions\accounts;
 
 use Yii;
 use yii\web\NotFoundHttpException;
 use yii\web\ServerErrorHttpException;
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\epargne\models\EpargneAccount;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\modules\epargne\models\EpargneAccount;
 /**
  * DisableAccountAction marks an account as inactive.
  */

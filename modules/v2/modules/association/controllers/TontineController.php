@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
-use app\modules\v1\modules\association\models\Tontines;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
+use app\modules\v2\modules\association\models\Tontines;
 use yii\filters\AccessControl;
 
 
@@ -13,7 +13,7 @@ class TontineController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\Tontines';
+    public $modelClass = 'app\modules\v2\modules\association\models\Tontines';
     
 /**
  * 
@@ -151,193 +151,193 @@ class TontineController extends BaseActiveController
         
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\ValidateTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'payer' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\PayerTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\PayerTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'payer-fiol' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\PayerTontineFiolAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\PayerTontineFiolAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-status-payment' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\CheckStatusPaymentAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'validate-payment-gold' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\ValidatePaymentGoldAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\ValidatePaymentGoldAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'get-status-payment' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\GetStatusPaymentAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\GetStatusPaymentAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-status-payment-all' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAllAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\CheckStatusPaymentAllAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-status-disbursement' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusDisbursementTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\CheckStatusDisbursementTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'transaction-limit' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionLimiteAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\GetTransactionLimiteAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'member-with-data' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\MemberWithDataAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\MemberWithDataAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'member-tontine' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\MemberTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\member\MemberTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'update-visibility' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateVisibilityAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\UpdateVisibilityAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'can-pay-other' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateCanPayOtherAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\UpdateCanPayOtherAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'can-set-amount' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\setAmountAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\setAmountAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'update-commission' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateCommissionAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\UpdateCommissionAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'commission-projet' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionProjetAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionProjetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'commission-projet-limit' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissionProjetLimitAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissionProjetLimitAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'commission-grille' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\commission\CommissioGrilleAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\commission\CommissioGrilleAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'close' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\CloseProjectAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\CloseProjectAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'add-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\AddMemberAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\member\AddMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'add-one-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\AddOneMemberAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\member\AddOneMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'set-token' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\SetTokenAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\SetTokenAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'set-date-separate' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\SetDateSeparateAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\SetDateSeparateAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'order-auto-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\OrganizeOrderAlphaTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\OrganizeOrderAlphaTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ], 
             'start-cotisation' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\StartCotisationAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\StartCotisationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ], 
             'permute-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\PermuteOrderMemberTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\PermuteOrderMemberTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'transaction-member-cotisation' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\GetTransactionMemberCotisationAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\GetTransactionMemberCotisationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'validate-clause' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ValidateClauseAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\ValidateClauseAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-round' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CheckStepBeforeStartTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\CheckStepBeforeStartTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'get-tranasaction-round-by-member-place' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\GetDataByMemberCotisationAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\GetDataByMemberCotisationAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'reporting-cotisation' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ReportingTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\ReportingTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'desable-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\DesableMemberAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\DesableMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'see-all-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\SeeAllMemberAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\SeeAllMemberAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'transaction-pending' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionPendingAllAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\GetTransactionPendingAllAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'call-back-transaction' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\CallBackTransactionTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\CallBackTransactionTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
 
             'set-all-transation' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\SetSoldeAllTransactionAfterValidateAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\SetSoldeAllTransactionAfterValidateAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],            
             'get-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\MemberTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\member\MemberTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

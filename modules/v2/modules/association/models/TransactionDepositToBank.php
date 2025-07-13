@@ -1,16 +1,16 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
-use app\modules\v1\base\ActiveRecord;
+use app\modules\v2\base\ActiveRecord;
 use app\components\StringManager;
-use app\modules\v1\components\Payment;
-use app\modules\v1\modules\account\models\ContactForm;
-use app\modules\v1\modules\loans\models\Commission;
+use app\modules\v2\components\Payment;
+use app\modules\v2\modules\account\models\ContactForm;
+use app\modules\v2\modules\loans\models\Commission;
 use Yii;
 use linslin\yii2\curl;
-use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
 
 /**
  * This is the model class for table "transaction_deposit_to_bank".

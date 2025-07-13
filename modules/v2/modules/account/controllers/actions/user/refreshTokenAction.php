@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions\user;
+namespace app\modules\v2\modules\account\controllers\actions\user;
 
-use app\modules\v1\modules\account\models\AccessToken;
-use app\modules\v1\modules\account\models\AuthToken;
+use app\modules\v2\modules\account\models\AccessToken;
+use app\modules\v2\modules\account\models\AuthToken;
 use Yii;
 
-class refreshTokenAction extends \app\modules\v1\base\BaseAction
+class refreshTokenAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

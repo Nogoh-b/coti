@@ -1,13 +1,13 @@
 <?php
 
 
-namespace app\modules\v1\components;
+namespace app\modules\v2\components;
 
 use Yii;
 use linslin\yii2\curl;
 use app\components\StringManager;
 use app\components\DateManager;
-use app\modules\v1\modules\account\models\ContactForm;
+use app\modules\v2\modules\account\models\ContactForm;
 
 /**
  * Make all methods for all actions the file manage mail 

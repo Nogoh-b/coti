@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\business\models;
+namespace app\modules\v2\modules\business\models;
 
 use app\components\DateManager;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\modules\member\models\Personne;
 use Yii;
 
 /**

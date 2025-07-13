@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use Yii;
-use app\modules\v1\components\Filemanager;
+use app\modules\v2\components\Filemanager;
 use app\components\DateManager;
 /**
  * This is the model class for table "image".
@@ -20,7 +20,7 @@ use app\components\DateManager;
  *
  * @property User $user
  */
-class Image extends \app\modules\v1\base\ActiveRecord
+class Image extends \app\modules\v2\base\ActiveRecord
 {
     const TYPE_IMAGE_LOGO='logo';
     const PROFILE_IMAGE_STRUCTURE='structure';

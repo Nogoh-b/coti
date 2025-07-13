@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 
 use Yii;
 use yii\base\Model;
@@ -11,7 +11,7 @@ use yii\base\Model;
  * @property User|null $user This property is read-only.
  *
  */
-class LoginDesableForm extends \app\modules\v1\base\BaseModel
+class LoginDesableForm extends \app\modules\v2\base\BaseModel
 {
     public $username;
     public $password;

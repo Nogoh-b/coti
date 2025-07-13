@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\banks;
+namespace app\modules\v2\modules\epargne\controllers\actions\banks;
 
 use Yii;
 use yii\web\NotFoundHttpException;

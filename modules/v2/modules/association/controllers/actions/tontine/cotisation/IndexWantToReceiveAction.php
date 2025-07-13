@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\cotisation;
+namespace app\modules\v2\modules\association\controllers\actions\tontine\cotisation;
 
-use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
+use app\modules\v2\modules\association\models\WantToPayReceiveTontine;
 use Yii;
 use linslin\yii2\curl;
 use yii\web\NotFoundHttpException;
-class IndexWantToReceiveAction extends \app\modules\v1\base\BaseAction
+class IndexWantToReceiveAction extends \app\modules\v2\base\BaseAction
 {
     public function run($status)
     {

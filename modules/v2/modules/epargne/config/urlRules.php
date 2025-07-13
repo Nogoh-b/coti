@@ -1,6 +1,6 @@
 <?php
 // Aggregated URL rules for module épargne
-// File: modules/v1/modules/epargne/config/urlRules.php
+// File: modules/v2/modules/epargne/config/urlRules.php
 
 return [
 

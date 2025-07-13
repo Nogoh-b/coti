@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\account\controllers\actions\user;
+namespace app\modules\v2\modules\account\controllers\actions\user;
 
-use app\modules\v1\modules\account\models\Image;
+use app\modules\v2\modules\account\models\Image;
 
-class DeleteImageAction extends \app\modules\v1\base\BaseAction
+class DeleteImageAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

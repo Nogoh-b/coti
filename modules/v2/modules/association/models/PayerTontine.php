@@ -1,24 +1,24 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\StringManager;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\modules\member\models\Personne;
 use app\components\DateManager;
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\account\models\ContactForm;
-use app\modules\v1\modules\business\models\LocationProductSend;
-use app\modules\v1\modules\business\models\MemberValidatorProduct;
-use app\modules\v1\modules\loans\models\Commission;
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
-use app\modules\v1\modules\location\models\Day;
-use app\modules\v1\modules\location\models\Month;
-use app\modules\v1\modules\location\models\Year;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\modules\account\models\ContactForm;
+use app\modules\v2\modules\business\models\LocationProductSend;
+use app\modules\v2\modules\business\models\MemberValidatorProduct;
+use app\modules\v2\modules\loans\models\Commission;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\location\models\Day;
+use app\modules\v2\modules\location\models\Month;
+use app\modules\v2\modules\location\models\Year;
 use linslin\yii2\curl;
 use Yii;
 use yii\web\NotFoundHttpException;
-use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
 /**
  * This is the model class for table "payer_tontine".
  *

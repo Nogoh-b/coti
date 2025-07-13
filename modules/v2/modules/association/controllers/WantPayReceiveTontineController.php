@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class WantPayReceiveTontineController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\association\models\WantToPayReceiveTontine';
+    public $modelClass = 'app\modules\v2\modules\association\models\WantToPayReceiveTontine';
     
 /**
  * 
@@ -82,32 +82,32 @@ class WantPayReceiveTontineController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();
-        $actions['index']['class'] = 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\IndexWantToReceiveAction';
-        //$actions['create']['class'] = 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CreateWantToReceiveAction';
+        $actions['index']['class'] = 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\IndexWantToReceiveAction';
+        //$actions['create']['class'] = 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\CreateWantToReceiveAction';
  
         $actions += [
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'validate-pay-receive' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\ValidateSendToReceiveAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\ValidateSendToReceiveAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'check-before-init' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CheckBeforeInitSendAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\CheckBeforeInitSendAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'stats-pay-receive' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\StatsSendReceiveTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\StatsSendReceiveTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'payer-tontine' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\PayerTontineAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\tontine\cotisation\PayerTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

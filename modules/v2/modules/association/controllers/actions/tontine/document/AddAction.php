@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\document;
+namespace app\modules\v2\modules\association\controllers\actions\tontine\document;
 
-use app\modules\v1\modules\association\models\DocumentTontine;
-use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v2\modules\association\models\DocumentTontine;
+use app\modules\v2\modules\association\models\Tontines;
 
-class AddAction extends \app\modules\v1\base\BaseAction
+class AddAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

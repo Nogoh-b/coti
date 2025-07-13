@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\business\controllers\actions\validation;
+namespace app\modules\v2\modules\business\controllers\actions\validation;
 
-use app\modules\v1\modules\association\models\PayerTontine;
-use app\modules\v1\modules\business\models\MemberValidatorProduct;
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\business\models\MemberValidatorProduct;
 use Yii;
 use linslin\yii2\curl;
 //use Curl\Curl;
-class ValidatePaymentGoldAction extends \app\modules\v1\base\BaseAction
+class ValidatePaymentGoldAction extends \app\modules\v2\base\BaseAction
 {
     public function run($code)
     {

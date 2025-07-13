@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions;
+namespace app\modules\v2\modules\association\controllers\actions;
 
-use app\modules\v1\modules\association\models\AssociationMembers;
+use app\modules\v2\modules\association\models\AssociationMembers;
 use app\components\DateManager;
-use app\modules\v1\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\Associations;
 use Yii;
 
-class visibilityAssociationAction extends \app\modules\v1\base\BaseAction
+class visibilityAssociationAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers;
+namespace app\modules\v2\modules\association\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class DataFinanceController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-   public $modelClass = 'app\modules\v1\modules\association\models\DataSendToBankStructure';
+   public $modelClass = 'app\modules\v2\modules\association\models\DataSendToBankStructure';
     
 /**
  * 
@@ -87,12 +87,12 @@ class DataFinanceController extends BaseActiveController
         
         $actions += [
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'validate-data-bank' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\databank\ValidateDataBankAction',
+                'class' => 'app\modules\v2\modules\association\controllers\actions\databank\ValidateDataBankAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

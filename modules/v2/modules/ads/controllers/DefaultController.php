@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\ads\controllers;
+namespace app\modules\v2\modules\ads\controllers;
 
 use yii\web\Controller;
 

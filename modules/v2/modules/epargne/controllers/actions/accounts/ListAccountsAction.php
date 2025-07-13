@@ -1,16 +1,16 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\accounts;
+namespace app\modules\v2\modules\epargne\controllers\actions\accounts;
 
 use Yii;
 use yii\web\BadRequestHttpException;
 use yii\web\ServerErrorHttpException;
 use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\epargne\models\EpargneAccount;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
-use app\modules\v1\base\CoreApiHelper;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\modules\epargne\models\EpargneAccount;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\base\CoreApiHelper;
 /**
  * ListAccountsAction lists active savings accounts.
  */

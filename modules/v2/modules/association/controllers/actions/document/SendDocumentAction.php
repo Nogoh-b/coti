@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\document;
+namespace app\modules\v2\modules\epargne\controllers\actions\document;
 
 use Yii;
 
-use app\modules\v1\modules\epargne\models\DocumentEpargne;
+use app\modules\v2\modules\epargne\models\DocumentEpargne;
 
-class SendDocumentAction extends \app\modules\v1\base\BaseAction
+class SendDocumentAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

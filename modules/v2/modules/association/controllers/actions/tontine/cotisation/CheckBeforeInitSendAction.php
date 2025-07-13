@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\cotisation;
+namespace app\modules\v2\modules\association\controllers\actions\tontine\cotisation;
 
-use app\modules\v1\modules\association\models\StepTontine;
+use app\modules\v2\modules\association\models\StepTontine;
 use Yii;
-use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v2\modules\association\models\Tontines;
 
-class CheckBeforeInitSendAction extends \app\modules\v1\base\BaseAction
+class CheckBeforeInitSendAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id, $idMember = NULL)
     {

@@ -6,7 +6,7 @@
  * and open the template in the editor.
  */
 
-namespace app\modules\v1\modules\account\models;
+namespace app\modules\v2\modules\account\models;
 use Yii;
 use yii\base\Model;
 /**
@@ -23,7 +23,7 @@ class EmailReset extends Model {
         return [
             [['email'], 'required'],
             [['email'], 'email'],
-            ['email', 'unique', 'targetClass' => 'app\modules\v1\modules\account\models\User', 'message' => 'This Email adress has already been taken.'],
+            ['email', 'unique', 'targetClass' => 'app\modules\v2\modules\account\models\User', 'message' => 'This Email adress has already been taken.'],
 
         ];
     }

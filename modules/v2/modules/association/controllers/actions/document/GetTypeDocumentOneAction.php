@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\document;
+namespace app\modules\v2\modules\association\controllers\actions\document;
 
 use Yii;
-use app\modules\v1\modules\admin\models\CategoryDocument;
-use app\modules\v1\modules\association\models\Associations;
+use app\modules\v2\modules\admin\models\CategoryDocument;
+use app\modules\v2\modules\association\models\Associations;
 
-class GetTypeDocumentOneAction extends \app\modules\v1\base\BaseAction
+class GetTypeDocumentOneAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

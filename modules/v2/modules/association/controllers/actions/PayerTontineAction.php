@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions;
+namespace app\modules\v2\modules\association\controllers\actions;
 
-use app\modules\v1\modules\association\models\PayerTontine;
-use app\modules\v1\modules\association\models\MemberProjet;
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\association\models\MemberProjet;
 use Yii;
 use linslin\yii2\curl;
 //use Curl\Curl;
-class PayerTontineAction extends \app\modules\v1\base\BaseAction
+class PayerTontineAction extends \app\modules\v2\base\BaseAction
 {
     public function run($externPay=false)
     {

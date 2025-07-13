@@ -1,18 +1,18 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
 use app\components\ImageManager;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\components\Filemanager;
-use app\modules\v1\modules\account\models\Image;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
-use app\modules\v1\modules\association\models\AssociationSubscriptions;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\wallet\models\WalletTransaction;
-use app\modules\v1\modules\association\models\GlobalSettingsTontines;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\components\Filemanager;
+use app\modules\v2\modules\account\models\Image;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\association\models\AssociationSubscriptions;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\wallet\models\WalletTransaction;
+use app\modules\v2\modules\association\models\GlobalSettingsTontines;
 use linslin\yii2\curl;
 use Yii;
 

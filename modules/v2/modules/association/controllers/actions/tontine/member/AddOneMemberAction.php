@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\association\controllers\actions\tontine\member;
+namespace app\modules\v2\modules\association\controllers\actions\tontine\member;
 
-use app\modules\v1\modules\association\models\MemberProjet;
-use app\modules\v1\modules\association\models\Tontines;
+use app\modules\v2\modules\association\models\MemberProjet;
+use app\modules\v2\modules\association\models\Tontines;
 use Yii;
 
-class AddOneMemberAction extends \app\modules\v1\base\BaseAction
+class AddOneMemberAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id,$member)
     {

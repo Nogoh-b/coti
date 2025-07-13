@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\business\controllers;
+namespace app\modules\v2\modules\business\controllers;
 
-use app\modules\v1\base\BaseActiveController;
-use app\modules\v1\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
 
 /**
@@ -14,7 +14,7 @@ class DefaultController extends BaseActiveController
    /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\business\models\MemberValidatorProduct';
+    public $modelClass = 'app\modules\v2\modules\business\models\MemberValidatorProduct';
     
 /**
  * 
@@ -79,12 +79,12 @@ class DefaultController extends BaseActiveController
         
         $actions += [
             'validate-request' => [
-                'class' => 'app\modules\v1\modules\business\controllers\actions\validation\ValidatePaymentGoldAction',
+                'class' => 'app\modules\v2\modules\business\controllers\actions\validation\ValidatePaymentGoldAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'send-request' => [
-                'class' => 'app\modules\v1\modules\business\controllers\actions\validation\SendValidateRequestPaymentGoldAction',
+                'class' => 'app\modules\v2\modules\business\controllers\actions\validation\SendValidateRequestPaymentGoldAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

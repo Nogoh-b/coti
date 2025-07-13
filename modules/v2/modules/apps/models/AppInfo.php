@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\apps\models;
+namespace app\modules\v2\modules\apps\models;
 
 use app\components\DateManager;
 use Yii;
@@ -19,7 +19,7 @@ use Yii;
  * @property string $createdAt
  * @property string $updateAt
  */
-class AppInfo extends \app\modules\v1\base\ActiveRecord
+class AppInfo extends \app\modules\v2\base\ActiveRecord
 {
     /**
      * {@inheritdoc}

@@ -1,19 +1,19 @@
 <?php
 
-namespace app\modules\v1\modules\association\models;
+namespace app\modules\v2\modules\association\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
-use app\modules\v1\modules\account\models\Image;
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\admin\models\Documents;
-use app\modules\v1\modules\location\models\District;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\admin\models\CategoryDocument;
-use app\modules\v1\modules\loans\models\Commission;
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
-use app\modules\v1\modules\salary\models\SalaryMember;
-use app\modules\v1\modules\salary\models\TransactionDepositSalary;
+use app\modules\v2\modules\account\models\Image;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\admin\models\Documents;
+use app\modules\v2\modules\location\models\District;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\admin\models\CategoryDocument;
+use app\modules\v2\modules\loans\models\Commission;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\salary\models\SalaryMember;
+use app\modules\v2\modules\salary\models\TransactionDepositSalary;
 use linslin\yii2\curl;
 use Yii;
 use yii\helpers\ArrayHelper;

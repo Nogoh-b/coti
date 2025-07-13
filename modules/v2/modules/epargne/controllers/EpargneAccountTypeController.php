@@ -1,15 +1,15 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers;
+namespace app\modules\v2\modules\epargne\controllers;
 
-use app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 
 class EpargneAccountTypeController extends BaseActiveController
 {
     /**
      * @var string le nom de la classe de modèle
      */
-    public $modelClass = 'app\modules\v1\modules\epargne\models\EpargneAccount';
+    public $modelClass = 'app\modules\v2\modules\epargne\models\EpargneAccount';
 
     /**
      * Désactive les actions par défaut et
@@ -28,7 +28,7 @@ class EpargneAccountTypeController extends BaseActiveController
 
         // on redéfinit index pour notre action custom
         $actions['index'] = [
-            'class'      => 'app\modules\v1\modules\epargne\controllers\actions\ListAccountTypesAction',
+            'class'      => 'app\modules\v2\modules\epargne\controllers\actions\ListAccountTypesAction',
             'modelClass' => $this->modelClass,
         ];
 

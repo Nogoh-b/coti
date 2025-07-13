@@ -6,7 +6,7 @@
  * and open the template in the editor.
  */
 
-namespace app\modules\v1\base;
+namespace app\modules\v2\base;
 
 use Yii;
 use yii\web\ServerErrorHttpException;
@@ -25,7 +25,7 @@ class BaseModel extends \yii\base\Model
         throw new ServerErrorHttpException(Yii::t('app', $message));
     }
     public static function getVersionNamespage(){
-         return 'app\modules\v1\modules';
+         return 'app\modules\v2\modules';
     }
 
 
