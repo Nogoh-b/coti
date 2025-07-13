@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\location\models;
+namespace app\modules\v2\modules\location\models;
 
-use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v2\modules\association\models\PayerTontine;
 use Yii;
 
 /**

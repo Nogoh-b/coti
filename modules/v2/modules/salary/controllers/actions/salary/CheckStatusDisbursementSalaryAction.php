@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\salary\controllers\actions\salary;
+namespace app\modules\v2\modules\salary\controllers\actions\salary;
 
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
-use app\modules\v1\modules\salary\models\TransactionDepositSalary;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\salary\models\TransactionDepositSalary;
 use Yii;
 use linslin\yii2\curl;
 //use Curl\Curl;
-class CheckStatusDisbursementSalaryAction extends \app\modules\v1\base\BaseAction
+class CheckStatusDisbursementSalaryAction extends \app\modules\v2\base\BaseAction
 {
     public function run($paymentCode)
     {

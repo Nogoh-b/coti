@@ -1,12 +1,12 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\location;
+namespace app\modules\v2\modules\epargne\controllers\actions\location;
 
 use Yii;
 use yii\web\BadRequestHttpException;
 use yii\web\ServerErrorHttpException;
 use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
-use app\modules\v1\base\BaseAction;
+use app\modules\v2\base\BaseAction;
 
 class DivisionsAction extends BaseAction
 {

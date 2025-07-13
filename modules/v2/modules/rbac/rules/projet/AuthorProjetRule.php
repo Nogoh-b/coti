@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\rules\projet;
+namespace app\modules\v2\modules\rbac\rules\projet;
 
 use yii\rbac\Rule;
 class AuthorProfileRule extends Rule

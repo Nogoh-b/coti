@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\salary\controllers;
+namespace app\modules\v2\modules\salary\controllers;
 
-use app\modules\v1\base\BaseActiveController;
-use app\modules\v1\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
 use yii\web\Controller;
 
@@ -15,7 +15,7 @@ class DefaultController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\salary\models\TransactionDepositSalary';
+    public $modelClass = 'app\modules\v2\modules\salary\models\TransactionDepositSalary';
     
 /**
  * 
@@ -79,23 +79,23 @@ class DefaultController extends BaseActiveController
         
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\salary\controllers\actions\salary\ValideOtpLoansAction',
+                'class' => 'app\modules\v2\modules\salary\controllers\actions\salary\ValideOtpLoansAction',
                 'modelClass' => $this->modelClass
             ],
             'send-salary' => [
-                'class' => 'app\modules\v1\modules\salary\controllers\actions\salary\SendSalaryAction',
+                'class' => 'app\modules\v2\modules\salary\controllers\actions\salary\SendSalaryAction',
                 'modelClass' => $this->modelClass
             ],
             'check-status-salary' => [
-                'class' => 'app\modules\v1\modules\salary\controllers\actions\salary\CheckStatusDisbursementSalaryAction',
+                'class' => 'app\modules\v2\modules\salary\controllers\actions\salary\CheckStatusDisbursementSalaryAction',
                 'modelClass' => $this->modelClass
             ],
             'set-base-salary' => [
-                'class' => 'app\modules\v1\modules\salary\controllers\actions\salary\SetBaseSalaryAction',
+                'class' => 'app\modules\v2\modules\salary\controllers\actions\salary\SetBaseSalaryAction',
                 'modelClass' => $this->modelClass
             ],
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

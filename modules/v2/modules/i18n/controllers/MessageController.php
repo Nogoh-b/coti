@@ -1,18 +1,18 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\controllers;
+namespace app\modules\v2\modules\i18n\controllers;
 
-use app\modules\v1\modules\rbac\models\AuthItem;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use Yii;
-use \app\modules\v1\base\ParamAuth;
+use \app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
 
-class MessageController extends \app\modules\v1\base\BaseActiveController
+class MessageController extends \app\modules\v2\base\BaseActiveController
 {
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\i18n\models\Message';
+    public $modelClass = 'app\modules\v2\modules\i18n\models\Message';
     
     public function behaviors()
     {
@@ -56,12 +56,12 @@ class MessageController extends \app\modules\v1\base\BaseActiveController
         
         $actions += [
             'generate' => [
-                'class' => 'app\modules\v1\modules\i18n\controllers\actions\message\GenerateAction',
+                'class' => 'app\modules\v2\modules\i18n\controllers\actions\message\GenerateAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
             'set-message' => [
-                'class' => 'app\modules\v1\modules\i18n\controllers\actions\message\SetMessageAction',
+                'class' => 'app\modules\v2\modules\i18n\controllers\actions\message\SetMessageAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ]

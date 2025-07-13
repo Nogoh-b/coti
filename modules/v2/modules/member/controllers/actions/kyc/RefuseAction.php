@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions\kyc;
+namespace app\modules\v2\modules\member\controllers\actions\kyc;
 
 use Yii;
 use yii\web\UploadedFile;
 use yii\web\NotFoundHttpException;
 use yii\web\ServerErrorHttpException;
-use app\modules\v1\base\BaseAction;
+use app\modules\v2\base\BaseAction;
 /**
  * Refuse a KYC document.
  */

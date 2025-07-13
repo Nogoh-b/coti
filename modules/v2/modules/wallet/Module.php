@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\wallet;
+namespace app\modules\v2\modules\wallet;
 
 /**
  * wallet module definition class
@@ -10,7 +10,7 @@ class Module extends \yii\base\Module
     /**
      * {@inheritdoc}
      */
-    public $controllerNamespace = 'app\modules\v1\modules\wallet\controllers';
+    public $controllerNamespace = 'app\modules\v2\modules\wallet\controllers';
 
     /**
      * {@inheritdoc}

@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\v1\location\controllers;
+namespace app\modules\v2\modules\v2\location\controllers;
 
 use yii\web\Controller;
 

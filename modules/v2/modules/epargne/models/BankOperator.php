@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\models;
+namespace app\modules\v2\modules\epargne\models;
 
-use app\modules\v1\base\ActiveRecord;
+use app\modules\v2\base\ActiveRecord;
 use Yii;
 
 /**

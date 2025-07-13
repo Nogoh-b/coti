@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\controllers;
+namespace app\modules\v2\modules\i18n\controllers;
 
 use Yii;
 use yii\rest\Controller;
@@ -10,7 +10,7 @@ use yii\rest\Controller;
  */
 class DefaultController extends Controller
 {
-    //public $modelClass = 'app\modules\v1\modules\account\models\User';
+    //public $modelClass = 'app\modules\v2\modules\account\models\User';
     
     /**
      * Renders the index view for the module

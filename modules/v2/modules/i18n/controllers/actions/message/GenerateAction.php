@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\controllers\actions\message;
+namespace app\modules\v2\modules\i18n\controllers\actions\message;
 
 
 
-use app\modules\v1\modules\i18n\models\Message;
+use app\modules\v2\modules\i18n\models\Message;
 
-class GenerateAction extends \app\modules\v1\base\BaseAction
+class GenerateAction extends \app\modules\v2\base\BaseAction
 {
     
     public function run($lang)

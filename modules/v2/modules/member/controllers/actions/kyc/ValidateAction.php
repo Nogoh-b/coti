@@ -1,18 +1,18 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions\kyc;
+namespace app\modules\v2\modules\member\controllers\actions\kyc;
 
 use Yii;
 use yii\web\UploadedFile;
 use yii\web\NotFoundHttpException;
 use yii\web\ServerErrorHttpException;
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\modules\member\models\Personne;
 use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 
-use app\modules\v1\base\CoreApiHelper;
+use app\modules\v2\base\CoreApiHelper;
 /**
  * Validate a KYC document.
  */

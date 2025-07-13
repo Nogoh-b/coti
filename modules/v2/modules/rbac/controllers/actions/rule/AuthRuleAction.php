@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\controllers\actions\rule;
+namespace app\modules\v2\modules\rbac\controllers\actions\rule;
 
-use app\modules\v1\modules\rbac\models\AuthItem;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use Yii;
 
-class AuthRuleAction extends \app\modules\v1\base\BaseAction{
+class AuthRuleAction extends \app\modules\v2\base\BaseAction{
     // creation des rôles de la plateforme
 
     public function run()

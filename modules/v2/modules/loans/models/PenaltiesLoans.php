@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\loans\models;
+namespace app\modules\v2\modules\loans\models;
 
 use app\components\DateManager;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\member\models\Personne;
 use Yii;
 
 /**

@@ -4,14 +4,14 @@
 return [
             [
                 'class' => 'yii\rest\UrlRule',
-                'controller' => ['v1/rbac/assignments' => 'v1/rbac/default',],
+                'controller' => ['v2/rbac/assignments' => 'v2/rbac/default',],
                 'except' => ['create','view', 'update','index','delete'],
                 'extraPatterns' => [
                 ],
             ],
             [
                 'class' => 'yii\rest\UrlRule',
-                'controller' => ['v1/rbac/permissions' => 'v1/rbac/permission',],
+                'controller' => ['v2/rbac/permissions' => 'v2/rbac/permission',],
                 //'except' => ['create','view', 'update','index','delete'],
                 'extraPatterns' => [
                     'OPTIONS,POST profile'=>'profile',
@@ -22,7 +22,7 @@ return [
             ],
             [
                 'class' => 'yii\rest\UrlRule',
-                'controller' => ['v1/rbac/rule/items' => 'v1/rbac/rule-item',],
+                'controller' => ['v2/rbac/rule/items' => 'v2/rbac/rule-item',],
                 'except' => ['create','view', 'update','index','delete'],
                 'extraPatterns' => [
                     'OPTIONS,POST auth'=>'auth-item',
@@ -30,7 +30,7 @@ return [
             ],
             [
                 'class' => 'yii\rest\UrlRule',
-                'controller' => ['v1/rbac/rule' => 'v1/rbac/rule',],
+                'controller' => ['v2/rbac/rule' => 'v2/rbac/rule',],
                 'except' => ['create','view', 'update','index','delete'],
                 'extraPatterns' => [
                     'OPTIONS,POST auth'=>'auth-rule',

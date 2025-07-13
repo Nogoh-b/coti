@@ -1,15 +1,15 @@
 <?php
 
-namespace app\modules\v1\modules\location\controllers\actions\country;
+namespace app\modules\v2\modules\location\controllers\actions\country;
 
 
-use app\modules\v1\modules\location\models\Country;
+use app\modules\v2\modules\location\models\Country;
 
 /***
  * Class FetchIdsAction
- * @package app\modules\v1\modules\actors\controllers\actions\collaboration
+ * @package app\modules\v2\modules\actors\controllers\actions\collaboration
  */
-class DistrictAction extends \app\modules\v1\base\BaseAction
+class DistrictAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\location\models;
+namespace app\modules\v2\modules\location\models;
 
 use Yii;
 
@@ -16,7 +16,7 @@ use Yii;
  * @property District[] $districts
  * @property Region $region
  */
-class Division extends \app\modules\v1\base\ActiveRecord
+class Division extends \app\modules\v2\base\ActiveRecord
 {
     const TRANSLATE_CATEGORY='division';
     /**

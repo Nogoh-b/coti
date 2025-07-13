@@ -1,19 +1,19 @@
 <?php
 
-namespace app\modules\v1\modules\wallet\controllers;
+namespace app\modules\v2\modules\wallet\controllers;
 
-use \app\modules\v1\base\ParamAuth;
+use \app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
 /**
  * Default controller for the `wallet` module
  */
-class DefaultController extends \app\modules\v1\base\BaseActiveController
+class DefaultController extends \app\modules\v2\base\BaseActiveController
 {
     
        /**
      * @var string the model classe name.
      */
-    public $modelClass = 'app\modules\v1\modules\wallet\models\Wallet';
+    public $modelClass = 'app\modules\v2\modules\wallet\models\Wallet';
 
     public function behaviors()
     {
@@ -53,7 +53,7 @@ class DefaultController extends \app\modules\v1\base\BaseActiveController
         $actions = parent::actions();
         $actions += [
             'profile' => [
-                'class' => 'app\modules\v1\modules\rbac\controllers\actions\permission\profile\PermissionProfileAction',
+                'class' => 'app\modules\v2\modules\rbac\controllers\actions\permission\profile\PermissionProfileAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

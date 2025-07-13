@@ -1,34 +1,34 @@
 <?php
 
-namespace app\modules\v1\modules\member\models;
+namespace app\modules\v2\modules\member\models;
 
 
 use app\components\DateManager;
 use app\components\StringManager;
-use app\modules\v1\modules\account\models\Image;
-use app\modules\v1\modules\association\models\AssociationMembers;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\association\models\PayerTontine;
-use app\modules\v1\modules\association\models\ProjetActiviteStructure;
-use app\modules\v1\modules\association\models\Tontines;
-use app\modules\v1\modules\epargne\models\PayerEpargne;
-use app\modules\v1\modules\epargne\models\EpargneMember;
-use app\modules\v1\modules\epargne\models\ProjetEpargne;
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\admin\models\Documents;
-use app\modules\v1\modules\association\models\MemberProjet;
-use app\modules\v1\modules\association\models\NotationProjetActivities;
-use app\modules\v1\modules\association\models\PayerReceiveTontine;
-use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
-use app\modules\v1\modules\business\models\LocationProductSend;
-use app\modules\v1\modules\business\models\MemberValidatorProduct;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\epargne\models\DocumentEpargne;
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
-use app\modules\v1\modules\location\models\Country;
-use app\modules\v1\modules\wallet\models\Wallet;
-use app\modules\v1\modules\epargne\models\BankSystem;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\modules\account\models\Image;
+use app\modules\v2\modules\association\models\AssociationMembers;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\association\models\ProjetActiviteStructure;
+use app\modules\v2\modules\association\models\Tontines;
+use app\modules\v2\modules\epargne\models\PayerEpargne;
+use app\modules\v2\modules\epargne\models\EpargneMember;
+use app\modules\v2\modules\epargne\models\ProjetEpargne;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\admin\models\Documents;
+use app\modules\v2\modules\association\models\MemberProjet;
+use app\modules\v2\modules\association\models\NotationProjetActivities;
+use app\modules\v2\modules\association\models\PayerReceiveTontine;
+use app\modules\v2\modules\association\models\WantToPayReceiveTontine;
+use app\modules\v2\modules\business\models\LocationProductSend;
+use app\modules\v2\modules\business\models\MemberValidatorProduct;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\epargne\models\DocumentEpargne;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\location\models\Country;
+use app\modules\v2\modules\wallet\models\Wallet;
+use app\modules\v2\modules\epargne\models\BankSystem;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 
 use Yii;
 

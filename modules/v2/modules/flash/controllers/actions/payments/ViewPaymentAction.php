@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\flash\controllers\actions\payments;
+namespace app\modules\v2\modules\flash\controllers\actions\payments;
 
 use yii\rest\Action;
 

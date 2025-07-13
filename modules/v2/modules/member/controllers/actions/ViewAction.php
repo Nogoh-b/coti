@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions;
+namespace app\modules\v2\modules\member\controllers\actions;
 
 use Yii;
 use yii\web\NotFoundHttpException;
-class ViewAction extends \app\modules\v1\base\BaseAction
+class ViewAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

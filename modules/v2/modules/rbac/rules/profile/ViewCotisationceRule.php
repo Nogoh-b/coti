@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\rules\profile;
+namespace app\modules\v2\modules\rbac\rules\profile;
 
-use app\modules\v1\modules\association\models\MemberProjet;
+use app\modules\v2\modules\association\models\MemberProjet;
 use yii\rbac\Rule;
 class ViewCotisationceRule extends Rule
 {

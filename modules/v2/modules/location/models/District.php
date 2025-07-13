@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\location\models;
+namespace app\modules\v2\modules\location\models;
 
 
 use app\components\StringManager;
-use app\modules\v1\modules\account\models\User;
-use app\modules\v1\modules\institutions\models\Institution;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\institutions\models\Institution;
 use Yii;
 
 /**
@@ -20,7 +20,7 @@ use Yii;
  * @property User[] $ids
  * @property Division $division
  */
-class District extends \app\modules\v1\base\ActiveRecord
+class District extends \app\modules\v2\base\ActiveRecord
 {
     const TRANSLATE_CATEGORY='district';
     /**

@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\models;
+namespace app\modules\v2\modules\rbac\models;
 
 use app\components\DateManager;
 use Yii;

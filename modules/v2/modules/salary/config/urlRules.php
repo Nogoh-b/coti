@@ -3,7 +3,7 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/salary/deposit' =>'v1/salary/default'],
+        'controller' => ['v2/salary/deposit' =>'v2/salary/default'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',

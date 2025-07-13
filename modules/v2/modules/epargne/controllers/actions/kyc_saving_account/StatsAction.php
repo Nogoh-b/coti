@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\kyc_saving_account;
+namespace app\modules\v2\modules\epargne\controllers\actions\kyc_saving_account;
 
 
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\base\CoreApiHelper;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\base\CoreApiHelper;
 
 class StatsAction extends BaseAction
 {

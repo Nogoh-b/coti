@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\products;
+namespace app\modules\v2\modules\epargne\controllers\actions\products;
 
 use Yii;
 use yii\web\NotFoundHttpException;
-use app\modules\v1\base\BaseAction;
+use app\modules\v2\base\BaseAction;
 /**
  * CreateProductAction handles the creation of a new product.
  */

@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\wallet\models;
+namespace app\modules\v2\modules\wallet\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
-use app\modules\v1\modules\association\models\Tontines;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\base\ActiveRecord;
+use app\modules\v2\modules\association\models\Tontines;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\base\ActiveRecord;
 
 use Yii;
 use yii\db\BaseActiveRecord;

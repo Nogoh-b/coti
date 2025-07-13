@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers;
+namespace app\modules\v2\modules\loans\controllers;
 
 use yii\web\Controller;
 

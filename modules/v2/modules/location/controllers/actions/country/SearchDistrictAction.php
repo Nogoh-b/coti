@@ -1,14 +1,14 @@
 <?php
 
-namespace app\modules\v1\modules\location\controllers\actions\country;
+namespace app\modules\v2\modules\location\controllers\actions\country;
 
 
-use app\modules\v1\modules\location\models\District;
+use app\modules\v2\modules\location\models\District;
 /***
  * Class FetchIdsAction
- * @package app\modules\v1\modules\actors\controllers\actions\collaboration
+ * @package app\modules\v2\modules\actors\controllers\actions\collaboration
  */
-class SearchDistrictAction extends \app\modules\v1\base\BaseAction
+class SearchDistrictAction extends \app\modules\v2\base\BaseAction
 {
     public function run($key)
     {

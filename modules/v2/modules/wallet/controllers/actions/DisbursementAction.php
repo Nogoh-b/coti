@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\wallet\controllers\actions;
+namespace app\modules\v2\modules\wallet\controllers\actions;
 
 use Yii;
 
-class DisbursementAction extends \app\modules\v1\base\BaseAction{
+class DisbursementAction extends \app\modules\v2\base\BaseAction{
 
     public function run()
     {

@@ -3,7 +3,7 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/wallet/' =>'v1/wallet/default'],
+        'controller' => ['v2/wallet/' =>'v2/wallet/default'],
         'except' => ['delete',  'update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -13,7 +13,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/wallet/transactions' =>'v1/wallet/transaction'],
+        'controller' => ['v2/wallet/transactions' =>'v2/wallet/transaction'],
         'except' => ['delete','create','update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',

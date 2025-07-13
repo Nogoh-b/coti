@@ -7,7 +7,7 @@ return [
     [
         'class'       => 'yii\\rest\\UrlRule',
         'controller'  => [
-            'v1/epargne/epargne-accounts' => 'v1/epargne/epargne-account',
+            'v2/epargne/epargne-accounts' => 'v2/epargne/epargne-account',
             ],
         'pluralize'   => false,
         'extraPatterns' => [
@@ -28,7 +28,7 @@ return [
     [
         'class'       => 'yii\\rest\\UrlRule',
         'controller'  => [
-            'v1/epargne/account-types'    => 'v1/epargne/epargne-account-type',
+            'v2/epargne/account-types'    => 'v2/epargne/epargne-account-type',
             ],
         'pluralize'   => false,
         'extraPatterns' => [
@@ -38,7 +38,7 @@ return [
     // Transactions d'épargne 
     /*[
         'class'       => 'yii\rest\UrlRule',
-        'controller'  => ['v1/epargne/epargne-transactions' => 'v1/epargne/transaction-epargne-account'],
+        'controller'  => ['v2/epargne/epargne-transactions' => 'v2/epargne/transaction-epargne-account'],
         'pluralize'   => false,
         'extraPatterns' => [
             'PATCH {id}/disable'        => 'disable',  // Désactiver une transaction
@@ -50,7 +50,7 @@ return [
     ],*/
     [
         'class'      => 'yii\rest\UrlRule',
-        'controller'  => ['v1/epargne/transactions' => 'v1/epargne/transaction-epargne-account'],
+        'controller'  => ['v2/epargne/transactions' => 'v2/epargne/transaction-epargne-account'],
         'pluralize'  => false,
         'extraPatterns' => [
             'POST transactions'        => 'transactions',
@@ -79,7 +79,7 @@ return [
     // Projets d'épargne 
     [
         'class'       => 'yii\\rest\\UrlRule',
-        'controller'  => ['v1/epargne/epargne-projects' => 'v1/epargne/projet-epargne'],
+        'controller'  => ['v2/epargne/epargne-projects' => 'v2/epargne/projet-epargne'],
         'pluralize'   => false,
         'extraPatterns' => [
             'PATCH {id}/disable'      => 'disable',      // Désactiver un projet
@@ -93,7 +93,7 @@ return [
     // Systèmes bancaires 
     [
         'class'       => 'yii\\rest\\UrlRule',
-        'controller'  => ['v1/epargne/bank-systems' => 'v1/epargne/bank-system'],
+        'controller'  => ['v2/epargne/bank-systems' => 'v2/epargne/bank-system'],
         'pluralize'   => false,
         'extraPatterns' => [
             'PATCH {id}/disable'    => 'disable',   // Désactiver une banque
@@ -106,7 +106,7 @@ return [
     // Produits financiers fileciteturn18file2
     [
         'class'       => 'yii\\rest\\UrlRule',
-        'controller'  => ['v1/epargne/product-market' => 'v1/epargne/product-market'],
+        'controller'  => ['v2/epargne/product-market' => 'v2/epargne/product-market'],
         'pluralize'   => false,
         'extraPatterns' => [
             'PATCH {id}/disable'    => 'disable',    // Désactiver un produit
@@ -119,10 +119,10 @@ return [
     [
         'class'       => 'yii\\rest\\UrlRule',
         'controller'  => [
-            'v1/epargne/reports/epargne'  => 'v1/epargne/reports-epargne',
-            'v1/epargne/reports/projects' => 'v1/epargne/reports-projects',
-            'v1/epargne/reports/members'  => 'v1/epargne/reports-members',
-            'v1/epargne/dashboard'        => 'v1/epargne/dashboard-epargne',
+            'v2/epargne/reports/epargne'  => 'v2/epargne/reports-epargne',
+            'v2/epargne/reports/projects' => 'v2/epargne/reports-projects',
+            'v2/epargne/reports/members'  => 'v2/epargne/reports-members',
+            'v2/epargne/dashboard'        => 'v2/epargne/dashboard-epargne',
         ],
         'pluralize'   => false,
     ],
@@ -130,7 +130,7 @@ return [
     // Notifications & alertes fileciteturn18file2
     [
         'class'       => 'yii\\rest\\UrlRule',
-        'controller'  => ['v1/epargne/notifications' => 'v1/epargne/notifications'],
+        'controller'  => ['v2/epargne/notifications' => 'v2/epargne/notifications'],
         'pluralize'   => false,
         'extraPatterns' => [
             'POST epargne-reminder' => 'epargne-reminder',   // Relancer un membre
@@ -142,7 +142,7 @@ return [
     // Sécurité & audit fileciteturn18file2
     [
         'class'       => 'yii\\rest\\UrlRule',
-        'controller'  => ['v1/epargne/audit' => 'v1/epargne/audit'],
+        'controller'  => ['v2/epargne/audit' => 'v2/epargne/audit'],
         'pluralize'   => false,
         'extraPatterns' => [
             'GET epargne/account/{id}'     => 'account',       // Log d’un compte
@@ -155,7 +155,7 @@ return [
 
     [
         'class'         => 'yii\rest\UrlRule',
-        'controller'    => ['v1/epargne/location' => 'v1/epargne/location'],
+        'controller'    => ['v2/epargne/location' => 'v2/epargne/location'],
         'pluralize'     => false,
         'extraPatterns' => [
             'GET countries'                              => 'countries',
@@ -168,7 +168,7 @@ return [
     ],
     [
         'class'      => 'yii\\rest\\UrlRule',
-        'controller' => ['v1/epargne/documents' => 'v1/epargne/document'],
+        'controller' => ['v2/epargne/documents' => 'v2/epargne/document'],
         'pluralize'  => false,
         'extraPatterns' => [
             'GET pending'                => 'pending',
@@ -190,7 +190,7 @@ return [
 
 [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/epargne' =>'v1/epargne/default'],
+        'controller' => ['v2/epargne' =>'v2/epargne/default'],
         //'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -200,7 +200,7 @@ return [
     ],
     /*[
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/epargne/documents' =>'v1/epargne/document'],
+        'controller' => ['v2/epargne/documents' =>'v2/epargne/document'],
         'except' => ['view','index'],
         'extraPatterns' => [
             'OPTIONS,POST desable/{id}' => 'desable',
@@ -213,7 +213,7 @@ return [
     ],*/
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/epargne/send' =>'v1/epargne/epargne'],
+        'controller' => ['v2/epargne/send' =>'v2/epargne/epargne'],
         'except' => ['view','index','delete','update'],
         'extraPatterns' => [
             'OPTIONS,POST desable/{id}' => 'desable',
@@ -230,7 +230,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/epargne/projets' =>'v1/epargne/projet'],
+        'controller' => ['v2/epargne/projets' =>'v2/epargne/projet'],
         
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -241,7 +241,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/epargne/data/bank' =>'v1/epargne/data-bank-operator'],
+        'controller' => ['v2/epargne/data/bank' =>'v2/epargne/data-bank-operator'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -251,7 +251,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/epargne/data/bank/member' =>'v1/epargne/data-bank-member'],
+        'controller' => ['v2/epargne/data/bank/member' =>'v2/epargne/data-bank-member'],
         
         'extraPatterns' => [
             'OPTIONS,GET check/pin' => 'check-pin-access-bank', 
@@ -262,7 +262,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/epargne/bank/operator' =>'v1/epargne/bank-operator'],
+        'controller' => ['v2/epargne/bank/operator' =>'v2/epargne/bank-operator'],
         
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',

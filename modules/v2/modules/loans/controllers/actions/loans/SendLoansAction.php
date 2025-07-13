@@ -1,14 +1,14 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers\actions\loans;
+namespace app\modules\v2\modules\loans\controllers\actions\loans;
 
 use app\components\StringManager;
-use app\modules\v1\modules\association\models\MemberProjet;
-use app\modules\v1\modules\loans\models\Commission;
+use app\modules\v2\modules\association\models\MemberProjet;
+use app\modules\v2\modules\loans\models\Commission;
 use Yii;
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
 
-class SendLoansAction extends \app\modules\v1\base\BaseAction
+class SendLoansAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

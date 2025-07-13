@@ -1,17 +1,17 @@
 <?php
 
-namespace app\modules\v1\modules\location\controllers;
+namespace app\modules\v2\modules\location\controllers;
 
 
-use \app\modules\v1\base\ParamAuth;
+use \app\modules\v2\base\ParamAuth;
 
-use app\modules\v1\modules\rbac\models\AuthItem;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use yii\filters\AccessControl;
 //use yii\rest\CreateAction;
 
 
 /**
- * `Regions` implémente un ensemble de servives d'accès à la ressource `Region` décrite ici [[app\modules\v1\modules\v1\location\models\Region]];
+ * `Regions` implémente un ensemble de servives d'accès à la ressource `Region` décrite ici [[app\modules\v2\modules\v2\location\models\Region]];
  * 
  * Cet ensemble offre des services d'accès à la ressource `Region` :
  * 
@@ -19,12 +19,12 @@ use yii\filters\AccessControl;
  * - `create` 
  * - `...` 
  */
-class RegionController extends \app\modules\v1\base\BaseActiveController
+class RegionController extends \app\modules\v2\base\BaseActiveController
 {
      /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\location\models\Region';
+    public $modelClass = 'app\modules\v2\modules\location\models\Region';
     /**
      * @var string the scenario used for updating a model.
      */
@@ -70,7 +70,7 @@ class RegionController extends \app\modules\v1\base\BaseActiveController
 
         $actions += [
             /*'login' => [
-                'class' => 'app\modules\v1\modules\v1\controllers\Actions\user\LoginAction',
+                'class' => 'app\modules\v2\modules\v2\controllers\Actions\user\LoginAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

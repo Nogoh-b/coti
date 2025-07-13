@@ -1,7 +1,7 @@
 <?php
 
 /**
- * v1/location urRules
+ * v2/location urRules
  */
 
 
@@ -11,10 +11,10 @@ return  [
     [
         'class' => 'yii\rest\UrlRule', 
         'controller' => [
-            'v1/locations/countries' =>'v1/location/country',
-            'v1/locations/regions' =>'v1/location/region',
-            'v1/locations/divisions' =>'v1/location/division',
-            'v1/locations/districts' =>'v1/location/district',
+            'v2/locations/countries' =>'v2/location/country',
+            'v2/locations/regions' =>'v2/location/region',
+            'v2/locations/divisions' =>'v2/location/division',
+            'v2/locations/districts' =>'v2/location/district',
 
             //...
         ],
@@ -25,7 +25,7 @@ return  [
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => [
-            'v1/locations/countries' =>'v1/location/country',
+            'v2/locations/countries' =>'v2/location/country',
 
             //...
         ],

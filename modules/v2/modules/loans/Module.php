@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\loans;
+namespace app\modules\v2\modules\loans;
 
 /**
  * loans module definition class
@@ -10,7 +10,7 @@ class Module extends \yii\base\Module
     /**
      * {@inheritdoc}
      */
-    public $controllerNamespace = 'app\modules\v1\modules\loans\controllers';
+    public $controllerNamespace = 'app\modules\v2\modules\loans\controllers';
 
     /**
      * {@inheritdoc}

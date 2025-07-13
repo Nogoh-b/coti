@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\models;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\epargne\models\TransactionEpargneAccount;
-use app\modules\v1\modules\epargne\models\ProjetEpargne;
-use app\modules\v1\modules\epargne\models\BankSystem;
-use app\modules\v1\modules\epargne\models\DocumentKycSavingAccount;
+namespace app\modules\v2\modules\epargne\models;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
+use app\modules\v2\modules\epargne\models\ProjetEpargne;
+use app\modules\v2\modules\epargne\models\BankSystem;
+use app\modules\v2\modules\epargne\models\DocumentKycSavingAccount;
 
 use Yii;
 use yii\db\ActiveRecord;

@@ -3,7 +3,7 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/account' =>'v1/account/user'],
+        'controller' => ['v2/account' =>'v2/account/user'],
         'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
             'OPTIONS,POST association/signup' => 'signup-association' ,
@@ -33,7 +33,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/account/want/to/delete' =>'v1/account/user-delete'],
+        'controller' => ['v2/account/want/to/delete' =>'v2/account/user-delete'],
         'except' => ['delete',  'update', ],
         'extraPatterns' => [
             'OPTIONS,GET send' => 'is-send',            //...

@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\flash\controllers\actions\eflash;
+namespace app\modules\v2\modules\flash\controllers\actions\eflash;
 
 use yii\rest\Action;
 

@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\controllers\actions\message;
+namespace app\modules\v2\modules\i18n\controllers\actions\message;
 
-use app\modules\v1\modules\i18n\models\Message;
+use app\modules\v2\modules\i18n\models\Message;
 use yii\db\IntegrityException;
 use yii\web\NotFoundHttpException;
 
-class SetMessageAction extends \app\modules\v1\base\BaseAction
+class SetMessageAction extends \app\modules\v2\base\BaseAction
 {
     
     public function run()

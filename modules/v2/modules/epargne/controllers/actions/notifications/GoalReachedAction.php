@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\notifications;
+namespace app\modules\v2\modules\epargne\controllers\actions\notifications;
 
 use yii\rest\Action;
 

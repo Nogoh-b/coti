@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\location\models;
+namespace app\modules\v2\modules\location\models;
 
-use app\modules\v1\base\ActiveRecord;
+use app\modules\v2\base\ActiveRecord;
 use Yii;
 
 /**
@@ -16,7 +16,7 @@ use Yii;
  *
  * @property Region[] $regions
  */
-class Country extends \app\modules\v1\base\ActiveRecord
+class Country extends \app\modules\v2\base\ActiveRecord
 {
 
     const TRANSLATE_CATEGORY='country';

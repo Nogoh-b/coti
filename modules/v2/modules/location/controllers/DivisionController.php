@@ -1,28 +1,28 @@
 <?php
 
-namespace app\modules\v1\modules\location\controllers;
+namespace app\modules\v2\modules\location\controllers;
 
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\modules\rbac\models\AuthItem;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use yii\filters\AccessControl;
 
 
 /**
- * `Division` implémente un ensemble de servives d'accès à la ressource `country` décrite ici [[app\modules\v1\modules\v1\location\models\Division]];
+ * `Division` implémente un ensemble de servives d'accès à la ressource `country` décrite ici [[app\modules\v2\modules\v2\location\models\Division]];
  * 
  * Cet ensemble offre des services d'accès à la ressource user :
  * 
  * 
- * - `location/Division/` [[\app\modules\v1\modules\v1\location\controllers\Actions\country\LoginAction]]
+ * - `location/Division/` [[\app\modules\v2\modules\v2\location\controllers\Actions\country\LoginAction]]
  * - `...` 
  */
-class DivisionController extends \app\modules\v1\base\BaseActiveController
+class DivisionController extends \app\modules\v2\base\BaseActiveController
 {
      /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\location\models\Division';
+    public $modelClass = 'app\modules\v2\modules\location\models\Division';
     /**
      * @var string the scenario used for updating a model.
      */
@@ -70,7 +70,7 @@ class DivisionController extends \app\modules\v1\base\BaseActiveController
 
         $actions += [
             /*'login' => [
-                'class' => 'app\modules\v1\modules\v1\controllers\Actions\user\LoginAction',
+                'class' => 'app\modules\v2\modules\v2\controllers\Actions\user\LoginAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -1,7 +1,7 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\models;
-use app\modules\v1\modules\member\models\Personne;
+namespace app\modules\v2\modules\epargne\models;
+use app\modules\v2\modules\member\models\Personne;
 
 use Yii;
 use yii\db\ActiveRecord;

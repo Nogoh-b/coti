@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\salary\models;
+namespace app\modules\v2\modules\salary\models;
 
 use app\components\DateManager;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\member\models\Personne;
 use Yii;
 
 /**

@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers;
+namespace app\modules\v2\modules\loans\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class DepositLoansController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\loans\models\TransactionDepositLoans';
+    public $modelClass = 'app\modules\v2\modules\loans\models\TransactionDepositLoans';
     
 /**
  * 
@@ -81,25 +81,25 @@ class DepositLoansController extends BaseActiveController
     public function actions()
     {
         $actions = parent::actions();
-        //$actions['create']['class'] = 'app\modules\v1\modules\loans\controllers\actions\loans\SendLoansAction';
+        //$actions['create']['class'] = 'app\modules\v2\modules\loans\controllers\actions\loans\SendLoansAction';
         // disable the "delete" and "create" actions
         unset($actions['update']);
         
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\ValideOtpLoansAction',
+                'class' => 'app\modules\v2\modules\loans\controllers\actions\loans\ValideOtpLoansAction',
                 'modelClass' => $this->modelClass
             ],
             'send-loans' => [
-                'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\SendLoansAction',
+                'class' => 'app\modules\v2\modules\loans\controllers\actions\loans\SendLoansAction',
                 'modelClass' => $this->modelClass
             ],
             'check-status-loans' => [
-                'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\CheckStatusDisbursementLoanAction',
+                'class' => 'app\modules\v2\modules\loans\controllers\actions\loans\CheckStatusDisbursementLoanAction',
                 'modelClass' => $this->modelClass
             ],
             'get' => [
-                'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

@@ -1,14 +1,14 @@
 <?php
 
-namespace app\modules\v1\modules\location\controllers\actions\country;
+namespace app\modules\v2\modules\location\controllers\actions\country;
 
 
-use app\modules\v1\modules\location\models\Country;
+use app\modules\v2\modules\location\models\Country;
 use yii\web\NotFoundHttpException;
 
 /**
  * Class MapAction
- * @package app\modules\v1\modules\institutions\controllers\actions\institution
+ * @package app\modules\v2\modules\institutions\controllers\actions\institution
  */
 class MapAction extends \yii\rest\ViewAction
 {

@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions;
+namespace app\modules\v2\modules\member\controllers\actions;
 
-use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v2\modules\association\models\PayerTontine;
 
 use Yii;
 use Curl\Curl;
-class TransactionAction extends \app\modules\v1\base\BaseAction
+class TransactionAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

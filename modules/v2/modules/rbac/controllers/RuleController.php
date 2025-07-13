@@ -1,17 +1,17 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\controllers;
+namespace app\modules\v2\modules\rbac\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\modules\rbac\models\AuthItem;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use yii\filters\AccessControl;
 
-class RuleController  extends \app\modules\v1\base\BaseActiveController
+class RuleController  extends \app\modules\v2\base\BaseActiveController
 {
     /**
      * @var string the model classe name.
      */
-    public $modelClass = 'app\modules\v1\modules\rbac\models\AuthRule';
+    public $modelClass = 'app\modules\v2\modules\rbac\models\AuthRule';
 
     public function behaviors()
     {
@@ -53,7 +53,7 @@ class RuleController  extends \app\modules\v1\base\BaseActiveController
         $actions = parent::actions();
         $actions += [
             'auth-rule' => [
-                'class' => 'app\modules\v1\modules\rbac\controllers\actions\rule\AuthRuleAction',
+                'class' => 'app\modules\v2\modules\rbac\controllers\actions\rule\AuthRuleAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ]

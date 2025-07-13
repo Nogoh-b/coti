@@ -1,15 +1,15 @@
 <?php
-namespace app\modules\v1\modules\epargne\services;
+namespace app\modules\v2\modules\epargne\services;
 
 use Yii;
-use app\modules\v1\components\Payment;
-use app\modules\v1\base\BaseAction;
+use app\modules\v2\components\Payment;
+use app\modules\v2\base\BaseAction;
 use yii\web\BadRequestHttpException;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\epargne\models\BankOperator;
-use app\modules\v1\modules\epargne\models\TransactionEpargneAccount;
-use app\modules\v1\base\CoreApiHelper;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
+use app\modules\v2\base\CoreApiHelper;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 
 class CompteEpargneService
 {

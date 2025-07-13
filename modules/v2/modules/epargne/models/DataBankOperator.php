@@ -1,16 +1,16 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\models;
+namespace app\modules\v2\modules\epargne\models;
 
 use app\components\StringManager;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\modules\account\models\ContactForm;
-use app\modules\v1\modules\association\models\PayerReceiveTontine;
-use app\modules\v1\modules\association\models\PayerTontine;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\modules\account\models\ContactForm;
+use app\modules\v2\modules\association\models\PayerReceiveTontine;
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\member\models\Personne;
 use app\components\DateManager;
 use Faker\Provider\Uuid;
-use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
 
 use Yii;
 

@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\flash\controllers\actions\reporting;
+namespace app\modules\v2\modules\flash\controllers\actions\reporting;
 
 use yii\rest\Action;
 

@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\projects;
+namespace app\modules\v2\modules\epargne\controllers\actions\projects;
 
 use Yii;
 use yii\web\NotFoundHttpException;
 use yii\web\ServerErrorHttpException;
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\epargne\models\ProjetEpargne;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\modules\epargne\models\ProjetEpargne;
 /**
  * DisableProjectAction marks a project as inactive.
  */

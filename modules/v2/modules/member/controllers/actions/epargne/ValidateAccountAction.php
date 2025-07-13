@@ -1,12 +1,12 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions\epargne;
+namespace app\modules\v2\modules\member\controllers\actions\epargne;
 
 use Yii;
 use yii\web\ServerErrorHttpException;
-use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\base\BaseAction;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\modules\member\models\Personne;
 
 /**
  * ValidateAccountAction creates the link between a person and a bank system

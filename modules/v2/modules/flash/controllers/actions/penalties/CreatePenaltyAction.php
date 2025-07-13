@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\flash\controllers\actions\penalties;
+namespace app\modules\v2\modules\flash\controllers\actions\penalties;
 
 use yii\rest\Action;
 

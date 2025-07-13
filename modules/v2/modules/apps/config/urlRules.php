@@ -11,7 +11,7 @@ return  [
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => [
-            'v1/apps' => 'v1/apps/default',
+            'v2/apps' => 'v2/apps/default',
         ],
         'except' => ['delete'],
         'extraPatterns' => [

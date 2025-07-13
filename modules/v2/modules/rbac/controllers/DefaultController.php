@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\controllers;
+namespace app\modules\v2\modules\rbac\controllers;
 
 use yii\web\Controller;
 

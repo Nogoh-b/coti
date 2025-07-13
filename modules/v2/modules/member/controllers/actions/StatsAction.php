@@ -1,10 +1,10 @@
 <?php
-namespace app\modules\v1\modules\member\controllers\actions;
+namespace app\modules\v2\modules\member\controllers\actions;
 
 use Yii;
 use linslin\yii2\curl;
 use yii\web\NotFoundHttpException;
-class StatsAction extends \app\modules\v1\base\BaseAction
+class StatsAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {   

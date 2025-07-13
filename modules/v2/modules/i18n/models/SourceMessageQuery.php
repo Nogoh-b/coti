@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\models;
+namespace app\modules\v2\modules\i18n\models;
 
-use app\modules\v1\components\Filemanager;
+use app\modules\v2\components\Filemanager;
 use app\components\StringManager;
 use yii\i18n\MessageSource;
 
@@ -38,7 +38,7 @@ class SourceMessageQuery extends \yii\db\ActiveQuery
         return parent::one($db);
     }
     /**
-     * copy all data to translate in this API in [[\app\modules\v1\modules\i18n\models\SourceMessage]] relation
+     * copy all data to translate in this API in [[\app\modules\v2\modules\i18n\models\SourceMessage]] relation
      * @param type $relation | Class to translate content
      * @return type
      * @author Ngbwa Ngbwa Hugues ngbwahugues@gmail.com

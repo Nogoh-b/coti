@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\member\models;
+namespace app\modules\v2\modules\member\models;
 
 use Yii;
 use yii\db\ActiveRecord;
-use app\modules\v1\modules\epargne\models\BankSystem;
+use app\modules\v2\modules\epargne\models\BankSystem;
 
 /**
  * This is the model class for table "document_kyc".

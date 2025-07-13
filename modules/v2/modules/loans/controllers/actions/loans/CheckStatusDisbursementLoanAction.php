@@ -1,15 +1,15 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers\actions\loans;
+namespace app\modules\v2\modules\loans\controllers\actions\loans;
 
-use app\modules\v1\modules\association\models\PayerReceiveTontine;
-use app\modules\v1\modules\association\models\PayerTontine;
-use app\modules\v1\modules\association\models\Tontines;
-use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v2\modules\association\models\PayerReceiveTontine;
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\association\models\Tontines;
+use app\modules\v2\modules\loans\models\TransactionDepositLoans;
 use Yii;
 use linslin\yii2\curl;
 //use Curl\Curl;
-class CheckStatusDisbursementLoanAction extends \app\modules\v1\base\BaseAction
+class CheckStatusDisbursementLoanAction extends \app\modules\v2\base\BaseAction
 {
     public function run($paymentCode)
     {

@@ -18,7 +18,7 @@ class UpdateCodeCash extends BaseAction
     public function run($number_saving_account)
     {
         /*$sA = Yii::$app->runAction(
-            'v1/epargne/epargne-account/view-account',
+            'v2/epargne/epargne-account/view-account',
             [
                 'number_saving_account' => $number_saving_account,
             ]

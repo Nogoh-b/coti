@@ -1,30 +1,30 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\models;
+namespace app\modules\v2\modules\i18n\models;
 
-use app\modules\v1\modules\citations\models\Author;
-use app\modules\v1\modules\citations\models\Citation;
-use app\modules\v1\modules\citations\models\Movement;
-use app\modules\v1\modules\citations\models\MovementType;
-use app\modules\v1\modules\docs\models\TypeDocument;
-use app\modules\v1\modules\figures\models\Figure;
-use app\modules\v1\modules\formulas\models\Formula;
-use app\modules\v1\modules\location\models\Country;
-use app\modules\v1\modules\location\models\District;
-use app\modules\v1\modules\location\models\Division;
-use app\modules\v1\modules\location\models\Region;
-use app\modules\v1\modules\notifications\models\Notification;
-use app\modules\v1\modules\sanctions\models\Sanction;
-use app\modules\v1\modules\schoolParams\models\Category;
-use app\modules\v1\modules\schoolParams\models\Cycle;
-use app\modules\v1\modules\schoolParams\models\Domain;
-use app\modules\v1\modules\schoolParams\models\Exam;
-use app\modules\v1\modules\schoolParams\models\ExamType;
-use app\modules\v1\modules\schoolParams\models\Formation;
-use app\modules\v1\modules\schoolParams\models\Level;
-use app\modules\v1\modules\schoolParams\models\Section;
-use app\modules\v1\modules\schoolParams\models\Speciality;
-use app\modules\v1\modules\schoolParams\models\SpecialityType;
+use app\modules\v2\modules\citations\models\Author;
+use app\modules\v2\modules\citations\models\Citation;
+use app\modules\v2\modules\citations\models\Movement;
+use app\modules\v2\modules\citations\models\MovementType;
+use app\modules\v2\modules\docs\models\TypeDocument;
+use app\modules\v2\modules\figures\models\Figure;
+use app\modules\v2\modules\formulas\models\Formula;
+use app\modules\v2\modules\location\models\Country;
+use app\modules\v2\modules\location\models\District;
+use app\modules\v2\modules\location\models\Division;
+use app\modules\v2\modules\location\models\Region;
+use app\modules\v2\modules\notifications\models\Notification;
+use app\modules\v2\modules\sanctions\models\Sanction;
+use app\modules\v2\modules\schoolParams\models\Category;
+use app\modules\v2\modules\schoolParams\models\Cycle;
+use app\modules\v2\modules\schoolParams\models\Domain;
+use app\modules\v2\modules\schoolParams\models\Exam;
+use app\modules\v2\modules\schoolParams\models\ExamType;
+use app\modules\v2\modules\schoolParams\models\Formation;
+use app\modules\v2\modules\schoolParams\models\Level;
+use app\modules\v2\modules\schoolParams\models\Section;
+use app\modules\v2\modules\schoolParams\models\Speciality;
+use app\modules\v2\modules\schoolParams\models\SpecialityType;
 
 /**
  * This is the model class for table "source_message".
@@ -35,7 +35,7 @@ use app\modules\v1\modules\schoolParams\models\SpecialityType;
  *
  * @property Message[] $messages
  */
-class SourceMessage extends \app\modules\v1\base\ActiveRecord
+class SourceMessage extends \app\modules\v2\base\ActiveRecord
 {
 
     /**

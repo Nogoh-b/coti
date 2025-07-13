@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers;
+namespace app\modules\v2\modules\loans\controllers;
 
-use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 
@@ -12,7 +12,7 @@ class CommissionsController extends BaseActiveController
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\loans\models\Commission';
+    public $modelClass = 'app\modules\v2\modules\loans\models\Commission';
     
 /**
  * 
@@ -81,7 +81,7 @@ class CommissionsController extends BaseActiveController
         
         $actions += [
             'validate' => [
-                'class' => 'app\modules\v1\modules\loans\controllers\actions\loans\ValideOtpCommissionAction',
+                'class' => 'app\modules\v2\modules\loans\controllers\actions\loans\ValideOtpCommissionAction',
                 'modelClass' => $this->modelClass
             ],
         ];

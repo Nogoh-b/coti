@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\reporting;
+namespace app\modules\v2\modules\epargne\controllers\actions\reporting;
 
 use yii\rest\Action;
 

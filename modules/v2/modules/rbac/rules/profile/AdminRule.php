@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\rules\profile;
+namespace app\modules\v2\modules\rbac\rules\profile;
 
 use yii\rbac\Rule;
 class AdminRule extends Rule

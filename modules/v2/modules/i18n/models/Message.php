@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\models;
+namespace app\modules\v2\modules\i18n\models;
 
 use Yii;
 
@@ -13,7 +13,7 @@ use Yii;
  *
  * @property SourceMessage $id0
  */
-class Message extends \app\modules\v1\base\ActiveRecord
+class Message extends \app\modules\v2\base\ActiveRecord
 {
     /**
      * {@inheritdoc}

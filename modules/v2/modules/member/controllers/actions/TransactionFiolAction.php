@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions;
+namespace app\modules\v2\modules\member\controllers\actions;
 
-use app\modules\v1\modules\association\models\PayerTontine;
-use app\modules\v1\modules\member\models\Parrainage;
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\member\models\Parrainage;
 
 use Yii;
 use Curl\Curl;
-class TransactionFiolAction extends \app\modules\v1\base\BaseAction
+class TransactionFiolAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id,$fiol)
     {

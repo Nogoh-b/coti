@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\models;
+namespace app\modules\v2\modules\rbac\models;
 
 use app\components\DateManager;
-use app\modules\v1\modules\account\models\User;
+use app\modules\v2\modules\account\models\User;
 use Yii;
 
 /**

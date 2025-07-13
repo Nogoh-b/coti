@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers;
+namespace app\modules\v2\modules\member\controllers;
 
-use app\modules\v1\base\ParamAuth;
-use app\modules\v1\base\BaseActiveController;
+use app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
 use yii\filters\AccessControl;
 
 class KycController extends BaseActiveController
@@ -11,7 +11,7 @@ class KycController extends BaseActiveController
     /**
      * @var string the DocumentKyc ActiveRecord class (in member module)
      */
-    public $modelClass = 'app\modules\v1\modules\member\models\DocumentKyc'; 
+    public $modelClass = 'app\modules\v2\modules\member\models\DocumentKyc'; 
 
     /**
      * {@inheritdoc}
@@ -61,42 +61,42 @@ class KycController extends BaseActiveController
         return array_merge($actions, [
             // List KYC documents for an account
             'index'     => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\IndexAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\IndexAction',
                 'modelClass' => $this->modelClass,
             ],
             // View a specific KYC document
             'view'      => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\ViewAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\ViewAction',
                 'modelClass' => $this->modelClass,
             ],
             // Upload a KYC document
             'upload'    => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\UploadAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\UploadAction',
                 'modelClass' => $this->modelClass,
             ],
             // Validate a KYC document
             'validate'  => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\ValidateAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\ValidateAction',
                 'modelClass' => $this->modelClass,
             ],
             // Refuse a KYC document
             'refuse'    => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\RefuseAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\RefuseAction',
                 'modelClass' => $this->modelClass,
             ],
             // List pending documents
             'pending'   => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\PendingAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\PendingAction',
                 'modelClass' => $this->modelClass,
             ],
             // List validated documents
             'validated' => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\ValidatedAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\ValidatedAction',
                 'modelClass' => $this->modelClass,
             ],
             // List refused documents
             'refused'   => [
-                'class'      => 'app\modules\v1\modules\member\controllers\actions\kyc\RefusedAction',
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\RefusedAction',
                 'modelClass' => $this->modelClass,
             ],
         ]);

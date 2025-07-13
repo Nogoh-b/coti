@@ -3,7 +3,7 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations' =>'v1/association/default'],
+        'controller' => ['v2/associations' =>'v2/association/default'],
         'except' => ['create','delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -28,7 +28,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/member' =>'v1/association/member'],
+        'controller' => ['v2/associations/member' =>'v2/association/member'],
         'except' => ['index','delete'],
         'extraPatterns' => [
             'OPTIONS,POST update' => 'update-member' ,
@@ -38,7 +38,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/members' =>'v1/association/member-projet'],
+        'controller' => ['v2/associations/tontine/members' =>'v2/association/member-projet'],
         'pluralize' => false,
         'extraPatterns' => [
             'POST  reasons' => 'get-reasons',
@@ -48,7 +48,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine' =>'v1/association/tontine'],
+        'controller' => ['v2/associations/tontine' =>'v2/association/tontine'],
         'except' => ['index','delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate' ,
@@ -95,7 +95,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/activities' =>'v1/association/activity'],
+        'controller' => ['v2/associations/tontine/activities' =>'v2/association/activity'],
        
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate' ,
@@ -108,7 +108,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/activities/notations' =>'v1/association/notation-activity'],
+        'controller' => ['v2/associations/tontine/activities/notations' =>'v2/association/notation-activity'],
         'except' => ['delete'],
         'extraPatterns' => [
 
@@ -117,7 +117,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/categories' =>'v1/association/category'],
+        'controller' => ['v2/associations/categories' =>'v2/association/category'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -130,7 +130,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/documents' =>'v1/association/document'],
+        'controller' => ['v2/associations/documents' =>'v2/association/document'],
         'except' => ['view','index'],
         'extraPatterns' => [
             'OPTIONS,POST desable/{id}' => 'desable',
@@ -144,7 +144,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/documents' =>'v1/association/document-tontine'],
+        'controller' => ['v2/associations/tontine/documents' =>'v2/association/document-tontine'],
         'except' => ['view','index','create'],
         'extraPatterns' => [
             'OPTIONS,POST add' => 'add'
@@ -154,7 +154,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/data/bank' =>'v1/association/data-finance'],
+        'controller' => ['v2/associations/data/bank' =>'v2/association/data-finance'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -165,7 +165,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/data/bank/provider' =>'v1/association/data-finance-provider'],
+        'controller' => ['v2/associations/data/bank/provider' =>'v2/association/data-finance-provider'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -176,7 +176,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/send/bank' =>'v1/association/send-bank'],
+        'controller' => ['v2/associations/send/bank' =>'v2/association/send-bank'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate' => 'validate',
@@ -188,7 +188,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/send/mobile/money' =>'v1/association/send-to-mobile-money'],
+        'controller' => ['v2/associations/send/mobile/money' =>'v2/association/send-to-mobile-money'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,POST validate/{id}' => 'validate',
@@ -200,7 +200,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/want/pay/receive' =>'v1/association/want-pay-receive-tontine'],
+        'controller' => ['v2/associations/tontine/want/pay/receive' =>'v2/association/want-pay-receive-tontine'],
         'except' => ['delete','update'],
         'extraPatterns' => [
             'OPTIONS,POST validate' => 'validate-pay-receive',
@@ -216,7 +216,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/pay/receive' =>'v1/association/pay-receive-tontine'],
+        'controller' => ['v2/associations/tontine/pay/receive' =>'v2/association/pay-receive-tontine'],
         'except' => ['delete','update'],
         'extraPatterns' => [
             'OPTIONS,GET conflics' => 'conflic-pay-receive',
@@ -226,7 +226,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/step' =>'v1/association/step-tontine'],
+        'controller' => ['v2/associations/tontine/step' =>'v2/association/step-tontine'],
        // 'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -238,12 +238,12 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/subscription-plans-associations' => 'v1/association/subscription-plan'],
+        'controller' => ['v2/subscription-plans-associations' => 'v2/association/subscription-plan'],
         'pluralize' => false,
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations' =>'v1/association/association-subscriptions'],
+        'controller' => ['v2/associations' =>'v2/association/association-subscriptions'],
         'pluralize' => false,
         'extraPatterns' => [
             'GET  {id}/all-subscriptions' => 'by-association',
@@ -260,7 +260,7 @@ return [
 
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine' =>'v1/association/reasons'],
+        'controller' => ['v2/associations/tontine' =>'v2/association/reasons'],
         'pluralize' => false,
         'extraPatterns' => [
             'POST  reasons' => 'get-reasons',
@@ -269,7 +269,7 @@ return [
 
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/associations/tontine/requests' =>'v1/association/membership-request'],
+        'controller' => ['v2/associations/tontine/requests' =>'v2/association/membership-request'],
         'pluralize' => false,
         'extraPatterns' => [
             'POST  admin/join/parrain' => 'admin-request-join-parrain',

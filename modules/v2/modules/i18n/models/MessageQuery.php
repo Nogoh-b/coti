@@ -1,8 +1,8 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\models;
+namespace app\modules\v2\modules\i18n\models;
 
-use app\modules\v1\components\Filemanager;
+use app\modules\v2\components\Filemanager;
 use yii\web\NotFoundHttpException;
 
 /**

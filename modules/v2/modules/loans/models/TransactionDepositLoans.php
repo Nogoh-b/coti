@@ -1,19 +1,19 @@
 <?php
 
-namespace app\modules\v1\modules\loans\models;
+namespace app\modules\v2\modules\loans\models;
 
 use app\components\DateManager;
 use app\components\StringManager;
 use app\models\ContactForm;
-use app\modules\v1\base\ActiveRecord;
-use app\modules\v1\components\Mail;
-use app\modules\v1\modules\association\models\Associations;
-use app\modules\v1\modules\association\models\MemberProjet;
-use app\modules\v1\modules\association\models\PayerTontine;
-use app\modules\v1\modules\association\models\Tontines;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\base\ActiveRecord;
+use app\modules\v2\components\Mail;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\MemberProjet;
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\association\models\Tontines;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\epargne\models\BankOperator;
 
 use linslin\yii2\curl;
 use Yii;

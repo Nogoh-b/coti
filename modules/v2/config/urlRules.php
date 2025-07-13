@@ -20,7 +20,7 @@ $business = require __DIR__ . '/../modules/business/config/urlRules.php';
 $urlRules =[
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/default' => 'v1/default'],
+        'controller' => ['v2/default' => 'v2/default'],
         'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
 

@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\rbac;
+namespace app\modules\v2\modules\rbac;
 
 /**
  * Class Module
- * @package app\modules\v1\modules\rbac
+ * @package app\modules\v2\modules\rbac
  * @version v1.0.0
  * @author  hugues cedric ngbwahugues@gmail.com
  * @-
@@ -14,7 +14,7 @@ class Module extends \yii\base\Module
     /**
      * {@inheritdoc}
      */
-    public $controllerNamespace = 'app\modules\v1\modules\rbac\controllers';
+    public $controllerNamespace = 'app\modules\v2\modules\rbac\controllers';
 
     /**
      * {@inheritdoc}

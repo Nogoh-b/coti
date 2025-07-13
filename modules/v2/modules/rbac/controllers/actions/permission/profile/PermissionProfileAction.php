@@ -1,13 +1,13 @@
 <?php
 
-namespace app\modules\v1\modules\rbac\controllers\actions\permission\profile;
+namespace app\modules\v2\modules\rbac\controllers\actions\permission\profile;
 
-use app\modules\v1\modules\rbac\models\AuthItem;
-use app\modules\v1\modules\rbac\rules\profile\AuthorProfileRule;
-use app\modules\v1\modules\rbac\rules\profile\AuthorRessourceRule;
+use app\modules\v2\modules\rbac\models\AuthItem;
+use app\modules\v2\modules\rbac\rules\profile\AuthorProfileRule;
+use app\modules\v2\modules\rbac\rules\profile\AuthorRessourceRule;
 use Yii;
 
-class PermissionProfileAction extends \app\modules\v1\base\BaseAction{
+class PermissionProfileAction extends \app\modules\v2\base\BaseAction{
     // creation des rôles de la plateforme
 
     public function run()

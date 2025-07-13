@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions;
+namespace app\modules\v2\modules\member\controllers\actions;
 
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\member\models\Personne;
 use Yii;
 use Curl\Curl;
-class ValidateCustomerAction extends \app\modules\v1\base\BaseAction
+class ValidateCustomerAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {

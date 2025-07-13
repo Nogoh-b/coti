@@ -1,19 +1,19 @@
 <?php
 
-namespace app\modules\v1\modules\i18n\controllers;
+namespace app\modules\v2\modules\i18n\controllers;
 
-use app\modules\v1\modules\rbac\models\AuthItem;
+use app\modules\v2\modules\rbac\models\AuthItem;
 use Yii;
-use \app\modules\v1\base\ParamAuth;
+use \app\modules\v2\base\ParamAuth;
 use yii\filters\AccessControl;
-use app\modules\v1\modules\i18n\models\SourceMessage;
+use app\modules\v2\modules\i18n\models\SourceMessage;
 
-class SourceMessageController extends \app\modules\v1\base\BaseActiveController
+class SourceMessageController extends \app\modules\v2\base\BaseActiveController
 {
     /**
      * @var string the model classe name. 
      */
-    public $modelClass = 'app\modules\v1\modules\i18n\models\SourceMessage';
+    public $modelClass = 'app\modules\v2\modules\i18n\models\SourceMessage';
     /**
      * @var string the scenario used for updating a model.
      */
@@ -65,12 +65,12 @@ class SourceMessageController extends \app\modules\v1\base\BaseActiveController
         
         $actions += [
            'copy' => [
-                'class' => 'app\modules\v1\modules\i18n\controllers\actions\SourceMessage\CopyAction',
+                'class' => 'app\modules\v2\modules\i18n\controllers\actions\SourceMessage\CopyAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
            'un-set' => [
-                'class' => 'app\modules\v1\modules\i18n\controllers\actions\SourceMessage\UnSetTranslateAction',
+                'class' => 'app\modules\v2\modules\i18n\controllers\actions\SourceMessage\UnSetTranslateAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

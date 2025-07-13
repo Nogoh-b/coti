@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\controllers\actions\banks;
+namespace app\modules\v2\modules\epargne\controllers\actions\banks;
 
 use Yii;
 use yii\rest\Action;
@@ -11,7 +11,7 @@ use yii\web\ServerErrorHttpException;
 /**
  * UpdateBankAction updates an existing bank record.
  */
-class UpdateBankAction extends \app\modules\v1\base\BaseAction
+class UpdateBankAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id)
     {

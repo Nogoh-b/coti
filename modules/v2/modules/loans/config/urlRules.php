@@ -3,7 +3,7 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/loans/commissions' =>'v1/loans/commissions'],
+        'controller' => ['v2/loans/commissions' =>'v2/loans/commissions'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -13,7 +13,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/loans/penalities' =>'v1/loans/penalities'],
+        'controller' => ['v2/loans/penalities' =>'v2/loans/penalities'],
         'except' => ['create','delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -23,7 +23,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/loans/deposit' =>'v1/loans/deposit-loans'],
+        'controller' => ['v2/loans/deposit' =>'v2/loans/deposit-loans'],
         'except' => ['delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',

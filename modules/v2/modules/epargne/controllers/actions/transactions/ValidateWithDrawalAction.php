@@ -1,10 +1,10 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\transactions;
-use app\modules\v1\base\CoreApiHelper;
+namespace app\modules\v2\modules\epargne\controllers\actions\transactions;
+use app\modules\v2\base\CoreApiHelper;
 use yii\rest\Action;
-use app\modules\v1\modules\epargne\services\EpargneTransactionService;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
-use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\modules\member\models\Personne;
 
 use Yii;
 

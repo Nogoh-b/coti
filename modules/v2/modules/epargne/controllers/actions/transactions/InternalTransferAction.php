@@ -1,15 +1,15 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\transactions;
+namespace app\modules\v2\modules\epargne\controllers\actions\transactions;
 
 use Yii;
-use app\modules\v1\components\Payment;
-use app\modules\v1\base\BaseAction;
+use app\modules\v2\components\Payment;
+use app\modules\v2\base\BaseAction;
 use yii\web\BadRequestHttpException;
-use app\modules\v1\modules\epargne\models\DataBankOperator;
-use app\modules\v1\modules\epargne\models\BankOperator;
-use app\modules\v1\modules\epargne\models\TransactionEpargneAccount;
-use app\modules\v1\base\CoreApiHelper;
-use app\modules\v1\modules\epargne\services\EpargneTransactionService;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
+use app\modules\v2\base\CoreApiHelper;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
 
 // 1. Dépôt en espèces
 class InternalTransferAction extends BaseAction

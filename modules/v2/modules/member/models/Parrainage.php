@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\member\models;
+namespace app\modules\v2\modules\member\models;
 
 use app\components\DateManager;
 use Yii;

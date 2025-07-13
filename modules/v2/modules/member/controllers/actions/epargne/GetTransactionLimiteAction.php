@@ -1,10 +1,10 @@
 <?php
 
-namespace app\modules\v1\modules\member\controllers\actions\epargne;
+namespace app\modules\v2\modules\member\controllers\actions\epargne;
 
 use Yii;
 use yii\web\NotFoundHttpException;
-class GetTransactionLimiteAction extends \app\modules\v1\base\BaseAction
+class GetTransactionLimiteAction extends \app\modules\v2\base\BaseAction
 {
     public function run($id,$date_start_recent, $date_end_recent,$page)
     {

@@ -1,9 +1,9 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\models;
-use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\epargne\models\EpargneAccount;
-use app\modules\v1\modules\epargne\models\ProductMarket;
+namespace app\modules\v2\modules\epargne\models;
+use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\epargne\models\EpargneAccount;
+use app\modules\v2\modules\epargne\models\ProductMarket;
 
 use Yii;
 use yii\db\ActiveRecord;

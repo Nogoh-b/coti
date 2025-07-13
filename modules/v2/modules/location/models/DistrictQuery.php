@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\location\models;
+namespace app\modules\v2\modules\location\models;
 
 /**
  * This is the ActiveQuery class for [[District]].

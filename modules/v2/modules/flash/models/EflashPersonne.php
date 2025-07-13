@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\flash\models;
+namespace app\modules\v2\modules\flash\models;
 
 use Yii;
 

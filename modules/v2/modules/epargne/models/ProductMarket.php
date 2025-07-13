@@ -1,6 +1,6 @@
 <?php
 
-namespace app\modules\v1\modules\epargne\models;
+namespace app\modules\v2\modules\epargne\models;
 
 use Yii;
 use yii\db\ActiveRecord;

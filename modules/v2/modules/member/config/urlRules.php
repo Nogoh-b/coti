@@ -3,7 +3,7 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/member' =>'v1/member/default'],
+        'controller' => ['v2/member' =>'v2/member/default'],
        // 'except' => ['index', 'create','delete'],
         'extraPatterns' => [
             'OPTIONS,GET {id}/kyc'                                  => 'kyc_index',
@@ -36,7 +36,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/member/parrains' =>'v1/member/parrain'],
+        'controller' => ['v2/member/parrains' =>'v2/member/parrain'],
        'except' => ['index','delete'],
         'extraPatterns' => [
             //...

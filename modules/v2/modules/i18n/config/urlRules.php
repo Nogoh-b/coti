@@ -1,13 +1,13 @@
 <?php
 
 /**
- * v1/i18n Rules
+ * v2/i18n Rules
  */
 
 return [
     [
         'class' => 'yii\rest\UrlRule', 
-        'controller' => ['v1/i18n/messages' => 'v1/i18n/message',],
+        'controller' => ['v2/i18n/messages' => 'v2/i18n/message',],
         'extraPatterns' => [
             'set-language' => 'set-language',
             'OPTIONS,POST set' => 'set-message',
@@ -18,7 +18,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/i18n/message/sources' => 'v1/i18n/source-message',],
+        'controller' => ['v2/i18n/message/sources' => 'v2/i18n/source-message',],
         'extraPatterns' => [
             'OPTIONS,POST copy'=>'copy',
             'OPTIONS,POST un-set'=>'un-set',

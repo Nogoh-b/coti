@@ -1,11 +1,11 @@
 <?php
 
-namespace app\modules\v1\modules\loans\controllers\actions\loans;
+namespace app\modules\v2\modules\loans\controllers\actions\loans;
 
-use app\modules\v1\modules\loans\models\Commission;
+use app\modules\v2\modules\loans\models\Commission;
 use Yii;
 
-class ValideOtpCommissionAction extends \app\modules\v1\base\BaseAction
+class ValideOtpCommissionAction extends \app\modules\v2\base\BaseAction
 {
     public function run($pin,$id) 
     {

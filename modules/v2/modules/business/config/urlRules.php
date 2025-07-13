@@ -3,7 +3,7 @@
 return [
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/business/ticket/product' =>'v1/business/default'],
+        'controller' => ['v2/business/ticket/product' =>'v2/business/default'],
         //'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
@@ -15,7 +15,7 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
-        'controller' => ['v1/business/location/product' =>'v1/business/location'],
+        'controller' => ['v2/business/location/product' =>'v2/business/location'],
         //'except' => ['delete', 'create', 'update', ],
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',

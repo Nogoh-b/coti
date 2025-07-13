@@ -1,6 +1,6 @@
 <?php
-namespace app\modules\v1\modules\epargne\controllers\actions\transactions;
-use app\modules\v1\base\CoreApiHelper;
+namespace app\modules\v2\modules\epargne\controllers\actions\transactions;
+use app\modules\v2\base\CoreApiHelper;
 use yii\rest\Action;
 use Yii;
 

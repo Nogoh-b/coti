@@ -1,5 +1,5 @@
 <?php
-namespace app\modules\v1\modules\flash\controllers\actions\fee_interest;
+namespace app\modules\v2\modules\flash\controllers\actions\fee_interest;
 
 use yii\rest\Action;
 
