@@ -47,8 +47,13 @@ class ValidateWithDrawalAction extends Action
             throw new \yii\web\BadRequestHttpException('Invalid JSON data');
         }
         $service = new EpargneTransactionService();
-        // $result = $service->processWithdrawalCash($dto, 'MOMO');
-        $result = $service->processWithdrawalCash($dto, $resp['data']['provider']);
+        $result ;
+        if(isset($resp['data']['targetSavingsAccountCode']) ){
+            $dto['target_savings_account_code'] = $resp['data']['targetSavingsAccountCode'];
+            $result = $this->callCore('POST', 'transaction-saving-account/internal_transfer', $dto, []);
+        }else{
+            $result = $service->processWithdrawalCash($dto, $resp['data']['provider'])  ;
+        }
         return $result;
 
         

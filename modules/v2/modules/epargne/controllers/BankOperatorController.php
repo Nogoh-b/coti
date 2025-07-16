@@ -38,6 +38,7 @@ class BankOperatorController extends BaseActiveController
                         'create',
                         'view',
                         'index',
+                        'check-available-fund',
                         'set-active'
                         
                     ],
@@ -84,6 +85,11 @@ class BankOperatorController extends BaseActiveController
                 'class' => 'app\modules\v2\modules\epargne\controllers\actions\bank\SetActiveBankOperatorAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
+            ],
+
+            'check-available-fund' => [
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\bank\CheckAvailableFundAction',
+                'modelClass' => $this->modelClass,
             ]
         ];
 

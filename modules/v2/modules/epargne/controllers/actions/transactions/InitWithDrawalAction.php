@@ -62,7 +62,8 @@ class InitWithDrawalAction extends BaseAction
             "transactionType" => 0,
             "amount" => $dto['amount'],
             "provider" => $dto['type'],
-            "savingsAccountCode" => $dto['savings_account_code']
+            "savingsAccountCode" => $dto['savings_account_code'],
+            "targetSavingsAccountCode" => $dto['target_saving_account_code']
         ];
 
         $resp = $this->callCore('POST', 'otp/send', $params);

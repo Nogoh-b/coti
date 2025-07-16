@@ -90,6 +90,14 @@ class BankOperator extends ActiveRecord
          
         return $model->solde >= $amount ? true : false;
     }
+    static function getProviderhasSufisantFund($amount)
+    {
+        return BankOperator::find()
+            ->select(['id', 'name', 'status', 'code']) // sans 'solde'
+            ->where(['status' => 1])
+            ->andWhere(['>=', 'solde', $amount])
+            ->all();
+    }
 
     static function hasSufisantFundOnProviderByCode($code, $amount)
     {

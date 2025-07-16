@@ -18,6 +18,8 @@ return [
             'GET {id}/activity'    => 'activity',  // Historique d’activités
             'GET {id}/summary'     => 'summary-account',   // Résumé complet
             'GET summary'     => 'summary',   // Résumé complet
+            'OPTIONS,GET <amount>/check-fund' => 'check-available-fund',
+            'OPTIONS,GET <promo_code>/check-partner' => 'check-partner',
             'GET {id}/pending-docs'     => 'summary',   // Résumé complet
             'GET <number_saving_account>' => 'view-account',
             'GET <number_saving_account>/update-code-cash' => 'update-code-cash',
@@ -266,6 +268,7 @@ return [
         
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
+            'OPTIONS,GET check-fund/<amount>' => 'check-available-fund',
             'OPTIONS,POST change/status/{id}' => 'set-active'
 
             //...
