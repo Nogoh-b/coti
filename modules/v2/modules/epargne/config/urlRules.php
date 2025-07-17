@@ -103,6 +103,9 @@ return [
             'GET inactives'         => 'inactives', // Banques désactivées
             'GET {id}/customers'         => 'list-customers',
             'POST request-link-existing-account' => 'request-link-existing-account',
+            'GET request-list' => 'request-list',
+            'POST validate-linked-account/<personneId:\d+>' => 'validate-linked-account',
+
  
         ],
     ],

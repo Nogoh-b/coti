@@ -21,14 +21,13 @@ class RequestLinkExistingAccountAction extends BaseAction
             throw new BadRequestHttpException("personne_id, bank_system_id et number_saving_account sont requis.");
         }
         $cEservice = new CompteEpargneService();
-        return $cEservice->getAccount($numberSavingAccount);
-
-        if (!$coreResponse || empty($coreResponse['success']) || empty($coreResponse['data'])) {
+        $coreResponse = $cEservice->getAccount($numberSavingAccount);
+        if (!$coreResponse) {
             throw new BadRequestHttpException("Ce compte n'existe pas dans le core.");
         }
 
-        $coreData = $coreResponse['data'];
-        $codeCustomer = $coreData['code_customer'] ?? null;
+        $coreData = $coreResponse;//['data'];
+        $codeCustomer = $coreData['customer']['customer_code'] ?? null;
 
         if (!$codeCustomer) {
             throw new BadRequestHttpException("Impossible de récupérer le code client du compte.");
@@ -46,7 +45,7 @@ class RequestLinkExistingAccountAction extends BaseAction
             $relation->bank_system_idbank_system = $bankSystemId;
             $relation->code_customer = $codeCustomer;
             $relation->number_saving_account = $numberSavingAccount;
-            $relation->status = 0; // En attente de validation
+            $relation->status = 2; // En attente de validation
             $relation->date = date('Y-m-d H:i:s');
 
             if (!$relation->save()) {
@@ -57,7 +56,7 @@ class RequestLinkExistingAccountAction extends BaseAction
         }
 
         // Étape 1 : la relation existe déjà sans numéro de compte
-        if ($relation->number_saving_account) {
+        if ($relation->number_saving_account && $relation->status != 2) {
             throw new BadRequestHttpException("Cette personne est déjà liée à un compte.");
         }
 
@@ -67,7 +66,7 @@ class RequestLinkExistingAccountAction extends BaseAction
         }
 
         $relation->number_saving_account = $numberSavingAccount;
-        $relation->status = 0;
+        $relation->status = 2;
         $relation->date = date('Y-m-d H:i:s');
 
         if (!$relation->save()) {
