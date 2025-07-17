@@ -29,7 +29,7 @@ class BankSystemController extends BaseActiveController
             'class' => AccessControl::className(),
             'rules' => [
                 [
-                    'actions' => ['create', 'update', 'disable', 'enable','list-customers'],
+                    'actions' => ['create', 'update', 'disable', 'enable','list-customers','request-link-existing-account'],
                     'allow'   => true,
                     'roles'   => ['@'],
                 ],
@@ -96,6 +96,11 @@ class BankSystemController extends BaseActiveController
                 'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\ListDisabledBanksAction',
                 'modelClass' => $this->modelClass,
             ],
+            'request-link-existing-account' => [
+                'class'  => 'app\modules\v2\modules\epargne\controllers\actions\banks\RequestLinkExistingAccountAction',
+                'modelClass' => $this->modelClass,
+            ],
+
             'list-customers' => [
                 'class'      => 'app\modules\v2\modules\epargne\controllers\actions\banks\ListCustomersAction',
                 'modelClass' => $this->modelClass,

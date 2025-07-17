@@ -101,7 +101,9 @@ return [
             'PATCH {id}/disable'    => 'disable',   // Désactiver une banque
             'PATCH {id}/enable'     => 'enable',    // Réactiver une banque
             'GET inactives'         => 'inactives', // Banques désactivées
-            'GET {id}/customers'         => 'list-customers', 
+            'GET {id}/customers'         => 'list-customers',
+            'POST request-link-existing-account' => 'request-link-existing-account',
+ 
         ],
     ],
 

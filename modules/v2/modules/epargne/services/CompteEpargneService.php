@@ -36,8 +36,11 @@ class CompteEpargneService
         $mapping = PersonneInBankSystem::find()
             ->where(['number_saving_account' => (string)($number_saving_account)])
             ->one();
-        $account['bank_system'] = $mapping->bank_system_idbank_system ;//? $mapping->attributes : null;
-        $account['personne_id'] = $mapping->personne_id ;//? $mapping->attributes : null;
+        if($mapping){
+            $account['bank_system'] = $mapping->bank_system_idbank_system ;//? $mapping->attributes : null;
+            $account['personne_id'] = $mapping->personne_id ;//? $mapping->attributes : null;
+        }
+
 
         // 4) Retourner le compte enrichi
         return $account;
