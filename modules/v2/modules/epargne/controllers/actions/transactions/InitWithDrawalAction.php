@@ -66,7 +66,7 @@ class InitWithDrawalAction extends BaseAction
             
         ];
         if(isset($dto['target_saving_account_code']))
-            $params['target_saving_account_code'];
+            $params['targetSavingsAccountCode'] = $dto['target_saving_account_code'];
 
         $resp = $this->callCore('POST', 'otp/send', $params);
         return $resp;
