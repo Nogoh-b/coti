@@ -28,7 +28,7 @@ class CheckStatusPaymentAllAction extends \app\modules\v1\base\BaseAction
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INITIATED])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_PROCESSING])
             ->all();
-          // $modelPayments =  PayerTontine::find()->orderBy('updatedAt ASC')->limit(250)->all();
+            //$modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING])->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED])->all();
         }
          if($modelPayments == null){
              return $this->notFound("Payment pendding doesn't exist");

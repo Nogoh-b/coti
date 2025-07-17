@@ -1,0 +1,37 @@
+<?php
+namespace app\modules\v2\modules\epargne\controllers;
+
+use app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
+
+class EpargneAccountTypeController extends BaseActiveController
+{
+    /**
+     * @var string le nom de la classe de modèle
+     */
+    public $modelClass = 'app\modules\v2\modules\epargne\models\EpargneAccount';
+
+    /**
+     * Désactive les actions par défaut et
+     * ne garde qu'index pour lister les types.
+     */
+    public function actions()
+    {
+        $actions = parent::actions();
+        unset(
+            $actions['index'],
+            $actions['view'],
+            $actions['create'],
+            $actions['update'],
+            $actions['delete']
+        );
+
+        // on redéfinit index pour notre action custom
+        $actions['index'] = [
+            'class'      => 'app\modules\v2\modules\epargne\controllers\actions\ListAccountTypesAction',
+            'modelClass' => $this->modelClass,
+        ];
+
+        return $actions;
+    }
+}

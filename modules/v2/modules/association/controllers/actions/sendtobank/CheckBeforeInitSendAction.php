@@ -1,0 +1,22 @@
+<?php
+
+namespace app\modules\v2\modules\association\controllers\actions\sendtobank;
+
+use Yii;
+use app\modules\v2\modules\admin\models\CategoryDocument;
+use app\modules\v2\modules\association\models\Associations;
+use app\modules\v2\modules\association\models\PayerTontine;
+
+class CheckBeforeInitSendAction extends \app\modules\v2\base\BaseAction
+{
+    public function run($id,$date_start_recent, $date_end_recent)
+    {
+        $model =  Associations::findOne(['id'=>$id]) ;
+        if($model == null){
+        return $this->notFound();
+
+        }
+        return $model->statsTransactionsAmountNoSendToBankLimitDate($date_start_recent, $date_end_recent);
+
+    }
+}
