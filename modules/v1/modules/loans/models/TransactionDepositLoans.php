@@ -13,8 +13,6 @@ use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\association\models\Tontines;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
-use app\modules\v1\modules\epargne\models\BankOperator;
-
 use linslin\yii2\curl;
 use Yii;
 
@@ -407,13 +405,10 @@ class TransactionDepositLoans extends  ActiveRecord
     }
     public function sendLoans()
     {
-        if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
-            return NULL;
-        }
         
         $this->provider = $this->dataBankMember->bankOperator->code;
        
-        if($this->provider == self::PROVIDER_OM){  
+       // if($this->provider == self::PROVIDER_OM){  
                     //get Token Disbursement
                 $dataToken = $this->getTokenDisbursement();
                 //return $dataToken;
@@ -446,7 +441,7 @@ class TransactionDepositLoans extends  ActiveRecord
                 $this->paymentCode = $requestPayment['data']['id'];
                 $this->statusloans = 0;
                 return $requestPayment;
-        }else{
+     /*   }else{
 
             $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
             $this->status = self::PAYMENT_STATUS_PENDING;
@@ -454,16 +449,16 @@ class TransactionDepositLoans extends  ActiveRecord
             //$this->nameReceive = $this->dataBankMember->nameReceive;
             $this->dataBankMemberId = $this->dataBankMember->id;
             $this->statusloans = 0;
-        }
+		}*/
         
-        /*if ($this->validate() and $this->save()) {
+        if ($this->validate() and $this->save()) {
             //send SMS or Mail 
-            $this->sendEmail(); 
+           // $this->sendEmail(); 
         
             return $this;
         } else {
             return $this->errors;
-        }*/
+        }
     }
 
 
@@ -484,6 +479,7 @@ class TransactionDepositLoans extends  ActiveRecord
         // send pin by mail
         
        if($this->isNewRecord){
+            
             Mail::sendEmail(
                 $this->datasendEmail(),
                 Mail::TEMPLATE_MAIL_SEND_LOANS_OK,
@@ -491,7 +487,6 @@ class TransactionDepositLoans extends  ActiveRecord
                 $this->member->user,
                 $this->project->association->user
             );
-            BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
 
         }else{
             // if validate token, send money 

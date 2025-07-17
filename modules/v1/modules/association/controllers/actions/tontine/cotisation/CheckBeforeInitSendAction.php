@@ -8,24 +8,18 @@ use app\modules\v1\modules\association\models\Tontines;
 
 class CheckBeforeInitSendAction extends \app\modules\v1\base\BaseAction
 {
-    public function run($id, $idMember = NULL)
+    public function run($id)
     {
         $model =  Tontines::findOne(['id'=>$id]) ;
         if($model == null){
-            return $this->notFound("This Project not found : ".$id);
-        }
-        if($idMember != NULL){
-            return $model->statsTransactionsAmountNoSendReceive($idMember);
-        }
-        else {
+        return $this->notFound("This Project not found : ".$id);
 
-            $modelActiveStep = StepTontine::getEndModel($id);
-            if($modelActiveStep->numberByRound >1){
-
-                return $model->statsManyTransactionsAmountNoSendReceive();
-            }else{
-                return $model->statsTransactionsAmountNoSendReceive();
-            }
+        }
+        $modelActiveStep = StepTontine::getEndModel($id);
+        if($modelActiveStep->numberByRound >1){
+            return $model->statsManyTransactionsAmountNoSendReceive();
+        }else{
+            return $model->statsTransactionsAmountNoSendReceive();
         }
         
 

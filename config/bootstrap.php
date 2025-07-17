@@ -1,20 +1,20 @@
 <?php
-/*
-Yii::setAlias('@UrlApplication', 'https://cotiapi.mendo.cm');
-Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/cotiapi.mendo.cm/');
+
+Yii::setAlias('@UrlApplication', 'https://apicoticdn.mendofinances.com');
+Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/apicoticdn.mendofinances.com/');
 Yii::setAlias('@NameApplication','coti.mendo.cm');
 
-Yii::setAlias('@password-reset-url','https://coti.mendo.cm/reset-password');
-*/
+Yii::setAlias('@password-reset-url','https://coti.mendofinances.com/reset-password');
 
+/*
 Yii::setAlias('@UrlApplication', 'http://localhost:8888/Mendo-coti-api-php');
 Yii::setAlias('@UrlApplicationFile', dirname(dirname(__DIR__)).'/Mendo-coti-api-php/');
 Yii::setAlias('@NameApplication','coti.mendo.cm');
-
-Yii::setAlias('@password-reset-url','https://coti.mendo.cm/reset-password');
+*/
+Yii::setAlias('@password-reset-url','https://coti.mendofinances.com/reset-password');
 //Front-end urlsPathFiles
-Yii::setAlias('@Home','https://coti.mendo.cm');
-Yii::setAlias('@HomeURL','https://coti.mendo.cm');
+Yii::setAlias('@Home','https://coti.mendofinances.com');
+Yii::setAlias('@HomeURL','https://coti.mendofinances.com');
 Yii::setAlias('@ResetPasswordURL','@HomeURL');
 Yii::setAlias('@CancelResetPasswordURL','@HomeURL');
 Yii::setAlias('@AccountActivatedURL','@HomeURL');
@@ -140,25 +140,29 @@ Yii::setAlias('@now_version_val', 'v2');
 // dev version
 
 Yii::setAlias('@codeCashEpargne', '15ee2dbe-07e7-416c-a749-15ee1b5f0de5');
-Yii::setAlias('@payementOM', 'https://apicashdev.mendo.cm/payments/om/makeOMPayment');
-Yii::setAlias('@payementMOMO', 'https://apicashdev.mendo.cm/payments/momo/makeMOMOPayment');
-Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicashdev.mendo.cm/payments/momo/check-status');
-Yii::setAlias('@checkStatutpaymentOM', 'https://apicashdev.mendo.cm/payments/om/check-status');
+Yii::setAlias('@payementOM', 'https://apicashcdn.mendofinances.com/payments/om/makeOMPayment');
+Yii::setAlias('@payementMOMO', 'https://apicashcdn.mendofinances.com/payments/momo/makeMOMOPayment');
+Yii::setAlias('@checkStatutpaymentMOMO', 'https://apicashcdn.mendofinances.com/payments/momo/check-status');
+Yii::setAlias('@checkStatutpaymentOM', 'https://apicashcdn.mendofinances.com/payments/om/check-status');
 
 // URL Withdrawal 
-Yii::setAlias('@WithdrawalUrl', 'https://apicashdev.mendo.cm/withdrawal/disbursement/requestPay');
-Yii::setAlias('@checkStatutWithdrawal', 'https://apicashdev.mendo.cm/withdrawal/disbursement/requestPay');
-Yii::setAlias('@getTokenCashDisbursment', 'https://apicashdev.mendo.cm/withdrawal/disbursement/token' );
+Yii::setAlias('@WithdrawalUrl', 'https://apicashcdn.mendofinances.com/withdrawal/disbursement/requestPay');
+Yii::setAlias('@checkStatutWithdrawal', 'https://apicashcdn.mendofinances.com/withdrawal/disbursement/requestPay');
+Yii::setAlias('@getTokenCashDisbursment', 'https://apicashcdn.mendofinances.com/withdrawal/disbursement/token' );
 
 //KEY CUSTOMER AND SECRET KEY
-Yii::setAlias('@customerKeyDisbursement', 'c4fb20e6-b1ec-48d5-ba20-a9a0313d5e6f' );
-Yii::setAlias('@customerSecretDisbursement', '1221c00a50ba1a8c3d4a691c4311f8bb8a387881' );
+Yii::setAlias('@customerKeyDisbursement', '32bfabd2-df51-49e8-b3b2-72c45db4aba7' );
+Yii::setAlias('@customerSecretDisbursement', 'c853cd1790736a342bac39915f599af6692c5fc8' );
 
 // CREATE CATEGORIE BY KEY 
-Yii::setAlias('@createCategorieByKey', 'https://apicashdev.mendo.cm/category/pubkey/create' );
+Yii::setAlias('@createCategorieByKey', 'https://apicashcdn.mendofinances.com/category/pubkey/create' );
 // CREATE SERVICE BY KEY 
-Yii::setAlias('@createServiceByKey', 'https://apicashdev.mendo.cm/services/pubkey' );
+Yii::setAlias('@createServiceByKey', 'https://apicashcdn.mendofinances.com/services/pubkey' );
 
+
+// category epargne et wallet
+Yii::setAlias('@categoryEpargneMfinances', 'f5bac0d8-377f-4003-9789-f8ef796b0b1c' );
+Yii::setAlias('@categoryWAlletMcoti', '54d71ffa-3d8f-4e06-bfcc-2a652ed71a3a');
 
 // Number by provider 
 
@@ -167,3 +171,4 @@ Yii::setAlias('@payementMOMONumber', '6(7|8[0-4]|5[0-4])');
 
 Yii::setAlias('@callBackTransaction', '@UrlApplication/v1/associations/tontine/call/back/transaction');
 
+                                                                                     

@@ -13,7 +13,7 @@ class CheckStatusPaymentAllAction extends \app\modules\v1\base\BaseAction
     {
         if(ISSET($_GET['id'])){
             $modelPayments= PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING,'tontineId'=>$_GET['id']])
-            ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_ERROR,'tontineId'=>$_GET['id']])
+           // ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_ERROR,'tontineId'=>$_GET['id']])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INIT,'tontineId'=>$_GET['id']])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED,'tontineId'=>$_GET['id']])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INITIATED,'tontineId'=>$_GET['id']])
@@ -22,13 +22,13 @@ class CheckStatusPaymentAllAction extends \app\modules\v1\base\BaseAction
             //$modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING,'tontineId'=>$_GET['id']])->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED,'tontineId'=>$_GET['id']])->all();
         }else{
             $modelPayments= PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING])
-            ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_ERROR])
+           // ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_ERROR])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INIT])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_INITIATED])
             ->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_PROCESSING])
             ->all();
-            //$modelPayments =  PayerTontine::find()->where(['status'=>PayerTontine::PAYMENT_STATUS_PENDING])->orWhere(['status'=>PayerTontine::PAYMENT_STATUS_CORRUPTED])->all();
+          // $modelPayments =  PayerTontine::find()->orderBy('updatedAt ASC')->limit(250)->all();
         }
          if($modelPayments == null){
              return $this->notFound("Payment pendding doesn't exist");

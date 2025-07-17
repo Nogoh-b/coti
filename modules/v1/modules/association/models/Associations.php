@@ -523,6 +523,18 @@ class Associations extends \yii\db\ActiveRecord
         return $this->hasMany(Tontines::class, ['associationId' => 'id'])
         ->where([
             'status'=>Tontines::STATUS_VALIDATE,
+            'is_tontine'=>0
+            ])
+        ->orWhere([
+            'status'=>Tontines::STATUS_CLOSE,
+            'is_tontine'=>0
+        ]);
+    }
+    public function getTontinesWithStats()
+    {
+        return $this->hasMany(Tontines::class, ['associationId' => 'id'])
+        ->where([
+            'status'=>Tontines::STATUS_VALIDATE,
             ])
         ->orWhere([
             'status'=>Tontines::STATUS_CLOSE,
@@ -629,7 +641,7 @@ class Associations extends \yii\db\ActiveRecord
         $totalOMGlobal = 0 ;
         $totalSendToBank = 0;
         $lastSend = null;
-        $tontines =  $this->getTontines()->all();
+        $tontines =  $this->getTontinesWithStats()->all();
 
         foreach ($tontines as $value) {
             $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();

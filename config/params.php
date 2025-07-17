@@ -7,7 +7,7 @@ return [
     ],
     'noreplyEmail' =>[
         'username' => 'no-reply-coti@mendo.cm',
-        'pass' => 'Iz03ik33?',
+        'pass' => '907_Y7yfd',
     ],
     'contactEmail' => [
         'username' => 'coti@mendo.cm',

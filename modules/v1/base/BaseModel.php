@@ -10,9 +10,6 @@ namespace app\modules\v1\base;
 
 use Yii;
 use yii\web\ServerErrorHttpException;
-use app\components\DateManager;
-use app\components\StringManager;
-
 /**
  * Description of BaseModel
  *
@@ -27,6 +24,4 @@ class BaseModel extends \yii\base\Model
     public static function getVersionNamespage(){
          return 'app\modules\v1\modules';
     }
-
-
 }

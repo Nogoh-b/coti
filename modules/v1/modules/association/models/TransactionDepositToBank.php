@@ -10,7 +10,6 @@ use app\modules\v1\modules\account\models\ContactForm;
 use app\modules\v1\modules\loans\models\Commission;
 use Yii;
 use linslin\yii2\curl;
-use app\modules\v1\modules\epargne\models\BankOperator;
 
 /**
  * This is the model class for table "transaction_deposit_to_bank".
@@ -340,8 +339,6 @@ class TransactionDepositToBank extends ActiveRecord
                 $this->sendEmailVirementWithCode();
             }
         }
-        BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
-        
         return true ;
     }
     public function beforeSave($insert)
@@ -358,5 +355,4 @@ class TransactionDepositToBank extends ActiveRecord
 
         return true;
     }
-    
 }
