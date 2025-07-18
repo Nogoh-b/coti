@@ -1,13 +1,14 @@
 <?php
 
 return [
+	'coreApiBaseUrl':'apicorebankingcdn.mendofinances.com'
     'adminEmail' => [
         'username' => 'admin-coti@mendo.cm',
         'pass' => '0123456789Mendolearn',
     ],
     'noreplyEmail' =>[
         'username' => 'no-reply-coti@mendo.cm',
-        'pass' => 'Iz03ik33?',
+        'pass' => '907_Y7yfd',
     ],
     'contactEmail' => [
         'username' => 'coti@mendo.cm',
