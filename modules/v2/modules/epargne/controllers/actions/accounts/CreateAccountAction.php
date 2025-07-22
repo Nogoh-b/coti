@@ -23,7 +23,8 @@ class CreateAccountAction extends BaseAction
         if (empty($body)) {
             $body = Yii::$app->request->post();
         }
-
+        $promo_code = Yii::$app->request->get('promo_code');         
+        $commercial_code = Yii::$app->request->get('commercial_code'); 
         // 1) Validation des paramètres obligatoires
         foreach (['type_savings_account_id','bank_system_id','memberId', 'location_city_id'] as $key) {
             if (!isset($body[$key])) {
@@ -61,8 +62,9 @@ class CreateAccountAction extends BaseAction
         ]);
 
         try {
+            $url = 'savings-accounts/online?promo_code=' . urlencode($promo_code) . '&commercial_code=' . urlencode($commercial_code);
             $response = $client
-                ->post('savings-accounts/online', $payload)
+                ->post($url, $payload)
                 ->addHeaders(['Authorization' => 'Bearer '.Yii::$app->params['coreApiToken']])
                 ->send();
         } catch (HttpClientException $e) {
@@ -90,7 +92,7 @@ class CreateAccountAction extends BaseAction
             }
         }
         $sA =$response->data['data'];
-        // return $sA;
+        return $sA;
         $description = $sA['customer']['first_name'] . ' '.$sA['customer']['last_name'];
         $code_cash = CodeCash::getCodeCash($sA['number_savings_account'] , $description,'10000000',Yii::getAlias('@categoryEpargneMfinances'));
         $responseSA = $this->callCore('GET', 'savings-accounts/'. $sA['id'] .'/upadate-code-cash/'. $code_cash, [], []);

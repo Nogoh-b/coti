@@ -34,7 +34,7 @@ class EpargneAccountController extends BaseActiveController
             'rules' => [
                 [
                     // Publicly accessible read actions (require token)
-                    'actions' => ['index','view', 'view-account', 'balance', 'activity', 'summary','summary-account', 'inactives', 'check-available-fund', 'check-partner'],
+                    'actions' => ['index','view', 'view-account', 'balance', 'activity', 'summary','summary-account', 'inactives', 'check-available-fund', 'check-partner','check-commercial'],
                     'allow'   => true,
                     'roles'   => ['@'],
                 ],
@@ -122,10 +122,18 @@ class EpargneAccountController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
 
-            ],
+            ]
+            
+            ,
             
             'check-partner'   => [
                 'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\CheckPartner',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+
+            ],              
+            'check-commercial'   => [
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\accounts\CheckCommercial',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
 
