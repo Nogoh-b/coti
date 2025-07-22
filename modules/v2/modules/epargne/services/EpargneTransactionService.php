@@ -9,6 +9,7 @@ use app\modules\v2\modules\epargne\models\DataBankOperator;
 use app\modules\v2\modules\epargne\models\BankOperator;
 use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
 use app\modules\v2\base\CoreApiHelper;
+use app\components\StringManager;
 
 class EpargneTransactionService
 {
@@ -21,6 +22,7 @@ class EpargneTransactionService
         $dto = Yii::$app->request->getBodyParams();
         $json = Yii::$app->request->getRawBody();
         $dto = json_decode($json,true);
+        $dto['token'] = (string)StringManager::setToken()  ;
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \yii\web\BadRequestHttpException('Invalid JSON data');
         }
@@ -46,7 +48,9 @@ class EpargneTransactionService
             'type' => 234,        // type de transaction pour calcul commission
             'amount' => $dto['amount'],                  // montant de la transaction
             'number' => $dto['phoneNumber'],            // numéro de l'abonné (OM ou MOMO)
-            'linkCodeCash' => $sA['code_cash']          // code de lien de paiement
+            'linkCodeCash' => $sA['code_cash'],          // code de lien de paiement
+            'token' => $dto['token']       
+            
         ]
         : (object)[
             'provider' => $provider,  // ou Payment::PROVIDER_MOMO
@@ -54,13 +58,28 @@ class EpargneTransactionService
             'amount' => $dto['amount'],                  // montant de la transaction
             'number' => $dto['phoneNumber'],            // numéro de l'abonné (OM ou MOMO)
         ];
-
-        $result =  Payment::buy($paymentData);
-        // return $result;
-        // $result = $provider == Payment::PROVIDER_MOMO ? Payment::withdrawal($paymentData) : Payment::buy($paymentData);
-        $dto['token'] = $result['request_payload']['externalId'];
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_deposit' : 'transaction-saving-account/om_deposit';
         $responseCore = $this->callCore('POST', $endpoint, $dto);
+
+        $result =  Payment::buy($paymentData);
+        if (is_string($result)) {
+            $result = json_decode($result); // maintenant $result est un objet
+        }
+        $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$responseCore['data']['id'].'/update-provider-info', $dto);
+
+        return $tx;
+        /*if (isset($result->data->payToken) && isset($responseCore['data'])) {
+            $model = [
+                'payment_token_provider' => $result->data['payToken'],
+                'status_provider' => $result->data['paymentStatus'],
+                'payment_code' => $result->data['id'],
+                'commission' => Payment::calculCommission($paymentData->type,  $paymentData->amount, $paymentData->provider),
+            ];   
+            $responseCore = $this->callCore('PATCH', 'transaction-saving-account/'.$responseCore['data']['id'].'/update-provider-info', $dto);
+
+        }*/
+        // return $result;
+        // $result = $provider == Payment::PROVIDER_MOMO ? Payment::withdrawal($paymentData) : Payment::buy($paymentData);
         return $responseCore;
         $txModel = new TransactionEpargneAccount();
     
