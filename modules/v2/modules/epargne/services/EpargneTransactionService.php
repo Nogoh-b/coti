@@ -141,11 +141,10 @@ class EpargneTransactionService
             'amount' => intval($dto['amount']),                  // montant de la transaction
             'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
         ];
-
-        $result = Payment::withdrawal($paymentData);
-        $dto['token'] = $result['request_payload']['externalId'];
+        $dto['token'] = (string)StringManager::setToken()  ;
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
+        $result = Payment::withdrawal($paymentData);
         $txModel = new TransactionEpargneAccount();
     
         if(isset($response)){

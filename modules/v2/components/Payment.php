@@ -243,7 +243,8 @@ class Payment {
                 'valid_providers' => [self::PROVIDER_OM, self::PROVIDER_MOMO]
             ];
         }
-        $token = (string)StringManager::setToken();
+        // $token = (string)StringManager::setToken();
+        $token = $data->token;
 
         // 2. Préparation des données
         $params = [
