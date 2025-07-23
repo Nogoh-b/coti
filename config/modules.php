@@ -10,5 +10,6 @@ return[
     'v2' => [
         'class' => 'app\modules\v2\Module',
     ]
+
     //...
 ];

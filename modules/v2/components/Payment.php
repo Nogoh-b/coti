@@ -172,9 +172,10 @@ class Payment {
         }
         // return Payment::calculCommission($data->type, $data->provider);
         // 2. Préparation des données
-        $token = (string)StringManager::setToken();
+        $token = $data->token;
+        $commission = Payment::calculCommission($data->type,  $data->amount, $data->provider) ;
         // $amount = $data->amount + Payment::calculCommission($data->type, $data->provider) * $data->amount;
-        $amount = $data->amount + Payment::calculCommission($data->type,  $data->amount, $data->provider) ;
+        $amount = $data->amount +  $commission;
         
         $params = [
             'subscriberMsisdn' => (string)$data->number,
@@ -217,9 +218,9 @@ class Payment {
             
             // Retourne les infos de débogage + message d'erreur
             $debugInfo['error_message'] = 'Erreur ou Montant insuffisant';
-            return $debugInfo;
+            return $response;
         }
-
+        return $response;
         // 6. Retourne les infos complètes pour le débogage
         return $debugInfo;
     } 
@@ -242,7 +243,8 @@ class Payment {
                 'valid_providers' => [self::PROVIDER_OM, self::PROVIDER_MOMO]
             ];
         }
-        $token = (string)StringManager::setToken();
+        // $token = (string)StringManager::setToken();
+        $token = $data->token;
 
         // 2. Préparation des données
         $params = [

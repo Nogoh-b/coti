@@ -5,17 +5,29 @@ use Yii;
 use yii\web\BadRequestHttpException;
 use app\modules\v2\base\BaseAction;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
-use app\components\CoreApiHelper;
+use app\modules\v2\base\CoreApiHelper;
 use app\modules\v2\modules\epargne\services\CompteEpargneService;
 
 class RequestLinkExistingAccountAction extends BaseAction
 {
+    use CoreApiHelper;
+
     public function run()
     {
         $request = Yii::$app->request->post();
         $personneId = $request['personne_id'] ?? null;
         $bankSystemId = $request['bank_system_id'] ?? null;
         $numberSavingAccount = $request['number_saving_account'] ?? null;
+        $relation = PersonneInBankSystem::findOne([
+            'personne_id' => $personneId,
+            'bank_system_idbank_system' => $bankSystemId
+        ]);
+        if ($relation) {
+            return ['success' => true, 'message' => 'Votre compte coti est eja lié à un compte epargne'];
+        }
+
+        $sa = $this->callCore('GET', 'savings-accounts/'.$numberSavingAccount.'/request-link');
+        return $sa;
 
         if (!$personneId || !$bankSystemId || !$numberSavingAccount) {
             throw new BadRequestHttpException("personne_id, bank_system_id et number_saving_account sont requis.");
@@ -28,9 +40,11 @@ class RequestLinkExistingAccountAction extends BaseAction
 
         $coreData = $coreResponse;//['data'];
         $codeCustomer = $coreData['customer']['customer_code'] ?? null;
+        $emailCustomer = $coreData['customer']['email'] ?? null;
 
-        if (!$codeCustomer) {
-            throw new BadRequestHttpException("Impossible de récupérer le code client du compte.");
+
+        if (!$emailCustomer) {
+            throw new BadRequestHttpException("Impossible de faire la liaison ; vous devez avoir une adresse mail dans le Bank System.");
         }
 
         $relation = PersonneInBankSystem::findOne([

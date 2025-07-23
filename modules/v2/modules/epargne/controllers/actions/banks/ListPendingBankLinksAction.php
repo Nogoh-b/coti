@@ -11,7 +11,8 @@ use app\modules\v2\modules\epargne\services\CompteEpargneService;
 
 class ListPendingBankLinksAction extends BaseAction
 {
-	use CoreApiHelper;
+    use CoreApiHelper;
+
     public function run()
     {
         $pendingLinks = PersonneInBankSystem::find()
@@ -19,27 +20,22 @@ class ListPendingBankLinksAction extends BaseAction
             ->with('personne')
             ->all();
 
+        $results = []; // ✅ Initialisation ici
 
         foreach ($pendingLinks as $link) {
-        	$cEservice = new CompteEpargneService();
+            $cEservice = new CompteEpargneService();
 
-        	$coreData = $cEservice->getAccount($link->number_saving_account ?? null);
+            $coreData = $cEservice->getAccount($link->number_saving_account ?? null);
 
-        	// $coreResponse = $this->callCore('GET', 'customers/'. $link->code_customer, []);
+            $coreDocs = $this->callCore('GET', 'customer/'. $link->code_customer.'/documents', []);
 
-        	$coreDocs = $this->callCore('GET', 'customer/'. $link->code_customer.'/documents', []);
             $kycDocs = DocumentKyc::find()
                 ->where(['personneId' => $link->personne_id])
                 ->asArray()
                 ->all();
 
             $results[] = [
-                'personne' => $link->personne /*[
-                    'id' => $link->personne->id,
-                    'nom' => $link->personne->first_name ?? '',
-                    'prenom' => $link->personne->last_name ?? '',
-                    'email' => $link->personne->mail ?? '',
-                ]*/,
+                'personne' => $link->personne,
                 'code_customer' => $link->code_customer,
                 'number_saving_account' => $link->number_saving_account,
                 'core_account' => $coreData ?? null,

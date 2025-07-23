@@ -20,6 +20,7 @@ return [
             'GET summary'     => 'summary',   // Résumé complet
             'OPTIONS,GET <amount>/check-fund' => 'check-available-fund',
             'OPTIONS,GET <promo_code>/check-partner' => 'check-partner',
+            'OPTIONS,GET <commercial_code>/check-commercial' => 'check-commercial',
             'GET {id}/pending-docs'     => 'summary',   // Résumé complet
             'GET <number_saving_account>' => 'view-account',
             'GET <number_saving_account>/update-code-cash' => 'update-code-cash',
