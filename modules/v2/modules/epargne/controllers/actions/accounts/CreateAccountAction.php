@@ -23,6 +23,8 @@ class CreateAccountAction extends BaseAction
         if (empty($body)) {
             $body = Yii::$app->request->post();
         }
+        // $code_cash = CodeCash::getCodeCash($body['number_savings_account'] , $body['description'],'10000000',Yii::getAlias('@categoryEpargneMfinances'));
+        // return $code_cash;
         $promo_code = Yii::$app->request->get('promo_code');         
         $commercial_code = Yii::$app->request->get('commercial_code'); 
         // 1) Validation des paramètres obligatoires
