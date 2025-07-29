@@ -214,13 +214,13 @@ class MemberProjet extends \yii\db\ActiveRecord
 
         $modelsMemberCurrent = self::find()->where(['memberId'=>$memberId, 'projetId'=>$projet->id])->orderBy('memberPlace DESC')->all();
         $modelsMemberDesable = [];
-        foreach ($modelsMemberCurrent as $value) {
+        /*foreach ($modelsMemberCurrent as $value) {
             if($value->status == 0) {
                 $value->status = 1;
                 $value->clause = 1;
                 return $value->save(false);
             }
-        }
+        }*/
         $cmptPlace = 0; // compteur du nombre de noms du membre dans la tontine
         foreach ($modelsMemberCurrent as $value) {
             // si 
