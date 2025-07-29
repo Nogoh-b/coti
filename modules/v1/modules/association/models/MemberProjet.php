@@ -144,6 +144,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         }
         return $model;
      }
+     
      static function enableMemberSimple($memberId,$projetId){
         $model = self::findOne(['memberId'=>$memberId,'projetId'=>$projetId]);
         if($model != null and $model->status != 1){

@@ -8,6 +8,8 @@ use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 use app\modules\v2\base\CoreApiHelper;
 use app\modules\v2\modules\epargne\services\CompteEpargneService;
 use yii\web\ServerErrorHttpException;
+use app\modules\v2\components\CodeCash;
+
 class ValidateLinkedAccountAction extends BaseAction
 {
     use CoreApiHelper;
@@ -43,7 +45,9 @@ class ValidateLinkedAccountAction extends BaseAction
                 throw new ServerErrorHttpException('Impossible d’enregistrer le lien Personne↔BankSystem : '
                     . json_encode($mapping->getFirstErrors()));
             }
-            
+            $description = $sa['customer']['first_name'] . ' '.$sa['customer']['last_name'];
+            $code_cash = CodeCash::getCodeCash($sa['number_savings_account'] , $description,'10000000',Yii::getAlias('@categoryEpargneMfinances'));
+            $responseSA = $this->callCore('GET', 'savings-accounts/'. $sa['id'] .'/upadate-code-cash/'. $code_cash, [], []);
             Yii::$app->response->setStatusCode(201);
             return $coreData;
         }

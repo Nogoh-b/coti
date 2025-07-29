@@ -7,7 +7,6 @@ use app\modules\v2\base\BaseAction;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 use app\modules\v2\base\CoreApiHelper;
 use app\modules\v2\modules\epargne\services\CompteEpargneService;
-
 class RequestLinkExistingAccountAction extends BaseAction
 {
     use CoreApiHelper;
@@ -26,6 +25,12 @@ class RequestLinkExistingAccountAction extends BaseAction
             return ['success' => true, 'message' => 'Votre compte coti est eja lié à un compte epargne'];
         }
 
+        $cEservice = new CompteEpargneService();
+        $resp =  $cEservice->getAccount($numberSavingAccount);
+        // return $resp['type_savings_account']['canCreateOnline'];
+        if($resp['type_savings_account']['canCreateOnline'] != 1){
+            throw new BadRequestHttpException("Ce compte n'est pas éligible à la création en ligne.");
+        }
         $sa = $this->callCore('GET', 'savings-accounts/'.$numberSavingAccount.'/request-link');
         return $sa;
 
