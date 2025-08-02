@@ -1026,6 +1026,8 @@ class Tontines extends ActiveRecord
             }elseif(!Yii::$app->user->isGuest){
                 if(Yii::$app->user->identity->role != 'member'){
                         $totalAmount = $totalAmount + $value->amount;
+                }else{
+                        $totalAmount = $totalAmount + $value->amount;
                 }
             }
         }

@@ -65,6 +65,7 @@ class EpargneTransactionService
         if (is_string($result)) {
             $result = json_decode($result); // maintenant $result est un objet
         }
+        $dto['payToken'] = $result->data->payToken ?? null;
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$responseCore['data']['id'].'/update-provider-info', $dto);
 
         return $tx;
@@ -136,6 +137,7 @@ class EpargneTransactionService
         }
         $dto['token'] = (string)StringManager::setToken()  ;
 
+        $dto['token'] = (string)StringManager::setToken()  ;
        $paymentData = (object)[
             'provider' => $provider,  // ou Payment::PROVIDER_MOMO
             'nameReceive' => $dataBank->nameReceive,        // type de transaction pour calcul commission

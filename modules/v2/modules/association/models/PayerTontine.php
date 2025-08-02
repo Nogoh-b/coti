@@ -273,7 +273,7 @@ class PayerTontine extends ActiveRecord
 
         $fields = parent::fields();
         unset(
-            $fields['memberId'],
+            // $fields['memberId'],
             $fields['externPayId'],
             $fields['amount'],
             $fields['statusProduct'],
@@ -282,7 +282,10 @@ class PayerTontine extends ActiveRecord
         return $fields + [
             'amount' => function ($model) {
                 return (int)$model->amount;
-            },            
+            },         
+            'memberId' => function ($model) {
+                return (int)$model->memberId;
+            },     
             'amountMany' => function ($model) {
                 return (int)$model->amountMany;
             },
