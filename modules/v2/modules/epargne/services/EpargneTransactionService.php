@@ -143,7 +143,7 @@ class EpargneTransactionService
             'nameReceive' => $dataBank->nameReceive,        // type de transaction pour calcul commission
             'amount' => intval($dto['amount']),                  // montant de la transaction
             'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
-            'token' => $dto['token']       
+            'token' => $dto['token']            // numéro de l'abonné (OM ou MOMO)
         ];
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
