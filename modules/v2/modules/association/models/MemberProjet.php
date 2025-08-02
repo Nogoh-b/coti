@@ -551,9 +551,9 @@ class MemberProjet extends \yii\db\ActiveRecord
     }*/
     public function beforeSave($insert)
     {
+        
         if ($this->isNewRecord) {
-            //self::setOrderNewMember($this);
-            $this->setOrderIsNewMember();
+            self::setOrderNewMember($this);
             $this->createdAt = DateManager::dateNowDateTime();
             
         } elseif($this->status ==1) {

@@ -138,6 +138,7 @@ class Associations extends \yii\db\ActiveRecord
             },
             'statPayment'=>function ($model) {
                 if(!Yii::$app->user->isGuest){
+                    return $model->getStats(); //a revoir
                     if(Yii::$app->user->id == $this->id OR Yii::$app->user->identity->role == User::TYPE_ACCOUNT_ADMIN OR  Yii::$app->user->identity->role == User::TYPE_ACCOUNT_SUPER_ADMIN ){
                         return $model->getStats();
                     }
