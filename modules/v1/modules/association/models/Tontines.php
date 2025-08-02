@@ -1270,8 +1270,7 @@ class Tontines extends ActiveRecord
         if($lastStep != null){
             $models = $this->getPayerTontinesSendReceiveStepOneMemberParam($lastStep->id,$member,$memberPlace)->all();
             foreach ($models as $value){
-                // if($value->is_pay ==PayerTontine::PAYMENT_SEND_TO_BANK_OK){
-                if(true){
+                if($value->is_pay ==PayerTontine::PAYMENT_SEND_TO_BANK_OK){
                     $amountAvaibleSendPay = $amountAvaibleSendPay + $value->amount;
                 }else{
                     $amountAvaible = $amountAvaible + $value->amount;
@@ -1280,7 +1279,7 @@ class Tontines extends ActiveRecord
             }
 
         }
-        return  ['amountAvailable'=>$totalAmount - $amountAvaibleSendPay, 'SendPay'=> $amountAvaibleSendPay];
+        return  ['amountAvailable'=>$amountAvaible, 'SendPay'=> $amountAvaibleSendPay];
     }
     public function membersDetailByStepMemberPlace($step, $memberModel, $memberPlace){
 
