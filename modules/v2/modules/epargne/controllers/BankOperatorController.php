@@ -26,6 +26,7 @@ class BankOperatorController extends BaseActiveController
         $behaviors['authenticator'] = [
             'class' => ParamAuth::className(),
             'optional' => [
+                'update-sold'                
                 
             ]
         ];
@@ -60,6 +61,12 @@ class BankOperatorController extends BaseActiveController
                     'allow' => true,
                     'roles' => ['@'],
                 ]
+                ,
+                [
+                    'actions' => ['update-sold'],
+                    'allow' => true,
+                    'roles' => ['?'],
+                ]
                     
             ],
         ];
@@ -89,6 +96,10 @@ class BankOperatorController extends BaseActiveController
 
             'check-available-fund' => [
                 'class' => 'app\modules\v2\modules\epargne\controllers\actions\bank\CheckAvailableFundAction',
+                'modelClass' => $this->modelClass,
+            ],
+            'update-sold' => [
+                'class' => 'app\modules\v2\modules\epargne\controllers\actions\bank\UpdateSoldAction',
                 'modelClass' => $this->modelClass,
             ]
         ];

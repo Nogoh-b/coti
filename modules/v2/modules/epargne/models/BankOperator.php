@@ -81,7 +81,7 @@ class BankOperator extends ActiveRecord
     static function updateSoldeDataBankOperators( $provider , $credit , $amount)
     {
         $model = BankOperator::findOne(['code'=>$provider]);
-        $model->solde = self::CREDIT_OPERATION ? $model->solde += $amount : $model->solde -= $amount;
+        $model->solde = self::CREDIT_OPERATION == $credit ? $model->solde += $amount : $model->solde -= $amount;
         return $model->save();
     }    
     static function hasSufisantFundOnProvider($id, $amount)

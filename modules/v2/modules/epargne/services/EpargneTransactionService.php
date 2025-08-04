@@ -149,6 +149,7 @@ class EpargneTransactionService
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
         $result = Payment::withdrawal($paymentData);
+        BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
         $txModel = new TransactionEpargneAccount();
     
         if(isset($response)){
@@ -169,6 +170,7 @@ class EpargneTransactionService
         // return [11, $txModel];
         return $result;
     }
+
     protected function findBankOperator(int $personneId, string $providerCode): ?DataBankOperator
     {
         $dataBanks = DataBankOperator::find()

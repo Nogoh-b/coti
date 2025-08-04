@@ -275,7 +275,8 @@ return [
         'extraPatterns' => [
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,GET check-fund/<amount>' => 'check-available-fund',
-            'OPTIONS,POST change/status/{id}' => 'set-active'
+            'OPTIONS,POST change/status/{id}' => 'set-active',
+            'OPTIONS,POST update-sold' => 'update-sold'
 
             //...
         ],
