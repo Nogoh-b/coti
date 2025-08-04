@@ -18,6 +18,7 @@ use app\modules\v1\modules\location\models\Year;
 use linslin\yii2\curl;
 use Yii;
 use yii\web\NotFoundHttpException;
+use app\modules\v1\modules\epargne\models\BankOperator;
 
 /**
  * This is the model class for table "payer_tontine".
@@ -1275,6 +1276,7 @@ class PayerTontine extends ActiveRecord
     }
     public function afterSave($insert, $changedAttributes)
     {
+
         if ($this->tontineId == self::MENDO_FINANCE_PROJECT  and $this->status == self::PAYMENT_STATUS_SUCCESS) {
             //send mail with all transactions for this user
             $this->sendEmailAllPaymentCurrentUser();
@@ -1290,7 +1292,10 @@ class PayerTontine extends ActiveRecord
                 }
             }
         }
+        if($this->isNewRecord){
+            BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
+        }
         return true ;
     }
-    
+
 }

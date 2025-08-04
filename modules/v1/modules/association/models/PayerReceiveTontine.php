@@ -12,6 +12,7 @@ use linslin\yii2\curl;
 use Yii;
 use yii\web\ForbiddenHttpException;
 use yii\web\UnauthorizedHttpException;
+use app\modules\v1\modules\epargne\models\BankOperator;
 
 /**
  * This is the model class for table "payer_Receive_Tontine".
@@ -370,5 +371,13 @@ class PayerReceiveTontine extends ActiveRecord
 
         return true;
     }
-    
+    public function afterSave($insert, $changedAttributes)
+    {
+        
+       if($this->isNewRecord){
+            BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
+        }else{
+        }
+        return true ;
+    }    
 }
