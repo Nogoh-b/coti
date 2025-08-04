@@ -68,6 +68,7 @@ class EpargneTransactionService
             $result = json_decode($result); // maintenant $result est un objet
         }
         $dto['payToken'] = $result->data->payToken ?? null;
+        // $dto['payToken'] = $result->data->payToken ?? null;
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$responseCore['data']['id'].'/update-provider-info', $dto);
 
         return $tx;
@@ -146,10 +147,14 @@ class EpargneTransactionService
             'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
             'token' => $dto['token']            // numéro de l'abonné (OM ou MOMO)
         ];
+        $dto['phoneNumber'] = $dataBank->bankNumber;
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
         $result = Payment::withdrawal($paymentData);
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
+        $dto['payToken'] = $result->transaction->payToken ?? null;
+        $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto);
+
         $txModel = new TransactionEpargneAccount();
     
         if(isset($response)){
