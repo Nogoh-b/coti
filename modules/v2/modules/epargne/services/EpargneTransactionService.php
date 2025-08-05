@@ -152,7 +152,7 @@ class EpargneTransactionService
         $response = $this->callCore('POST', $endpoint, $dto);
         $result = Payment::withdrawal($paymentData);
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
-        $dto['payToken'] = $result->transaction->payToken ?? null;
+        $dto['payToken'] = $result['data']['payToken'] ?? null;
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto);
 
         $txModel = new TransactionEpargneAccount();
@@ -173,7 +173,7 @@ class EpargneTransactionService
             $txModel->save(false);
         }
         // return [11, $txModel];
-        return $result;
+        return $tx;
     }
 
     protected function findBankOperator(int $personneId, string $providerCode): ?DataBankOperator

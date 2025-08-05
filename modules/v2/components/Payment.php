@@ -292,7 +292,7 @@ class Payment {
             $debugInfo['error_message'] = 'Erreur lors du retrait';
             return $debugInfo;
         }
-
+        return $requestPayment;
         // 7. Retourne les données de la transaction
         return [
             'success' => true,
