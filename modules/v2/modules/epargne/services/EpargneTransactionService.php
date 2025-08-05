@@ -153,7 +153,7 @@ class EpargneTransactionService
         
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
-        $result = Payment::withdrawal($paymentData);
+        // $result = Payment::withdrawal($paymentData);
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
         $dto['payToken'] = $result['data']['payToken'] ?? null;
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto);

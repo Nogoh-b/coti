@@ -45,6 +45,20 @@ class InitWithDrawalAction extends BaseAction
         $saAvalaibleBalance = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['savings_account_code'].'/avalaible-balance', []);
         $avalaibleFundBo =BankOperator::hasSufisantFundOnProviderByCode($dto['type'],intval($dto['amount'])) ;
 
+
+         if(intval($dto['amount']) > Payment::MAX_AMOUNT && !isset($dto['target_saving_account_code']) ){
+            if(!isset($dto['day_before_withdraw']))
+                throw new \yii\web\BadRequestHttpException('Vous devez renseigner un delais de traitement de 1 jour minimum.');
+            if($dto['day_before_withdraw'] < 1){
+                if($commission > 0)
+                    throw new \yii\web\BadRequestHttpException('Vous ne pouvez pas retirer plus de '.Payment::MAX_AMOUNT.' en ligne. Des frais de '. $commission . ' FCFA seront prélevés sur votre compte. Vous devez choisir un delais de traitement de 1 jour minimum');
+                throw new \yii\web\BadRequestHttpException('Vous ne pouvez pas retirer plus de '.Payment::MAX_AMOUNT.' en ligne. Vous devez choisir un delais de traitement de 1 jour minimum');
+            }
+
+         }
+
+
+
         if(!$avalaibleFundBo){
             $otherBankOperatorCode = $dto['type'] == 'MOMO' ? 'OM' : 'MOMO';  // Missing semicolon here
             $avalaibleFundBoOther = BankOperator::hasSufisantFundOnProviderByCode($otherBankOperatorCode, intval($dto['amount']));
