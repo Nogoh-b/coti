@@ -42,6 +42,7 @@ class ValidateWithDrawalAction extends Action
         $dto = [
             "origin_savings_account_code" => $dto['origin_savings_account_code'],//$person->user->email,
             "amount" => $resp['data']['amount'],
+            "day_before_withdraw" => $dto['day_before_withdraw'],
         ];
         $json = Yii::$app->request->getRawBody();
         if (json_last_error() !== JSON_ERROR_NONE) {
@@ -54,6 +55,15 @@ class ValidateWithDrawalAction extends Action
         $saAvalaibleBalanceOnline = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['origin_savings_account_code'].'/avalaible-balance-online', []);
         $commission = Payment::calculCommission(234, $dto['amount'] - $saAvalaibleBalanceOnline['data'], $resp['data']['provider']);
         $dto['commission'] = $commission;
+        if(intval($dto['amount']) > Payment::MAX_AMOUNT && !isset($resp['data']['targetSavingsAccountCode']) ){
+            if(!isset($dto['day_before_withdraw']))
+                throw new \yii\web\BadRequestHttpException('Vous devez renseigner un delais de traitement de 1 jour minimum.');
+            if($dto['day_before_withdraw'] < 1){
+                if($commission > 0)
+                    throw new \yii\web\BadRequestHttpException('Vous ne pouvez pas retirer plus de '.Payment::MAX_AMOUNT.' en ligne. Des frais de '. $commission . ' FCFA seront prélevés sur votre compte. Vous devez choisir un delais de traitement de 1 jour minimum');
+                throw new \yii\web\BadRequestHttpException('Vous ne pouvez pas retirer plus de '.Payment::MAX_AMOUNT.' en ligne. Vous devez choisir un delais de traitement de 1 jour minimum');
+            }
+         }
         if(isset($resp['data']['targetSavingsAccountCode']) ){
             $dto['target_savings_account_code'] = $resp['data']['targetSavingsAccountCode'];
             $result = $this->callCore('POST', 'transaction-saving-account/internal_transfer', $dto, []);
