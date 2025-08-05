@@ -139,15 +139,18 @@ class EpargneTransactionService
             throw new \yii\web\NotFoundHttpException('Aucun Compte '. $provider.' associé à ce compte');
         }
 
-        $dto['token'] = (string)StringManager::setToken()  ;
-       $paymentData = (object)[
-            'provider' => $provider,  // ou Payment::PROVIDER_MOMO
-            'nameReceive' => $dataBank->nameReceive,        // type de transaction pour calcul commission
-            'amount' => intval($dto['amount']),                  // montant de la transaction
-            'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
-            'token' => $dto['token']            // numéro de l'abonné (OM ou MOMO)
-        ];
+
+        $dto['token'] = (string)StringManager::setToken();
         $dto['phoneNumber'] = $dataBank->bankNumber;
+        
+        $paymentData = (object)[
+                'provider' => $provider,  // ou Payment::PROVIDER_MOMO
+                'nameReceive' => $dataBank->nameReceive,        // type de transaction pour calcul commission
+                'amount' => intval($dto['amount']),                  // montant de la transaction
+                'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
+                'token' => $dto['token']            // numéro de l'abonné (OM ou MOMO)
+            ];
+        
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
         $result = Payment::withdrawal($paymentData);

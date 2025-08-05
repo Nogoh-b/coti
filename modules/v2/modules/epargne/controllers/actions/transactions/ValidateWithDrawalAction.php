@@ -5,6 +5,7 @@ use yii\rest\Action;
 use app\modules\v2\modules\epargne\services\EpargneTransactionService;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\components\Payment;
 
 use Yii;
 
@@ -48,6 +49,11 @@ class ValidateWithDrawalAction extends Action
         }
         $service = new EpargneTransactionService();
         $result ;
+
+        //payment des frais si le montant en ligne est insufisant
+        $saAvalaibleBalanceOnline = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['origin_savings_account_code'].'/avalaible-balance-online', []);
+        $commission = Payment::calculCommission(234, $dto['amount'] - $saAvalaibleBalanceOnline['data'], $resp['data']['provider']);
+        $dto['commission'] = $commission;
         if(isset($resp['data']['targetSavingsAccountCode']) ){
             $dto['target_savings_account_code'] = $resp['data']['targetSavingsAccountCode'];
             $result = $this->callCore('POST', 'transaction-saving-account/internal_transfer', $dto, []);

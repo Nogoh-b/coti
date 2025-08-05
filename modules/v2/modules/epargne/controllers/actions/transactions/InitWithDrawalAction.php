@@ -36,10 +36,14 @@ class InitWithDrawalAction extends BaseAction
             ->one();
         if(!isset($person_in_bank))
             throw new \yii\web\BadRequestHttpException('Compte Inexistant');
+        
+        //payment des frais si le montant en ligne est insufisant
+        $saAvalaibleBalanceOnline = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['savings_account_code'].'/avalaible-balance-online', []);
+        $commission = Payment::calculCommission(234, $dto['amount'] - $saAvalaibleBalanceOnline['data'], $dto['type']);
+        $dto['amount'] +=  $commission;
 
         $saAvalaibleBalance = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['savings_account_code'].'/avalaible-balance', []);
-
-         $avalaibleFundBo =BankOperator::hasSufisantFundOnProviderByCode($dto['type'],intval($dto['amount'])) ;
+        $avalaibleFundBo =BankOperator::hasSufisantFundOnProviderByCode($dto['type'],intval($dto['amount'])) ;
 
         if(!$avalaibleFundBo){
             $otherBankOperatorCode = $dto['type'] == 'MOMO' ? 'OM' : 'MOMO';  // Missing semicolon here
@@ -53,14 +57,17 @@ class InitWithDrawalAction extends BaseAction
          if(!$avalaibleFundBo)
              throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard' );
 
-         if(intval($saAvalaibleBalance['data']) <= intval($dto['amount'])  )
-             throw new \yii\web\BadRequestHttpException('Solde indisponible');
+         if(intval($saAvalaibleBalance['data']) < intval($dto['amount'])  ){
+            if($commission > 0)
+             throw new \yii\web\BadRequestHttpException('Solde indisponible des frais de '. $commission . ' FCFA seront prélevés sur votre compte');
+            throw new \yii\web\BadRequestHttpException('Solde indisponible');
+         }
 
         $person = Personne::findOne($person_in_bank->personne_id);
         $params = [
             "email" => $person->user->email,
             "transactionType" => 0,
-            "amount" => $dto['amount'],
+            "amount" => $dto['amount'] - $commission,
             "provider" => $dto['type'],
             "savingsAccountCode" => $dto['savings_account_code'],
             
