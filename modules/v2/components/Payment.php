@@ -21,7 +21,7 @@ class Payment {
 
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
-    const MAX_AMOUNT = 1;
+    const MAX_AMOUNT = 300000;
 
     const PAYMENT_STATUS_PENDING = "PENDING";
     const PAYMENT_STATUS_EXPIRED = "EXPIRED";
