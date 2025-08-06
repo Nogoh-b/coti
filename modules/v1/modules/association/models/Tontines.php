@@ -141,6 +141,9 @@ class Tontines extends ActiveRecord
             $fields['image'],
             $fields['set_amount'],
         );
+        $sommeMOMO =$this->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
+        $sommeOM =$this->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
+        $sommeOMMOMO = $sommeOM + $sommeMOMO;
         return $fields +[
             'totalAmount'=>function ($model) {
                 return (integer)$model->totalAmount;
@@ -184,14 +187,15 @@ class Tontines extends ActiveRecord
             'count_member'=>function ($model) {
                 return $model->getMembers()->count() ;
             },
-            'montant_total'=>function ($model) {
-                return $model->getTotalTransactAmount() ;
+            'montant_total'=>function ($model) use ($sommeOMMOMO) {
+                //return $model->getTotalTransactAmount() ;
+                return $sommeOMMOMO;
             },
-            'montant_total_momo'=>function ($model) {
-                return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO) ;
+            'montant_total_momo'=>function ($model) use ($sommeMOMO) {
+                return $sommeMOMO ;
             },
-            'montant_total_om'=>function ($model) {
-                return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
+            'montant_total_om'=>function ($model) use ($sommeOM) {
+                return $sommeOM ;
             },
             'statsCurrentGoldAmount'=>function ($model){
                 if($model->type==Tontines::TYPE_PROJET_SALE){
