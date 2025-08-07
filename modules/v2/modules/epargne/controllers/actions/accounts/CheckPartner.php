@@ -19,7 +19,8 @@ class CheckPartner extends BaseAction
 
 
         // Pass the decoded array instead of raw JSON string
-        $response = $this->callCore('GET', 'partners/'.$promo_code.'/check', [], []);
+        // $response = $this->callCore('GET', 'partners/'.$promo_code.'/check', [], []);
+        $response = $this->callCore('GET', 'personnel/PARTNER/check/'.$promo_code, [], []);
         
         return $response;
     }

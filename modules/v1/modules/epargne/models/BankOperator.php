@@ -26,6 +26,7 @@ class BankOperator extends ActiveRecord
 
     const CREDIT_OPERATION = 'Credit';
     const DEBIT_OPERATION = 'Debit';
+    const COMMISSION_WITHDRAW_PERCENT = 2;
     const NAME_BANK_OPERATOR_OM = 'Orange Money';
     const NAME_BANK_OPERATOR_MOMO = 'MTN Mobile Money';
     const NAME_BANK_OPERATOR_UBA = 'UBA';
@@ -79,8 +80,8 @@ class BankOperator extends ActiveRecord
     static function updateSoldeDataBankOperators( $provider , $credit , $amount)
     {
         $model = BankOperator::findOne(['code'=>$provider]);
-        $model->solde = self::CREDIT_OPERATION == $credit ? $model->solde += $amount : $model->solde -= $amount;
-        return $model->save();
+        $model->solde = self::CREDIT_OPERATION == $credit ? $model->solde += $amount : $model->solde -= ($amount + $model->solde * self::COMMISSION_WITHDRAW_PERCENT / 100);
+        return $model->save(false);
     }    
     static function hasSufisantFundOnProvider($id, $amount)
     {

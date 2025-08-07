@@ -19,7 +19,7 @@ class CheckCommercial extends BaseAction
 
 
         // Pass the decoded array instead of raw JSON string
-        $response = $this->callCore('GET', 'commercials/'.$commercial_code.'/check', [], []);
+        $response = $this->callCore('GET', 'personnel/COMMERCIAL/check/'.$commercial_code, [], []);
         
         return $response;
     }
