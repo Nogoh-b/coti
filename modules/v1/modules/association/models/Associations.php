@@ -136,13 +136,15 @@ class Associations extends \yii\db\ActiveRecord
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
             },
-            'statPayment'=>function ($model) {
-                if(!Yii::$app->user->isGuest){
+	    'statPayment'=>function ($model) {
+		   
+               if(!Yii::$app->user->isGuest){
+                    return $model->getStats(); //a revoir
                     if(Yii::$app->user->id == $this->id OR Yii::$app->user->identity->role == User::TYPE_ACCOUNT_ADMIN OR  Yii::$app->user->identity->role == User::TYPE_ACCOUNT_SUPER_ADMIN ){
                         return $model->getStats();
                     }
                         
-                }
+	      }
                 return null;
                 
             },

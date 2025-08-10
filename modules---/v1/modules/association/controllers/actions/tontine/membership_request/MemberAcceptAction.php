@@ -1,0 +1,36 @@
+<?php
+
+namespace app\modules\v1\modules\association\controllers\actions\tontine\membership_request;
+
+use Yii;
+use yii\base\Action;
+use app\modules\v1\modules\association\models\MembershipRequest;
+use app\modules\v1\modules\association\models\MemberProjet;
+use yii\web\NotFoundHttpException;
+use yii\web\BadRequestHttpException;
+use app\modules\v1\modules\association\models\Tontines;
+class MemberAcceptAction extends Action
+{
+    public function run($id)
+    {
+        $model = MembershipRequest::findOne(['id' => $id, 'status' => 'pending']);
+        if (!$model ) {
+            throw new NotFoundHttpException("Demande non trouvée ou déjà traitée.");
+        }
+        if ($model->target_id != Yii::$app->user->id) {
+            throw new NotFoundHttpException("Cette demande ne vous est pas destiné " . (string) Yii::$app->user->id);
+        }
+        $tontine = Tontines::findOne(['id' => $model->tontine_id]);
+        // MemberProjet::setMember($tontine,$model->sender_id, MemberProjet::STATUS_MEMBER, $model->target_id);
+
+        $model->status =  MembershipRequest::STATUS_ACCEPTED;
+        $model->processed_at = date('Y-m-d H:i:s');
+
+        if ($model->save(false)) {
+            return $model;
+            return ['success' => true, 'message' => 'Demande acceptée.'];
+        }
+
+        throw new BadRequestHttpException(json_encode($model->errors));
+    }
+}

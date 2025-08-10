@@ -138,6 +138,7 @@ class EpargneTransactionService
         if (!$dataBank) {
             throw new \yii\web\NotFoundHttpException('Aucun Compte '. $provider.' associé à ce compte');
         }
+        $dto['token'] = (string)StringManager::setToken()  ;
 
 
         $dto['token'] = (string)StringManager::setToken();

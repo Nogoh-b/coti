@@ -27,7 +27,7 @@ use Yii;
  * @property string|null $description 
  * @property string|null $totalAmount
  * @property string|null $amountParrainSend
- * @property string|null $amountParrainMin
+* @property string|null $amountParrainMin
  * @property int|null $set_amount
  * @property string|null $totalTarget
  * @property int|null $status
@@ -140,7 +140,11 @@ class Tontines extends ActiveRecord
             $fields['type'],
             $fields['image'],
             $fields['set_amount'],
-        );
+	);
+
+        $sommeMOMO =$this->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO);
+        $sommeOM =$this->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM);
+        $sommeOMMOMO = $sommeOM + $sommeMOMO;
         return $fields +[
             'totalAmount'=>function ($model) {
                 return (integer)$model->totalAmount;
@@ -183,16 +187,30 @@ class Tontines extends ActiveRecord
             },
             'count_member'=>function ($model) {
                 return $model->getMembers()->count() ;
+	    },
+
+	    'montant_total'=>function ($model) use ($sommeOMMOMO) {
+                //return $model->getTotalTransactAmount() ;
+                return $sommeOMMOMO;
             },
+            'montant_total_momo'=>function ($model) use ($sommeMOMO) {
+                return $sommeMOMO ;
+            },
+            'montant_total_om'=>function ($model) use ($sommeOM) {
+                return $sommeOM ;
+	    },
+	    /*
             'montant_total'=>function ($model) {
                 return $model->getTotalTransactAmount() ;
-            },
+	    },
+
             'montant_total_momo'=>function ($model) {
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_MOMO) ;
             },
             'montant_total_om'=>function ($model) {
                 return $model->TotalTransactAmountProvider(PayerTontine::PROVIDER_OM) ;
-            },
+	    },*/
+
             'statsCurrentGoldAmount'=>function ($model){
                 if($model->type==Tontines::TYPE_PROJET_SALE){
                     return $model->TotalAmountProviderCurrentGolds();
@@ -967,6 +985,8 @@ class Tontines extends ActiveRecord
             }elseif(!Yii::$app->user->isGuest){
                 if(Yii::$app->user->identity->role != 'member'){
                         $totalAmount = $totalAmount + $value->amount;
+                }else{
+                    $totalAmount = $totalAmount + $value->amount;
                 }
             }
         }
