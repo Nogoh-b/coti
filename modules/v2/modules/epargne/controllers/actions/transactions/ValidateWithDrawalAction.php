@@ -42,7 +42,7 @@ class ValidateWithDrawalAction extends Action
         $dto = [
             "origin_savings_account_code" => $dto['origin_savings_account_code'],//$person->user->email,
             "amount" => $resp['data']['amount'],
-            "day_before_withdraw" => $dto['day_before_withdraw'],
+            "day_before_withdraw" => isset($dto['day_before_withdraw']) ?$dto['day_before_withdraw'] : 0,
         ];
         $json = Yii::$app->request->getRawBody();
         if (json_last_error() !== JSON_ERROR_NONE) {
