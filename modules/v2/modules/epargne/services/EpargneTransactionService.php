@@ -158,7 +158,7 @@ class EpargneTransactionService
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
         $dto['payment_code'] = $result['data']['payToken'] ?? null;
         $dto['payment_token_provider'] = $result['data']['id'] ?? null;
-        $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto);
+        $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
 
         $txModel = new TransactionEpargneAccount();
     
