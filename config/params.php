@@ -1,7 +1,7 @@
 <?php
 
 return [
-   'coreApiBaseUrl' => 'https://apicorebankingcdn.mendofinances.com/', 
+   'coreApiBaseUrl' => 'http://localhost:3004/', 
    'coreApiToken'   => 'VOTRE_TOKEN_ICI',
    'adminEmail' => [
         'username' => 'admin-coti@mendo.cm',
