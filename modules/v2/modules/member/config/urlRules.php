@@ -36,6 +36,15 @@ return [
     ],
     [
         'class' => 'yii\rest\UrlRule',
+        'controller' => ['v2/member/kyc/default' =>'v2/member/kyc'],
+       // 'except' => ['index', 'create','delete'],
+        'extraPatterns' => [
+            
+
+        ],
+    ],
+    [
+        'class' => 'yii\rest\UrlRule',
         'controller' => ['v2/member/parrains' =>'v2/member/parrain'],
        'except' => ['index','delete'],
         'extraPatterns' => [

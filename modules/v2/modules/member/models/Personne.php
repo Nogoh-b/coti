@@ -258,6 +258,10 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Documents::class, ['id' => 'documentId'])->viaTable('document_epargne', ['memberId' => 'id']);
     }
+    public function getDocumentKyc()
+    {
+        return $this->hasMany(DocumentKyc::class, ['id' => 'documentId'])->viaTable('document_kyc', ['personneId' => 'id']);
+    }
 
     /**
      * Gets query for [[EpargneMember]].
