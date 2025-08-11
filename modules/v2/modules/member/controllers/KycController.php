@@ -31,7 +31,7 @@ class KycController extends BaseActiveController
                 [
                     'actions' => [
                         'index','view','upload','validate','refuse',
-                        'pending','validated','refused'
+                       // 'pending','validated','refused'
                     ],
                     'allow' => true,
                     'roles' => ['@'],
@@ -41,10 +41,7 @@ class KycController extends BaseActiveController
 
         return $behaviors;
     }
-
-    /**
-     * {@inheritdoc}
-     */
+/*
     public function actions()
     {
         $actions = parent::actions();
@@ -100,5 +97,5 @@ class KycController extends BaseActiveController
                 'modelClass' => $this->modelClass,
             ],
         ]);
-    }
+    }  */
 }
