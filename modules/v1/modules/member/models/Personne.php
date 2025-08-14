@@ -2,7 +2,6 @@
 
 namespace app\modules\v1\modules\member\models;
 
-
 use app\components\DateManager;
 use app\components\StringManager;
 use app\modules\v1\modules\account\models\Image;
@@ -27,9 +26,6 @@ use app\modules\v1\modules\epargne\models\DocumentEpargne;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\location\models\Country;
 use app\modules\v1\modules\wallet\models\Wallet;
-use app\modules\v1\modules\epargne\models\BankSystem;
-use app\modules\v1\modules\epargne\models\PersonneInBankSystem;
-
 use Yii;
 
 /**
@@ -67,12 +63,11 @@ use Yii;
  * @property PayerTontine[] $payerTontines
  * @property PayerTontine[] $validateProduct
  * @property ProjetEpargne[] $projets
- * @property BankSystem[] $bank_systems
  * @property SendToBank[] $sendToBank
  * @property NotationProjetActivities[] $notationProjetActivities
  * @property ProjetActiviteStructure[] $projetActiviteStructures
  * @property ProjetActiviteStructure[] $projetActivities
-//  * @property DataBankOperator[] $dataBankOperators
+ * @property DataBankOperator[] $dataBankOperators
  * @property TransactionDepositLoans[] $transactionDepositLoans
  * @property Wallet[] $wallets
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
@@ -201,11 +196,7 @@ class Personne extends \yii\db\ActiveRecord
                     'Base'=> Yii::getAlias('@PathFilesOutSend'),
                     'PartialLogo' =>Yii::getAlias('@PathLogo')
                 ] ;
-            },
-            'bank_systems' => function ($model) {
-                return $model->personneInBankSystems; 
             }
-
 
         ];
     }
@@ -247,7 +238,7 @@ class Personne extends \yii\db\ActiveRecord
      */
     public function getDataBankOperators()
     {
-        return  $this->hasMany(DataBankOperator::class, ['memberId' => 1]);
+        return $this->hasMany(DataBankOperator::class, ['memberId' => 'id']);
     }
     /**
      * Gets query for [[Documents]].
@@ -354,20 +345,10 @@ class Personne extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getParrain($tontineId = null)
+    public function getParrain()
     {
         $data = $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
                                                                                         $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE]);
-                                                                                    })->limit(1)->one();
-        if($data !== NUll){
-            return ['id'=>$data->id, 'fullName'=>$data->first_name." ".$data->name] ; 
-        }
-        return null ;                                                                            
-    }
-    public function getParrainTontine()
-    {
-        $data = $this->hasMany(Personne::class, ['id' => 'memberParrainId'])->viaTable('parrainage', ['memberFiolId' => 'id'], function($query) {
-                                                                                        $query->andOnCondition(['status' =>Parrainage::STATUS_VALIDATE, ]);
                                                                                     })->limit(1)->one();
         if($data !== NUll){
             return ['id'=>$data->id, 'fullName'=>$data->first_name." ".$data->name] ; 
@@ -769,15 +750,4 @@ class Personne extends \yii\db\ActiveRecord
 
         return true;
     }
-
-    public function getPersonneInBankSystems()
-    {
-        return $this->hasMany(PersonneInBankSystem::class, ['personne_id' => 'id'])
-            ->with('bankSystem') // Charge la relation bankSystem en eager loading
-            ->asArray(); // Optionnel : retourne un tableau plutôt qu'un objete
-    }
-
-
-
-
 }

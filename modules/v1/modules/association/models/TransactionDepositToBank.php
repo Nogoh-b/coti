@@ -341,7 +341,6 @@ class TransactionDepositToBank extends ActiveRecord
             }
         }
         BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
-        
         return true ;
     }
     public function beforeSave($insert)
@@ -358,5 +357,4 @@ class TransactionDepositToBank extends ActiveRecord
 
         return true;
     }
-    
 }

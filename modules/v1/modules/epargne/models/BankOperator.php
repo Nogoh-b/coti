@@ -26,7 +26,7 @@ class BankOperator extends ActiveRecord
 
     const CREDIT_OPERATION = 'Credit';
     const DEBIT_OPERATION = 'Debit';
-
+    const COMMISSION_WITHDRAW_PERCENT = 2;
     const NAME_BANK_OPERATOR_OM = 'Orange Money';
     const NAME_BANK_OPERATOR_MOMO = 'MTN Mobile Money';
     const NAME_BANK_OPERATOR_UBA = 'UBA';
@@ -77,12 +77,11 @@ class BankOperator extends ActiveRecord
     {
         return $this->hasMany(DataBankOperator::class, ['bankOperatorId' => 'id']);
     }
-    
     static function updateSoldeDataBankOperators( $provider , $credit , $amount)
     {
         $model = BankOperator::findOne(['code'=>$provider]);
-        $model->solde = self::CREDIT_OPERATION ? $model->solde += $amount : $model->solde -= $amount;
-        return $model->save();
+        $model->solde = self::CREDIT_OPERATION == $credit ? $model->solde += $amount : $model->solde -= ($amount + $model->solde * self::COMMISSION_WITHDRAW_PERCENT / 100);
+        return $model->save(false);
     }    
     static function hasSufisantFundOnProvider($id, $amount)
     {
@@ -90,15 +89,21 @@ class BankOperator extends ActiveRecord
          
         return $model->solde >= $amount ? true : false;
     }
+    static function getProviderhasSufisantFund($amount)
+    {
+        return BankOperator::find()
+            ->select(['id', 'name', 'status', 'code']) // sans 'solde'
+            ->where(['status' => 1])
+            ->andWhere(['>=', 'solde', $amount])
+            ->all();
+    }
 
     static function hasSufisantFundOnProviderByCode($code, $amount)
     {
         $model = BankOperator::findOne(['code'=>$code, 'status'=>1]);
          
         return $model->solde >= $amount ? true : false;
-    }
-
-
+    }    
     static function getAllData($status){
         return self::findAll(['status'=>$status]);
     }

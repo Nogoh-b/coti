@@ -52,7 +52,7 @@ class WantToPayReceiveTontine extends ActiveRecord
             [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId'], 'required'],
             [['associationId', 'tontineId', 'memberId', 'dataBankMemberId', 'amount', 'stepTontineId', 'status','memberPlace'], 'integer'],
             [['dateBegin', 'dateEnd','createdAt', 'updatedAt'], 'safe'],
-            [['associationId', 'tontineId', 'memberId', 'stepTontineId','memberPlace'], 'unique', 'targetAttribute' => ['associationId', 'tontineId', 'memberId', 'stepTontineId','memberPlace']],
+            //[['associationId', 'tontineId', 'memberId', 'stepTontineId','memberPlace'], 'unique', 'targetAttribute' => ['associationId', 'tontineId', 'memberId', 'stepTontineId','memberPlace']],
             [['associationId'], 'exist', 'skipOnError' => true, 'targetClass' => Associations::class, 'targetAttribute' => ['associationId' => 'id']],
             [['memberId'], 'exist', 'skipOnError' => true, 'targetClass' => Personne::class, 'targetAttribute' => ['memberId' => 'id']],
             [['tontineId'], 'exist', 'skipOnError' => true, 'targetClass' => Tontines::class, 'targetAttribute' => ['tontineId' => 'id']],

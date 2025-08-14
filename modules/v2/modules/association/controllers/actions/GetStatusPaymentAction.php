@@ -1,0 +1,21 @@
+<?php
+
+namespace app\modules\v2\modules\association\controllers\actions;
+
+use app\modules\v2\modules\association\models\PayerTontine;
+use app\modules\v2\modules\association\models\Tontines;
+use Yii;
+use linslin\yii2\curl;
+//use Curl\Curl;
+class GetStatusPaymentAction extends \app\modules\v2\base\BaseAction
+{
+    public function run($paymentCode)
+    {
+        $modelPayment =  PayerTontine::find()->where(['paymentCode'=>$paymentCode])->orWhere(['token'=>$paymentCode])->one();
+        if($modelPayment != null){
+            return $modelPayment->checkStatusPayment($modelPayment->token); 
+        }else{return $this->notFound("This Token or code cash doesn't exist");
+            
+        }
+    }
+}

@@ -76,7 +76,7 @@ class ContactForm extends Model
         }
         return false;
     }
-    public function contactUsers1( $users, $viewName = null, $params = [],$datas=null)
+ public function contactUsers1( $users, $viewName = null, $params = [],$datas=null)
     {
         
         if ($this->validate())
@@ -110,34 +110,6 @@ class ContactForm extends Model
 
         }
         return false;
-    }
-
-    public function sendOtp(){
-        try {
-            $email = Yii::$app->mailer->compose()
-                ->setFrom('mail@mendofinances.cv') // Doit être vérifié dans SES
-                ->setTo('nogohbrice@gmail.com') // Peut être n'importe quelle adresse si hors Sandbox
-                ->setSubject('Test AWS SES')
-                ->setTextBody('Ceci est un test');
-
-            // Option : Forcer le nom d'affichage
-            $email->getSwiftMessage()->getHeaders()->addTextHeader('From', 'Mendo Finances <mail@mendofinances.cv>');
-
-            if ($email->send()) {
-                echo "Email envoyé avec succès !";
-            } else {
-                throw new \Exception("Échec silencieux de l'envoi");
-            }
-            echo "Email envoyé avec succès !";
-        } catch (\Exception $e) {
-            Yii::error("Erreur d'envoi : " . $e->getMessage());
-            // Enregistrez l'erreur dans un fichier
-            file_put_contents(
-                Yii::getAlias('@runtime/mail_errors.log'),
-                date('Y-m-d H:i:s') . ' - ' . $e->getMessage() . "\n",
-                FILE_APPEND
-            );
-        }
     }
 
     /**

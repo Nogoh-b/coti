@@ -136,13 +136,15 @@ class Associations extends \yii\db\ActiveRecord
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
             },
-            'statPayment'=>function ($model) {
-                if(!Yii::$app->user->isGuest){
+	    'statPayment'=>function ($model) {
+		   
+               if(!Yii::$app->user->isGuest){
+                    return $model->getStats(); //a revoir
                     if(Yii::$app->user->id == $this->id OR Yii::$app->user->identity->role == User::TYPE_ACCOUNT_ADMIN OR  Yii::$app->user->identity->role == User::TYPE_ACCOUNT_SUPER_ADMIN ){
                         return $model->getStats();
                     }
                         
-                }
+	      }
                 return null;
                 
             },
@@ -523,6 +525,18 @@ class Associations extends \yii\db\ActiveRecord
         return $this->hasMany(Tontines::class, ['associationId' => 'id'])
         ->where([
             'status'=>Tontines::STATUS_VALIDATE,
+            'is_tontine'=>0
+            ])
+        ->orWhere([
+            'status'=>Tontines::STATUS_CLOSE,
+            'is_tontine'=>0
+        ]);
+    }
+    public function getTontinesWithStats()
+    {
+        return $this->hasMany(Tontines::class, ['associationId' => 'id'])
+        ->where([
+            'status'=>Tontines::STATUS_VALIDATE,
             ])
         ->orWhere([
             'status'=>Tontines::STATUS_CLOSE,
@@ -629,7 +643,7 @@ class Associations extends \yii\db\ActiveRecord
         $totalOMGlobal = 0 ;
         $totalSendToBank = 0;
         $lastSend = null;
-        $tontines =  $this->getTontines()->all();
+        $tontines =  $this->getTontinesWithStats()->all();
 
         foreach ($tontines as $value) {
             $totalGlobal = $totalGlobal + $value->getTotalTransactAmount();
