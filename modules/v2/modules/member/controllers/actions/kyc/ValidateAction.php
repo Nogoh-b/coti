@@ -11,8 +11,9 @@ use app\modules\v2\modules\member\models\Personne;
 use yii\httpclient\Client;
 use yii\httpclient\Exception as HttpClientException;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
-
+use app\modules\v2\modules\member\models\DocumentKyc;
 use app\modules\v2\base\CoreApiHelper;
+use app\modules\v2\components\Filemanager;
 /**
  * Validate a KYC document.
  */
@@ -33,7 +34,7 @@ class ValidateAction extends BaseAction
         //     'id' => 7,
         // ]);
         // return $this->createCustomer($id, 1);
-        if ($model->status !== 0) {
+        if ($model->status !== 1) {
             throw new ServerErrorHttpException('Only pending documents can be validated.');
         }
 
@@ -54,9 +55,20 @@ class ValidateAction extends BaseAction
             ->andWhere(['in', 'document_type_name', $totalTypes])
             ->count();
 
+        $docs = DocumentKyc::getPersonneDocsValidate($id);
+        foreach ($docs as $key => $doc) {
+            $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
+            $customer_id  = 2;
+            //'C:\xampp\htdocs\Mendo-coti-api-php\web\uploads\docs\enterprise\XQhsWK7MCEpKsueD2zh3T3S0TlpzQeVz.jpeg';//
+            $file =  Filemanager::getFileFromUrl($filePath);
+            // return $file['content'];
+            return $this->callCore('POST', 'customers/'.$customer_id.'/add-document', ['document_type_id' => 1, 'file' => $file['content'] ]);
+
+        }
         if ($validatedCount === count($totalTypes)) {
             // return ['Document validated. Continue to CoreBanking.'];
-            return $this->createCustomer($id, $model->bank_system_idbank_system );
+            $customer =  $this->createCustomer($id, $model->bank_system_idbank_system );
+            return $customer['id'];
         } else {
             // tous les types sont validés => on peut déclencher l'étape CoreBanking
             // TODO: appeler votre service ici

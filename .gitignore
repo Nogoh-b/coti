@@ -40,7 +40,8 @@ tests/_support/_generated
 
 /config/db.php
 /config/bootstrap.php
-/config/params.phpconfig/
+/config/params.php
+config/
 /config---
 /config_local
 /modules---

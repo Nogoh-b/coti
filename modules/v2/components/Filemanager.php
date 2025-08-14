@@ -448,7 +448,88 @@ class Filemanager {
          }  
                   
     }
-    /**
+
+    // Dans le contrôleur Yii2
+    public static function actionGetFileForFormData($id, $filePath)
+    {
+        $normalizedPath = FileHelper::normalizePath($filePath);
+        return $normalizedPath;
+        // Verify file exists first
+        if (!file_exists($normalizedPath)) {
+            throw new \yii\web\NotFoundHttpException('File not found');
+        }
+
+        return [
+            'filename' => basename($normalizedPath),
+            'filetype' => mime_content_type($normalizedPath),
+            'content' => base64_encode(file_get_contents($normalizedPath))
+        ];
+    }
+
+    public static function getFileFromUrl($fileUrl)
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $fileUrl);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        
+        $fileContent = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        
+        if ($httpCode !== 200 || curl_error($ch)) {
+            curl_close($ch);
+            throw new \yii\web\ServerErrorHttpException('Erreur de téléchargement: ' . curl_error($ch));
+        }
+        
+        $contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+        curl_close($ch);
+
+        return [
+            'filename' => basename(parse_url($fileUrl, PHP_URL_PATH)),
+            'filetype' => $contentType,
+            'content' => base64_encode($fileContent)
+        ];
+    }
+
+
+    public static function getFileFromLocalUrl($fileUrl)
+    {
+        // 1. Extraire le chemin relatif depuis l'URL
+        $baseUrl = Yii::$app->request->hostInfo;
+        $relativePath = str_replace($baseUrl, '', $fileUrl);
+        
+        // 2. Convertir en chemin physique
+        $webroot = Yii::getAlias('@PathFiles');
+        $filePath = $webroot . $relativePath;
+        
+        // 3. Normaliser le chemin (pour Windows/Linux)
+        $normalizedPath = FileHelper::normalizePath($filePath);
+        
+        // 4. Vérifier que le fichier est bien dans webroot
+        if (strpos($normalizedPath, $webroot) !== 0) {
+            throw new \yii\web\ForbiddenHttpException('Accès non autorisé en dehors de webroot');
+        }
+        
+        // 5. Vérifier l'existence du fichier
+        if (!file_exists($normalizedPath)) {
+            throw new \yii\web\NotFoundHttpException('Fichier introuvable');
+        }
+        
+        // 6. Lire le contenu
+        $content = file_get_contents($normalizedPath);
+        if ($content === false) {
+            throw new \yii\web\ServerErrorHttpException('Erreur de lecture du fichier');
+        }
+        
+        return [
+            'filename' => basename($normalizedPath),
+            'filetype' => FileHelper::getMimeType($normalizedPath),
+            'content' => base64_encode($content)
+        ];
+    }
+        /**
      * -------- GESTION DES FICHIERS AUDIO 
      * 
      */

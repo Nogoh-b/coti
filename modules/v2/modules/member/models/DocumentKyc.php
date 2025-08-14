@@ -79,6 +79,18 @@ class DocumentKyc extends ActiveRecord
         return $this->hasOne(Personne::class, ['id' => 'personneId']);
     }
 
+    public static function getPersonneDocsValidate(int $personneId): array
+    {
+        return self::find()
+            ->where([
+                'personneId' => $personneId,
+                'status'     => 1,          // uniquement validés
+            ])
+        ->orderBy(['createdAt' => SORT_ASC])
+        ->all();
+    }
+
+
     public function getBankSystem()
     {
         return $this->hasOne(BankSystem::class, ['idbank_system' => 'bank_system_idbank_system']);
