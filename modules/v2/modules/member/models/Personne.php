@@ -53,6 +53,7 @@ use Yii;
  * @property Associations[] $associations
  * @property DocumentEpargne[] $documentEpargnes
  * @property Documents[] $documents
+ * @property DocumentKyc[] $pendingDocs
  * @property EpargneMember $epargneMember
  * @property User $user
  * @property LocationProductSend[] $locationProductSends
@@ -108,6 +109,24 @@ class Personne extends \yii\db\ActiveRecord
     public function fields() {
 
         $fields=parent::fields();
+
+        // Ajoute "pendingDocs" à la sortie JSON (évite N+1 grâce au with() dans l’action)
+    $fields['pendingDocs'] = function ($model) {
+        // Évite les requêtes surprises + boucles
+        if (!$model->isRelationPopulated('pendingDocs')) {
+            return [];
+        }
+        // Ne renvoie que les champs utiles (pas de blobs, pas de relations)
+        return array_map(function ($d) {
+            return [
+                'id'         => (int)$d->id,
+                'personneId' => (int)$d->personneId,
+                'type'       => $d->type,
+                'status'     => (int)$d->status,
+                'created_at' => $d->created_at,
+            ];
+        }, $model->pendingDocs);
+    };
         //$amountEpargne = $this->getTotalTransactAmountProviderEpargne();
         return $fields +[
             
@@ -262,6 +281,18 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(DocumentKyc::class, ['id' => 'documentId'])->viaTable('document_kyc', ['personneId' => 'id']);
     }
+    public function getPendingDocs()
+    {
+        // Relation de base; le filtrage dynamique se fait dans le with() de l’action
+        return $this->hasMany(DocumentKyc::class, ['personneId' => 'id']);
+    }
+
+    public function extraFields()
+    {
+        // Autorise l’expansion de la relation dans la réponse REST
+        return array_merge(parent::extraFields(), ['pendingDocs']);
+    }
+    
 
     /**
      * Gets query for [[EpargneMember]].
