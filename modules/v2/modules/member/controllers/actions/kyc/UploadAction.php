@@ -19,6 +19,7 @@ class UploadAction extends BaseAction
     {
         $type = Yii::$app->request->post('document_type_name');
         $bankSystemId = Yii::$app->request->post('bank_system_idbank_system');
+        $force = Yii::$app->request->post('force');
 
         // Only allow resubmission if previously rejected
         $existing = $this->modelClass::findOne([
@@ -47,7 +48,7 @@ class UploadAction extends BaseAction
             $model->file      = $data['name'];
             $model->file_size = $data['file_size'];
             $model->createdAt = DateManager::dateNowDateTime();
-            $model->status    = 0;
+            $model->status    = $force ?? 0;
         } else {
             // return $data.' ' .Yii::getAlias('@PathFiles').' ' . Yii::getAlias('@PathDocsEnterprise');
             throw new ServerErrorHttpException('Failed to upload file via Filemanager.');

@@ -88,7 +88,7 @@ class DefaultController extends BaseActiveController
                 [
                     'actions' => ['kyc_upload'],
                     'allow' => true,
-                    'roles' => ['?'],
+                    'roles' => ['?','@'],
                 ]
                       
               ],

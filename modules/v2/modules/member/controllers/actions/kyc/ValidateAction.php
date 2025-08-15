@@ -62,7 +62,6 @@ class ValidateAction extends BaseAction
 
         if ($validatedCount === count($totalTypes)) {
             $customer =  $this->createCustomer($id, $model->bank_system_idbank_system );
-
             $docs = DocumentKyc::getPersonneDocsValidate($id);
             foreach ($docs as $key => $doc) {
                 $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
