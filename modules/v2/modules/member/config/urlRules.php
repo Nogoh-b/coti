@@ -28,6 +28,7 @@ return [
             'OPTIONS,GET {id}/kyc/refused'                        => 'kyc_refused',
             // KYC statistics for a user: validated, refused, missing counts
             'OPTIONS,GET {id}/kyc/stats'                          => 'kyc-stats',
+            'OPTIONS,GET kyc/sync'                          => 'kyc-sync',
             // List total pending KYC documents across all accounts
             'OPTIONS,GET kyc/list'                        => 'kyc-list',
             'OPTIONS,POST {id}/bank-systems/<bankSystemId>/validate-account' => 'validate-account-epargne',

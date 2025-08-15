@@ -30,7 +30,7 @@ class DefaultController extends BaseActiveController
           $behaviors['authenticator'] = [
               'class' => ParamAuth::className(),
               'optional' => [
-                 
+                 'kyc_upload'
               ]
           ];
           
@@ -48,7 +48,6 @@ class DefaultController extends BaseActiveController
                         // KYC actions
                         'kyc_index',
                         'kyc_view',
-                        'kyc_upload',
                         'kyc_validate',
                         'kyc_refuse',
                         'kyc_pending',
@@ -56,6 +55,7 @@ class DefaultController extends BaseActiveController
                         'kyc_refused',
                         'kyc-stats',                        
                         'kyc-list',
+                        'kyc-sync',
                         'validate-account-epargne',
                       ],
                           'allow' => true,
@@ -84,7 +84,12 @@ class DefaultController extends BaseActiveController
                       ],
                       'allow' => true,
                       'roles' => ['?'],
-                  ]
+                  ],
+                [
+                    'actions' => ['kyc_upload'],
+                    'allow' => true,
+                    'roles' => ['?'],
+                ]
                       
               ],
           ];
@@ -181,9 +186,14 @@ class DefaultController extends BaseActiveController
             'kyc-list' => [
                 'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\PendingListAction',
                 'modelClass' => 'app\modules\v2\modules\member\models\DocumentKyc',
-            ],            
+            ],      
+
             'validate-account-epargne' => [
                 'class'      => 'app\modules\v2\modules\member\controllers\actions\epargne\ValidateAccountAction',
+                'modelClass' => 'app\modules\v2\modules\member\models\DocumentKyc',
+            ],                  
+            'kyc-sync' => [
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\KycSyncAction',
                 'modelClass' => 'app\modules\v2\modules\member\models\DocumentKyc',
             ],
        ];

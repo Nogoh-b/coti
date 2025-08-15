@@ -14,6 +14,8 @@ use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 use app\modules\v2\modules\member\models\DocumentKyc;
 use app\modules\v2\base\CoreApiHelper;
 use app\modules\v2\components\Filemanager;
+use app\modules\v2\modules\account\models\Image;
+
 /**
  * Validate a KYC document.
  */
@@ -22,6 +24,7 @@ class ValidateAction extends BaseAction
     use CoreApiHelper;
     public function run($id, $documentId)
     {
+
 
         $model = $this->modelClass::findOne([
             'personneId' => $id,
@@ -34,8 +37,8 @@ class ValidateAction extends BaseAction
         //     'id' => 7,
         // ]);
         // return $this->createCustomer($id, 1);
-        if ($model->status !== 1) {
-            throw new ServerErrorHttpException('Only pending documents can be validated.');
+        if ($model->status !== 0) {
+            // throw new ServerErrorHttpException('Only pending documents can be validated.');
         }
 
         // passe le document à validé
@@ -55,20 +58,46 @@ class ValidateAction extends BaseAction
             ->andWhere(['in', 'document_type_name', $totalTypes])
             ->count();
 
-        $docs = DocumentKyc::getPersonneDocsValidate($id);
-        foreach ($docs as $key => $doc) {
-            $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
-            $customer_id  = 2;
-            //'C:\xampp\htdocs\Mendo-coti-api-php\web\uploads\docs\enterprise\XQhsWK7MCEpKsueD2zh3T3S0TlpzQeVz.jpeg';//
-            $file =  Filemanager::getFileFromUrl($filePath);
-            // return $file['content'];
-            return $this->callCore('POST', 'customers/'.$customer_id.'/add-document', ['document_type_id' => 1, 'file' => $file['content'] ]);
 
-        }
+
         if ($validatedCount === count($totalTypes)) {
-            // return ['Document validated. Continue to CoreBanking.'];
             $customer =  $this->createCustomer($id, $model->bank_system_idbank_system );
-            return $customer['id'];
+
+            $docs = DocumentKyc::getPersonneDocsValidate($id);
+            foreach ($docs as $key => $doc) {
+                $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
+                $customer_id  = $customer['id'];
+                $tmpFile =  Filemanager::getFileFromUrl($filePath);
+                $this->callCoreMultipartCurlV1(
+                                'POST',
+                                'customers/'.$customer_id.'/add-document',
+                                ['document_type_id' => Yii::getAlias('@'. $doc['document_type_name']), 'status' => 1],
+                                'file',
+                                $tmpFile['file'] // on injecte directement le fichier externe
+                            );
+                @unlink($tmpFile['file']['path']);
+                // return $this->callCore('POST', 'customers/'.$customer_id.'/add-document', ['document_type_id' => 2, 'file' => $file['content'] ]);
+
+            }
+            $personne = Personne::findOne(21);
+            $pic = '';
+            $image =  $personne->user->getImagesFormat(Image::TYPE_IMAGE_LOGO);
+            if(isset($image['mobile'][0]))
+             $pic = Yii::getAlias('@PathFilesOutSend') . $image['mobile'][0];
+             if($pic != ''){
+                $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
+                $customer_id  = $customer['id'];
+                $tmpFile =  Filemanager::getFileFromUrl($filePath);
+                $this->callCoreMultipartCurlV1(
+                                'POST',
+                                'customers/'.$customer_id.'/add-document',
+                                ['document_type_id' => Yii::getAlias('@pic'), 'status' => 1],
+                                'file',
+                                $tmpFile['file'] // on injecte directement le fichier externe
+                            );
+                @unlink($tmpFile['file']['path']);
+             }
+            return $customer;
         } else {
             // tous les types sont validés => on peut déclencher l'étape CoreBanking
             // TODO: appeler votre service ici

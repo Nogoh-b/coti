@@ -3,6 +3,9 @@
 namespace app\modules\v2\modules\epargne\models;
 use app\modules\v2\modules\member\models\Personne;
 
+
+use yii\db\Expression;
+use app\modules\v2\modules\member\models\DocumentKyc;
 use Yii;
 use yii\db\ActiveRecord;
 
@@ -88,4 +91,75 @@ class PersonneInBankSystem extends ActiveRecord
         return $this->hasOne(BankSystem::class,
             ['idbank_system' => 'bank_system_idbank_system']);
     }
+
+    // ...
+
+    /**
+     * Renvoie les code_customer où le compte épargne est renseigné
+     * et où la personne n'a AUCUN document KYC validé parmi front_cni/back_cni/selfie
+     * pour le même bank system.
+     *
+     * @param string[] $types
+     * @return string[]  Liste de code_customer
+     */
+    // use yii\db\Expression;
+
+    public static function findCodesWithoutValidatedKyc(array $types = ['front_cni','back_cni','selfie']): array
+    {
+        $q = self::find()
+            ->alias('pibs')
+            ->select([
+                'code_customer' => 'pibs.code_customer',
+                'personne_id'   => 'pibs.personne_id',
+            ])
+            // number_saving_account non NULL (et non vide)
+            ->where(['not', ['pibs.number_saving_account' => null]])
+            ->andWhere(['<>', 'pibs.number_saving_account', '']);
+
+        // Sous-requête corrélée: existe un DocumentKyc validé de l'un des types
+        $sub = \app\modules\v2\modules\member\models\DocumentKyc::find()
+            ->alias('dk')
+            ->select(new Expression('1'))
+            ->where('dk.personneId = pibs.personne_id')
+            ->andWhere('dk.bank_system_idbank_system = pibs.bank_system_idbank_system')
+            ->andWhere(['dk.status' => 1])
+            ->andWhere(['in', 'dk.document_type_name', $types]);
+
+        // Garder ceux pour lesquels la sous-requête n'existe PAS
+        $q->andWhere(['not exists', $sub])
+        ->distinct(true)
+        ->asArray();              // ⟵ pour obtenir un tableau associatif
+
+        return $q->all();           // ex: [ ['code_customer'=>'8916906','personne_id'=>97], ... ]
+    }
+
+
+    /**
+     * Variante filtrée par un bank system précis.
+     */
+    public static function findCodesWithoutValidatedKycByBankSystem(
+        int $bankSystemId,
+        array $types = ['front_cni','back_cni','selfie']
+    ): array {
+        $q = self::find()
+            ->alias('pibs')
+            ->select('pibs.code_customer')
+            ->where(['pibs.bank_system_idbank_system' => $bankSystemId])
+            ->andWhere(['not', ['pibs.number_saving_account' => null]])
+            ->andWhere(['<>', 'pibs.number_saving_account', '']);
+
+        $sub = DocumentKyc::find()
+            ->alias('dk')
+            ->select(new Expression('1'))
+            ->where('dk.personneId = pibs.personne_id')
+            ->andWhere('dk.bank_system_idbank_system = pibs.bank_system_idbank_system')
+            ->andWhere(['dk.status' => 1])
+            ->andWhere(['in', 'dk.document_type_name', $types]);
+
+        $q->andWhere(['not exists', $sub])->distinct();
+
+        return $q->column();
+    }
+
+
 }

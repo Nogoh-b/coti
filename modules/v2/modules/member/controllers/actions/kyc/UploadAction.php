@@ -49,7 +49,7 @@ class UploadAction extends BaseAction
             $model->createdAt = DateManager::dateNowDateTime();
             $model->status    = 0;
         } else {
-            return $data.' ' .Yii::getAlias('@PathFiles').' ' . Yii::getAlias('@PathDocsEnterprise');
+            // return $data.' ' .Yii::getAlias('@PathFiles').' ' . Yii::getAlias('@PathDocsEnterprise');
             throw new ServerErrorHttpException('Failed to upload file via Filemanager.');
         }
 

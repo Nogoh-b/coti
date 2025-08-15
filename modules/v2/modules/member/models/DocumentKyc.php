@@ -35,7 +35,7 @@ class DocumentKyc extends ActiveRecord
             [['personneId','bank_system_idbank_system','file','file_size','document_type_name'], 'required'],
             [['personneId','documentId','bank_system_idbank_system','file_size'], 'integer'],
             [['status'], 'in', 'range' => [0,1,2]],
-            [['document_type_name'], 'in', 'range' => ['back_cni','selfie','front_cni']],
+            [['document_type_name'], 'in', 'range' => ['back_cni','selfie','front_cni','pic']],
             [['createdAt','updatedAt'], 'safe'],
             [['file'], 'string', 'max' => 255],
             [['personneId'], 'exist', 'skipOnError' => true,

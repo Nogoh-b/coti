@@ -466,7 +466,7 @@ class Filemanager {
         ];
     }
 
-    public static function getFileFromUrl($fileUrl)
+    public static function getFileFromUrl_old($fileUrl)
     {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $fileUrl);
@@ -492,6 +492,79 @@ class Filemanager {
             'content' => base64_encode($fileContent)
         ];
     }
+
+    public static function getFileFromUrl(string $fileUrl): array
+    {
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL            => $fileUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS      => 3,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_TIMEOUT        => 30,
+            CURLOPT_CONNECTTIMEOUT => 10,
+        ]);
+
+        $body = curl_exec($ch);
+        $httpCode     = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $contentType  = curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?: 'application/octet-stream';
+        $effectiveUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL) ?: $fileUrl;
+        $errNo        = curl_errno($ch);
+        $errMsg       = curl_error($ch);
+        curl_close($ch);
+
+        if ($errNo || $body === false || $httpCode >= 400) {
+            throw new \yii\web\ServerErrorHttpException('Erreur de téléchargement: ' . ($errMsg ?: "HTTP $httpCode"));
+        }
+
+        // Détecter le type si nécessaire via finfo (au cas où le header est générique)
+        if ($contentType === 'application/octet-stream') {
+            if (function_exists('finfo_open')) {
+                $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                if ($finfo) {
+                    $detected = finfo_buffer($finfo, $body);
+                    if ($detected) {
+                        $contentType = $detected;
+                    }
+                    finfo_close($finfo);
+                }
+            }
+        }
+
+        // Déterminer un nom de fichier
+        $name = basename(parse_url($effectiveUrl, PHP_URL_PATH) ?: '') ?: 'file';
+
+        // Ajouter une extension si absente et qu’on peut la déduire du mime
+        if (strpos($name, '.') === false) {
+            $extMap = [
+                'image/jpeg' => 'jpg',
+                'image/png'  => 'png',
+                'image/gif'  => 'gif',
+                'application/pdf' => 'pdf',
+                'text/plain' => 'txt',
+            ];
+            if (isset($extMap[$contentType])) {
+                $name .= '.' . $extMap[$contentType];
+            }
+        }
+
+        // Écrire dans un fichier temporaire
+        $tmp = tempnam(sys_get_temp_dir(), 'dl_');
+        if ($tmp === false || file_put_contents($tmp, $body) === false) {
+            throw new \yii\web\ServerErrorHttpException('Impossible d’écrire le fichier temporaire.');
+        }
+
+        // ⚠️ Le fichier temporaire devra être supprimé (unlink) par l’appelant après envoi
+        return [
+            'file' => [
+                'path' => $tmp,
+                'name' => $name,
+                'type' => $contentType ?: 'application/octet-stream',
+            ],
+        ];
+    }
+
 
 
     public static function getFileFromLocalUrl($fileUrl)

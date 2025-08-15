@@ -171,7 +171,64 @@ protected function callCore(
         return $data;
     }
 
+    protected function callCoreMultipartCurlV1(
+        string $method,
+        string $url,
+        array $dtoParams,
+        string $fileField = 'file',
+        $fileSource = null // string path | \CURLFile | ['path'=>..., 'name'=>..., 'type'=>...]
+    ) {
+        // 1) Résoudre la source du fichier
+        if ($fileSource instanceof \CURLFile) {
+            $curlFile = $fileSource;
+        } elseif (is_string($fileSource) && is_file($fileSource)) {
+            $curlFile = new \CURLFile($fileSource, mime_content_type($fileSource) ?: 'application/octet-stream', basename($fileSource));
+        } elseif (is_array($fileSource) && !empty($fileSource['path']) && is_file($fileSource['path'])) {
+            $curlFile = new \CURLFile($fileSource['path'], $fileSource['type'] ?? 'application/octet-stream', $fileSource['name'] ?? basename($fileSource['path']));
+        } else {
+            // fallback: essayer l’upload de la requête
+            /** @var \yii\web\UploadedFile|null $file */
+            $file = \yii\web\UploadedFile::getInstanceByName($fileField);
+            if (!$file) {
+                throw new \yii\web\ServerErrorHttpException("Fichier '$fileField' manquant.");
+            }
+            $curlFile = new \CURLFile($file->tempName, $file->type, $file->name);
+        }
 
+        // 2) Champs post
+        $postFields = $dtoParams;
+        $postFields[$fileField] = $curlFile;
+
+        // 3) cURL
+        $fullUrl = rtrim(\Yii::$app->params['coreApiBaseUrl'], '/') . '/' . ltrim($url, '/');
+        $ch = curl_init($fullUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST  => strtoupper($method),
+            CURLOPT_POSTFIELDS     => $postFields,
+            CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . \Yii::$app->params['coreApiToken']],
+            CURLOPT_TIMEOUT        => 60,
+        ]);
+
+        $resp = curl_exec($ch);
+        if ($resp === false) {
+            $err = curl_error($ch);
+            curl_close($ch);
+            throw new \yii\web\ServerErrorHttpException('Curl error: ' . $err);
+        }
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($code < 200 || $code >= 300) {
+            throw new \yii\web\ServerErrorHttpException("Core API a répondu $code : $resp");
+        }
+
+        $data = json_decode($resp, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \yii\web\ServerErrorHttpException('JSON decode error: ' . json_last_error_msg());
+        }
+        return $data;
+    }
 
 
 
