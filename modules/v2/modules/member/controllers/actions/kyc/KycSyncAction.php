@@ -13,7 +13,7 @@ class KycSyncAction extends BaseAction
     public function run()
     {
         // 1️⃣ Récupérer les codes clients à synchroniser
-        $codes = PersonneInBankSystem::findCodesWithoutValidatedKyc(
+        $codes = PersonneInBankSystem::findCodesWithIncompleteValidatedKyc(
             ['front_cni', 'back_cni', 'selfie']
         );
 
@@ -25,14 +25,15 @@ class KycSyncAction extends BaseAction
         $params = [
             'items' => $codes
         ];
+        // return $codes;
 
         // 3️⃣ Appeler le Core API
+        $response = $this->callCore(
+            'POST',
+            'customer/sync-kyc', // endpoint côté Core
+            $params
+        );
         try {
-            $response = $this->callCore(
-                'POST',
-                'customers/2/sync', // endpoint côté Core
-                $params
-            );
         } catch (\Throwable $e) {
             throw new ServerErrorHttpException(
                 'Erreur lors de la synchronisation KYC : ' . $e->getMessage()

@@ -27,8 +27,10 @@ class UploadAction extends BaseAction
             'bank_system_idbank_system' => $bankSystemId,
             'personneId' => $id,
         ]);
-        if ($existing && $existing->status != 2) {
-            throw new ServerErrorHttpException("Document type '{$type}' already submitted and not rejected.");
+        if ($existing && $existing->status != 2 ) {
+            if( !isset($force) ) 
+                throw new ServerErrorHttpException("Document type '{$type}' already submitted and not rejected.");
+            return $existing;
         }
 
         $model = new $this->modelClass();

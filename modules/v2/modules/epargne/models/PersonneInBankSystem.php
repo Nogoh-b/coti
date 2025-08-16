@@ -134,6 +134,45 @@ class PersonneInBankSystem extends ActiveRecord
     }
 
 
+    public static function findCodesWithIncompleteValidatedKyc(array $types = ['front_cni','back_cni','selfie']): array
+    {
+        // Sous-requête: compte des documents KYC validés par (personneId, bank_system)
+        $sub = \app\modules\v2\modules\member\models\DocumentKyc::find()
+            ->alias('dk')
+            ->select([
+                'personneId' => 'dk.personneId',
+                'bank_system_idbank_system' => 'dk.bank_system_idbank_system',
+                'nb' => new \yii\db\Expression('COUNT(DISTINCT dk.document_type_name)')
+            ])
+            ->where(['dk.status' => 1])
+            ->andWhere(['in', 'dk.document_type_name', $types])
+            ->groupBy(['dk.personneId', 'dk.bank_system_idbank_system']);
+
+        // Requête principale
+        $q = self::find()
+            ->alias('pibs')
+            ->select([
+                'code_customer' => 'pibs.code_customer',
+                'personne_id'   => 'pibs.personne_id',
+            ])
+            // number_saving_account non NULL et non vide
+            ->where(['not', ['pibs.number_saving_account' => null]])
+            ->andWhere(['<>', 'pibs.number_saving_account', ''])
+            // join sur le comptage des KYC validés
+            ->leftJoin(['kvc' => $sub], 'kvc.personneId = pibs.personne_id AND kvc.bank_system_idbank_system = pibs.bank_system_idbank_system')
+            // garder ceux dont nb < total requis (ou aucun doc => nb IS NULL)
+            ->andWhere([
+                'or',
+                ['kvc.nb' => null],
+                ['<', 'kvc.nb', count($types)],
+            ])
+            ->distinct(true)
+            ->asArray();
+
+        return $q->all();
+    }
+
+
     /**
      * Variante filtrée par un bank system précis.
      */
