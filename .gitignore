@@ -45,3 +45,4 @@ config/
 /config---
 /config_local
 /modules---
+/web/index.php

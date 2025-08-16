@@ -13,11 +13,11 @@ class GetTransactionMemberCotisationAction extends \app\modules\v2\base\BaseActi
     {
         $tontine = Tontines::findOne(['id'=>$tontine]);
         if($tontine!= null and $tontine->is_tontine==1){
-            $member = MemberProjet::getNextMember($tontine);
+            $member = MemberProjet::getNextstaMember($tontine);
             if($member == null){
                 $this->notFound("This ressources don't have next member");
             }
-            return $this->PrepareDataProvider($tontine->getPayerTontinesSendReceiveStepMemberNoPay($step,$member->id,$member->memberPlace));
+            return $this->PrepareDataProvider($tontine->getPayerTontinesSendReceiveStepMemberNoPay($step,$member->memberId,$member->memberPlace));
         }else{
             return $this->notFound("This ressources don't exist : tontine");
         }
