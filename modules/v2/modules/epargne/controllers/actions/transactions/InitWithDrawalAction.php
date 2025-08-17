@@ -59,7 +59,7 @@ class InitWithDrawalAction extends BaseAction
 
 
 
-        if(!$avalaibleFundBo){
+        if(!$avalaibleFundBo && !isset($dto['target_saving_account_code'])){
             $otherBankOperatorCode = $dto['type'] == 'MOMO' ? 'OM' : 'MOMO';  // Missing semicolon here
             $avalaibleFundBoOther = BankOperator::hasSufisantFundOnProviderByCode($otherBankOperatorCode, intval($dto['amount']));
             if(!$avalaibleFundBoOther) {
@@ -68,7 +68,7 @@ class InitWithDrawalAction extends BaseAction
         }
 
   
-         if(!$avalaibleFundBo)
+         if(!$avalaibleFundBo && !isset($dto['target_saving_account_code']))
              throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard' );
 
          if(intval($saAvalaibleBalance['data']) < intval($dto['amount'])  ){

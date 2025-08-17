@@ -47,6 +47,7 @@ class DefaultController extends BaseActiveController
                        'validate-customer',
                         // KYC actions
                         'kyc_index',
+                        'kyc-sync-coti-core',
                         'kyc_view',
                         'kyc_validate',
                         'kyc_refuse',
@@ -191,9 +192,13 @@ class DefaultController extends BaseActiveController
             'validate-account-epargne' => [
                 'class'      => 'app\modules\v2\modules\member\controllers\actions\epargne\ValidateAccountAction',
                 'modelClass' => 'app\modules\v2\modules\member\models\DocumentKyc',
-            ],                  
+            ],   
             'kyc-sync' => [
                 'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\KycSyncAction',
+                'modelClass' => 'app\modules\v2\modules\member\models\DocumentKyc',
+            ],                           
+            'kyc-sync-coti-core' => [
+                'class'      => 'app\modules\v2\modules\member\controllers\actions\kyc\KycSyncCotiCoreAction',
                 'modelClass' => 'app\modules\v2\modules\member\models\DocumentKyc',
             ],
        ];
