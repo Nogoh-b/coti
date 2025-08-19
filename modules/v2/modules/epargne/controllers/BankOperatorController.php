@@ -65,7 +65,7 @@ class BankOperatorController extends BaseActiveController
                 [
                     'actions' => ['update-sold'],
                     'allow' => true,
-                    'roles' => ['?'],
+                    'roles' => ['?', '@'],
                 ]
                     
             ],

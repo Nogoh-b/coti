@@ -846,8 +846,7 @@ class PayerTontine extends ActiveRecord
         if($this->status != self::PAYMENT_STATUS_SUCCESS){
             $this->status = self::PAYMENT_STATUS_SUCCESS;
             if($this->save(false)){
-                $amount = $this->amountMany > 0 ? $this->amountMany : $this->amount;
-                BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
+                // $amount = $this->amountMany > 0 ? $this->amountMany : $this->amount;
                 
                 if($this->amountMany > 0 ){
                     // it is a parent payment then set de subpayment in other member
@@ -856,6 +855,8 @@ class PayerTontine extends ActiveRecord
                 }
                 $this->updateGold();
 
+                $amount = $this->amount  + $this->soldeComissionCash;
+                BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
                 return true;
             }else{
                 return false;

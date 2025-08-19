@@ -48,7 +48,7 @@ class KycSyncCotiCoreAction extends BaseAction
                 $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
                 $customer_id  = $value['id'];
                 $tmpFile =  Filemanager::getFileFromUrl($filePath);
-                if(!isset($tmpFile['file']))
+                if(!isset($tmpFile))
                     continue;
                 $this->callCoreMultipartCurlV1(
                                 'POST',

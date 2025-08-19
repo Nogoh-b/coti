@@ -10,6 +10,7 @@ use app\modules\v2\modules\epargne\models\BankOperator;
 use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
 use app\modules\v2\base\CoreApiHelper;
 use app\components\StringManager;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 
 class EpargneTransactionService
 {
@@ -64,6 +65,7 @@ class EpargneTransactionService
         $responseCore = $this->callCore('POST', $endpoint, $dto);
 
         $result =  Payment::buy($paymentData);
+
         if (is_string($result)) {
             $result = json_decode($result); // maintenant $result est un objet
         }
@@ -72,18 +74,7 @@ class EpargneTransactionService
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$responseCore['data']['id'].'/update-provider-info', $dto);
 
         return $tx;
-        /*if (isset($result->data->payToken) && isset($responseCore['data'])) {
-            $model = [
-                'payment_token_provider' => $result->data['payToken'],
-                'status_provider' => $result->data['paymentStatus'],
-                'payment_code' => $result->data['id'],
-                'commission' => Payment::calculCommission($paymentData->type,  $paymentData->amount, $paymentData->provider),
-            ];   
-            $responseCore = $this->callCore('PATCH', 'transaction-saving-account/'.$responseCore['data']['id'].'/update-provider-info', $dto);
 
-        }*/
-        // return $result;
-        // $result = $provider == Payment::PROVIDER_MOMO ? Payment::withdrawal($paymentData) : Payment::buy($paymentData);
         return $responseCore;
         $txModel = new TransactionEpargneAccount();
     
@@ -146,19 +137,20 @@ class EpargneTransactionService
         
         $paymentData = (object)[
                 'provider' => $provider,  // ou Payment::PROVIDER_MOMO
-                'nameReceive' => $dataBank->nameReceive,        // type de transaction pour calcul commission
+                'nameReceive' => $dataBank->nameReceive,        
                 'amount' => intval($dto['amount']),                  // montant de la transaction
                 'bankNumber' => $dataBank->bankNumber,            // numéro de l'abonné (OM ou MOMO)
-                'token' => $dto['token']            // numéro de l'abonné (OM ou MOMO)
+                'token' => $dto['token']            
             ];
         
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
         $result = Payment::withdrawal($paymentData);
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
-        $dto['payment_code'] = $result['data']['payToken'] ?? null;
-        $dto['payment_token_provider'] = $result['data']['id'] ?? null;
+        /*$dto['payment_code'] = $result['data']['payToken'] ?? null;
+        $dto['payment_token_provider'] = $result['data']['id'] ?? null;*/
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
+        return $tx;
 
         $txModel = new TransactionEpargneAccount();
     
@@ -178,7 +170,6 @@ class EpargneTransactionService
             $txModel->save(false);
         }
         // return [11, $txModel];
-        return $tx;
     }
 
     protected function findBankOperator(int $personneId, string $providerCode): ?DataBankOperator
@@ -195,4 +186,12 @@ class EpargneTransactionService
 
         return null;
     }
+
+
+    public function performInternalTransferForTontine(array $dto){
+        return $this->callCore('POST', 'transaction-saving-account/buy_tontine', $dto, []);
+    }
+
+
+
 }
