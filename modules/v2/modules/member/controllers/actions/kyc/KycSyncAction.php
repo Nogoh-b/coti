@@ -25,7 +25,6 @@ class KycSyncAction extends BaseAction
         $params = [
             'items' => $codes
         ];
-        // return $codes;
 
         // 3️⃣ Appeler le Core API
         $response = $this->callCore(
