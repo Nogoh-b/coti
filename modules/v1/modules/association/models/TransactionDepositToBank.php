@@ -335,12 +335,12 @@ class TransactionDepositToBank extends ActiveRecord
         // 
         if($this->isNewRecord){
             $this->sendEmailCodeForValidationVirement();
+            BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
         }else{
             if($this->statusSendTobank ==1){
                 $this->sendEmailVirementWithCode();
             }
         }
-        BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::DEBIT_OPERATION ,$this->amount);
         return true ;
     }
     public function beforeSave($insert)

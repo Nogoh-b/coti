@@ -10,7 +10,8 @@ use app\modules\v2\modules\epargne\models\BankOperator;
 use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
 use app\modules\v2\base\CoreApiHelper;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
-
+use app\modules\v2\modules\member\models\Personne;
+use yii\web\ServerErrorHttpException;
 class CompteEpargneService
 {
     use CoreApiHelper;
@@ -46,5 +47,23 @@ class CompteEpargneService
         return $account;
     }
 
+    public function getBalance($number_saving_account){
+        return  $this->callCore('GET', 'savings-accounts/by-code/'.$number_saving_account.'/avalaible-balance', []);
+    }
+    
+    public function getAccountByMemberId($member_id){
 
+        $personne = Personne::findOne(['is'=>$member_id]);
+        if(isset($personne) && isset($personne['bank_systems'] )&& isset($personne['bank_systems']['number_saving_account'] ))
+            return  $this->callCore('GET', 'savings-accounts/by-code/'. $personne['bank_systems']['number_saving_account'] .'/avalaible-balance', []);
+        return null;
+    }
+    
+    public static function checkSavingAccountInBankSytem($personne_id, $number_saving_account){
+
+        $personneInBankSystem = PersonneInBankSystem::findOne(['number_saving_account'=> $number_saving_account,'personne_id'=> $personne_id]);
+        if (!$personneInBankSystem) {
+            throw new ServerErrorHttpException("Ce compte epargne n'est pas le votre");
+        }
+    }
 }

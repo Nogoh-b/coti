@@ -515,6 +515,7 @@ class Filemanager {
         curl_close($ch);
 
         if ($errNo || $body === false || $httpCode >= 400) {
+            return null;
             throw new \yii\web\ServerErrorHttpException('Erreur de téléchargement: ' . ($errMsg ?: "HTTP $httpCode"));
         }
 

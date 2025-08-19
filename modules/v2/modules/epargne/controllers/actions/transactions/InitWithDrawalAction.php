@@ -39,7 +39,9 @@ class InitWithDrawalAction extends BaseAction
         
         //payment des frais si le montant en ligne est insufisant
         $saAvalaibleBalanceOnline = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['savings_account_code'].'/avalaible-balance-online', []);
-        $commission = Payment::calculCommission(234, $dto['amount'] - $saAvalaibleBalanceOnline['data'], $dto['type']);
+        $commission = 0 ;
+        if(!isset($dto['target_saving_account_code'])) 
+            $commission = Payment::calculCommission(234, $dto['amount'] - $saAvalaibleBalanceOnline['data'], $dto['type']);
         $dto['amount'] +=  $commission;
 
         $saAvalaibleBalance = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['savings_account_code'].'/avalaible-balance', []);
@@ -63,13 +65,13 @@ class InitWithDrawalAction extends BaseAction
             $otherBankOperatorCode = $dto['type'] == 'MOMO' ? 'OM' : 'MOMO';  // Missing semicolon here
             $avalaibleFundBoOther = BankOperator::hasSufisantFundOnProviderByCode($otherBankOperatorCode, intval($dto['amount']));
             if(!$avalaibleFundBoOther) {
-                throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard');
+                throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard '. $commission);
             }
         }
 
   
          if(!$avalaibleFundBo && !isset($dto['target_saving_account_code']))
-             throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard' );
+             throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard'. $commission );
 
          if(intval($saAvalaibleBalance['data']) < intval($dto['amount'])  ){
             if($commission > 0)

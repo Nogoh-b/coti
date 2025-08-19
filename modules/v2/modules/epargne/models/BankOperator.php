@@ -77,13 +77,51 @@ class BankOperator extends ActiveRecord
     {
         return $this->hasMany(DataBankOperator::class, ['bankOperatorId' => 'id']);
     }
+
     
-    static function updateSoldeDataBankOperators( $provider , $credit , $amount)
+    
+    static function updateSoldeDataBankOperatorsV0( $provider , $credit , $amount)
     {
         $model = BankOperator::findOne(['code'=>$provider]);
         $model->solde = self::CREDIT_OPERATION == $credit ? $model->solde += $amount : $model->solde -= $amount;
         return $model->save();
-    }    
+    }
+    static function updateSoldeDataBankOperators($provider, $credit, $amount)
+    {
+        $db = \Yii::$app->db;
+        $transaction = $db->beginTransaction();
+
+        try {
+            $model = BankOperator::findOne(['code' => $provider]);
+            if (!$model) {
+                throw new \Exception('Bank operator not found');
+            }
+
+            $currentSolde = (int)$model->solde;
+            $amountInt    = (int)$amount;
+
+            if ($credit == self::CREDIT_OPERATION) {
+                $model->solde = $currentSolde + $amountInt;
+            } else {
+                $model->solde = $currentSolde - $amountInt;
+            }
+
+            if (!$model->save(false)) {
+                throw new \Exception('Erreur lors de la sauvegarde du solde');
+            }
+
+            $transaction->commit();
+            return true;
+
+        } catch (\Throwable $e) {
+            $transaction->rollBack();
+            \Yii::error($e->getMessage(), __METHOD__);
+            return false;
+        }
+    }
+
+
+
     static function hasSufisantFundOnProvider($id, $amount)
     {
         $model = BankOperator::findOne(['id'=>$id, 'status'=>1]);
