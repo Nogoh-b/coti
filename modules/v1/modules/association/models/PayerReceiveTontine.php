@@ -150,8 +150,15 @@ class PayerReceiveTontine extends ActiveRecord
             $this->payTokenProvider = $tx['data']['payment_token_provider'];
             $this->paymentCode = $tx['data']['payment_code']; 
             $this->provider = self::PROVIDER_HYBRID_SAVING;
-            $this->dataBankMemberId = null;
-            $this->save();
+            // $this->dataBankMemberId = null;
+            if ($this->validate() and $this->save(false)) {
+                        //send SMS or Mail 
+                    //    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
+                    
+                return $this;
+            } else {
+                return $this->errors;
+            }
 
         }else{
             /*if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
