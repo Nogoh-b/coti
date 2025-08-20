@@ -13,6 +13,10 @@ use Yii;
 use yii\web\ForbiddenHttpException;
 use yii\web\UnauthorizedHttpException;
 use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\services\CompteEpargneService;
+use app\modules\v1\modules\association\models\TontineAutoPay;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use yii\web\NotFoundHttpException;
 
 /**
  * This is the model class for table "payer_Receive_Tontine".
@@ -117,6 +121,24 @@ class PayerReceiveTontine extends ActiveRecord
 
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
+
+        $autoPay = TontineAutoPay::findOne(['tontine_id'=> $this->tontineId,'member_id'=> $this->memberId,'operation'=> TontineAutoPay::OP_RECEIVE]);
+        if(isset($autoPay)){
+            $saService = new CompteEpargneService();
+            $txService = new EpargneTransactionService();
+            // CompteEpargneService::checkSavingAccountInBankSytem($this->memberId , $this->number);
+            $sAccount = $saService->getAccountByMemberId($this->memberId);
+            if(!isset($sAccount))
+                throw new NotFoundHttpException("Auccun compte Epargne associé ", 1);
+            $data =  [
+                'origin_savings_account_code'=> $sAccount['number_savings_account'],
+                'amount'=> $this->amount,
+                'token'=> $model->token,
+            ] ;
+            $tx = $txService->performInternalTransferForReceiveTontine($data);    
+            return $this->token;
+            return  $sAccount  ?? null;
+        }
 
         /*if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
             retiurn throw new ForbiddenHttpException('You are not allow to perform this action.');
