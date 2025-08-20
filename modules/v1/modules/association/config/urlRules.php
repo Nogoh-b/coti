@@ -228,10 +228,8 @@ return [
     [
         'class' => 'yii\rest\UrlRule',
         'controller' => [
-            // clé exposée → valeur réelle
-            'v1/associations/tontine/tontine-autopay' => 'v1/association/tontine-autopay',
+            'v1/associations/tontine/tontine-autopay' => 'v1/association/tontine-auto-pay',
         ],
-        'pluralize' => false,
         'extraPatterns' => [
             'OPTIONS,POST add'               => 'add',
             'OPTIONS,POST activate/{id}'     => 'activate',

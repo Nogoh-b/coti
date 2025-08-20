@@ -23,6 +23,7 @@ use Yii;
  *
  * @property Personne $member
  * @property Tontines $projet 
+ * @property TontineAutoPay $tap 
  */
 class MemberProjet extends \yii\db\ActiveRecord
 {
@@ -68,8 +69,19 @@ class MemberProjet extends \yii\db\ActiveRecord
             },
             'stats' => function ($model) {
                 return $model->projet->totalAmountMemberCotisationCurrent($model->memberId,$model->memberPlace);
-            }
+            },
+            'activeAutopays' => function ($model) {
+                return $model->tap->findActiveMembersByTontineWith(1);
+            },
+            
         ];
+    }
+
+    public function getActiveTontineAutopays($model)
+    {
+       
+        return TontineAutoPay::find(['member_id' => 0,'tontine_id' => 0, 'status'=> 1])->all();
+            // ->andOnCondition(['{{%tontine_autopay}}.status' => TontineAutoPay::STATUS_ACTIVE])
     }
     /**
      * {@inheritdoc}

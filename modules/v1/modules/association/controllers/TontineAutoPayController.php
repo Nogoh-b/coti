@@ -7,7 +7,7 @@ use \app\modules\v1\base\ParamAuth;
 use app\modules\v1\modules\association\models\TontineAutopay;
 use app\modules\v1\base\BaseActiveController;
 
-class TontineAutopayController  extends BaseActiveController
+class TontineAutoPayController  extends BaseActiveController
 {
     public $modelClass = TontineAutopay::class;
 
