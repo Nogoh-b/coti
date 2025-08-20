@@ -5,7 +5,7 @@ namespace app\modules\v1\modules\association\controllers\actions\tontine\cotisat
 use app\modules\v1\modules\association\models\Tontines;
 use app\components\DateManager;
 use Yii;
-use app\modules\v1\modules\association\models\TontineAutopay;
+use app\modules\v1\modules\association\models\TontineAutoPay;
 use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\association\models\MemberProjet;
 class StartCotisationAction extends \app\modules\v1\base\BaseAction

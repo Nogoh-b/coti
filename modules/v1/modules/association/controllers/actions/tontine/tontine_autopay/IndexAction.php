@@ -2,16 +2,16 @@
 namespace app\modules\v1\modules\association\controllers\actions\tontine\tontine_autopay;
 
 use app\modules\v1\base\BaseAction;
-use app\modules\v1\modules\association\models\TontineAutopay;
+use app\modules\v1\modules\association\models\TontineAutoPay;
 
 class IndexAction extends BaseAction
 {
-    public $modelClass = TontineAutopay::class;
+    public $modelClass = TontineAutoPay::class;
 
     public function run()
     {
         return [];
-        $q = TontineAutopay::find();
+        $q = TontineAutoPay::find();
 
         $tontineId = \Yii::$app->request->get('tontine_id');
         $memberId  = \Yii::$app->request->get('member_id');
