@@ -23,6 +23,7 @@ use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v2\modules\epargne\services\CompteEpargneService;
 use app\modules\v2\modules\epargne\services\EpargneTransactionService;
 use app\modules\v1\modules\association\models\TontineAutoPay;
+use yii\web\ServerErrorHttpException;
 
 /**
  * This is the model class for table "payer_tontine".
@@ -736,6 +737,9 @@ class PayerTontine extends ActiveRecord
                 $saService = new CompteEpargneService();
                 $txService = new EpargneTransactionService();
                 $saving_account = $saService->getAccountByMemberId($model->externPayId ? $model->externPayId : $model->memberId);
+                if(!$saving_account){
+                    throw new ServerErrorHttpException("Ce compte epargne n'est pas le votre");
+                }
                 $numberSa = $saving_account['number_savings_account'];
                 $balance = $saService->getBalance($numberSa);
                 $model->amount = $this->getAmountToBuy($this->amount, $balance['data'] )['amount_removed'] ;
