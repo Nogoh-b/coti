@@ -51,11 +51,13 @@ class CompteEpargneService
         return  $this->callCore('GET', 'savings-accounts/by-code/'.$number_saving_account.'/avalaible-balance', []);
     }
     
-    public function getAccountByMemberId($member_id){
+    public function getAccountByMemberId($personne_id){
 
-        $personne = Personne::findOne(['is'=>$member_id]);
-        if(isset($personne) && isset($personne['bank_systems'] )&& isset($personne['bank_systems']['number_saving_account'] ))
-            return  $this->callCore('GET', 'savings-accounts/by-code/'. $personne['bank_systems']['number_saving_account'] .'/avalaible-balance', []);
+        $personne = PersonneInBankSystem::findOne(['personne_id'=>$personne_id]);
+        if( isset($personne['number_saving_account'] )){
+            $response = $this->callCore('GET', 'savings-accounts/by-code/'. $personne['number_saving_account'] .'', []);
+            return $response['data'];
+        }
         return null;
     }
     
@@ -63,7 +65,7 @@ class CompteEpargneService
 
         $personneInBankSystem = PersonneInBankSystem::findOne(['number_saving_account'=> $number_saving_account,'personne_id'=> $personne_id]);
         if (!$personneInBankSystem) {
-            throw new ServerErrorHttpException("Ce compte epargne n'est pas le votre");
+            throw new ServerErrorHttpException("Ce compte epargne n'est pas le votre ". $personne_id .' '. $number_saving_account .'');
         }
     }
 }

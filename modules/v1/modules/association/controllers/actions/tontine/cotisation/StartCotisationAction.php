@@ -5,7 +5,9 @@ namespace app\modules\v1\modules\association\controllers\actions\tontine\cotisat
 use app\modules\v1\modules\association\models\Tontines;
 use app\components\DateManager;
 use Yii;
-
+use app\modules\v1\modules\association\models\TontineAutopay;
+use app\modules\v1\modules\association\models\PayerTontine;
+use app\modules\v1\modules\association\models\MemberProjet;
 class StartCotisationAction extends \app\modules\v1\base\BaseAction
 {
     public function run($id)
@@ -14,11 +16,15 @@ class StartCotisationAction extends \app\modules\v1\base\BaseAction
         if ($model == NULL ){
             return $this->notFound("This object  not found ");
         }
+
+
+
         $countMember = $model->getMemberProjets()->count();
         if($countMember > 0){
             $model->totalTarget =  $model->totalAmount * $countMember ;
             $model->is_open = 0 ;
             if($model->save(false)){
+                return PayerTontine::autoBuyTontine($model);
                 return true ;
             }
 

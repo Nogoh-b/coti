@@ -224,4 +224,21 @@ return [
             //...
         ],
     ],
+
+    [
+        'class' => 'yii\rest\UrlRule',
+        'controller' => [
+            // clé exposée → valeur réelle
+            'v1/associations/tontine/tontine-autopay' => 'v1/association/tontine-autopay',
+        ],
+        'pluralize' => false,
+        'extraPatterns' => [
+            'OPTIONS,POST add'               => 'add',
+            'OPTIONS,POST activate/{id}'     => 'activate',
+            'OPTIONS,POST deactivate/{id}'   => 'deactivate',
+            'OPTIONS,POST activate'          => 'activate',
+            'OPTIONS,POST deactivate'        => 'deactivate',
+        ],
+    ],
+
 ];

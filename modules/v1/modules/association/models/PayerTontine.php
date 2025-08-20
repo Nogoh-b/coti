@@ -292,9 +292,9 @@ class PayerTontine extends ActiveRecord
             'member' => function ($model) {
                 return $model->member;
             },
-            'tontine'=>function ($model) {
+            /*'tontine'=>function ($model) {
                 return $model->tontine;
-            },
+            },*/
             'depositLoansId'=>function ($model) {
                 return $model->depositLoansId;
             },
@@ -650,7 +650,7 @@ class PayerTontine extends ActiveRecord
 
             $urlCashPayer = Yii::getAlias('@payementMOMO');
         } else if(($this->provider == self::PROVIDER_HYBRID_SAVING)){
-            CompteEpargneService::checkSavingAccountInBankSytem(Yii::$app->user->id, $this->number);
+            CompteEpargneService::checkSavingAccountInBankSytem($this->memberId ?? Yii::$app->user->id, $this->number);
         }else{
             return false;
         }
@@ -738,7 +738,11 @@ class PayerTontine extends ActiveRecord
                 $balance = $saService->getBalance($numberSa);
                 $model->amount = $this->getAmountToBuy($this->amount, $balance['data'] )['amount_removed'] ;
                 if($model->amount == 0)
-                    throw new \yii\web\BadRequestHttpException('Solde Insufisant dans votre compte');
+                    return [
+                        'success' => false,
+                        'message' => 'Solde Insufisant dans votre compte',
+                        'code' => 'INSUFFICIENT_BALANCE'
+                    ];
 
                 $model->commissionCash = 0;
 
@@ -808,6 +812,34 @@ class PayerTontine extends ActiveRecord
             return $model->errors;
         }
     }
+
+    public static function autoBuyTontine($model){
+        $id = $model->id;
+        $auto_pay = TontineAutopay::findActiveMembersByTontineWith($id, TontineAutopay::OP_PAY);
+        foreach ($auto_pay as $key => $value) {
+            if(!isset($value['personneInBankSystems']) || 
+            !isset($value['personneInBankSystems'][0]) || 
+            !isset($value['personneInBankSystems'][0]['number_saving_account'])
+            )
+             continue;
+            $members = MemberProjet::getAllPlaceMember($id, $value['id']);
+            for($i = 0; $i < count($members); $i++){
+
+            }
+            $modelPayerTontine = new PayerTontine(['scenario'=>PayerTontine::SCENARIO_BUY_TONTINE]);
+            $modelPayerTontine->attributes =  [
+                'tontineId' => $id ?? null,
+                'amount' => $model->totalAmount * sizeof($members) ?? null,
+                'provider' => PayerTontine::PROVIDER_HYBRID_SAVING ?? null,
+                'number' => $value['personneInBankSystems'][0]['number_saving_account'] ?? null,
+                'memberId' => $value['id'] ?? null,
+            ];
+            $data = $modelPayerTontine->buyTontine(false);
+        }
+        return true;
+    }
+
+    
     public function setTransactionTontine($stepId,$amount,$memberReceive,$memberPlace=1)
     {
         $model = new self();

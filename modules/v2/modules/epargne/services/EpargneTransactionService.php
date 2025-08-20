@@ -191,6 +191,9 @@ class EpargneTransactionService
     public function performInternalTransferForTontine(array $dto){
         return $this->callCore('POST', 'transaction-saving-account/buy_tontine', $dto, []);
     }
+    public function performInternalTransferForReceiveTontine(array $dto){
+        return $this->callCore('POST', 'transaction-saving-account/receive_tontine', $dto, []);
+    }
 
 
 
