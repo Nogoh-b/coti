@@ -126,7 +126,7 @@ class PayerReceiveTontine extends ActiveRecord
         $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
         $this->status = self::PAYMENT_STATUS_PENDING;
         $this->paymentCode =StringManager::setToken(). " " ;
-        $this->nameReceive = $this->dataBankMember->nameReceive;
+        $this->nameReceive = $this->dataBankMember->nameReceive ?? '';
         $this->dataBankMemberId = $this->dataBankMember->id;
 
         $this->provider = $this->dataBankMember->bankOperator->code;
