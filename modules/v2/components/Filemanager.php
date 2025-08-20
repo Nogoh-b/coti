@@ -493,7 +493,7 @@ class Filemanager {
         ];
     }
 
-    public static function getFileFromUrl(string $fileUrl): array
+    public static function getFileFromUrl(string $fileUrl): ?array
     {
         $ch = curl_init();
         curl_setopt_array($ch, [

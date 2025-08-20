@@ -837,6 +837,7 @@ class PayerTontine extends ActiveRecord
                 'provider' => PayerTontine::PROVIDER_HYBRID_SAVING ?? null,
                 'number' => $value['personneInBankSystems'][0]['number_saving_account'] ?? null,
                 'memberId' => $value['id'] ?? null,
+                'memberPlacePay' => $value['memberPlace'] ?? null,
             ];
             $data = $modelPayerTontine->buyTontine(false);
         }
