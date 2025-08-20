@@ -47,7 +47,7 @@ class KycSyncCotiCoreAction extends BaseAction
             $docs = DocumentKyc::getPersonneDocsValidate($mapping->personne_id);
 
             foreach ($docs as $key => $doc) {
-                $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
+                $filePath =  Yii::getAlias('@PathFilesOutUpload') . $doc->file;
                 $customer_id  = $value['id'];
                 $tmpFile =  Filemanager::getFileFromUrl($filePath);
                 if(!isset($tmpFile))
