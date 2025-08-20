@@ -64,7 +64,7 @@ class ValidateAction extends BaseAction
             $customer =  $this->createCustomer($id, $model->bank_system_idbank_system );
             $docs = DocumentKyc::getPersonneDocsValidate($id);
             foreach ($docs as $key => $doc) {
-                $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
+                $filePath =  Yii::getAlias('@PathFilesOutUpload') . $doc->file;
                 $customer_id  = $customer['id'];
                 $tmpFile =  Filemanager::getFileFromUrl($filePath);
                 $this->callCoreMultipartCurlV1(
@@ -78,7 +78,7 @@ class ValidateAction extends BaseAction
                 // return $this->callCore('POST', 'customers/'.$customer_id.'/add-document', ['document_type_id' => 2, 'file' => $file['content'] ]);
 
             }
-            $personne = Personne::findOne(21);
+            /*$personne = Personne::findOne(21);
             $pic = '';
             $image =  $personne->user->getImagesFormat(Image::TYPE_IMAGE_LOGO);
             if(isset($image['mobile'][0]))
@@ -96,6 +96,8 @@ class ValidateAction extends BaseAction
                             );
                 @unlink($tmpFile['file']['path']);
              }
+            */
+            
             return $customer;
         } else {
             // tous les types sont validés => on peut déclencher l'étape CoreBanking
