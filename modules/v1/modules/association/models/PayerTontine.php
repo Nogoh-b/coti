@@ -819,7 +819,7 @@ class PayerTontine extends ActiveRecord
 
     public static function autoBuyTontine($model){
         $id = $model->id;
-        $auto_pay = TontineAutopay::findActiveMembersByTontineWith($id, TontineAutopay::OP_PAY);
+        $auto_pay = TontineAutoPay::findActiveMembersByTontineWith($id, TontineAutoPay::OP_PAY);
         foreach ($auto_pay as $key => $value) {
             if(!isset($value['personneInBankSystems']) || 
             !isset($value['personneInBankSystems'][0]) || 

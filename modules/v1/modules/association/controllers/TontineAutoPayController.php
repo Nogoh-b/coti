@@ -4,12 +4,12 @@ namespace app\modules\v1\modules\association\controllers;
 
 use yii\filters\AccessControl;
 use \app\modules\v1\base\ParamAuth;
-use app\modules\v1\modules\association\models\TontineAutopay;
+use app\modules\v1\modules\association\models\TontineAutoPay;
 use app\modules\v1\base\BaseActiveController;
 
 class TontineAutoPayController  extends BaseActiveController
 {
-    public $modelClass = TontineAutopay::class;
+    public $modelClass = TontineAutoPay::class;
 
     public function behaviors()
     {

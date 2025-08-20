@@ -77,7 +77,7 @@ class MemberProjet extends \yii\db\ActiveRecord
         ];
     }
 
-    public function getActiveTontineAutopays($model)
+    public function getActiveTontineAutoPays($model)
     {
        
         return TontineAutoPay::find(['member_id' => 0,'tontine_id' => 0, 'status'=> 1])->all();
