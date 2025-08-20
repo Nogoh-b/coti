@@ -706,7 +706,7 @@ class PayerTontine extends ActiveRecord
         // update fee about project if user can't supported fee 
 
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commissionCoti;
-        $model->commission = $model->provider !=self::PROVIDER_HYBRID_SAVING ? $commissionCoti : 0;
+        $model->commission =  $commissionCoti ?? 0;
         $model->commissionCash = $this->calculCommissionCash();
         $model->number = $model->provider !=self::PROVIDER_HYBRID_SAVING ? $this->number : '';
         $model->reference = $this->reference;
@@ -746,7 +746,8 @@ class PayerTontine extends ActiveRecord
                         'code' => 'INSUFFICIENT_BALANCE'
                     ];
 
-                // $model->commissionCash = 0;
+                $model->commission =  0;
+                $model->commissionCash = 0;
 
                 $data =  [
                     'origin_savings_account_code'=> $numberSa,
