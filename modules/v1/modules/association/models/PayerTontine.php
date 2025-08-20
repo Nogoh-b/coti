@@ -22,6 +22,8 @@ use app\modules\v1\modules\epargne\models\BankOperator;
 use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v2\modules\epargne\services\CompteEpargneService;
 use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use app\modules\v1\modules\association\models\TontineAutoPay;
+
 /**
  * This is the model class for table "payer_tontine".
  *
@@ -704,9 +706,9 @@ class PayerTontine extends ActiveRecord
         // update fee about project if user can't supported fee 
 
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commissionCoti;
-        $model->commission = $commissionCoti ?? 0;
+        $model->commission = $model->provider !=self::PROVIDER_HYBRID_SAVING ? $commissionCoti : 0;
         $model->commissionCash = $this->calculCommissionCash();
-        $model->number = $this->number;
+        $model->number = $model->provider !=self::PROVIDER_HYBRID_SAVING ? $this->number : '';
         $model->reference = $this->reference;
         $model->provider = $this->provider;
         $model->payTokenProvider = (string)StringManager::setToken();
@@ -733,7 +735,7 @@ class PayerTontine extends ActiveRecord
             if($model->provider ==self::PROVIDER_HYBRID_SAVING){
                 $saService = new CompteEpargneService();
                 $txService = new EpargneTransactionService();
-                $saving_account = $saService->getAccount($this->number);
+                $saving_account = $saService->getAccountByMemberId($model->externPayId ? $model->externPayId : $model->memberId);
                 $numberSa = $saving_account['number_savings_account'];
                 $balance = $saService->getBalance($numberSa);
                 $model->amount = $this->getAmountToBuy($this->amount, $balance['data'] )['amount_removed'] ;
@@ -744,7 +746,7 @@ class PayerTontine extends ActiveRecord
                         'code' => 'INSUFFICIENT_BALANCE'
                     ];
 
-                $model->commissionCash = 0;
+                // $model->commissionCash = 0;
 
                 $data =  [
                     'origin_savings_account_code'=> $numberSa,
@@ -753,6 +755,7 @@ class PayerTontine extends ActiveRecord
                 ] ;
                 $tx = $txService->performInternalTransferForTontine($data);
                 $model->status = self::PAYMENT_STATUS_SUCCESS;
+                $model->number = $numberSa;
                 $model->reference = $tx['data']['reference'];
                 $model->payTokenProvider = $tx['data']['payment_token_provider'];
                 $model->paymentCode = $tx['data']['payment_code'];
