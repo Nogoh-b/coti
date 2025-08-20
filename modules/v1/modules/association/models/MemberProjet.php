@@ -23,7 +23,7 @@ use Yii;
  *
  * @property Personne $member
  * @property Tontines $projet 
- * @property TontineAutoPay $tap 
+//  * @property TontineAutoPay $tap 
  */
 class MemberProjet extends \yii\db\ActiveRecord
 {
@@ -71,18 +71,32 @@ class MemberProjet extends \yii\db\ActiveRecord
                 return $model->projet->totalAmountMemberCotisationCurrent($model->memberId,$model->memberPlace);
             },
             'activeAutopays' => function ($model) {
-                return $model->tap->findActiveMembersByTontineWith(1);
+                return $model->getActiveTontineAutoPays(null, []); // ou ['tontine','member']
             },
             
         ];
     }
 
-    public function getActiveTontineAutoPays($model)
+    public function getActiveTontineAutoPays(?string $operation = null, array $with = [], bool $asArray = true)
     {
-       
-        return TontineAutoPay::find(['member_id' => 0,'tontine_id' => 0, 'status'=> 1])->all();
-            // ->andOnCondition(['{{%tontine_autopay}}.status' => TontineAutoPay::STATUS_ACTIVE])
+        $q = TontineAutoPay::find()
+            ->where([
+                'member_id'  => $this->memberId,
+                'tontine_id' => $this->projetId,
+                'status'     => TontineAutoPay::STATUS_ACTIVE,
+            ])
+            ->orderBy(['id' => SORT_DESC]);
+
+        if ($operation !== null) {
+            $q->andWhere(['operation' => $operation]); // 'PAY' | 'RECEIVE'
+        }
+        if (!empty($with)) {
+            $q->with($with); // ex: ['tontine','member']
+        }
+
+        return $asArray ? $q->asArray()->all() : $q->all();
     }
+
     /**
      * {@inheritdoc}
      */
