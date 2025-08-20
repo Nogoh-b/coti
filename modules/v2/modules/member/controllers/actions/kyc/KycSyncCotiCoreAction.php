@@ -36,6 +36,7 @@ class KycSyncCotiCoreAction extends BaseAction
             'customer/kyc/missing', // endpoint côté Core
             []
         );
+        $a = array();
         foreach ($response ['data']as $key => $value) {
             // return $value['customer_code'];
             $mapping = PersonneInBankSystem::findOne([
@@ -44,6 +45,7 @@ class KycSyncCotiCoreAction extends BaseAction
             if(!isset($mapping))
                 continue;
             $docs = DocumentKyc::getPersonneDocsValidate($mapping->personne_id);
+
             foreach ($docs as $key => $doc) {
                 $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
                 $customer_id  = $value['id'];
@@ -61,6 +63,7 @@ class KycSyncCotiCoreAction extends BaseAction
                 // return $this->callCore('POST', 'customers/'.$customer_id.'/add-document', ['document_type_id' => 2, 'file' => $file['content'] ]);
 
             }
+            
         }
         try {
         } catch (\Throwable $e) {
@@ -68,6 +71,7 @@ class KycSyncCotiCoreAction extends BaseAction
                 'Erreur lors de la synchronisation KYC : ' . $e->getMessage()
             );
         }
+        return $a;
 
         // 4️⃣ Retourner la réponse du Core API
         return $response['data'];
