@@ -652,7 +652,7 @@ class PayerTontine extends ActiveRecord
 
             $urlCashPayer = Yii::getAlias('@payementMOMO');
         } else if(($this->provider == self::PROVIDER_HYBRID_SAVING)){
-            CompteEpargneService::checkSavingAccountInBankSytem($this->memberId ?? Yii::$app->user->id, $this->number);
+            // CompteEpargneService::checkSavingAccountInBankSytem($this->externPay ? Yii::$app->user->id : Yii::$app->user->id, $this->number);
         }else{
             return false;
         }
@@ -827,9 +827,9 @@ class PayerTontine extends ActiveRecord
             )
              continue;
             $members = MemberProjet::getAllPlaceMember($id, $value['id']);
-            for($i = 0; $i < count($members); $i++){
+            /*for($i = 0; $i < count($members); $i++){
 
-            }
+            }*/
             $modelPayerTontine = new PayerTontine(['scenario'=>PayerTontine::SCENARIO_BUY_TONTINE]);
             $modelPayerTontine->attributes =  [
                 'tontineId' => $id ?? null,
