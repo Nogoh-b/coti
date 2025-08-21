@@ -10,7 +10,6 @@ class IndexAction extends BaseAction
 
     public function run()
     {
-        return [];
         $q = TontineAutoPay::find();
 
         $tontineId = \Yii::$app->request->get('tontine_id');
