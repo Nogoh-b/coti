@@ -16,7 +16,6 @@ $wallet = require __DIR__ . '/../modules/wallet/config/urlRules.php';
 $loans = require __DIR__ . '/../modules/loans/config/urlRules.php';
 $salary = require __DIR__ . '/../modules/salary/config/urlRules.php';
 $business = require __DIR__ . '/../modules/business/config/urlRules.php';
-$flashs = require __DIR__ . '/../modules/flashs/config/urlRules.php';
 
 $urlRules =[
     [
@@ -45,6 +44,5 @@ return ArrayHelper::merge(
     $wallet,
     $loans,
     $salary,
-    $business,
-    $flashs
+    $business
 );

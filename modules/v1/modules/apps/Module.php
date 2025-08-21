@@ -3,14 +3,18 @@
 namespace app\modules\v1\modules\apps;
 
 /**
- * app module definition class
+ * Class Module
+ * @package app\modules\v1\modules\apps
+ * @version v1.0.0
+ * @author  hugues cedric ngbwahugues@gmail.com
+ * @copyright MendoLearn Ltd
  */
 class Module extends \yii\base\Module
 {
     /**
      * {@inheritdoc}
      */
-    public $controllerNamespace = 'app\modules\v1\modules\app\controllers';
+    public $controllerNamespace = 'app\modules\v1\modules\apps\controllers';
 
     /**
      * {@inheritdoc}

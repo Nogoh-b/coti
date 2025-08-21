@@ -78,7 +78,6 @@ class Payment {
        
         if($model->status != self::PAYMENT_STATUS_SUCCESS){
             $model->status = self::PAYMENT_STATUS_SUCCESS;
-            
             return $model->save();
         }
         return true ; 

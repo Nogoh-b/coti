@@ -2,6 +2,7 @@
 
 namespace app\modules\v1\modules\wallet\models;
 
+use app\modules\v1\base\ActiveRecord;
 use app\modules\v1\modules\member\models\Personne;
 use Yii;
 
@@ -17,10 +18,9 @@ use Yii;
  * @property string|null $updatedAt
  *
  * @property Personne $member
- * @property TransactionWallet[] $transactionWallets
  * @property WalletTransaction[] $walletTransactions
  */
-class Wallet extends \yii\db\ActiveRecord
+class Wallet extends ActiveRecord
 {
     /**
      * {@inheritdoc}
@@ -73,12 +73,12 @@ class Wallet extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[TransactionWallets]].
+     * Gets query for [[WalletTransactions]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getTransactionWallets()
+    public function getWalletTransactions()
     {
-        return $this->hasMany(TransactionWallet::class, ['walletId' => 'id']);
+        return $this->hasMany(WalletTransaction::class, ['walletId' => 'id']);
     }
 }

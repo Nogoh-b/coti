@@ -141,7 +141,6 @@ class TontineController extends BaseActiveController
         }
         return true;
     }
-    
     public function actions()
     {
         $actions = parent::actions();
@@ -202,11 +201,6 @@ class TontineController extends BaseActiveController
             ],
             'member-with-data' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\MemberWithDataAction',
-                'modelClass' => $this->modelClass,
-                'checkAccess' => [$this, 'checkAccess'],
-            ],
-            'member-tontine' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\MemberTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
@@ -330,14 +324,8 @@ class TontineController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
-
             'set-all-transation' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\SetSoldeAllTransactionAfterValidateAction',
-                'modelClass' => $this->modelClass,
-                'checkAccess' => [$this, 'checkAccess'],
-            ],            
-            'get-member' => [
-                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\member\MemberTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

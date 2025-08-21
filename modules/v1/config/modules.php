@@ -43,7 +43,4 @@ return [
     'business' => [
         'class' => 'app\modules\v1\modules\business\Module',
     ],
-    'flashs' => [
-        'class' => 'app\modules\v1\modules\flashs\Module',
-    ],
 ];

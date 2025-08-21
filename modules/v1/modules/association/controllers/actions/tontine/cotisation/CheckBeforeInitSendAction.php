@@ -20,12 +20,15 @@ class CheckBeforeInitSendAction extends \app\modules\v1\base\BaseAction
         else {
 
             $modelActiveStep = StepTontine::getEndModel($id);
-            if($modelActiveStep->numberByRound >1){
+            if($modelActiveStep == null){
+                return $this->notFound("This Project not found : ".$id);
+            }
+            if($modelActiveStep && $modelActiveStep->numberByRound >1){
 
                 return $model->statsManyTransactionsAmountNoSendReceive();
             }else{
                 return $model->statsTransactionsAmountNoSendReceive();
-            }
+            } 
         }
         
 

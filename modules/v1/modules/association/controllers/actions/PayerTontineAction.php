@@ -4,6 +4,7 @@ namespace app\modules\v1\modules\association\controllers\actions;
 
 use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\association\models\MemberProjet;
+use app\modules\v1\modules\association\models\WantToPayReceiveTontine;
 use Yii;
 use linslin\yii2\curl;
 //use Curl\Curl;
@@ -14,9 +15,11 @@ class PayerTontineAction extends \app\modules\v1\base\BaseAction
           
         $model = new PayerTontine(['scenario'=>PayerTontine::SCENARIO_BUY_TONTINE]);
         $model->attributes =  \Yii::$app->request->post();
-        // return \Yii::$app->request;
         if($model->validate()){
-
+			    
+            if(WantToPayReceiveTontine::findOne(['tontineId'=>$model->tontineId, 'status'=>0])!= null){
+                return $this->Unauthorize("This tontine have pending payment, please wait a few minutes to try again !");
+            }
             if($model->tontine->is_tontine == 1 && MemberProjet::getNextMember($model->tontineId)== null){
                 return $this->Unauthorize("This tontine not have members about the next round : Config the new step or members please !");
             }

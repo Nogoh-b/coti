@@ -1,0 +1,99 @@
+<?php
+
+namespace app\modules\v2\modules\location\models;
+
+
+use app\components\StringManager;
+use app\modules\v2\modules\account\models\User;
+use app\modules\v2\modules\institutions\models\Institution;
+use Yii;
+
+/**
+ * This is the model class for table "district".
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $description
+ * @property int $division_id
+ *
+ * @property Institution[] $institutions
+ * @property User[] $ids
+ * @property Division $division
+ */
+class District extends \app\modules\v2\base\ActiveRecord
+{
+    const TRANSLATE_CATEGORY='district';
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'district';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['name', 'division_id'], 'required'],
+            [['description'], 'string'],
+            [['division_id'], 'integer'],
+            [['name'], 'string', 'max' => 256],
+            [['division_id'], 'exist', 'skipOnError' => true, 'targetClass' => Division::className(), 'targetAttribute' => ['division_id' => 'id']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'name' => 'Name',
+            'description' => 'Description',
+            'division_id' => 'Division ID',
+        ];
+    }
+    public function fields()
+    {
+        $fields = parent::fields();
+
+        // remove fields that contain sensitive information
+        unset(
+            $fields['name'],
+            $fields['translate'],
+            $fields['division_id']
+        );
+
+        return $fields + [
+                'name' => function () {
+                    return $this->getName();
+                }
+            ];
+
+    }
+    
+
+
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDivision()
+    {
+        return $this->hasOne(Division::className(), ['id' => 'division_id']);
+    }
+    public function getName(){
+       return  StringManager::ucfirst($this->name).', '.StringManager::ucfirst($this->division->region->name);
+    }
+    /**
+     * {@inheritdoc}
+     * @return DistrictQuery the active query used by this AR class.
+     */
+    public static function find()
+    {
+        return new DistrictQuery(get_called_class());
+    }
+}

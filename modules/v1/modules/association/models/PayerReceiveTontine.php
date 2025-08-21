@@ -13,6 +13,10 @@ use Yii;
 use yii\web\ForbiddenHttpException;
 use yii\web\UnauthorizedHttpException;
 use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v2\modules\epargne\services\CompteEpargneService;
+use app\modules\v1\modules\association\models\TontineAutoPay;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use yii\web\NotFoundHttpException;
 
 /**
  * This is the model class for table "payer_Receive_Tontine".
@@ -45,6 +49,7 @@ class PayerReceiveTontine extends ActiveRecord
     
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
+    const PROVIDER_HYBRID_SAVING = "HYBRID_SAVING";
 
     const PAYMENT_STATUS_PENDING = "PENDING";
     const PAYMENT_STATUS_EXPIRED = "EXPIRED";
@@ -117,73 +122,106 @@ class PayerReceiveTontine extends ActiveRecord
 
     public function buyReceiveTontine($dateBegin, $dateEnd)
     {
-
-        /*if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
-            return throw new ForbiddenHttpException('You are not allow to perform this action.');
-        }*/
+        $this->token = (string)StringManager::setToken();
         $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
         $this->status = self::PAYMENT_STATUS_PENDING;
         $this->paymentCode =StringManager::setToken(). " " ;
-        $this->nameReceive = $this->dataBankMember->nameReceive;
+        $this->nameReceive = $this->dataBankMember->nameReceive ?? '';
         $this->dataBankMemberId = $this->dataBankMember->id;
 
         $this->provider = $this->dataBankMember->bankOperator->code;
+        
         $this->save();
-        if($this->dataBankMember->bankOperator->code == self::PROVIDER_OM){     
-            //get Token Disbursement
-                $dataToken = $this->getTokenDisbursement();
-                if(!isset($dataToken['access_token'])){
-                    throw new UnauthorizedHttpException(Yii::t('app', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : access_token pyment does not exist!'));
-                }
-                //return $dataToken;
-                
-                // curl to Mendo-cash for buy service about this tontine
-                $curl = new curl\Curl();
-                $params = [
-                    'recieverName' => (string)$this->dataBankMember->nameReceive,
-                    'phoneNumber' => (string)$this->dataBankMember->bankNumber,
-                    'amount' => (string)$this->amount,
-                    'provider' => (string)$this->provider,
-                    'externalId' => (string)$this->token,
-                    'urlNotify' => Yii::getAlias('@callBackTransaction')
-                ];
-                //return $params ;
-                //return 'Bearer '.$dataToken['access_token'];
-                $data = $curl->setRequestBody(json_encode($params))->setHeaders([
-                    'Accept: */*',
-                    'Content-Type' => 'application/json',
-                    'Authorization'=> 'Bearer '.$dataToken['access_token']
-                ])->post(Yii::getAlias('@WithdrawalUrl'));
+        $autoPay = TontineAutoPay::findOne(['tontine_id'=> $this->tontineId,'member_id'=> $this->memberId,'operation'=> TontineAutoPay::OP_RECEIVE]);
+        if(isset($autoPay)){
+            $saService = new CompteEpargneService();
+            $txService = new EpargneTransactionService();
+            // CompteEpargneService::checkSavingAccountInBankSytem($this->memberId , $this->number);
+            $sAccount = $saService->getAccountByMemberId($this->memberId);
+            if(!isset($sAccount))
+                throw new NotFoundHttpException("Auccun compte Epargne associé ", 1);
+            $data =  [
+                'origin_savings_account_code'=> $sAccount['number_savings_account'],
+                'amount'=> $this->amount,
+                'token'=> $this->token,
+            ] ;
+            $tx = $txService->performInternalTransferForReceiveTontine($data);
+            $this->status = self::PAYMENT_STATUS_SUCCESS;
+            $this->payTokenProvider = $tx['data']['payment_token_provider'];
+            $this->paymentCode = $tx['data']['payment_code']; 
+            $this->provider = self::PROVIDER_HYBRID_SAVING;
+            // $this->dataBankMemberId = null;
+            if ($this->validate() and $this->save(false)) {
+                        //send SMS or Mail 
+                    //    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
                     
-                $requestPayment = json_decode($data, true);
-                //return $requestPayment ;
-                if (!isset($requestPayment['data']['payToken'])) {
-                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND);
-                    $this->status = self::PAYMENT_STATUS_CONFLIC;
-                    $this->save();
-                    return  $requestPayment;
-                }
-                $this->payTokenProvider = $requestPayment['data']['payToken'];
-                $this->status = $requestPayment['data']['paymentStatus'];
-                $this->paymentCode = $requestPayment['data']['id'];
-                $this->nameReceive = $this->dataBankMember->nameReceive;
-                //$this->orderMember = $requestPayment['data']['id'];
-                $this->dataBankMemberId = $this->dataBankMember->id;
+                return $this;
+            } else {
+                return $this->errors;
+            }
 
-                if ($this->validate() and $this->save(false)) {
-                    //send SMS or Mail 
-                    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
-                
-                    return $this;
-                } else {
-                    return $this->errors;
-                }
+        }else{
+            /*if(self::ifExist($this->tontineId, $this->stepTontineId,$this->memberId)){
+                retiurn throw new ForbiddenHttpException('You are not allow to perform this action.');
+            }*/
 
-        }elseif($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
-			$this->save();
-            $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
+        // if($this->dataBankMember->bankOperator->code == self::PROVIDER_OM){     
+                //get Token Disbursement
+                    $dataToken = $this->getTokenDisbursement();
+                    if(!isset($dataToken['access_token'])){
+                        throw new UnauthorizedHttpException(Yii::t('app', 'YOU ARE NOT ALLOW TO PERFORM THIS ACTION : access_token pyment does not exist!'));
+                    }
+                    //return $dataToken;
+                    
+                    // curl to Mendo-cash for buy service about this tontine
+                    $curl = new curl\Curl();
+                    $params = [
+                        'recieverName' => (string)$this->dataBankMember->nameReceive,
+                        'phoneNumber' => (string)$this->dataBankMember->bankNumber,
+                        'amount' => (string)$this->amount,
+                        'provider' => (string)$this->provider,
+                        'externalId' => (string)$this->token,
+                        'urlNotify' => Yii::getAlias('@callBackTransaction')
+                    ];
+                    //return $params ;
+                    //return 'Bearer '.$dataToken['access_token'];
+                    $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+                        'Accept: */*',
+                        'Content-Type' => 'application/json',
+                        'Authorization'=> 'Bearer '.$dataToken['access_token']
+                    ])->post(Yii::getAlias('@WithdrawalUrl'));
+                        
+                    $requestPayment = json_decode($data, true);
+                    //return $requestPayment ;
+                    if (!isset($requestPayment['data']['payToken'])) {
+                        file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyReceiveTontine.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND);
+                        $this->status = self::PAYMENT_STATUS_CONFLIC;
+                        $this->save();
+                        return  $requestPayment;
+                    }
+                    $this->payTokenProvider = $requestPayment['data']['payToken'];
+                    $this->status = $requestPayment['data']['paymentStatus'];
+                    $this->paymentCode = $requestPayment['data']['id'];
+                    $this->nameReceive = $this->dataBankMember->nameReceive;
+                    //$this->orderMember = $requestPayment['data']['id'];
+                    $this->dataBankMemberId = $this->dataBankMember->id;
+
+                    if ($this->validate() and $this->save(false)) {
+                        //send SMS or Mail 
+                    //    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
+                    
+                        return $this;
+                    } else {
+                        return $this->errors;
+                    }
+
+        /* }elseif($this->dataBankMember->bankOperator->code == self::PROVIDER_MOMO){
+                $this->save();
+                $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
+            }
+            return $this;
+            */
         }
-        return $this;
 
         
     }
@@ -344,7 +382,6 @@ class PayerReceiveTontine extends ActiveRecord
     {
         if ($this->isNewRecord) {
             $this->createdAt = DateManager::dateNowDateTime();
-			$this->token = (string)StringManager::setToken();
             $nextMember = MemberProjet::getNextMember($this->tontineId);
             $this->memberPlace = $nextMember->memberPlace;
             $transactions = $this->tontine->getPayerTontinesSendReceiveStepMemberNoPay($this->stepTontineId, $this->memberId,$nextMember->memberPlace)->all();
@@ -355,7 +392,7 @@ class PayerReceiveTontine extends ActiveRecord
             }
 
             $memberCanReceive = MemberProjet::getLastMemberCanReceive($this->tontineId);
-            if($this->memberId == $memberCanReceive->memberId){
+            if($this->memberId == $memberCanReceive->memberId and $this->memberPlace == $memberCanReceive->memberPlace){
                 //if it is the last member in this round, desable current step
                 $this->stepTontine->status = 0 ;
                 $this->stepTontine->save();
@@ -371,7 +408,6 @@ class PayerReceiveTontine extends ActiveRecord
 
         return true;
     }
-
     public function afterSave($insert, $changedAttributes)
     {
         
@@ -380,6 +416,5 @@ class PayerReceiveTontine extends ActiveRecord
         }else{
         }
         return true ;
-    }
-    
+    }    
 }

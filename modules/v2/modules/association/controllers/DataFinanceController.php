@@ -1,0 +1,103 @@
+<?php
+
+namespace app\modules\v2\modules\association\controllers;
+
+use \app\modules\v2\base\ParamAuth;
+use app\modules\v2\base\BaseActiveController;
+use yii\filters\AccessControl;
+
+
+class DataFinanceController extends BaseActiveController
+{
+    /**
+     * @var string the model classe name. 
+     */
+   public $modelClass = 'app\modules\v2\modules\association\models\DataSendToBankStructure';
+    
+/**
+ * 
+ * @return array hcg
+ *
+ */
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+        
+        $behaviors['authenticator'] = [
+            'class' => ParamAuth::className(),
+            'optional' => [
+                
+            ]
+        ];
+        
+        $behaviors['access'] = [
+            'class' => AccessControl::className(),
+            'rules' => [
+                [
+                    'actions' => [
+                        'get',
+                        'create',
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                        'update',
+                        'view',
+                        'validate-data-bank',
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                        'index',
+                    ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                ],
+                [
+                    'actions' => [
+                    ],
+                    'allow' => true,
+                    'roles' => ['?'],
+                ]
+                    
+            ],
+        ];
+
+                
+        return $behaviors;
+    }
+    public function beforeAction($action) {
+        if(!parent::beforeAction($action)){
+            return FALSE;
+        }
+        if($action->id=='update'){
+            //$createdBy= \Yii::$app->user->id;
+            \Yii::$app->request->setBodyParams(['status'=>0]+ \Yii::$app->request->bodyParams);
+        }
+        return true;
+    }
+    
+    public function actions()
+    {
+        $actions = parent::actions();
+        
+        $actions += [
+            'get' => [
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'validate-data-bank' => [
+                'class' => 'app\modules\v2\modules\association\controllers\actions\databank\ValidateDataBankAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+        ];
+
+        return $actions;
+    }
+}

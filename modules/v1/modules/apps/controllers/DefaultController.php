@@ -2,19 +2,70 @@
 
 namespace app\modules\v1\modules\apps\controllers;
 
-use yii\web\Controller;
+use yii\filters\AccessControl;
+use \app\modules\v1\base\ParamAuth;
 
 /**
- * Default controller for the `app` module
+ * Default controller for the `institutions` module
  */
-class DefaultController extends Controller
+class DefaultController extends \app\modules\v1\base\BaseActiveController
 {
     /**
-     * Renders the index view for the module
-     * @return string
+     * @var string the model classe name.
      */
-    public function actionIndex()
+    public $modelClass = 'app\modules\v1\modules\apps\models\AppInfo';
+
+    /**
+     *
+     * @return array hcg
+     *
+     */
+    public function behaviors()
     {
-        return $this->render('index');
+        $behaviors = parent::behaviors();
+
+        $behaviors['authenticator'] = [
+            'class' => ParamAuth::className(),
+            'optional' => [
+                'info',
+                'index',
+            ]
+        ];
+
+        $behaviors['access'] = [
+            'class' => AccessControl::className(),
+            'rules' => [
+                [
+                    'actions' => ['update','create'],
+                    'allow' => true,
+                    'roles' => ['@'], //admin
+                ],
+                [
+                    'actions' => [
+                        'info',
+                        'index'
+                    ],
+                    'allow' => true,
+                    'roles' => ['?', '@'], //Tout le monde
+                ]
+            ],
+        ];
+
+
+        return $behaviors;
+    }
+
+    public function actions()
+    {
+        $actions = parent::actions();
+
+        $actions += [
+            'info' => [
+                'class' => 'app\modules\v1\modules\apps\controllers\actions\AppInfoAction',
+                'modelClass' => $this->modelClass
+            ]
+        ];
+
+        return $actions;
     }
 }

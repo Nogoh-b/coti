@@ -19,6 +19,12 @@ use linslin\yii2\curl;
 use Yii;
 use yii\web\NotFoundHttpException;
 use app\modules\v1\modules\epargne\models\BankOperator;
+use app\modules\v1\modules\association\models\MemberProjet;
+use app\modules\v2\modules\epargne\services\CompteEpargneService;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use app\modules\v1\modules\association\models\TontineAutoPay;
+use yii\web\ServerErrorHttpException;
+
 /**
  * This is the model class for table "payer_tontine".
  *
@@ -31,7 +37,6 @@ use app\modules\v1\modules\epargne\models\BankOperator;
  * @property int $externPayId 
  * @property int|null $memberReceiveTontineId
  * @property int $amount 
- * @property int $amountMany //Le montant total versé par l'utilisateur s'il paye pour plusieurs parts ou en tranches
  * @property int $amountLoans
  * @property int $commission
  * @property int $commissionCash
@@ -98,6 +103,7 @@ class PayerTontine extends ActiveRecord
 
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
+    const PROVIDER_HYBRID_SAVING = "HYBRID_SAVING";
     const SCENARIO_BUY_TONTINE = 'buy_tontine';
     const SCENARIO_CREATE = 'create';
 
@@ -228,7 +234,7 @@ class PayerTontine extends ActiveRecord
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
-            [['amount','amountLoans','amountMany'], 'integer'],
+            [['amount','amountLoans'], 'integer'],
             //[['amount'], 'integer','min' => 100, 'message'=>'Votre montant doit être au moins 100 XAF !'],
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
@@ -236,7 +242,7 @@ class PayerTontine extends ActiveRecord
             ['is_pay', 'in', 'range' => [0, 1]],
             ['fromTontine', 'in', 'range' => [0, 1]],
             ['statusProduct', 'in', 'range' => [0, 1,2]], //1=actif, 2=PENDDING AFTER SEND VALIDATION, 0= used
-            ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO]],
+            ['provider', 'in', 'range' => [self::PROVIDER_OM, self::PROVIDER_MOMO , self::PROVIDER_HYBRID_SAVING]],
             ['sendToBank', 'in', 'range' => [self::PAYMENT_SEND_TO_BANK_OK, self::PAYMENT_SEND_TO_BANK_NO]],
             ['status', 'in', 'range' => [self::PAYMENT_STATUS_ERROR,self::PAYMENT_STATUS_PROCESSING,self::PAYMENT_STATUS_CANCELLED,self::PAYMENT_STATUS_PENDING,self::PAYMENT_STATUS_ERROR,self::PAYMENT_STATUS_INIT,self::PAYMENT_STATUS_FAILED, self::PAYMENT_STATUS_EXPIRED, self::PAYMENT_STATUS_SUCCESS]],
             [['tontineId', 'token', 'memberId'], 'unique', 'targetAttribute' => ['tontineId', 'memberId', 'token']],
@@ -282,9 +288,6 @@ class PayerTontine extends ActiveRecord
         return $fields + [
             'amount' => function ($model) {
                 return (int)$model->amount;
-            },            
-            'amountMany' => function ($model) {
-                return (int)$model->amountMany;
             },
             'amountLoans' => function ($model) {
                 return (int)$model->amountLoans;
@@ -292,9 +295,9 @@ class PayerTontine extends ActiveRecord
             'member' => function ($model) {
                 return $model->member;
             },
-            'tontine'=>function ($model) {
+            /*'tontine'=>function ($model) {
                 return $model->tontine;
-            },
+            },*/
             'depositLoansId'=>function ($model) {
                 return $model->depositLoansId;
             },
@@ -548,7 +551,6 @@ class PayerTontine extends ActiveRecord
 
     public function checkStatusPayment($codePaymenCash, $provider = null)
     {
-        return $this->updateStatus();
 
         if ($this->provider == self::PROVIDER_OM) {
 
@@ -583,15 +585,17 @@ class PayerTontine extends ActiveRecord
                 return $this->save(false) ? $this->status : $this->errors;
             }
         }else{
-            if(isset($requestStatusPayment['data'])  and isset($requestStatusPayment['data']['code'])){
+           /* if(isset($requestStatusPayment['data'])  and isset($requestStatusPayment['data']['code'])){
                 $this->status = $requestStatusPayment['data']['code']  ;
                 $this->reference = $requestStatusPayment['data']['message']  ;
-            }elseif(isset($requestStatusPayment['data'])){
+           }elseif(isset($requestStatusPayment['data'])){
                 $this->status = 'Error corrupted';
                 $this->reference =$requestStatusPayment['message'] ;
-            }
+	   }*/
+		 $this->status = self::PAYMENT_STATUS_ERROR;
+                $this->reference =$requestStatusPayment['message'] ;
             $this->save(false);
-            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestStatusPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
+            file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileStatusBuyFromProvider.txt", json_encode($requestStatusPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
         }
         //return $this->errors;
         return $requestStatusPayment;
@@ -639,8 +643,6 @@ class PayerTontine extends ActiveRecord
     }
     public function buyTontine($fiolId = false, $externPay = false)
     {
-
-
         
         $commissionCoti = $this->calculCommission();
         $amountTotal  = $this->amount;
@@ -650,17 +652,16 @@ class PayerTontine extends ActiveRecord
         } elseif ($this->provider == self::PROVIDER_MOMO) {
 
             $urlCashPayer = Yii::getAlias('@payementMOMO');
-        } else {
+        } else if(($this->provider == self::PROVIDER_HYBRID_SAVING)){
+            // CompteEpargneService::checkSavingAccountInBankSytem($this->externPay ? Yii::$app->user->id : Yii::$app->user->id, $this->number);
+        }else{
             return false;
         }
 
         $tontineModel = Tontines::findById($this->tontineId);
-        
-        $orderCurrentMember = MemberProjet::getNextOrderMember($tontineModel->id);
-        $listMembers = MemberProjet::getMemberCanReceive($this->tontineId,$orderCurrentMember);
+
         $model = new self();
         $model->tontineId = $this->tontineId;
-
         if (!$fiolId) {
             if ($externPay and $this->tontine->is_tontine == 1)  {
                 $model->externPayId = Yii::$app->user->id;
@@ -671,9 +672,8 @@ class PayerTontine extends ActiveRecord
                 $model->externPayId = Yii::$app->user->id;
                 $model->memberId = $this->memberId;
             } else{
-                $model->memberId = 1;//Yii::$app->user->id;
+                $model->memberId = Yii::$app->user->id;
                 $model->externPayId = NULL;
-                // return 1 ;// Yii::$app->user->id;
 				$modelMemberPlaces = $model->getMemberModel()->getMemberProjetsByPlace($model->tontineId)->all();
                 if($modelMemberPlaces != null){
                       $cpt =0;
@@ -689,7 +689,7 @@ class PayerTontine extends ActiveRecord
             $model->memberId = $fiolId;
             $model->externPayId = Yii::$app->user->id;
         }
-        $member = NULL;
+        
         if($this->tontine->is_tontine == 1){
             $stepTontine = $this->tontine->getLastStepTontines()->one();
             $member = MemberProjet::getNextMember($this->tontineId);
@@ -697,6 +697,7 @@ class PayerTontine extends ActiveRecord
             $model->fromTontine = 1;
             $model->stepTontineId = $stepTontine->id;
             $model->memberPlace = $member->memberPlace;
+            $model->memberPlacePay =  (integer)$this->memberPlacePay;
         }
         if($model->tontine->type == Tontines::TYPE_PROJET_DEPOSIT){
             //$model->memberId = $model->tontine->association->member;
@@ -704,35 +705,11 @@ class PayerTontine extends ActiveRecord
             //$model->memberId = 813;
         }
         // update fee about project if user can't supported fee 
+
         $model->amount = $this->tontine->commission === 1 ? $this->amount : $this->amount - $commissionCoti;
-
-        // si on est dans une tontine multiple
-        if($this->tontine->is_tontine == 1){
-            if (count($listMembers) > 1) {
-                $i = 0;
-                $model->amountMany = (int)$this->amount;
-
-                //recupère l'utilisateur qui n'a pas encore recu toute sa part
-                foreach ($listMembers as $value) {
-                    $alreadyReceivedAmount = $model->tontine->statsTransactionsAmountNoSendReceiveByOneFromMember($model->stepTontineId,$model->memberId,$value['memberPlace'],$value['member']);
-                    if ($alreadyReceivedAmount < $tontineModel->totalAmount) {
-                        $member = $value;
-                        $model->amount = $this->getAmountToSetForUserMany($alreadyReceivedAmount,$tontineModel->totalAmount, $model->amount); 
-                        $model->memberReceiveTontineId =  $value['member'] ;
-                        $model->memberPlace = $value['memberPlace'];
-
-                        // return ['index'=>$i ,'memberReceiveId' =>$value['member'],  'memberPlace' => $value['memberPlace'], 'memberId'=>$model->memberId, 'alreadyReceivedAmount'=>$alreadyReceivedAmount, 'amountToSet'=>$model->amount];
-                        break;
-                    }
-                    $i++;
-                }
-            }
-            
-        }
-
-        $model->commission = isset($commissionCoti) ? $commissionCoti : 0;
+        $model->commission =  $commissionCoti ?? 0;
         $model->commissionCash = $this->calculCommissionCash();
-        $model->number = $this->number;
+        $model->number = $model->provider !=self::PROVIDER_HYBRID_SAVING ? $this->number : '';
         $model->reference = $this->reference;
         $model->provider = $this->provider;
         $model->payTokenProvider = (string)StringManager::setToken();
@@ -754,49 +731,88 @@ class PayerTontine extends ActiveRecord
                 return $model->errors;
             }
        }
-
-
         if ($model->validate() and $model->save(false)) {
-            // curl to Mendo-cash for buy service about this tontine
-            $curl = new curl\Curl();
-            //vérify if commission from user or structure
-            if($this->tontine->commission == 1){
-                
-                $amount = $amountTotal + $commissionCoti ;
-                $params = [
-                    'subscriberMsisdn' => (string)$model->number,
-                    'amount' => (string)round($amount, 0),
-                    'callBackUrl' => Yii::getAlias('@callBackTransaction'),
-                    'externalId' => $model->token
-                ];
-            }else{
-                
-                $params = [
-                    'subscriberMsisdn' => (string)$model->number,
-                    'amount' => (string)round($amountTotal, 0),
-                    'callBackUrl' => Yii::getAlias('@callBackTransaction'),
-                    'externalId' => $model->token
-                    //'public-key' => 'xsxs',
-                ];
-            }
-		
-            $data = $curl->setRequestBody(json_encode($params))->setHeaders([
-                'Accept: */*',
-                'Content-Type' => 'application/json',
-            ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
-                
-            $requestPayment = json_decode($data, true);
 
-            if (!isset($requestPayment['data']['payToken'])) {
-                file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
-                $model->reference = 'Erreur ou Montant insuffisant';
-                //$model->status = self::PAYMENT_STATUS_FAILED;
-                $model->save(false); 
-            }else{
-                $model->payTokenProvider = $requestPayment['data']['payToken'];
-                $model->status = $requestPayment['data']['paymentStatus'];
-                $model->paymentCode = $requestPayment['data']['id'];
-                $model->save(false);    
+            if($model->provider ==self::PROVIDER_HYBRID_SAVING){
+                $saService = new CompteEpargneService();
+                $txService = new EpargneTransactionService();
+                $saving_account = $saService->getAccountByMemberId($model->externPayId ? $model->externPayId : $model->memberId);
+                if(!$saving_account){
+                    throw new ServerErrorHttpException("Ce compte epargne n'est pas le votre");
+                }
+                $numberSa = $saving_account['number_savings_account'];
+                $balance = $saService->getBalance($numberSa);
+                $model->amount = $this->getAmountToBuy($this->amount, $balance['data'] )['amount_removed'] ;
+                if($model->amount == 0)
+                    return [
+                        'success' => false,
+                        'message' => 'Solde Insufisant dans votre compte',
+                        'code' => 'INSUFFICIENT_BALANCE'
+                    ];
+
+                $model->commission =  0;
+                $model->commissionCash = 0;
+
+                $data =  [
+                    'origin_savings_account_code'=> $numberSa,
+                    'amount'=> $model->amount,
+                    'token'=> $model->token,
+                ] ;
+                $tx = $txService->performInternalTransferForTontine($data);
+                $model->status = self::PAYMENT_STATUS_SUCCESS;
+                $model->number = $numberSa;
+                $model->reference = $tx['data']['reference'];
+                $model->payTokenProvider = $tx['data']['payment_token_provider'];
+                $model->paymentCode = $tx['data']['payment_code'];
+
+                $model->save(false) ;
+                return $model;
+                return $numberSa;
+                if(isset($saving_account)){
+                }
+            }
+            else{
+
+                // curl to Mendo-cash for buy service about this tontine
+                $curl = new curl\Curl();
+                //vérify if commission from user or structure
+                if($this->tontine->commission == 1){
+                    
+                    $amount = $amountTotal + $commissionCoti ;
+                    $params = [
+                        'subscriberMsisdn' => (string)$model->number,
+                        'amount' => (string)round($amount, 0),
+                        'callBackUrl' => Yii::getAlias('@callBackTransaction'),
+                        'externalId' => $model->token
+                    ];
+                }else{
+                    
+                    $params = [
+                        'subscriberMsisdn' => (string)$model->number,
+                        'amount' => (string)round($amountTotal, 0),
+                        'callBackUrl' => Yii::getAlias('@callBackTransaction'),
+                        'externalId' => $model->token
+                        //'public-key' => 'xsxs',
+                    ];
+                }
+                $data = $curl->setRequestBody(json_encode($params))->setHeaders([
+                    'Accept: */*',
+                    'Content-Type' => 'application/json',
+                ])->post($urlCashPayer . '/' . $tontineModel->linkCodeCash);
+                    
+                $requestPayment = json_decode($data, true);
+
+                if (!isset($requestPayment['data']['payToken'])) {
+                    file_put_contents(Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileBuyFromProvider.txt", json_encode($requestPayment,JSON_PRETTY_PRINT).','.DateManager::dateNowDateTime().'" =>cash",',FILE_APPEND); 
+                    $model->reference = 'Erreur ou Montant insuffisant';
+                    $model->status = self::PAYMENT_STATUS_ERROR;
+                    $model->save(false); 
+                }else{
+                    $model->payTokenProvider = $requestPayment['data']['payToken'];
+                    $model->status = $requestPayment['data']['paymentStatus'];
+                    $model->paymentCode = $requestPayment['data']['id'];
+                    $model->save(false);    
+                }
             }
             return $model;
         } else {
@@ -804,6 +820,35 @@ class PayerTontine extends ActiveRecord
             return $model->errors;
         }
     }
+
+    public static function autoBuyTontine($model){
+        $id = $model->id;
+        $auto_pay = TontineAutoPay::findActiveMembersByTontineWith($id, TontineAutoPay::OP_PAY);
+        foreach ($auto_pay as $key => $value) {
+            if(!isset($value['personneInBankSystems']) || 
+            !isset($value['personneInBankSystems'][0]) || 
+            !isset($value['personneInBankSystems'][0]['number_saving_account'])
+            )
+             continue;
+            $members = MemberProjet::getAllPlaceMember($id, $value['id']);
+            /*for($i = 0; $i < count($members); $i++){
+
+            }*/
+            $modelPayerTontine = new PayerTontine(['scenario'=>PayerTontine::SCENARIO_BUY_TONTINE]);
+            $modelPayerTontine->attributes =  [
+                'tontineId' => $id ?? null,
+                'amount' => $model->totalAmount * sizeof($members) ?? null,
+                'provider' => PayerTontine::PROVIDER_HYBRID_SAVING ?? null,
+                'number' => $value['personneInBankSystems'][0]['number_saving_account'] ?? null,
+                'memberId' => $value['id'] ?? null,
+                'memberPlacePay' => $value['memberPlace'] ?? null,
+            ];
+            $data = $modelPayerTontine->buyTontine(false);
+        }
+        return true;
+    }
+
+    
     public function setTransactionTontine($stepId,$amount,$memberReceive,$memberPlace=1)
     {
         $model = new self();
@@ -819,16 +864,15 @@ class PayerTontine extends ActiveRecord
         $model->memberId = $this->memberId;
         // update fee about project if user can't supported fee 
         $model->amount = $amount;
-        // $model->parentPaymentToken = $this->payTokenProvider;
+        $model->parentPaymentToken = $this->payTokenProvider;
         $model->commission = 0;
         $model->commissionCash = 0;
         $model->number = $this->number;
         $model->reference = $this->reference;
         $model->payTokenProvider = null;
         $model->provider = $this->provider;
-        $model->token = uniqid(); 
-         $model->status = self::PAYMENT_STATUS_SUCCESS;
-        $model->paymentCode = (string) StringManager::setToken();
+        $model->status = self::PAYMENT_STATUS_SUCCESS;
+        $model->paymentCode = StringManager::setToken();
 
         if ($model->validate() and $model->save(false)) {
 
@@ -843,16 +887,15 @@ class PayerTontine extends ActiveRecord
         if($this->status != self::PAYMENT_STATUS_SUCCESS){
             $this->status = self::PAYMENT_STATUS_SUCCESS;
             if($this->save(false)){
-                $amount = $this->amountMany > 0 ? $this->amountMany : $this->amount;
-                BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
-                
-                if($this->amountMany > 0 ){
+                if($this->isParent == 1 ){
                     // it is a parent payment then set de subpayment in other member
                     // get all members for this transaction
                     $this->initAllChildPaiement();
                 }
                 $this->updateGold();
 
+                $amount = $this->amount  + $this->soldeComissionCash;
+                BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
                 return true;
             }else{
                 return false;
@@ -860,7 +903,6 @@ class PayerTontine extends ActiveRecord
         }
         return true ; 
     }
-
    public function ifsendCommissionNotExist(){
      return self::find()->where(
         [
@@ -903,67 +945,44 @@ class PayerTontine extends ActiveRecord
         }
 
     }
-    public function initAllChildPaiement($model = NULL){
-        $data = array();
-        $model = $model ? $model : $this;
+    public function initAllChildPaiement(){
         // Get current Order Member 
-         $orderCurrentMember = MemberProjet::getNextOrderMember($model->tontineId) ;
+         $orderCurrentMember = MemberProjet::getNextOrderMember($this->tontineId) ;
         // list all members can receive transaction
-        $listMembers = MemberProjet::getMemberCanReceive($model->tontineId,$orderCurrentMember);
-        $totalExpectedAmount = $model->tontine->totalAmount;
+        $listMembers = MemberProjet::getMemberCanReceive($this->tontineId,$orderCurrentMember);
+
         // get current step 
         // Create all transaction member by member
-        $amount = $model->amount ;
-        $remainingAmountMany = $model->amountMany;
-        if($remainingAmountMany <= $amount)
-          return true;
+        $amount = $this->amount ;
 
         foreach ($listMembers as $value) {
             // get data amount stats 
-            if($value['member'] == $model->memberReceiveTontineId && $value['memberPlace'] == $model->memberPlace ){
-                $data[] = ['solded'=>1, 'paymentCode'=>$model->paymentCode,  'idMember'=>$value['member'], 'amount'=>$model['amount'], 'amountMany'=> $remainingAmountMany, 'receveidTontineId'=> $model->memberReceiveTontineId,'memberPlace'=> $model->memberPlace ];
-                $remainingAmountMany -= $model['amount'];
-                continue;
-            }
-            $alreadyReceivedAmount = $model->tontine->statsTransactionsAmountNoSendReceiveByOne($model->stepTontineId,$value['member'],$value['memberPlace']);
-            $amountToSet = $model->getAmountToSetForUserMany($alreadyReceivedAmount, $totalExpectedAmount, $remainingAmountMany);
+            $amountMemberCurrent = $this->tontine->statsTransactionsAmountNoSendReceiveByOne($this->stepTontineId,$value['member'],$value['memberPlace']);
             
-            if ($amountToSet > 0) {
-                // Create or update the payment for this receiver
-                $data[] = $model->setTransactionTontine($model->stepTontineId,$amountToSet,$value['member'],$value['memberPlace']);
-                $remainingAmountMany -= $amountToSet;
+           //get amount available for current member
+            // verify if the amount is valid
+            // verify if member don't have already amount completed
+            if($amountMemberCurrent < $this->tontine->totalAmount){
+                
+                if($amount >= $this->tontine->totalAmount){
+                    $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
+                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member'],$value['memberPlace']);
+                    $amount = $amount - $currentAmount ;
+                }else{
+                    
+                    $currentAmount = $this->tontine->totalAmount - $amountMemberCurrent;
+                    $this->setTransactionTontine($this->stepTontineId,$currentAmount,$value['member'],$value['memberPlace']);
+                    $amount = 0 ;
+                }
             }
-
-            // $data[] =$model->setTransactionTontine($model->stepTontineId,$amountToSet,$value['member'],$value['memberPlace']);;
+            return true ;
             
-            // $data[] = ['solded'=>0, 'paymentCode'=>$model->paymentCode, 'idMember'=>$value['member'], 'amount'=>$amountToSet, 'amountMany'=> $remainingAmountMany, 'receveidTontineId'=> $model->memberReceiveTontineId,'memberPlace'=> $model->memberPlace ];
-
-
-            if ($remainingAmountMany <= 0) {
-                break; // all the amountMany has been assigned
-            }
- 
         }
+        
 
         return true ;
     }
 
-    public  function getAmountToSetForUserMany(int $amountAlreadyReceived, int $totalToReceive, int $amountPaidNow): int
-    {
-        $remainingToReceive = $totalToReceive - $amountAlreadyReceived;
-
-        // Si le receiver a déjà reçu ce qu'il faut
-        if ($remainingToReceive <= 0) {
-            return 0;
-        }
-
-        // Si le paiement est inférieur à ce qu’il reste à recevoir
-        if ($amountPaidNow <= $remainingToReceive) {
-            return $amountPaidNow;
-        }
-        // Si le paiement dépasse ce qu’il reste à recevoir
-        return $remainingToReceive;
-    }
     static function ifGolExist($tontine,$member){
         return self::findOne(['tontineId'=>$tontine,'memberId'=>$member,'gold'=>1]) != null ? true : false;
     }
@@ -1338,6 +1357,7 @@ class PayerTontine extends ActiveRecord
     }
     public function afterSave($insert, $changedAttributes)
     {
+
         if ($this->tontineId == self::MENDO_FINANCE_PROJECT  and $this->status == self::PAYMENT_STATUS_SUCCESS) {
             //send mail with all transactions for this user
             $this->sendEmailAllPaymentCurrentUser();
@@ -1353,7 +1373,26 @@ class PayerTontine extends ActiveRecord
                 }
             }
         }
+        if($this->isNewRecord){
+        }
         return true ;
     }
-    
+
+    function getAmountToBuy($montantDemande, $soldeDisponible) {
+        $montantPreleve = min($montantDemande, $soldeDisponible);
+        
+        // Ici vous pourriez ajouter la logique pour effectuer réellement le paiement
+        // Par exemple, mettre à jour la base de données
+        
+        return [
+            'amount_ask' => $montantDemande,
+            'available_balance' => $soldeDisponible,
+            'amount_removed' => $montantPreleve,
+            'amount_rest' => $soldeDisponible - $montantPreleve,
+            'message' => $montantPreleve < $montantDemande 
+                ? "Paiement partiel: seulement $montantPreleve prélevé (solde insuffisant)" 
+                : "Paiement complet effectué"
+        ];
+    }
+
 }

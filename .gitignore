@@ -37,3 +37,12 @@ tests/_support/_generated
 
 #vagrant folder
 /.vagrant
+
+/config/db.php
+/config/bootstrap.php
+/config/params.php
+config/
+/config---
+/config_local
+/modules---
+/web/index.php
