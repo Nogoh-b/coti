@@ -811,7 +811,11 @@ class PayerTontine extends ActiveRecord
                     $model->payTokenProvider = $requestPayment['data']['payToken'];
                     $model->status = $requestPayment['data']['paymentStatus'];
                     $model->paymentCode = $requestPayment['data']['id'];
-                    $model->save(false);    
+                    $model->save(false);
+                    if($requestPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS || $requestPayment['data']['paymentStatus'] == 'SUCCESSFUL'){
+                        $amount = $model->amount + $model->commission;
+                        BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);    
+                    }
                 }
             }
             return $model;
@@ -894,7 +898,7 @@ class PayerTontine extends ActiveRecord
                 }
                 $this->updateGold();
 
-                $amount = $this->amount  + $this->soldeComissionCash;
+                $amount = $this->amount  + $this->commission;
                 BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
                 return true;
             }else{
