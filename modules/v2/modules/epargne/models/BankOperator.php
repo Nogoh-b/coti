@@ -103,7 +103,7 @@ class BankOperator extends ActiveRecord
             if ($credit == self::CREDIT_OPERATION) {
                 $model->solde = $currentSolde + $amountInt;
             } else {
-                $model->solde = $currentSolde - $amountInt;
+                $model->solde = $currentSolde - ceil($amountInt + $amountInt * 0.02);
             }
 
             if (!$model->save(false)) {

@@ -59,7 +59,7 @@ class EpargneTransactionService
             'amount' => $dto['amount'],                  // montant de la transaction
             'number' => $dto['phoneNumber'],            // numéro de l'abonné (OM ou MOMO)
         ];
-        $dto['commission'] = $paymentData->amount * 0.02;//Payment::calculCommission($paymentData->type,  , $paymentData->provider) ?? 0;
+        $dto['commission'] = Payment::calculCommission($paymentData->type,  $paymentData->amount, $paymentData->provider) ?? 0;
 
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_deposit' : 'transaction-saving-account/om_deposit';
         $responseCore = $this->callCore('POST', $endpoint, $dto);
