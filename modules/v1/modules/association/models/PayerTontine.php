@@ -894,7 +894,7 @@ class PayerTontine extends ActiveRecord
                 }
                 $this->updateGold();
 
-                $amount = $this->amount  + $this->soldeComissionCash;
+                $amount = $this->amount  + $this->commission;
                 BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
                 return true;
             }else{
