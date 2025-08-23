@@ -1296,11 +1296,15 @@ class Tontines extends ActiveRecord
                 "transactions"=>$transactions->all() 
             ];
     }
-    public  function statsTransactionsAmountNoSendReceive(){
+    public  function statsTransactionsAmountNoSendReceive($idMember = null){
         $transactionsOM = 0 ;
         $transactionsMOMO = 0 ;
         $amountsMOMO = 0 ;
         $amountsOM = 0 ;
+        $transactionsMFinance = 0 ;
+        $amountsMFinance = 0 ;
+
+        
         
         //$transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
         $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentSuccess()->all();
@@ -1313,21 +1317,28 @@ class Tontines extends ActiveRecord
                 $transactionsOM++;
                 $amountsOM = $amountsOM + $valueTransaction->amount ;
             }
+            else{
+                $transactionsMFinance++ ;
+                $amountsMFinance += $valueTransaction->amount  ;
+
+            }
             
         }
-        $TotalAmount = $amountsOM + $amountsMOMO ;
+        $TotalAmount = $amountsOM + $amountsMOMO + $amountsMFinance ;
         return  [
             'Transactions'=>[
                 'TransactionsOM'=>$transactionsOM,
                 'TransactionsMOMO'=>$transactionsMOMO,
-                'TotalTransactions'=>$transactionsOM + $transactionsMOMO
+                'TransactionsMFinance'=>$transactionsMFinance,
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO + $transactionsMFinance
             ],
             'Amounts'=>[
                 'AmountOM'=>$amountsOM,
                 'AmountMOMO'=>$amountsMOMO,
+                'AmountsMFinance'=>$amountsMFinance,
                 'TotalAmount'=>$TotalAmount
             ],
-            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id,null)
+            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id, $idMember ? $TotalAmount : null)
         ];
     }
     public  function statsManyTransactionsAmountNoSendReceive(){

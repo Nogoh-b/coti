@@ -12,6 +12,8 @@ use app\modules\v2\modules\epargne\models\EpargneAccount;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 use app\modules\v2\base\CoreApiHelper;
 use app\modules\v2\modules\epargne\services\CompteEpargneService;
+use app\modules\v2\modules\epargne\models\DataBankOperator;
+use app\modules\v2\modules\epargne\models\BankOperator;
 
 /**
  * ViewAccountAction returns details of a single account.
@@ -29,9 +31,31 @@ class ViewAccountAction extends BaseAction
      */
     public function run($number_saving_account)
     {
-
         $cEservice = new CompteEpargneService();
-        return $cEservice->getAccount($number_saving_account);
+        $sa =  $cEservice->getAccount($number_saving_account);
+        $mapping = PersonneInBankSystem::findOne([
+            'number_saving_account' => $number_saving_account,
+        ]);
+        $mFinanceOperator = BankOperator::findOne(['code' => BankOperator::CODE_BANK_OPERATOR_MFINANCE]);
+        if($mapping && $mFinanceOperator){
+            $dataBankOperator = DataBankOperator::findOne(['memberId' => $mapping->personne_id, 'bankOperatorId'=> $mFinanceOperator->id ]);
+            if(!$dataBankOperator){
+                $dataBank = new DataBankOperator();
+                $dataBank->bankOperatorId = $mFinanceOperator->id;
+                $dataBank->memberId = $mapping->personne_id;
+                $dataBank->bankNumber = $sa['number_savings_account']; 
+                $dataBank->nameReceive = $sa['customer']['first_name'] ?? '' . ' '.$sa['customer']['last_name'] ?? ''; 
+                $dataBank->status = 1; 
+                $dataBank->save(false);
+            }
+
+        }
+        return $sa;//DataBankOperator::findOne(['code' => BankOperator::CODE_BANK_OPERATOR_MFINANCE]):
+
+
+
+
+
     }
 }
 

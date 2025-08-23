@@ -312,7 +312,7 @@ class MemberProjet extends \yii\db\ActiveRecord
 
         return true ;
     }
-    static function getNextMemberCanReceive($tontineId,$amount){
+    static function getNextMemberCanReceive($tontineId,$amount=null){
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
         $modelActiveStep = StepTontine::getEndModel($tontineId);
         if($modelActiveStep != null){
@@ -323,7 +323,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                         'member'=>$value->member,
                         'order'=>$value->orderMember,
                         'memberPlace'=>$value->memberPlace,
-                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
+                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount,$tontineId),
                         'step'=>$modelActiveStep
                     ];
                 }
