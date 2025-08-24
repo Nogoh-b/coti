@@ -891,6 +891,7 @@ class PayerTontine extends ActiveRecord
 
     public function  updateStatus()
     {
+
         if($this->status != self::PAYMENT_STATUS_SUCCESS){
             $this->status = self::PAYMENT_STATUS_SUCCESS;
             if($this->save(false)){
@@ -899,10 +900,23 @@ class PayerTontine extends ActiveRecord
                     // get all members for this transaction
                     $this->initAllChildPaiement();
                 }
+
+                if($this->provider != self::PROVIDER_HYBRID_SAVING){
+
+                    $data =  [
+                        'amount'=> $this->amount,
+                        'token'=> $this->token,
+                        'provider'=> $this->provider,
+                        'origin'=> $this->number,
+                    ] ;
+                    $txService = new EpargneTransactionService();
+                    return $txService->performInternalTransferForTontine($data);
+                }
+
                 $this->updateGold();
 
                 $amount = $this->amount  + $this->commission;
-                BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
+                // BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
                 return true;
             }else{
                 return false;

@@ -19,17 +19,18 @@ class CreateWantToReceiveAction extends \app\modules\v1\base\BaseAction
         // Récupérer les données POST
         $postData = Yii::$app->request->post();
         $model->load($postData, '');
-        $model->save(false);
-        $hasReceive = TontineAutoPay::hasActiveReceive( $model->tontineId,$model->memberId);
-        $dbo = DataBankOperator::findOne($model->dataBankMemberId);
-        $isMFinanceDbo = $dbo && $dbo->bankOperator && $dbo->bankOperator->code == BankOperator::CODE_BANK_OPERATOR_MFINANCE;
-        if( $dbo || $isMFinanceDbo){
-            return $model->validateSendReceiveTontine();
+        if($model->save()){
+            $hasReceive = TontineAutoPay::hasActiveReceive( $model->tontineId,$model->memberId);
+            $dbo = DataBankOperator::findOne($model->dataBankMemberId);
+            $isMFinanceDbo = $dbo && $dbo->bankOperator && $dbo->bankOperator->code == BankOperator::CODE_BANK_OPERATOR_MFINANCE;
+            if( $dbo && $isMFinanceDbo){
+                return $model->validateSendReceiveTontine();
+            }
         }
         
         // Charger les données dans le modèle
         
-        return $model->errors;
+        return $model;
 
         $model= WantToPayReceiveTontine::find()->where(['status'=>$status])->orderBy("createdAt DESC");
         if($model == null){

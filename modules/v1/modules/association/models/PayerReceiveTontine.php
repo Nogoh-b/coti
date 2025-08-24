@@ -140,7 +140,7 @@ class PayerReceiveTontine extends ActiveRecord
             if(!isset($sAccount))
                 throw new NotFoundHttpException("Auccun compte Epargne associé ", 1);
             $data =  [
-                'origin_savings_account_code'=> $sAccount['number_savings_account'],
+                'target_savings_account_code'=> $sAccount['number_savings_account'],
                 'amount'=> $this->amount,
                 'token'=> $this->token,
             ] ;
@@ -208,7 +208,16 @@ class PayerReceiveTontine extends ActiveRecord
                     if ($this->validate() and $this->save(false)) {
                         //send SMS or Mail 
                     //    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
-                    
+                        if($this->provider != self::PROVIDER_HYBRID_SAVING){
+                            $txService = new EpargneTransactionService();
+                            $data =  [
+                                    'amount'=> $this->amount,
+                                    'token'=> $this->token,
+                                    'provider'=> $this->provider,
+                                    'target'=> $this->dataBankMember->bankNumber,
+                                ] ;
+                            $tx = $txService->performInternalTransferForReceiveTontine($data);
+                        }
                         return $this;
                     } else {
                         return $this->errors;

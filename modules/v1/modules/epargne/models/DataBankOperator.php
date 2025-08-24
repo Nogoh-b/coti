@@ -188,6 +188,7 @@ class DataBankOperator extends ActiveRecord
         
         $canReceive = 0 ;
         $dataProviderReceive = [];
+        $models;
         if($amount != null){
             $dataProviderReceive = [];
             $hasReceive = $tontineId ? TontineAutoPay::hasActiveReceive( $tontineId,$memberId) : false;
