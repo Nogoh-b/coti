@@ -15,6 +15,7 @@ use yii\db\ActiveRecord;
  * @property int $personne_id
  * @property int $bank_system_idbank_system
  * @property string $code_customer
+ * @property string $actor
  * @property string $status
  * @property string $number_saving_account
  * @property string $date
@@ -24,6 +25,10 @@ use yii\db\ActiveRecord;
  */
 class PersonneInBankSystem extends ActiveRecord
 {
+
+
+    const ACTOR_PERSONNE = 'PERSONNE';
+    const ACTOR_ASSOCIATION = 'ASSOCIATION';
     /**
      * {@inheritdoc}
      */
@@ -41,7 +46,7 @@ class PersonneInBankSystem extends ActiveRecord
             [['personne_id', 'bank_system_idbank_system', 'code_customer'], 'required'],
             [['personne_id', 'bank_system_idbank_system'], 'integer'],
             [['date'], 'safe'],
-            [['code_customer'], 'string', 'max' => 45],
+            [['code_customer','actor'], 'string', 'max' => 45],
             [['personne_id'], 'exist', 'skipOnError' => true,
                 'targetClass' => Personne::class,
                 'targetAttribute' => ['personne_id' => 'id']],
@@ -51,6 +56,8 @@ class PersonneInBankSystem extends ActiveRecord
             [['status'], 'integer'],
             [['number_saving_account'], 'string', 'max' => 45],
             ['status', 'default', 'value' => 1],
+            [['actor'], 'in', 'range' => [self::ACTOR_PERSONNE,self::ACTOR_ASSOCIATION]],
+
         ];
     }
 

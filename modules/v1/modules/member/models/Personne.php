@@ -27,7 +27,7 @@ use app\modules\v1\modules\loans\models\TransactionDepositLoans;
 use app\modules\v1\modules\location\models\Country;
 use app\modules\v1\modules\wallet\models\Wallet;
 use Yii;
-
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 /**
  * This is the model class for table "personne".
  *
@@ -71,7 +71,7 @@ use Yii;
  * @property TransactionDepositLoans[] $transactionDepositLoans
  * @property Wallet[] $wallets
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
- */
+ */ 
 class Personne extends \yii\db\ActiveRecord
 {
     /**
@@ -185,6 +185,9 @@ class Personne extends \yii\db\ActiveRecord
 
                 ];
             },
+            'bank_systems' => function ($model) {
+                return $model->personneInBankSystems; 
+            },
             'image_logo' => function ($model) {
                 return $model->user->getImagesFormat(Image::TYPE_IMAGE_LOGO) ;
             },
@@ -229,7 +232,14 @@ class Personne extends \yii\db\ActiveRecord
     {
         return $this->hasMany(DocumentEpargne::class, ['memberId' => 'id']);
     }
-    
+
+    public function getPersonneInBankSystems()
+    {
+        return $this->hasMany(PersonneInBankSystem::class, ['personne_id' => 'id'])
+            ->andOnCondition(['actor' => PersonneInBankSystem::ACTOR_PERSONNE])
+            ->with('bankSystem') // Charge la relation bankSystem en eager loading
+            ->asArray(); // Optionnel : retourne un tableau plutôt qu'un objete
+    }
 
     /**
      * Gets query for [[DataBankOperators]].

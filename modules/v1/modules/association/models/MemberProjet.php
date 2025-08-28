@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\association\models;
 use app\components\DateManager;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 use Yii;
 
 /**
@@ -73,6 +74,9 @@ class MemberProjet extends \yii\db\ActiveRecord
             'activeAutopays' => function ($model) {
                 return $model->getActiveTontineAutoPays(null, []); // ou ['tontine','member']
             },
+            'bank_systems' => function ($model) {
+                return $model->member->personneInBankSystems; 
+            },
             
         ];
     }
@@ -96,6 +100,8 @@ class MemberProjet extends \yii\db\ActiveRecord
 
         return $asArray ? $q->asArray()->all() : $q->all();
     }
+
+
 
     /**
      * {@inheritdoc}

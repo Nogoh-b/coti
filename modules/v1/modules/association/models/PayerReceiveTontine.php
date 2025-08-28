@@ -142,6 +142,7 @@ class PayerReceiveTontine extends ActiveRecord
             $data =  [
                 'target_savings_account_code'=> $sAccount['number_savings_account'],
                 'amount'=> $this->amount,
+                'tx_project_id'=> $this->tontineId,
                 'token'=> $this->token,
             ] ;
             $tx = $txService->performInternalTransferForReceiveTontine($data);

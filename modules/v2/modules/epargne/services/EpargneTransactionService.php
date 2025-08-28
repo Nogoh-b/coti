@@ -14,6 +14,10 @@ use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 
 class EpargneTransactionService
 {
+    const DEPOSIT_LOANS = "DEPOSIT_LOANS";
+    const LOANS_REPAYMENT = "LOANS_REPAYMENT";
+    const BUY_SALARY = "BUY_SALARY";
+    
     use CoreApiHelper;
 
     public function processDepositCash(array $data , $provider, $isCredit = true)
@@ -192,9 +196,20 @@ class EpargneTransactionService
 
         return $this->callCore('POST', 'transaction-saving-account/buy_tontine', $dto, []);
     }
+
+    public function performTransactionProject(array $dto){
+
+        return $this->callCore('POST', 'transaction-saving-account/transaction_project', $dto, []);
+    }
+
     public function performInternalTransferForReceiveTontine(array $dto){
         return $this->callCore('POST', 'transaction-saving-account/receive_tontine', $dto, []);
+    }  
+
+    public function performInternalTransferForReceiveProject(array $dto){
+        return $this->callCore('POST', 'transaction-saving-account/receive_tontine', $dto, []);
     }
+
 
 
 

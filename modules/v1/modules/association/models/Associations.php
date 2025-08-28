@@ -17,7 +17,8 @@ use app\modules\v1\modules\salary\models\TransactionDepositSalary;
 use linslin\yii2\curl;
 use Yii;
 use yii\helpers\ArrayHelper;
-
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
+use app\modules\v2\modules\epargne\services\CompteEpargneService;
 /**
  * This is the model class for table "associations".
  *
@@ -58,6 +59,7 @@ use yii\helpers\ArrayHelper;
  * @property Associations $parentStructure
  * @property Tontines[] $tontines 
  * @property Category[] $categories
+ * @property PersonneInBankSystem[] $personneInBankSystems
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines
  * @property WantToPayReceiveTontine[] $wantToPayReceiveTontines0
  * @property TransactionDepositSalary[] $transactionDepositSalaries
@@ -136,18 +138,26 @@ class Associations extends \yii\db\ActiveRecord
             'count_member'=>function ($model) {
                 return (integer)$model->getMembers()->count() ;
             },
-	    'statPayment'=>function ($model) {
-		   
-               if(!Yii::$app->user->isGuest){
-                    return $model->getStats(); //a revoir
-                    if(Yii::$app->user->id == $this->id OR Yii::$app->user->identity->role == User::TYPE_ACCOUNT_ADMIN OR  Yii::$app->user->identity->role == User::TYPE_ACCOUNT_SUPER_ADMIN ){
-                        return $model->getStats();
-                    }
-                        
-	      }
+            'statPayment'=>function ($model) {
+            
+                if(!Yii::$app->user->isGuest){
+                        return $model->getStats(); //a revoir
+                        if(Yii::$app->user->id == $this->id OR Yii::$app->user->identity->role == User::TYPE_ACCOUNT_ADMIN OR  Yii::$app->user->identity->role == User::TYPE_ACCOUNT_SUPER_ADMIN ){
+                            return $model->getStats();
+                        }
+                            
+            }
                 return null;
                 
             },
+            
+            'stats'=>function ($model) {
+                $sa_number = '';
+                if($model && sizeof($model->personneInBankSystems) > 0 )
+                    $sa_number = $model->personneInBankSystems[0]['number_saving_account'];
+                $saService = new CompteEpargneService();
+                return $sa_number != '' ? $saService->stats($sa_number)['data'] : null;
+            },            
             'dataBank'=>function ($model) {
                
                  /*$datas = $model->getDataSendToBankStructure()->one();
@@ -183,6 +193,9 @@ class Associations extends \yii\db\ActiveRecord
             },
             'image_banner' => function ($model) {
                 return $model->user->getImagesFormat(Image::TYPE_IMAGE_BANNER) ;
+            },
+            'bank_systems' => function ($model) {
+                return $model->personneInBankSystems; 
             },
             'Url' =>function(){
                 return [
@@ -225,6 +238,15 @@ class Associations extends \yii\db\ActiveRecord
             'updatedAt' => 'Updated At',
             'deletedAt' => 'Deleted At',
         ];
+    }
+
+
+    public function getPersonneInBankSystems()
+    {
+        return $this->hasMany(PersonneInBankSystem::class, ['personne_id' => 'id'])
+            ->andOnCondition(['actor' => PersonneInBankSystem::ACTOR_ASSOCIATION])
+            ->with('bankSystem')
+            ->asArray();
     }
 
     /**

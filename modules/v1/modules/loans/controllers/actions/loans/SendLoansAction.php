@@ -7,6 +7,8 @@ use app\modules\v1\modules\association\models\MemberProjet;
 use app\modules\v1\modules\loans\models\Commission;
 use Yii;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v1\modules\member\models\Personne;
+use app\modules\v1\modules\association\models\Associations;
 
 class SendLoansAction extends \app\modules\v1\base\BaseAction
 {
@@ -16,6 +18,10 @@ class SendLoansAction extends \app\modules\v1\base\BaseAction
         $model = new TransactionDepositLoans();
         $model->load(Yii::$app->getRequest()->getBodyParams(), '');
         $model->token = (string)StringManager::setToken();
+        /*$member = Personne::findOne($model->memberId);
+        $association = Associations::findOne(Yii::$app->user->id);
+
+        return $association->personneInBankSystems[0]['number_saving_account'];*/
         if(MemberProjet::findOne(['memberId'=>$model->memberId,'projetId'=>(integer)$model->projectId,'status'=>1])==null) {
             return $this->Unauthorize('YOU ARE NOT ALLOW TO PERFORM THIS ACTION : Member does not member in this project!');
         }

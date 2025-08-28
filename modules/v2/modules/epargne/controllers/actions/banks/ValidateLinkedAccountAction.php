@@ -19,6 +19,7 @@ class ValidateLinkedAccountAction extends BaseAction
         //$personneId = $request['personne_id'] ?? null;
         $bankSystemId = $request['bank_system_id'] ?? null;
         $numberSavingAccount = $request['number_saving_account'] ?? null;
+        $actor = $request['actor'] ?? null;
         $model = PersonneInBankSystem::findOne([
             'personne_id' => $personneId,
             // 'bank_system_idbank_system' => $bankSystemId
@@ -36,6 +37,8 @@ class ValidateLinkedAccountAction extends BaseAction
             $mapping = new PersonneInBankSystem();
             $mapping->personne_id               = $personneId;
             $mapping->bank_system_idbank_system = $bankSystemId;
+            $mapping->actor = $actor;
+            $mapping->status = 1;
             // Suppose que l'API renvoie "customer_code"
             $mapping->code_customer             = $sa['customer']['customer_code'] ?? NULL;
             $mapping->number_saving_account     = $sa['number_savings_account'] ?? NULL;
