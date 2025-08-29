@@ -5,6 +5,7 @@ namespace app\modules\v1\modules\association\models;
 use app\components\DateManager;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
+use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
 use Yii;
 
 /**
@@ -73,6 +74,9 @@ class MemberProjet extends \yii\db\ActiveRecord
             'activeAutopays' => function ($model) {
                 return $model->getActiveTontineAutoPays(null, []); // ou ['tontine','member']
             },
+            'bank_systems' => function ($model) {
+                return $model->member->personneInBankSystems; 
+            },
             
         ];
     }
@@ -96,6 +100,8 @@ class MemberProjet extends \yii\db\ActiveRecord
 
         return $asArray ? $q->asArray()->all() : $q->all();
     }
+
+
 
     /**
      * {@inheritdoc}
@@ -312,7 +318,7 @@ class MemberProjet extends \yii\db\ActiveRecord
 
         return true ;
     }
-    static function getNextMemberCanReceive($tontineId,$amount){
+    static function getNextMemberCanReceive($tontineId,$amount=null){
         $modelsMembers = self::find()->where(['status'=>1,'projetId'=>$tontineId])->orderBy("orderMember ASC")->all();
         $modelActiveStep = StepTontine::getEndModel($tontineId);
         if($modelActiveStep != null){
@@ -323,7 +329,7 @@ class MemberProjet extends \yii\db\ActiveRecord
                         'member'=>$value->member,
                         'order'=>$value->orderMember,
                         'memberPlace'=>$value->memberPlace,
-                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount),
+                        'dataBank'=>DataBankOperator::getAllByMember($value->memberId,$amount,$tontineId),
                         'step'=>$modelActiveStep
                     ];
                 }

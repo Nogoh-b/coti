@@ -743,20 +743,21 @@ class PayerTontine extends ActiveRecord
                 $numberSa = $saving_account['number_savings_account'];
                 $balance = $saService->getBalance($numberSa);
                 $model->amount = $this->getAmountToBuy($this->amount, $balance['data'] )['amount_removed'] ;
-                if($model->amount == 0)
+                if($model->amount <= 0)
                     return [
                         'success' => false,
                         'message' => 'Solde Insufisant dans votre compte',
                         'code' => 'INSUFFICIENT_BALANCE'
                     ];
 
-                $model->commission =  0;
-                $model->commissionCash = 0;
+
 
                 $data =  [
                     'origin_savings_account_code'=> $numberSa,
                     'amount'=> $model->amount,
+                    'tx_project_id'=> $tontineId,
                     'token'=> $model->token,
+                    
                 ] ;
                 $tx = $txService->performInternalTransferForTontine($data);
                 $model->status = self::PAYMENT_STATUS_SUCCESS;
@@ -811,7 +812,11 @@ class PayerTontine extends ActiveRecord
                     $model->payTokenProvider = $requestPayment['data']['payToken'];
                     $model->status = $requestPayment['data']['paymentStatus'];
                     $model->paymentCode = $requestPayment['data']['id'];
-                    $model->save(false);    
+                    $model->save(false);
+                    if($requestPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS || $requestPayment['data']['paymentStatus'] == 'SUCCESSFUL'){
+                        $amount = $model->amount + $model->commission;
+                        BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);    
+                    }
                 }
             }
             return $model;
@@ -831,19 +836,22 @@ class PayerTontine extends ActiveRecord
             )
              continue;
             $members = MemberProjet::getAllPlaceMember($id, $value['id']);
-            /*for($i = 0; $i < count($members); $i++){
-
-            }*/
-            $modelPayerTontine = new PayerTontine(['scenario'=>PayerTontine::SCENARIO_BUY_TONTINE]);
-            $modelPayerTontine->attributes =  [
-                'tontineId' => $id ?? null,
-                'amount' => $model->totalAmount * sizeof($members) ?? null,
-                'provider' => PayerTontine::PROVIDER_HYBRID_SAVING ?? null,
-                'number' => $value['personneInBankSystems'][0]['number_saving_account'] ?? null,
-                'memberId' => $value['id'] ?? null,
-                'memberPlacePay' => $value['memberPlace'] ?? null,
-            ];
-            $data = $modelPayerTontine->buyTontine(false);
+            foreach ($members as $key => $member) {
+                $modelPayerTontine = new PayerTontine(['scenario'=>PayerTontine::SCENARIO_BUY_TONTINE]);
+                $modelPayerTontine->attributes =  [
+                    'tontineId' => $id ?? null,
+                    'amount' => $model->totalAmount ?? null,
+                    'provider' => PayerTontine::PROVIDER_HYBRID_SAVING ?? null,
+                    'number' => $value['personneInBankSystems'][0]['number_saving_account'] ?? null,
+                    'memberId' => $value['id'] ?? null,
+                    'memberPlacePay' => $member['memberPlace'] ?? null,
+                ];
+                try {
+                    $data = $modelPayerTontine->buyTontine(false);
+                } catch (\Throwable $e) {
+                    continue;
+                }
+            }
         }
         return true;
     }
@@ -884,6 +892,7 @@ class PayerTontine extends ActiveRecord
 
     public function  updateStatus()
     {
+
         if($this->status != self::PAYMENT_STATUS_SUCCESS){
             $this->status = self::PAYMENT_STATUS_SUCCESS;
             if($this->save(false)){
@@ -892,10 +901,23 @@ class PayerTontine extends ActiveRecord
                     // get all members for this transaction
                     $this->initAllChildPaiement();
                 }
+
+                if($this->provider != self::PROVIDER_HYBRID_SAVING){
+
+                    $data =  [
+                        'amount'=> $this->amount,
+                        'token'=> $this->token,
+                        'provider'=> $this->provider,
+                        'origin'=> $this->number,
+                    ] ;
+                    $txService = new EpargneTransactionService();
+                    return $txService->performInternalTransferForTontine($data);
+                }
+
                 $this->updateGold();
 
-                $amount = $this->amount  + $this->soldeComissionCash;
-                BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
+                $amount = $this->amount  + $this->commission;
+                // BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);
                 return true;
             }else{
                 return false;
@@ -1296,6 +1318,11 @@ class PayerTontine extends ActiveRecord
             $this->yearId = DateManager::YearToDay();
             $this->monthId = DateManager::month();
             $this->dayId = DateManager::Day();
+            if($this->provider == self::PROVIDER_HYBRID_SAVING){
+                // $this->status = self::PAYMENT_STATUS_SUCCESS;
+                $this->commission =  0;
+                $this->commissionCash = 0;
+            }
         } else {
             if($this->status == self::PAYMENT_STATUS_SUCCESS){
                 //update solde in the new success transaction 

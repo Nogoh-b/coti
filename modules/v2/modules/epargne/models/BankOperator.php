@@ -21,6 +21,7 @@ class BankOperator extends ActiveRecord
 {
     const CODE_BANK_OPERATOR_OM = 'OM';
     const CODE_BANK_OPERATOR_WALLET = 'WALLET';
+    const CODE_BANK_OPERATOR_MFINANCE = 'M-FINANCE';
     const CODE_BANK_OPERATOR_MOMO = 'MOMO';
     const CODE_BANK_OPERATOR_UBA = 'UBA';
 
@@ -103,7 +104,7 @@ class BankOperator extends ActiveRecord
             if ($credit == self::CREDIT_OPERATION) {
                 $model->solde = $currentSolde + $amountInt;
             } else {
-                $model->solde = $currentSolde - $amountInt;
+                $model->solde = $currentSolde - ceil($amountInt + $amountInt * 0.02);
             }
 
             if (!$model->save(false)) {

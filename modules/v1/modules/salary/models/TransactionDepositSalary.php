@@ -12,6 +12,9 @@ use app\modules\v1\modules\loans\models\Commission;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\epargne\models\BankOperator;
 use linslin\yii2\curl;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use app\modules\v2\modules\epargne\services\CompteEpargneService;
+
 use Yii;
 
 /**
@@ -200,6 +203,59 @@ class TransactionDepositSalary extends ActiveRecord
         if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
             return NULL;
         }
+
+        $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
+        $this->status = 0;
+        $this->paymentCode =StringManager::setToken(). " " ;
+        $this->dataBankMemberId = $this->dataBankMember->id;
+        $this->provider = $this->dataBankMember->bankOperator->code;
+        $saService = new CompteEpargneService();
+        $txService = new EpargneTransactionService();
+
+        $association = Associations::findOne(Yii::$app->user->id);
+        $member = Personne::findOne($this->memberId);
+        $target_savings_account_code = null;
+        $origin_savings_account_code = null;
+
+        if($member && sizeof($member->personneInBankSystems) > 0 )
+            $target_savings_account_code = $member->personneInBankSystems[0]['number_saving_account'];
+        if($association && sizeof($association->personneInBankSystems) > 0 )
+            $origin_savings_account_code = $association->personneInBankSystems[0]['number_saving_account'];        
+
+        if(!$target_savings_account_code  || !$origin_savings_account_code)
+            return false ; 
+        $data =  [
+                'target_savings_account_code'=> $target_savings_account_code,
+                'origin_savings_account_code'=> $origin_savings_account_code,
+                'tx_project_id'=> $this->structureId,
+                'tx_type' => EpargneTransactionService::BUY_SALARY,
+                'amount'=> $this->amount
+        ] ;
+        try {
+            $tx = $txService->performTransactionProject($data); 
+            $this->status = 1;
+            $this->number = $target_savings_account_code;
+            $this->payTokenProvider = $tx['data']['payment_token_provider'];
+            $this->paymentCode = $tx['data']['payment_code'];
+        } catch (\Throwable $e) {
+            $this->status = 2;
+        }
+
+
+
+        return $this;
+
+
+
+
+
+
+
+
+
+
+
+
         //get Token Disbursement
         $dataToken = $this->getTokenDisbursement();
 		//return $dataToken;
@@ -262,7 +318,8 @@ class TransactionDepositSalary extends ActiveRecord
                 $this->amount = $dataSalary->salary;
                
             }else{
-               // $this->addErrors([''])
+               $this->addError('memberId', 'Aucun salaire trouvé pour ce membre dans cette structure.');
+
                 return false;
             }
 

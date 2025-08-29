@@ -15,6 +15,8 @@ use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\epargne\models\BankOperator;
 use linslin\yii2\curl;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use app\modules\v2\modules\epargne\services\CompteEpargneService;
 use Yii;
 
 /**
@@ -54,6 +56,7 @@ class TransactionDepositLoans extends  ActiveRecord
 
     const PROVIDER_OM = "OM";
     const PROVIDER_MOMO = "MOMO";
+    const PROVIDER_HYBRID_SAVING = "M-FINANCE";
 
     const PAYMENT_STATUS_PENDING = "PENDING";
     const PAYMENT_STATUS_EXPIRED = "EXPIRED";
@@ -416,6 +419,41 @@ class TransactionDepositLoans extends  ActiveRecord
         $this->dataBankMemberId = $this->dataBankMember->id;
         $this->statusloans = 0;
         $dataToken = $this->getTokenDisbursement();
+        $saService = new CompteEpargneService();
+        $txService = new EpargneTransactionService();
+
+        $association = Associations::findOne(Yii::$app->user->id);
+        $member = Personne::findOne($this->memberId);
+        $target_savings_account_code = null;
+        $origin_savings_account_code = null;
+
+        if($member && sizeof($member->personneInBankSystems) > 0 )
+            $target_savings_account_code = $member->personneInBankSystems[0]['number_saving_account'];
+        if($association && sizeof($association->personneInBankSystems) > 0 )
+            $origin_savings_account_code = $association->personneInBankSystems[0]['number_saving_account'];        
+
+        if(!$target_savings_account_code  || !$origin_savings_account_code)
+            return false ; 
+        $data =  [
+                'target_savings_account_code'=> $target_savings_account_code,
+                'origin_savings_account_code'=> $origin_savings_account_code,
+                'tx_project_id'=> $this->projectId,
+                'tx_type' => EpargneTransactionService::DEPOSIT_LOANS,
+                'amount'=> $this->amount
+        ] ;
+        try {
+            $tx = $txService->performTransactionProject($data); 
+            $this->status = self::PAYMENT_STATUS_SUCCESS;
+            $this->number = $target_savings_account_code;
+            $this->payTokenProvider = $tx['data']['payment_token_provider'];
+            $this->paymentCode = $tx['data']['payment_code'];
+        } catch (\Throwable $e) {
+            $this->status = self::PAYMENT_STATUS_EXPIRED;
+        }
+
+
+
+        return $this;
         
         // curl to Mendo-cash for buy service about this tontine
         $curl = new curl\Curl();

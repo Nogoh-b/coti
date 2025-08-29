@@ -27,7 +27,7 @@ class CheckBeforeInitSendAction extends \app\modules\v1\base\BaseAction
 
                 return $model->statsManyTransactionsAmountNoSendReceive();
             }else{
-                return $model->statsTransactionsAmountNoSendReceive();
+                return $model->statsTransactionsAmountNoSendReceive(true,true);
             } 
         }
         
