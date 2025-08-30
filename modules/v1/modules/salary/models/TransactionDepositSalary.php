@@ -214,6 +214,7 @@ class TransactionDepositSalary extends ActiveRecord
 
         $association = Associations::findOne(Yii::$app->user->id);
         $member = Personne::findOne($this->memberId);
+        $this->nameReceive = $member->first_name . ' ' . $member->name;
         $target_savings_account_code = null;
         $origin_savings_account_code = null;
 

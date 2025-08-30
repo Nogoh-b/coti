@@ -73,6 +73,8 @@ return [
             'GET wallet_deposit'       => 'wallet-deposit',
             'GET wallet_withdrawal'    => 'wallet-withdrawal',
             'GET <id>'                 => 'view',
+            'GET check/<reference>'                 => 'check-payment',
+            'GET check-init-payment/<code>'                 => 'check-init-payment',
             'GET account/<id>' => 'transactions-account',
             // 'GET account/<code_customer:\d+>/om' => 'transactions-account-om',
             // 'GET account/<code_customer:\d+>/momo' => 'transactions-account-momo',
