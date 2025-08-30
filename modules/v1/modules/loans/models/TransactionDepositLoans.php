@@ -418,6 +418,7 @@ class TransactionDepositLoans extends  ActiveRecord
         $this->paymentCode =StringManager::setToken(). " " ;
         $this->dataBankMemberId = $this->dataBankMember->id;
         $this->statusloans = 0;
+        $this->OtpToken = '';
         $dataToken = $this->getTokenDisbursement();
         $saService = new CompteEpargneService();
         $txService = new EpargneTransactionService();
@@ -448,6 +449,7 @@ class TransactionDepositLoans extends  ActiveRecord
             $this->payTokenProvider = $tx['data']['payment_token_provider'];
             $this->paymentCode = $tx['data']['payment_code'];
         } catch (\Throwable $e) {
+            $this->number = $target_savings_account_code;
             $this->status = self::PAYMENT_STATUS_EXPIRED;
         }
 

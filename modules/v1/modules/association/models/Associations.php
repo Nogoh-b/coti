@@ -934,6 +934,11 @@ class Associations extends \yii\db\ActiveRecord
     }
 
     public function getSoldeLoans(){
+        $sa_number = '';
+        if($this && sizeof($this->personneInBankSystems) > 0 )
+            $sa_number = $this->personneInBankSystems[0]['number_saving_account'];
+        $saService = new CompteEpargneService();
+        return $sa_number != '' ? $saService->stats($sa_number)['data']['global']['balance'] : 0;
         //get all payment loans plus get all deposit 
         $collectionPaymentStandardProject = 0 ;
         $feeTransactionDepositSalaryRequest = 0 ;

@@ -210,6 +210,13 @@ class EpargneTransactionService
         return $this->callCore('POST', 'transaction-saving-account/receive_tontine', $dto, []);
     }
 
+    public function checkTransaction($reference){
+        return $this->callCore('GET', 'transaction-saving-account/check-payment/'. $reference, [], []);
+    }    
+    public function checkInitTransaction($code){
+        return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction', [], []);
+    }
+
 
 
 

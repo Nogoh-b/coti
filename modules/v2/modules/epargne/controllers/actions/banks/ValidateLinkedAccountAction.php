@@ -50,7 +50,8 @@ class ValidateLinkedAccountAction extends BaseAction
             }
             $description = $sa['customer']['first_name'] . ' '.$sa['customer']['last_name'];
             $code_cash = CodeCash::getCodeCash($sa['number_savings_account'] , $description,'10000000',Yii::getAlias('@categoryEpargneMfinances'));
-            $responseSA = $this->callCore('GET', 'savings-accounts/'. $sa['id'] .'/upadate-code-cash/'. $code_cash, [], []);
+            if($code_cash)
+                $responseSA = $this->callCore('GET', 'savings-accounts/'. $sa['id'] .'/upadate-code-cash/'. $code_cash, [], []);
             Yii::$app->response->setStatusCode(201);
             return $coreData;
         }
