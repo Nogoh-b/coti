@@ -156,7 +156,11 @@ class Associations extends \yii\db\ActiveRecord
                 if($model && sizeof($model->personneInBankSystems) > 0 )
                     $sa_number = $model->personneInBankSystems[0]['number_saving_account'];
                 $saService = new CompteEpargneService();
-                return $sa_number != '' ? $saService->stats($sa_number)['data'] : null;
+                $stats = $sa_number != '' ? $saService->stats($sa_number)['data'] : null;
+                if($stats){
+                    $stats['salary']['employees'] = count($model->salaryMembers);
+                }
+                return $stats ;
             },            
             'dataBank'=>function ($model) {
                

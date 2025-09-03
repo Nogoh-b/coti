@@ -11,6 +11,7 @@ use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
 use app\modules\v2\base\CoreApiHelper;
 use app\components\StringManager;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
+use yii\web\ServerErrorHttpException;
 
 class EpargneTransactionService
 {
@@ -150,6 +151,27 @@ class EpargneTransactionService
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
         $result = Payment::withdrawal($paymentData);
+        /*try {
+            $result = Payment::withdrawal($paymentData);
+        } catch (\Throwable $th) {
+            return 'FAILED';
+
+            $dto['status_provider'] = 'FAILED';
+            $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
+            throw new ServerErrorHttpException(
+                $th->getMessage() ?? 'Une erreur est survenue',
+                $th->getCode()
+            );
+        }*/
+        if (isset($result['statusCode']) && $result['statusCode'] >= 400) {
+            $dto['status_provider'] = 'FAILED';
+            $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
+            throw new ServerErrorHttpException(
+                $result['message'] ?? 'Une erreur est survenue',
+                $result['statusCode']
+            );
+        }
+        return $result ;
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
         /*$dto['payment_code'] = $result['data']['payToken'] ?? null;
         $dto['payment_token_provider'] = $result['data']['id'] ?? null;*/

@@ -10,9 +10,12 @@ class SetBaseSalaryAction extends \app\modules\v2\base\BaseAction
     public function run()
     {
         // validate 
-        $model = new SalaryMember();
-        $model->load(Yii::$app->getRequest()->getBodyParams(), '');
-        $model->structureId = Yii::$app->user->id;
+        $dto =  Yii::$app->getRequest()->getBodyParams();
+        $model = SalaryMember::findOne($dto['id']);
+        $model->salary = $dto['salary'];
+        // return $model;
+        // $model->load(Yii::$app->getRequest()->getBodyParams(), '');
+        // $model->structureId = Yii::$app->user->id;
         
         if ($model->validate() and $model->save())
         {
