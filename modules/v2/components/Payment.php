@@ -199,12 +199,12 @@ class Payment {
                     ->post($fullUrl);
 
         $requestPayment = json_decode($response, true);
-        if (isset($requestPayment['statusCode']) && $requestPayment['statusCode'] >= 400) {
+        /*if (isset($requestPayment['statusCode']) && $requestPayment['statusCode'] >= 400) {
             throw new \Exception(
                 $requestPayment['message'] ?? 'Une erreur est survenue',
                 $requestPayment['statusCode']
             );
-        }
+        }*/
         
         // 4. Formatage des données de débogage
         $debugInfo = [
