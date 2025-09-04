@@ -195,6 +195,8 @@ class TransactionDepositLoans extends  ActiveRecord
         $transactionsOM = 0 ;
         $transactionsMOMO = 0 ;
         $amountsMOMO = 0 ;
+        $transactionsHYBRID = 0 ;
+        $amountsHYBRID = 0 ;
         $amountsOM = 0 ;
         $commission =0;
         $amountReceived = 0;
@@ -206,12 +208,14 @@ class TransactionDepositLoans extends  ActiveRecord
                 'Transactions'=>[
                     'TransactionsOM'=>0,
                     'TransactionsMOMO'=>0,
+                    'TransactionsHYBRID'=>0,
                     'TotalTransactions'=>0,
                     'commissions'=>0,
                 ],
                 'Amounts'=>[
                     'AmountOM'=>0,
                     'AmountMOMO'=>0,
+                    'AmountHYBRID'=>0,
                     'TotalAmount'=>0
                 ]
             ];
@@ -223,11 +227,14 @@ class TransactionDepositLoans extends  ActiveRecord
             }elseif($valueTransaction->provider == PayerTontine::PROVIDER_OM){
                 $transactionsOM++;
                 $amountsOM = $amountsOM + $valueTransaction->amountLoans ;
+            }elseif($valueTransaction->provider == PayerTontine::PROVIDER_HYBRID_SAVING){
+                $transactionsHYBRID++;
+                $amountsHYBRID = $amountsHYBRID + $valueTransaction->amountLoans ;
             }
             $amountReceived = $amountReceived + $valueTransaction->amount;
         }
         
-        $TotalAmount = $amountsOM + $amountsMOMO ;
+        $TotalAmount = $amountsOM + $amountsMOMO + $amountsHYBRID; 
 
         if($TotalAmount > $this->project->amountLoans){
             $commission = $commission + ($TotalAmount - $this->project->amountLoans); 
@@ -236,12 +243,14 @@ class TransactionDepositLoans extends  ActiveRecord
             'Transactions'=>[
                 'TransactionsOM'=>$transactionsOM,
                 'TransactionsMOMO'=>$transactionsMOMO,
-                'TotalTransactions'=>$transactionsOM + $transactionsMOMO,
+                'TransactionsHYBRID'=>$transactionsHYBRID,
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO + $transactionsHYBRID,
                 'commissions'=>$commission
             ],
             'Amounts'=>[
                 'AmountOM'=>$amountsOM,
                 'AmountMOMO'=>$amountsMOMO,
+                'AmountHYBRID'=>$amountsHYBRID,
                 'TotalAmount'=>$TotalAmount,
                 'TotalAmountReceive'=>$amountReceived
             ]
