@@ -172,8 +172,11 @@ class EpargneTransactionService
             );
         }
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
-        $dto['payment_code'] = $result->data->id ?? null;
-        $dto['payment_token_provider'] = $result->data->payToken ?? null;
+        if (is_string($result)) {
+            $result = json_decode($result); // maintenant $result est un objet
+        }
+        $dto['payment_code'] = $result['data']['id'] ?? null;
+        $dto['payment_token_provider'] = $result['data']['payToken'] ?? null;
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
         return $tx;
 
