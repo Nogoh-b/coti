@@ -9,6 +9,7 @@ use app\modules\v1\components\Filemanager;
 use app\modules\v1\modules\account\models\Image;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v1\modules\salary\models\TransactionDepositSalary;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\wallet\models\WalletTransaction;
 use linslin\yii2\curl;
@@ -435,6 +436,15 @@ class Tontines extends ActiveRecord
      * @return \yii\db\ActiveQuery
      */
     public function getTransactionDepositLoansPending()
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
+            [
+                //'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                'statusloans'=>0
+            ])->orderBy("createdAt DESC");;
+    }
+
+    public function getTransactionDepositSalary()
     {
         return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
             [

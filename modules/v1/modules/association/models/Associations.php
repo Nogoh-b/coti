@@ -486,16 +486,11 @@ class Associations extends \yii\db\ActiveRecord
     {
         return $this->hasMany(TransactionDepositSalary::class, ['structureId' => 'id']);
     }
-    public function getTransactionDepositSalariesLimitDate($date_start_recent, $date_end_recent)
+    public function getTransactionDepositSalariesLimitDate()
     {
-        return $this->hasMany(TransactionDepositSalary::class, ['structureId' => 'id'])->where(
-                                                                                                [
-                                                                                                    'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
-                                                                                                    'usedAfterSendToBank'=>0
-                                                                                                ])
-                                                                                        ->andFilterWhere(['>=', 'createdAt', $date_start_recent])
-                                                                                        ->andFilterWhere(['<=', 'createdAt', $date_end_recent])
-                                                                                        ->orderBy("createdAt  DESC");
+        $date_start_recent = Yii::$app->getRequest()->getQueryParams()['date_start_recent'];
+        $date_end_recent = Yii::$app->getRequest()->getQueryParams()['date_end_recent'];
+        return $this->hasMany(TransactionDepositSalary::class, ['structureId' => 'id']);
     }
     /**
      * Gets query for [[Members]].
