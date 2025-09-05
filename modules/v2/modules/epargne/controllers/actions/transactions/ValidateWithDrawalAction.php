@@ -55,7 +55,7 @@ class ValidateWithDrawalAction extends Action
         $saAvalaibleBalanceOnline = $this->callCore('GET', 'savings-accounts/by-code/'.$dto['origin_savings_account_code'].'/avalaible-balance-online', []);
         $commission = 0 ;
         if(!isset($resp['data']['targetSavingsAccountCode'])) 
-            $commission = Payment::calculCommission(234, $dto['amount'] - $saAvalaibleBalanceOnline['data'], $resp['data']['provider']);
+            $commission = ceil(Payment::calculCommission(234, $dto['amount'] - $saAvalaibleBalanceOnline['data'], $resp['data']['provider']));
         $dto['commission'] = $commission;
         if(intval($dto['amount']) > Payment::MAX_AMOUNT && !isset($resp['data']['targetSavingsAccountCode']) ){
             if(!isset($dto['day_before_withdraw']))

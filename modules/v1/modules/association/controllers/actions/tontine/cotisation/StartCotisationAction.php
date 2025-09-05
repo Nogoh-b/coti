@@ -17,14 +17,15 @@ class StartCotisationAction extends \app\modules\v1\base\BaseAction
             return $this->notFound("This object  not found ");
         }
 
-
+        $isOpen = $model->is_open;
 
         $countMember = $model->getMemberProjets()->count();
         if($countMember > 0){
             $model->totalTarget =  $model->totalAmount * $countMember ;
             $model->is_open = 0 ;
             if($model->save(false)){
-                return PayerTontine::autoBuyTontine($model);
+                if($isOpen == 1)
+                    return PayerTontine::autoBuyTontine($model);
                 return true ;
             }
 

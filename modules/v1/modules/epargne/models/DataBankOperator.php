@@ -10,6 +10,7 @@ use app\modules\v1\modules\association\models\PayerTontine;
 use app\modules\v1\modules\member\models\Personne;
 use app\components\DateManager;
 use Faker\Provider\Uuid;
+use app\modules\v1\modules\association\models\TontineAutoPay;
 use Yii;
 
 /**
@@ -48,7 +49,8 @@ class DataBankOperator extends ActiveRecord
     {
         return [
             [['memberId', 'bankOperatorId', 'bankNumber', 'nameReceive'], 'required'],
-            [['memberId', 'bankOperatorId', 'bankNumber', 'status','dataDefault','pinAccess'], 'integer'],
+            [['memberId', 'bankOperatorId', 'status','dataDefault','pinAccess'], 'integer'],
+            [['bankNumber'], 'string', 'max' => 50], 
             [['createdAt', 'updatedAt'], 'safe'],
             [['nameReceive'], 'string', 'max' => 100],
             [['memberId', 'bankOperatorId'], 'unique', 'targetAttribute' => ['memberId', 'bankOperatorId']],
@@ -182,13 +184,25 @@ class DataBankOperator extends ActiveRecord
     {
         return $this->hasMany(SendToBankEpargne::class, ['dataBankOperatorId' => 'id']);
     }
-    static function getAllByMember($memberId,$amount=null){
+    static function getAllByMember($memberId,$amount=null, $tontineId = null){
         
         $canReceive = 0 ;
         $dataProviderReceive = [];
+        $models;
         if($amount != null){
             $dataProviderReceive = [];
-            $models = self::find()->where(['memberId'=>$memberId,'status'=>1])->all();
+            $hasReceive = $tontineId ? TontineAutoPay::hasActiveReceive( $tontineId,$memberId) : false;
+            if($hasReceive){
+                $models = self::find()
+                    ->where(['memberId' => $memberId, 'data_bank_operator.status' => 1])
+                    ->andWhere(['bank_operator.code' => BankOperator::CODE_BANK_OPERATOR_MFINANCE])
+                    ->joinWith('bankOperator')
+                    ->all();
+                return $models;
+            }else{
+                $models = self::find()->where(['memberId'=>$memberId,'status'=>1])->all();
+            }
+            
             if($models==null){
                 return $dataProviderReceive;
             }
@@ -200,7 +214,8 @@ class DataBankOperator extends ActiveRecord
                     'is_pay'=>0
                 ])->sum('amount');
                 
-                if($amountAll >= $amount){
+                if(BankOperator::hasSufisantFundOnProvider($value->bankOperatorId,$amount) || 
+                    $value->bankOperator->code == BankOperator::CODE_BANK_OPERATOR_MFINANCE ){ 
                     unset($value['member']);
                     $dataProviderReceive[] = $value; 
                     $canReceive = 1;
@@ -218,7 +233,8 @@ class DataBankOperator extends ActiveRecord
                         'sendToBank'=>0
                     ])->sum('amount');
                     
-                    if($amountAll >= $amount){
+                    if(BankOperator::hasSufisantFundOnProvider($value->bankOperatorId,$amount) || 
+                    $value->bankOperator->code == BankOperator::CODE_BANK_OPERATOR_MFINANCE ){
                         unset($value['member']);
                         $dataProviderReceive[] = $value; 
                         $canReceive = 1;
@@ -266,7 +282,7 @@ class DataBankOperator extends ActiveRecord
             $this->memberId = Yii::$app->user->id ;
             if($this->bankOperator->code == BankOperator::CODE_BANK_OPERATOR_WALLET){
                 $this->nameReceive = $this->member->name .' '.  $this->member->first_name ; 
-                $this->bankNumber = Uuid::numerify() ;
+                $this->bankNumber = (string) Uuid::numerify() ;
                 $this->status = 1 ;
             }
         }

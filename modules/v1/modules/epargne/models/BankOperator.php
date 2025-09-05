@@ -21,6 +21,7 @@ class BankOperator extends ActiveRecord
 {
     const CODE_BANK_OPERATOR_OM = 'OM';
     const CODE_BANK_OPERATOR_WALLET = 'WALLET';
+    const CODE_BANK_OPERATOR_MFINANCE = 'M-FINANCE';
     const CODE_BANK_OPERATOR_MOMO = 'MOMO';
     const CODE_BANK_OPERATOR_UBA = 'UBA';
 
@@ -87,7 +88,7 @@ class BankOperator extends ActiveRecord
     {
         $model = BankOperator::findOne(['id'=>$id, 'status'=>1]);
          
-        return $model->solde >= $amount ? true : false;
+        return $model && $model->solde >= $amount ? true : false;
     }
     static function getProviderhasSufisantFund($amount)
     {

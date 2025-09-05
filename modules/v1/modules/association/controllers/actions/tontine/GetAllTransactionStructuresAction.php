@@ -22,6 +22,29 @@ class GetAllTransactionStructuresAction extends \app\modules\v1\base\BaseAction
    $data= PayerTontine::findBySql($query);
 		return $this->PrepareDataProvider($data);
 */
+
+
+    $model = Associations::find()
+        ->where(['id' => $id])
+        ->orWhere(['code' => $id])
+        ->one();
+
+    if ($model === null) {
+        throw new NotFoundHttpException(Yii::t('app', "This structure doesn't exist  ". $id));
+    }
+
+    $transactions = PayerTontine::find()
+        ->alias('pt')
+        ->joinWith(['tontine t'])
+        ->where(['t.associationId' => $model->id])
+        ->orderBy(['pt.createdAt' => SORT_DESC])
+        /*->all()*/;
+
+    if (empty($transactions)) {
+        throw new NotFoundHttpException(Yii::t('app', "This structure doesn't have transactions  ". $id));
+    }
+
+    return $this->PrepareDataProvider($transactions);
 		
 	$model= Associations::find()->where(['id'=>$id])->orWhere(['code'=>$id])->one();
         if($model == null){

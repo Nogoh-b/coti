@@ -9,6 +9,7 @@ use app\modules\v1\components\Filemanager;
 use app\modules\v1\modules\account\models\Image;
 use app\modules\v1\modules\epargne\models\DataBankOperator;
 use app\modules\v1\modules\loans\models\TransactionDepositLoans;
+use app\modules\v1\modules\salary\models\TransactionDepositSalary;
 use app\modules\v1\modules\member\models\Personne;
 use app\modules\v1\modules\wallet\models\WalletTransaction;
 use linslin\yii2\curl;
@@ -435,6 +436,15 @@ class Tontines extends ActiveRecord
      * @return \yii\db\ActiveQuery
      */
     public function getTransactionDepositLoansPending()
+    {
+        return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
+            [
+                //'status'=>PayerTontine::PAYMENT_STATUS_PENDING,
+                'statusloans'=>0
+            ])->orderBy("createdAt DESC");;
+    }
+
+    public function getTransactionDepositSalary()
     {
         return $this->hasMany(TransactionDepositLoans::class, ['projectId' => 'id'])->where(
             [
@@ -1091,6 +1101,8 @@ class Tontines extends ActiveRecord
         $amountAvaible = 0;
         $providerMOMO = 0;
         $providerOM = 0;
+        $providerHYBRID = 0;
+        $providerHYBRIDTransaction = 0;
         $providerOMTransaction = 0;
         $providerMOMOTransaction = 0;
         $models = $this->getPayerTontinesSendReceive()->all();
@@ -1107,6 +1119,10 @@ class Tontines extends ActiveRecord
                 $providerOM = $providerOM + $value->amount;
                 $providerMOMOTransaction++;
             }
+            else if($value->provider == PayerTontine::PROVIDER_HYBRID_SAVING){
+                $providerHYBRID = $providerHYBRID + $value->amount;
+                $providerHYBRIDTransaction++;
+            }
         }
         return  [
                     
@@ -1114,9 +1130,14 @@ class Tontines extends ActiveRecord
                 'amount'=>$providerOM,
                 'transaction'=>$providerOMTransaction
             ],
+
             'MOMOGlobal'=> [
                 'amount'=>$providerMOMO,
                 'transaction'=>$providerMOMOTransaction
+            ],            
+            'HYBRIDGlobal'=> [
+                'amount'=>$providerHYBRID,
+                'transaction'=>$providerHYBRIDTransaction
             ],
             'amountAvailable'=>$amountAvaible, 
             'amountSendToReceive'=>$amountSendToReceive
@@ -1133,14 +1154,19 @@ class Tontines extends ActiveRecord
         if($memberRecieve == null OR $lastStep == null){
             return  [
                 
-            'OMGlobal'=> [
-                'amount'=>0,
-                'transaction'=>0
-            ],
-            'MOMOGlobal'=> [
-                'amount'=>0,
-                'transaction'=>0
-            ],
+                'OMGlobal'=> [
+                    'amount'=>0,
+                    'transaction'=>0
+                ],
+
+                'MOMOGlobal'=> [
+                    'amount'=>0,
+                    'transaction'=>0
+                ],            
+                'HYBRIDGlobal'=> [
+                    'amount'=>0,
+                    'transaction'=>0
+                ],
                 'amountAvailable'=>0, 
                 'reste'=> 0,
                 'amountAvailableGlobal'=>0,
@@ -1157,6 +1183,8 @@ class Tontines extends ActiveRecord
         }
         $providerMOMO = 0 ;
         $providerMOMOTransaction = 0 ;
+        $providerHYBRID = 0 ;
+        $providerHYBRIDTransaction = 0 ;
         $providerOMTransaction = 0;
         $providerOM = 0;
         $modelsAll = $this->getPayerTontinesSendReceiveStepAllNoPayCurrentParam($lastStep->id,$memberRecieve['member']->id,$memberRecieve['memberPlace'])->all();
@@ -1168,6 +1196,9 @@ class Tontines extends ActiveRecord
             }else if($value->provider == PayerTontine::PROVIDER_OM){
                 $providerOM = $providerOM + $value->amount;
                 $providerOMTransaction++;
+            }else if($value->provider == PayerTontine::PROVIDER_HYBRID_SAVING){
+                $providerHYBRID = $providerHYBRID + $value->amount;
+                $providerHYBRIDTransaction++;
             }
             
         }
@@ -1179,6 +1210,10 @@ class Tontines extends ActiveRecord
             'MOMOGlobal'=> [
                 'amount'=>$providerMOMO,
                 'transaction'=>$providerMOMOTransaction
+            ],
+            'HYBRIDGlobal'=> [
+                'amount'=>$providerHYBRID,
+                'transaction'=>$providerHYBRIDTransaction
             ],
             'amountAvailable'=>$amountAvaible, 
             'amountAvailableGlobal'=>$amountAvaibleGlobal, 
@@ -1200,6 +1235,8 @@ class Tontines extends ActiveRecord
         $providerMOMO = 0;
         $providerOM = 0;
         $providerOMTransaction = 0;
+        $providerHYBRID = 0;
+        $providerHYBRIDTransaction = 0;
         $providerMOMOTransaction = 0;
         $commission = 0 ; 
         $models = $this->getTransactionDepositLoans()->all();
@@ -1214,7 +1251,10 @@ class Tontines extends ActiveRecord
                 $providerMOMOTransaction++;
             }else if($value->provider == PayerTontine::PROVIDER_OM){
                 $providerOM = $providerOM + $value->amount;
-                $providerMOMOTransaction++;
+                $providerOMTransaction++;
+            }else if($value->provider == PayerTontine::PROVIDER_HYBRID_SAVING){
+                $providerHYBRID = $providerHYBRID + $value->amount;
+                $providerHYBRIDTransaction++;
             }
         }
         return  [
@@ -1227,6 +1267,10 @@ class Tontines extends ActiveRecord
                 'amount'=>$providerMOMO,
                 'transaction'=>$providerMOMOTransaction
             ],
+            'HYBRIDGlobal'=> [
+                'amount'=>$providerHYBRID,
+                'transaction'=>$providerHYBRIDTransaction
+            ],
             'amountAvailable'=>$amountAvaible,
             'commission'=>$commission
         ];
@@ -1236,6 +1280,8 @@ class Tontines extends ActiveRecord
         $amountAvaibleGlobal = 0;
         $providerMOMO = 0 ;
         $providerMOMOTransaction = 0 ;
+        $providerHYBRID = 0 ;
+        $providerHYBRIDTransaction = 0 ;
         $providerOMTransaction = 0;
         $providerOM = 0;
         $commission = 0 ; 
@@ -1248,6 +1294,8 @@ class Tontines extends ActiveRecord
                 $amountAvaibleGlobal = $amountAvaibleGlobal + $stats['Amounts']['TotalAmount'];
                 $providerMOMO = $providerMOMO + $stats['Amounts']['AmountMOMO'] ;
                 $providerMOMOTransaction = $providerMOMOTransaction + $stats['Transactions']['TransactionsMOMO'] ;
+                $providerHYBRID = $providerHYBRID + $stats['Amounts']['AmountHYBRID'] ;
+                $providerHYBRIDTransaction = $providerHYBRIDTransaction + $stats['Transactions']['TransactionsHYBRID'] ;
                 $providerOMTransaction = $providerOMTransaction + $stats['Transactions']['TransactionsOM'];
                 $providerOM = $providerOM + $stats['Amounts']['AmountOM'];
                 if($stats['Amounts']['TotalAmount'] > $this->amountLoans){
@@ -1264,6 +1312,10 @@ class Tontines extends ActiveRecord
             'MOMOGlobal'=> [
                 'amount'=>$providerMOMO,
                 'transaction'=>$providerMOMOTransaction
+            ],
+            'HYBRIDGlobal'=> [
+                'amount'=>$providerHYBRID,
+                'transaction'=>$providerHYBRIDTransaction
             ],
             'amountAvailableGlobal'=>$amountAvaibleGlobal, 
             'commission'=> $commission
@@ -1296,11 +1348,15 @@ class Tontines extends ActiveRecord
                 "transactions"=>$transactions->all() 
             ];
     }
-    public  function statsTransactionsAmountNoSendReceive(){
+    public  function statsTransactionsAmountNoSendReceive($idMember = null){
         $transactionsOM = 0 ;
         $transactionsMOMO = 0 ;
         $amountsMOMO = 0 ;
         $amountsOM = 0 ;
+        $transactionsMFinance = 0 ;
+        $amountsMFinance = 0 ;
+
+        
         
         //$transactionsProject = $this->getPayerTontinesSendReceiveNo()->all();
         $transactionsProject = $this->getPayerTontinesSendReceiveStepMemberNoPayCurrentSuccess()->all();
@@ -1313,21 +1369,28 @@ class Tontines extends ActiveRecord
                 $transactionsOM++;
                 $amountsOM = $amountsOM + $valueTransaction->amount ;
             }
+            else{
+                $transactionsMFinance++ ;
+                $amountsMFinance += $valueTransaction->amount  ;
+
+            }
             
         }
-        $TotalAmount = $amountsOM + $amountsMOMO ;
+        $TotalAmount = $amountsOM + $amountsMOMO + $amountsMFinance ;
         return  [
             'Transactions'=>[
                 'TransactionsOM'=>$transactionsOM,
                 'TransactionsMOMO'=>$transactionsMOMO,
-                'TotalTransactions'=>$transactionsOM + $transactionsMOMO
+                'TransactionsMFinance'=>$transactionsMFinance,
+                'TotalTransactions'=>$transactionsOM + $transactionsMOMO + $transactionsMFinance
             ],
             'Amounts'=>[
                 'AmountOM'=>$amountsOM,
                 'AmountMOMO'=>$amountsMOMO,
+                'AmountsMFinance'=>$amountsMFinance,
                 'TotalAmount'=>$TotalAmount
             ],
-            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id,null)
+            'DataMemberReceive'=>MemberProjet::getNextMemberCanReceive($this->id, $idMember ? $TotalAmount : null)
         ];
     }
     public  function statsManyTransactionsAmountNoSendReceive(){

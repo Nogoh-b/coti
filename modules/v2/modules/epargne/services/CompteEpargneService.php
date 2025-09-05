@@ -68,4 +68,14 @@ class CompteEpargneService
             throw new ServerErrorHttpException("Ce compte epargne n'est pas le votre ". $personne_id .' '. $number_saving_account .'');
         }
     }
+
+    
+    public function stats($sa_number){
+        return $this->callCore(
+            'GET',
+            'savings-accounts/' . $sa_number . '/stats-v1',
+            []
+        );
+    }
+
 }

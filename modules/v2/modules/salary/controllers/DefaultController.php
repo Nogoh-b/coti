@@ -50,6 +50,7 @@ class DefaultController extends BaseActiveController
                     'actions' => [
                         'send-salary',
                         'set-base-salary',
+                        'set-status',
                     ],
                         'allow' => true,
                         'roles' => ['@'],
@@ -96,6 +97,11 @@ class DefaultController extends BaseActiveController
             ],
             'get' => [
                 'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'set-status' => [
+                'class' => 'app\modules\v2\modules\account\controllers\actions\ChangeStatusAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

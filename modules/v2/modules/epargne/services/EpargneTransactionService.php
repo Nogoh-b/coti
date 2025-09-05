@@ -11,9 +11,14 @@ use app\modules\v2\modules\epargne\models\TransactionEpargneAccount;
 use app\modules\v2\base\CoreApiHelper;
 use app\components\StringManager;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
+use yii\web\ServerErrorHttpException;
 
 class EpargneTransactionService
 {
+    const DEPOSIT_LOANS = "DEPOSIT_LOANS";
+    const LOANS_REPAYMENT = "LOANS_REPAYMENT";
+    const BUY_SALARY = "BUY_SALARY";
+    
     use CoreApiHelper;
 
     public function processDepositCash(array $data , $provider, $isCredit = true)
@@ -59,7 +64,7 @@ class EpargneTransactionService
             'amount' => $dto['amount'],                  // montant de la transaction
             'number' => $dto['phoneNumber'],            // numéro de l'abonné (OM ou MOMO)
         ];
-        $dto['commission'] = $paymentData->amount * 0.02;//Payment::calculCommission($paymentData->type,  , $paymentData->provider) ?? 0;
+        $dto['commission'] = Payment::calculCommission($paymentData->type,  $paymentData->amount, $paymentData->provider) ?? 0;
 
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_deposit' : 'transaction-saving-account/om_deposit';
         $responseCore = $this->callCore('POST', $endpoint, $dto);
@@ -69,8 +74,8 @@ class EpargneTransactionService
         if (is_string($result)) {
             $result = json_decode($result); // maintenant $result est un objet
         }
-        $dto['payment_code'] = $result->data->payToken ?? null;
-        $dto['payment_token_provider'] = $result->data->id ?? null;
+        $dto['payment_code'] = $result->data->id ?? null;
+        $dto['payment_token_provider'] = $result->data->payToken ?? null;
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$responseCore['data']['id'].'/update-provider-info', $dto);
 
         return $tx;
@@ -146,9 +151,32 @@ class EpargneTransactionService
         $endpoint = $provider == Payment::PROVIDER_MOMO ? 'transaction-saving-account/momo_withdrawal' : 'transaction-saving-account/om_withdrawal';
         $response = $this->callCore('POST', $endpoint, $dto);
         $result = Payment::withdrawal($paymentData);
+        /*try {
+            $result = Payment::withdrawal($paymentData);
+        } catch (\Throwable $th) {
+            return 'FAILED';
+
+            $dto['status_provider'] = 'FAILED';
+            $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
+            throw new ServerErrorHttpException(
+                $th->getMessage() ?? 'Une erreur est survenue',
+                $th->getCode()
+            );
+        }*/
+        if (isset($result['statusCode']) && $result['statusCode'] >= 400) {
+            $dto['status_provider'] = 'FAILED';
+            $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
+            throw new ServerErrorHttpException(
+                $result['message'] ?? 'Une erreur est survenue',
+                $result['statusCode']
+            );
+        }
         BankOperator::updateSoldeDataBankOperators( $provider , BankOperator::DEBIT_OPERATION , intval($dto['amount']));
-        /*$dto['payment_code'] = $result['data']['payToken'] ?? null;
-        $dto['payment_token_provider'] = $result['data']['id'] ?? null;*/
+        /*if (is_string($result)) {
+            $result = json_decode($result); // maintenant $result est un objet
+        }*/
+        $dto['payment_code'] = $result['data']['id'] ?? null;
+        $dto['payment_token_provider'] = $result['data']['payToken'] ?? null;
         $tx = $this->callCore('PATCH', 'transaction-saving-account/'.$response['data']['id'].'/update-provider-info', $dto); 
         return $tx;
 
@@ -189,11 +217,30 @@ class EpargneTransactionService
 
 
     public function performInternalTransferForTontine(array $dto){
+
         return $this->callCore('POST', 'transaction-saving-account/buy_tontine', $dto, []);
     }
+
+    public function performTransactionProject(array $dto){
+
+        return $this->callCore('POST', 'transaction-saving-account/transaction_project', $dto, []);
+    }
+
     public function performInternalTransferForReceiveTontine(array $dto){
         return $this->callCore('POST', 'transaction-saving-account/receive_tontine', $dto, []);
+    }  
+
+    public function performInternalTransferForReceiveProject(array $dto){
+        return $this->callCore('POST', 'transaction-saving-account/receive_tontine', $dto, []);
     }
+
+    public function checkTransaction($reference){
+        return $this->callCore('GET', 'transaction-saving-account/check-payment/'. $reference, [], []);
+    }    
+    public function checkInitTransaction($code){
+        return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction', [], []);
+    }
+
 
 
 

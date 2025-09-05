@@ -8,6 +8,7 @@ use linslin\yii2\curl;
 use app\components\StringManager;
 use app\components\DateManager;
 use app\modules\v2\modules\account\models\ContactForm;
+use yii\web\ServerErrorHttpException;
 
 /**
  * Make all methods for all actions the file manage mail 
@@ -198,7 +199,13 @@ class Payment {
                     ->post($fullUrl);
 
         $requestPayment = json_decode($response, true);
-
+        /*if (isset($requestPayment['statusCode']) && $requestPayment['statusCode'] >= 400) {
+            throw new \Exception(
+                $requestPayment['message'] ?? 'Une erreur est survenue',
+                $requestPayment['statusCode']
+            );
+        }*/
+        
         // 4. Formatage des données de débogage
         $debugInfo = [
             'request_url' => $fullUrl,
@@ -236,7 +243,6 @@ class Payment {
     * @return array Réponse de l'API ou informations de débogage en cas d'erreur
     */
     public static function withdrawal($data) {
-
         // 1. Vérification du provider supporté
         if (!in_array($data->provider, [self::PROVIDER_OM, self::PROVIDER_MOMO])) {
             return [
@@ -283,7 +289,6 @@ class Payment {
 
         // 6. Gestion des erreurs
         if (!isset($requestPayment['data']['payToken'])) {
-            return $debugInfo;
             file_put_contents(
                 Yii::getAlias('@UrlApplicationFile')."/runtime/errorFileWithdrawal.txt",
                 json_encode($debugInfo, JSON_PRETTY_PRINT).PHP_EOL,
@@ -291,7 +296,7 @@ class Payment {
             );
             
             $debugInfo['error_message'] = 'Erreur lors du retrait';
-            return $debugInfo;
+            return $requestPayment;
         }
         return $requestPayment;
         // 7. Retourne les données de la transaction

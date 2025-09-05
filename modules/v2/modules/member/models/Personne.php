@@ -808,6 +808,7 @@ class Personne extends \yii\db\ActiveRecord
     public function getPersonneInBankSystems()
     {
         return $this->hasMany(PersonneInBankSystem::class, ['personne_id' => 'id'])
+            ->andOnCondition(['actor' => PersonneInBankSystem::ACTOR_PERSONNE])
             ->with('bankSystem') // Charge la relation bankSystem en eager loading
             ->asArray(); // Optionnel : retourne un tableau plutôt qu'un objete
     }

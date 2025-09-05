@@ -83,9 +83,15 @@ class WantPayReceiveTontineController extends BaseActiveController
     {
         $actions = parent::actions();
         $actions['index']['class'] = 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\IndexWantToReceiveAction';
-        //$actions['create']['class'] = 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CreateWantToReceiveAction';
+        // $actions['create']['class'] = 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CreateWantToReceiveAction';
+        unset($actions['create']);
  
         $actions += [
+            'create' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\cotisation\CreateWantToReceiveAction',
+                'modelClass' => YourModel::class, // Remplacez par votre modèle
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
             'get' => [
                 'class' => 'app\modules\v1\modules\account\controllers\actions\GetAction',
                 'modelClass' => $this->modelClass,

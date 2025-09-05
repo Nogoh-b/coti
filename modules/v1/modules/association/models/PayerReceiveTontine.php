@@ -132,17 +132,17 @@ class PayerReceiveTontine extends ActiveRecord
         $this->provider = $this->dataBankMember->bankOperator->code;
         
         $this->save();
-        $autoPay = TontineAutoPay::findOne(['tontine_id'=> $this->tontineId,'member_id'=> $this->memberId,'operation'=> TontineAutoPay::OP_RECEIVE]);
-        if(isset($autoPay)){
+        // $autoPay = TontineAutoPay::findOne(['tontine_id'=> $this->tontineId,'member_id'=> $this->memberId,'operation'=> TontineAutoPay::OP_RECEIVE]);
+        if($this->provider == BankOperator::CODE_BANK_OPERATOR_MFINANCE){
             $saService = new CompteEpargneService();
             $txService = new EpargneTransactionService();
-            // CompteEpargneService::checkSavingAccountInBankSytem($this->memberId , $this->number);
             $sAccount = $saService->getAccountByMemberId($this->memberId);
             if(!isset($sAccount))
                 throw new NotFoundHttpException("Auccun compte Epargne associé ", 1);
             $data =  [
-                'origin_savings_account_code'=> $sAccount['number_savings_account'],
+                'target_savings_account_code'=> $sAccount['number_savings_account'],
                 'amount'=> $this->amount,
+                'tx_project_id'=> $this->tontineId,
                 'token'=> $this->token,
             ] ;
             $tx = $txService->performInternalTransferForReceiveTontine($data);
@@ -209,7 +209,16 @@ class PayerReceiveTontine extends ActiveRecord
                     if ($this->validate() and $this->save(false)) {
                         //send SMS or Mail 
                     //    $this->sendEmailPaymentReceive($dateBegin, $dateEnd); 
-                    
+                        if($this->provider != self::PROVIDER_HYBRID_SAVING){
+                            $txService = new EpargneTransactionService();
+                            $data =  [
+                                    'amount'=> $this->amount,
+                                    'token'=> $this->token,
+                                    'provider'=> $this->provider,
+                                    'target'=> $this->dataBankMember->bankNumber,
+                                ] ;
+                            $tx = $txService->performInternalTransferForReceiveTontine($data);
+                        }
                         return $this;
                     } else {
                         return $this->errors;
