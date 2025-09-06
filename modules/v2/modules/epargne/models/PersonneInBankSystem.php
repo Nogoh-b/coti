@@ -2,6 +2,7 @@
 
 namespace app\modules\v2\modules\epargne\models;
 use app\modules\v2\modules\member\models\Personne;
+use app\modules\v2\modules\account\models\User;
 
 
 use yii\db\Expression;
@@ -20,7 +21,7 @@ use yii\db\ActiveRecord;
  * @property string $number_saving_account
  * @property string $date
  *
- * @property Personne $personne
+ * @property User $personne
  * @property BankSystem $bankSystem
  */
 class PersonneInBankSystem extends ActiveRecord
@@ -48,7 +49,7 @@ class PersonneInBankSystem extends ActiveRecord
             [['date'], 'safe'],
             [['code_customer','actor'], 'string', 'max' => 45],
             [['personne_id'], 'exist', 'skipOnError' => true,
-                'targetClass' => Personne::class,
+                'targetClass' => User::class,
                 'targetAttribute' => ['personne_id' => 'id']],
             [['bank_system_idbank_system'], 'exist', 'skipOnError' => true,
                 'targetClass' => BankSystem::class,
@@ -86,7 +87,7 @@ class PersonneInBankSystem extends ActiveRecord
     public function getPersonne()
     {
         // Adaptez ceci selon votre schéma de base de données
-        return $this->hasOne(Personne::className(), ['id' => 'personne_id']);
+        return $this->hasOne(User::className(), ['id' => 'personne_id']);
     }
     /**
      * Gets query for [[BankSystem]].
