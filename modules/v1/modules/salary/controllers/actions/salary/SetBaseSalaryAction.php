@@ -11,7 +11,7 @@ class SetBaseSalaryAction extends \app\modules\v1\base\BaseAction
     {
         // validate 
         $dto =  Yii::$app->getRequest()->getBodyParams();
-        $model = SalaryMember::findOne($dto['id']);
+        $model = SalaryMember::findOne(['memberId' => $dto['memberId'], 'structureId' => $dto['structureId'], 'status' => 1]);
         $model->salary = $dto['salary'];
         // return $model;
         // $model->load(Yii::$app->getRequest()->getBodyParams(), '');

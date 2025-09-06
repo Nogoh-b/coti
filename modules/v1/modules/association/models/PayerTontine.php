@@ -755,7 +755,7 @@ class PayerTontine extends ActiveRecord
                 $data =  [
                     'origin_savings_account_code'=> $numberSa,
                     'amount'=> $model->amount,
-                    'tx_project_id'=> $tontineId,
+                    'tx_project_id'=> $this->tontineId,
                     'token'=> $model->token,
                     
                 ] ;
