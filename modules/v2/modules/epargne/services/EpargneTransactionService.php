@@ -18,10 +18,16 @@ class EpargneTransactionService
     const DEPOSIT_LOANS = "DEPOSIT_LOANS";
     const LOANS_REPAYMENT = "LOANS_REPAYMENT";
     const BUY_SALARY = "BUY_SALARY";
+
+    //tx_Type
+    const BUY_SAVING_PROJECT = "BUY_SAVING_PROJECT";
+    const BUY_PENALITY_SAVING_PROJECT = "BUY_PENALITY_SAVING_PROJECT";
+    const MOMO_DEPOSIT = "MOMO_DEPOSIT";
+    const OM_DEPOSIT = "OM_DEPOSIT";
     
     use CoreApiHelper;
 
-    public function processDepositCash(array $data , $provider, $isCredit = true)
+    public function processDepositCash(array $data , $provider, $txType)
     {
 
         // Payment::buy(data)
@@ -29,6 +35,10 @@ class EpargneTransactionService
         $json = Yii::$app->request->getRawBody();
         $dto = json_decode($json,true);
         $dto['token'] = (string)StringManager::setToken()  ;
+        $dto['is_locked'] = $is_locked  ;
+        // $provider = $is_locked  ;
+        $dto['tx_project_id'] = Yii::$app->request->getQueryParams()['id'] ?? null  ;
+        $dto['tx_type'] = $txType ?? null  ;
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \yii\web\BadRequestHttpException('Invalid JSON data');
         }
@@ -236,9 +246,20 @@ class EpargneTransactionService
 
     public function checkTransaction($reference){
         return $this->callCore('GET', 'transaction-saving-account/check-payment/'. $reference, [], []);
-    }    
+    }  
+
     public function checkInitTransaction($code){
         return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction', [], []);
+    }
+
+    public function getTransactionsProjectEpargne($code){
+        return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction', [], []);
+    }
+
+    public function buyProjectEpargne(array $dto){
+
+        $result = $this->processDepositCash($dto, $dto['provider'], EpargneTransactionService::BUY_SAVING_PROJECT);
+        return $result;
     }
 
 

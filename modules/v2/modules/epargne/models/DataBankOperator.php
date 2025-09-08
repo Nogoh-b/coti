@@ -125,7 +125,7 @@ class DataBankOperator extends ActiveRecord
     public function sendEmail()
     {
         $data = [
-            'name'=>$this->member->first_name. ' ' .$this->member->name,
+            'name'=>$this->member->first_name ?? '' . ' ' .$this->member->name ?? '',
             'number'=>$this->bankNumber,
             'operator'=>$this->bankOperator->name,
             'pin'=>$this->pinAccess
