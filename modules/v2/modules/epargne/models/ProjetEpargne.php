@@ -4,6 +4,7 @@ namespace app\modules\v2\modules\epargne\models;
 use app\modules\v2\modules\member\models\Personne;
 use app\modules\v2\modules\epargne\models\EpargneAccount;
 use app\modules\v2\modules\epargne\models\ProductMarket;
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
 
 use Yii;
 use yii\db\ActiveRecord;
@@ -41,8 +42,8 @@ class ProjetEpargne extends ActiveRecord
     public function rules()
     {
         return [
-            [['memberId', 'product_market', 'targetAmount', 'epargne_accountId'], 'required'],
-            [['memberId', 'epargne_accountId', 'product_market', 'targetAmount'], 'integer'],
+            [['memberId', 'product_market', 'targetAmount'], 'required'],
+            [['memberId', 'product_market', 'targetAmount'], 'integer'],
             [['objectif'], 'string'],
             [['endAt'], 'safe'],
             [['name', 'code'], 'string', 'max' => 255],
@@ -75,11 +76,16 @@ class ProjetEpargne extends ActiveRecord
     public function fields()
     {
         $fields = parent::fields();
-        // Include relations by default
-        $fields['epargneAccount'] = 'epargneAccount';
-        $fields['member'] = 'member';
-        $fields['productMarket'] = 'productMarket';
-        return $fields;
+
+        return $fields + [
+
+            'member' => function ($model) {
+                return $model->member;
+            },
+            'productMarket' => function ($model) {
+                return $model->productMarket;
+            },
+        ];
     }
 
     /**
@@ -92,6 +98,12 @@ class ProjetEpargne extends ActiveRecord
         return $this->hasOne(EpargneAccount::class, ['id' => 'epargne_accountId']);
     }
 
+    public function getTransactions()
+    {
+        return [];
+        return $this->hasOne(EpargneAccount::class, ['id' => 'epargne_accountId']);
+    }
+
     /**
      * Gets query for [[Member]].
      *
@@ -100,6 +112,14 @@ class ProjetEpargne extends ActiveRecord
     public function getMember()
     {
         return $this->hasOne(Personne::class, ['id' => 'memberId']);
+    }
+
+    public function buyProject()
+    {
+        $json = Yii::$app->request->getRawBody();
+        $dto = json_decode($json,true);
+        $txService = new EpargneTransactionService();
+        return $txService->buyProjectEpargne($dto);
     }
 
     /**

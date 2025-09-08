@@ -29,7 +29,7 @@ class ProjetEpargneController extends BaseActiveController
             'class' => AccessControl::class,
             'rules' => [
                 [
-                    'actions' => ['index','view','inactives','search','status',"member",'transactions'],
+                    'actions' => ['index','view','inactives','search','status',"member",'transactions','get','buy'],
                     'allow'   => true,
                     'roles'   => ['@'],
                 ],
@@ -59,8 +59,18 @@ class ProjetEpargneController extends BaseActiveController
         );
 
         return array_merge($actions, [
+            'get' => [
+                'class' => 'app\modules\v2\modules\account\controllers\actions\GetAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+
             'index'         => [
                 'class'      => 'app\modules\v2\modules\epargne\controllers\actions\projects\ListProjectsAction',
+                'modelClass' => $this->modelClass,
+            ],            
+            'buy'         => [
+                'class'      => 'app\modules\v2\modules\epargne\controllers\actions\projects\BuyProjectsAction',
                 'modelClass' => $this->modelClass,
             ],
             'view'          => [
