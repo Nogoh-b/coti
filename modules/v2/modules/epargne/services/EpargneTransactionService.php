@@ -35,7 +35,8 @@ class EpargneTransactionService
         $json = Yii::$app->request->getRawBody();
         $dto = json_decode($json,true);
         $dto['token'] = (string)StringManager::setToken()  ;
-        $dto['is_locked'] = $is_locked  ;
+        $dto['is_locked'] = $data['is_locked'] ?? null  ;
+        $dto['target_savings_account_code'] = $dto['target_savings_account_code'] ?? $data['target_savings_account_code'] ?? null  ;
         // $provider = $is_locked  ;
         $dto['tx_project_id'] = Yii::$app->request->getQueryParams()['id'] ?? null  ;
         $dto['tx_type'] = $txType ?? null  ;
@@ -248,12 +249,12 @@ class EpargneTransactionService
         return $this->callCore('GET', 'transaction-saving-account/check-payment/'. $reference, [], []);
     }  
 
-    public function checkInitTransaction($code){
-        return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction', [], []);
+    public function checkInitTransaction($code , $dto){
+        return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction', $dto, []);
     }
 
-    public function getTransactionsProjectEpargne($code){
-        return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction', [], []);
+    public function checkInitTransactionProjectEpargne($code , $dto){
+        return $this->callCore('GET', 'savings-accounts/'. $code .'/check-init-transaction-projet-epargne' , $dto, []);
     }
 
     public function buyProjectEpargne(array $dto){

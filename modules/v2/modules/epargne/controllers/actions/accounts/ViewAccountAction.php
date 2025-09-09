@@ -39,7 +39,7 @@ class ViewAccountAction extends BaseAction
         $mFinanceOperator = BankOperator::findOne(['code' => BankOperator::CODE_BANK_OPERATOR_MFINANCE]);
         if($mapping && $mFinanceOperator){
             $dataBankOperator = DataBankOperator::findOne(['memberId' => $mapping->personne_id, 'bankOperatorId'=> $mFinanceOperator->id ]);
-            if(!$dataBankOperator){
+            if(!$dataBankOperator && $mapping->actor != PersonneInBankSystem::ACTOR_ASSOCIATION){
                 $dataBank = new DataBankOperator();
                 $dataBank->bankOperatorId = $mFinanceOperator->id;
                 $dataBank->memberId = $mapping->personne_id;

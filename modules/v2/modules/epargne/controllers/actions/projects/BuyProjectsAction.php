@@ -19,16 +19,17 @@ class BuyProjectsAction extends BaseAction
         $params = Yii::$app->getRequest()->post();
         $model->load($params, '');*/
         $model = ProjetEpargne::findOne($id);
-        return $model->buyProject();
 
         if (!$model) {
             throw new ServerErrorHttpException('Projet epargne Inexistant.');
         }
 
 
-        if (!$model->hasErrors()) {
+        /*if (!$model->hasErrors()) {
+            return $model->hasErrors();
             throw new ServerErrorHttpException('Failed to create the project for unknown reasons.');
-        }
+        }*/
+        return $model->buyProject();
 
         return $model;
     }
