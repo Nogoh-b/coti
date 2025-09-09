@@ -41,6 +41,7 @@ class DefaultController extends BaseActiveController
                     'set-validate-auto-member',
                     'visibility',
                     'members',
+                    'index',
                     'project-close-user',
                     'export-member',
                      'get-all-transactions-structure'
