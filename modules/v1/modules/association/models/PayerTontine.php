@@ -24,7 +24,7 @@ use app\modules\v2\modules\epargne\services\CompteEpargneService;
 use app\modules\v2\modules\epargne\services\EpargneTransactionService;
 use app\modules\v1\modules\association\models\TontineAutoPay;
 use yii\web\ServerErrorHttpException;
-
+use  app\modules\v1\modules\association\models\Tontines; 
 /**
  * This is the model class for table "payer_tontine".
  *
@@ -759,6 +759,11 @@ class PayerTontine extends ActiveRecord
                     'token'=> $model->token,
                     
                 ] ;
+                if($model->tontine->type != Tontines::TYPE_PROJET_TONTINE){
+                    $association = Associations::findOne($model->tontine->associationId);
+                    if(!empty($association->personneInBankSystems))
+                        $data['target_savings_account_code'] = $association->personneInBankSystems[0]['number_saving_account'];
+                }
                 $tx = $txService->performInternalTransferForTontine($data);
                 $model->status = self::PAYMENT_STATUS_SUCCESS;
                 $model->number = $numberSa;
