@@ -1129,6 +1129,7 @@ class Associations extends \yii\db\ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
             $this->status = 0;
             $this->code = StringManager::setToken();
+            $this->updatedAt = DateManager::dateNowDateTime() ;
 
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();
