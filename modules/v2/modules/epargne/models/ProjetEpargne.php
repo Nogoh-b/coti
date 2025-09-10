@@ -6,6 +6,7 @@ use app\modules\v2\modules\epargne\models\EpargneAccount;
 use app\modules\v2\modules\epargne\models\ProductMarket;
 use app\modules\v2\modules\epargne\services\EpargneTransactionService;
 
+use app\modules\v2\modules\epargne\models\StepSavingProject;
 use Yii;
 use yii\db\ActiveRecord;
 
@@ -15,9 +16,6 @@ use yii\db\ActiveRecord;
  * @property int $id
  * @property int $memberId
  * @property string|null $name
- * @property string|null $period
- * @property string|null $code
- * @property int|null $epargne_accountId
  * @property int|null $product_market
  * @property string|null $objectif
  * @property string|null $endAt
@@ -26,6 +24,7 @@ use yii\db\ActiveRecord;
  * @property EpargneAccount $epargneAccount
  * @property Personne $member
  * @property ProductMarket $productMarket
+ * @property ProductMarket $currentStep
  */
 class ProjetEpargne extends ActiveRecord
 {
@@ -48,10 +47,8 @@ class ProjetEpargne extends ActiveRecord
     {
         return [
             [['memberId', 'product_market', 'targetAmount'], 'required'],
-            [['memberId', 'product_market', 'targetAmount', 'period'], 'integer'],
-            // [['objectif'], 'string'],
-            [['endAt', 'startAt'], 'safe'],
-            [['name', 'code'], 'string', 'max' => 255],
+            [['memberId', 'product_market', 'targetAmount', ], 'integer'],
+            [['name'], 'string', 'max' => 255],
             [['dailyAmount'], 'integer'],
             [['objective'], 'string', 'max' => 255],
         ];
@@ -86,6 +83,9 @@ class ProjetEpargne extends ActiveRecord
 
         return $fields + [
 
+            'currentStep' => function ($model) {
+                return $model->getCurrentStep();
+            },
             'member' => function ($model) {
                 return $model->member;
             },
@@ -146,32 +146,21 @@ class ProjetEpargne extends ActiveRecord
     {
         if ($this->isNewRecord) {
             $this->status = self::STATUS_INACTIVE;
-            $this->period = $this->calculerDureeProjet($this->targetAmount, $this->dailyAmount);
+            // $this->period = $this->calculerDureeProjet($this->targetAmount, $this->dailyAmount);
         } else {
-            if (!$insert) {
-                $oldStatus = $this->getOldAttribute('status');
-                $newStatus = $this->status;
 
-                if ($oldStatus != $newStatus) {
-                    // Le statut a changé
-                    if ($newStatus == self::STATUS_ACTIVE) {
-                        $this->startAt = date('Y-m-d H:i:s');
-                        $this->endAt   = date('Y-m-d H:i:s', strtotime("+{$this->period} days"));
-                    }
-                }
-            }
 
         }
 
         return true;
     }
 
-    public function calculerDureeProjet($targetAmount, $dailyAmount) {
-        if ($dailyAmount <= 0) {
+    public function calculerDureeProjet() {
+        if ($this->dailyAmount <= 0) {
             return 0; // ou throw new Exception("Le montant quotidien doit être positif");
         }
         
-        return ceil($targetAmount / $dailyAmount);
+        return ceil($this->targetAmount / $this->dailyAmount);
     }
 
 
@@ -180,26 +169,47 @@ class ProjetEpargne extends ActiveRecord
         parent::afterSave($insert, $changedAttributes);
 
         // On s'intéresse uniquement aux updates (pas aux inserts)
-        if (!$insert) {
-            // Vérifier si l'attribut 'status' a changé
-            if (array_key_exists('status', $changedAttributes)) {
-                $oldStatus = $changedAttributes['status'];
-                $newStatus = $this->status;
+            if (!$insert) {
+                if (array_key_exists('status', $changedAttributes)) {
+                    $oldStatus = $changedAttributes['status'];
+                    $newStatus = $this->status;
 
-                if ($oldStatus != $newStatus) {
-                    // Le statut a changé, effectuer les actions nécessaires
-                    if ($newStatus == self::STATUS_ACTIVE) {
-                        $this->startAt = date('Y-m-d H:i:s');
-                        $this->endAt   = date('Y-m-d H:i:s', strtotime("+{$this->period} days"));
-
-                        // ⚠️ Important : utiliser updateAttributes pour éviter une boucle infinie
-                        $this->updateAttributes([
-                            'startAt' => $this->startAt,
-                            'endAt'   => $this->endAt,
-                        ]);
-                    } 
+                    // Passage du projet à ACTIF
+                    if ($oldStatus != $newStatus && $newStatus == self::STATUS_ACTIVE) {
+                        $lastStep = $this->getLastStep();
+                        if ($lastStep) {
+                            $lastStep->status = StepSavingProject::STATUS_ACTIVE;
+                            $lastStep->startAt = date('Y-m-d H:i:s');
+                            $lastStep->endAt   = date('Y-m-d H:i:s', strtotime("+{$lastStep->period} days"));
+                            $lastStep->save(false);
+                        }
+                    }
                 }
             }
-        }
+
+        /*if ($insert) {
+            // Créer un step par défaut en attente
+            $step = new StepSavingProject();
+            $step->projet_epargne_id = $this->id;
+            $step->status = StepSavingProject::STATUS_INACTIVE;
+            $step->period = 0; // tu peux mettre null ou 0 par défaut
+            $step->save(false);
+        }*/
+    }
+
+    public function getSteps()
+    {
+        return $this->hasMany(StepSavingProject::class, ['projet_epargne_id' => 'id']);
+    }
+
+    public function getCurrentStep()
+    {
+        return $this->getSteps()->andWhere(['status' => StepSavingProject::STATUS_ACTIVE])->one();
+    }
+    public function getLastStep()
+    {
+        return $this->getSteps()
+            ->orderBy(['id' => SORT_DESC])
+            ->one();
     }
 }

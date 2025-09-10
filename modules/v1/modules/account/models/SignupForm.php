@@ -359,7 +359,7 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     
     protected function login()
     {
-        if ($this->_user == null)
+        if ($this->_user == null) 
             return false;
          
         $loginForm = new LoginForm();
