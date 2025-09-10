@@ -915,6 +915,11 @@ class PayerTontine extends ActiveRecord
                         'provider'=> $this->provider,
                         'origin'=> $this->number,
                     ] ;
+                    if($this->tontine->type != Tontines::TYPE_PROJET_TONTINE){
+                        $association = Associations::findOne($this->tontine->associationId);
+                        if(!empty($association->personneInBankSystems))
+                            $data['target_savings_account_code'] = $association->personneInBankSystems[0]['number_saving_account'];
+                    }
                     $txService = new EpargneTransactionService();
                     return $txService->performInternalTransferForTontine($data);
                 }
