@@ -50,7 +50,7 @@ class ProjetEpargne extends ActiveRecord
             [['memberId', 'product_market', 'targetAmount', ], 'integer'],
             [['name'], 'string', 'max' => 255],
             [['dailyAmount'], 'integer'],
-            [['objective'], 'string', 'max' => 255],
+            [['objective'], 'string', 'max' => 255], 
         ];
     }
 
