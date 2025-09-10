@@ -367,5 +367,15 @@ class SignupForm extends \app\modules\v1\base\BaseModel
         
         return $loginForm->login(false);              
     }
+
+    
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->updatedAt = date('Y-m-d H:i:s') ;
+        }
+
+        return true;
+    }
     
 }
