@@ -849,8 +849,21 @@ class PayerTontine extends ActiveRecord
                     $model->paymentCode = $requestPayment['data']['id'];
                     $model->save(false);
                     if($requestPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS || $requestPayment['data']['paymentStatus'] == 'SUCCESSFUL'){
-                        $amount = $model->amount + $model->commission;
-                        BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);    
+                        // $amount = $model->amount + $model->commission;
+                        $data =  [
+                            'amount'=> $model->amount,
+                            'token'=> $model->token,
+                            'commission'=> $model->commission,
+                            'provider'=> $model->provider,
+                            'origin'=> $model->number,
+                            'tx_project_id'=> $model->tontineId,
+                            'force_validate'=> true,
+                            'tx_type'=> ProjectType::getCode($model->tontine->type),
+
+                        ] ;
+                        // BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount); 
+                        $tx = $txService->performInternalTransferForTontine($data);
+
                     }
                 }
             }
