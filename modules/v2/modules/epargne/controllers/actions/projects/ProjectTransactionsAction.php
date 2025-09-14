@@ -16,13 +16,17 @@ class ProjectTransactionsAction extends BaseAction
     public function run($id)
     {
         $txService = new EpargneTransactionService();
-        return $txService;
-        return Yii::$app->id;
         $project = ProjetEpargne::findOne(['id' => $id]);
+
         if (!$project) {
             throw new NotFoundHttpException("Project not found: $id");
         }
-        $query = $project->getPayerEpargnes();
-        return $this->prepareDataProvider($query);
+
+        if (empty($project->member->personneInBankSystems)) {
+            throw new NotFoundHttpException("Vous n'avez pas de compte épargne: $id");
+        }
+        return  $project->getTransactions();
+
+        $result;
     }
 }

@@ -28,10 +28,20 @@ use yii\db\ActiveRecord;
  */
 class ProjetEpargne extends ActiveRecord
 {
-    const STATUS_INACTIVE = 0;
-    const STATUS_ACTIVE = 1;
+    const STATUS_INIT = 0;
+    const STATUS_PENDING = 1;
     const STATUS_COMPLETED = 2;
-    const STATUS_CANCELED = 3;
+    const STATUS_DELETED = 3;
+
+    /** @var EpargneTransactionService */
+    private $txService;
+
+    public function init()
+    {
+        parent::init();
+        $this->txService = new EpargneTransactionService();
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -83,9 +93,15 @@ class ProjetEpargne extends ActiveRecord
 
         return $fields + [
 
+            'stats' => function ($model) {
+                return $model->getStats($model->memberId, EpargneTransactionService::BUY_SAVING_PROJECT ,$model->id, null);
+            },
             'currentStep' => function ($model) {
                 return $model->getCurrentStep();
             },
+            /*'allSteps' => function ($model) {
+                return $model->getSteps()->all();
+            },*/            
             'member' => function ($model) {
                 return $model->member;
             },
@@ -105,10 +121,6 @@ class ProjetEpargne extends ActiveRecord
         return $this->hasOne(EpargneAccount::class, ['id' => 'epargne_accountId']);
     }
 
-    public function getTransactions()
-    {
-        return $this->hasOne(EpargneAccount::class, ['id' => 'epargne_accountId']);
-    }
 
     /**
      * Gets query for [[Member]].
@@ -125,11 +137,35 @@ class ProjetEpargne extends ActiveRecord
         $json = Yii::$app->request->getRawBody();
         $dto = json_decode($json,true);
         $dto['is_locked'] = true;
-        $txService = new EpargneTransactionService();
+        $dto['tx_project_id'] = $this->id;
+        $dto['step_saving_project'] = $this->getLastStep() ? $this->getLastStep()->id : null;
+        $sa_code;
         if(!empty($this->member->personneInBankSystems)){
-            $dto['target_savings_account_code'] = $this->member->personneInBankSystems[0]['number_saving_account'];
+            $sa_code = $this->member->personneInBankSystems[0]['number_saving_account'];
         };
-        return $txService->buyProjectEpargne($dto);
+        $dto['target_savings_account_code'] = $sa_code;
+        $tx =  $this->txService->buyProjectEpargne($dto);
+        $this->updateStatus();
+
+        return $tx;
+
+
+    }
+
+    public function updateStatus(){
+        // Si le solde disponible est suffisant, on passe le projet en COMPLETED
+        $sa_code;
+        if(!empty($this->member->personneInBankSystems)){
+            $sa_code = $this->member->personneInBankSystems[0]['number_saving_account'];
+        };
+        $dto['tx_project_id'] = $this->id;
+        $dto['step_saving_project'] = $this->getLastStep() ? $this->getLastStep()->id : null;
+        $dto['tx_type'] = EpargneTransactionService::BUY_SAVING_PROJECT;
+        $availableBalanceSavingAccount =  $this->txService->availableBalanceSavingAccount($sa_code , $dto);
+
+        if($availableBalanceSavingAccount['available_balance'] >= $this->targetAmount ) {
+            $this->status = self::STATUS_COMPLETED;
+        }
     }
 
     /**
@@ -142,14 +178,26 @@ class ProjetEpargne extends ActiveRecord
         return $this->hasOne(ProductMarket::class, ['idproduct_market' => 'product_market']);
     }
 
+    public function cancelProjectStep()
+    {
+        return $this->hasOne(ProductMarket::class, ['idproduct_market' => 'product_market']);
+    }
+
     public function beforeSave($insert)
     {
         if ($this->isNewRecord) {
-            $this->status = self::STATUS_INACTIVE;
+            $this->status = self::STATUS_INIT;
             // $this->period = $this->calculerDureeProjet($this->targetAmount, $this->dailyAmount);
         } else {
 
-
+            $oldStatus = $this->getOldAttribute('status');
+            $newStatus = $this->status;
+            if ($oldStatus != $newStatus && $newStatus == self::STATUS_INIT) {
+                $modelCurrentStep = new StepSavingProject();
+                $modelCurrentStep->load($params, '');
+                $modelCurrentStep->projet_epargne_id = $model->id;
+                $modelCurrentStep->save(false);
+            }
         }
 
         return true;
@@ -159,9 +207,57 @@ class ProjetEpargne extends ActiveRecord
         if ($this->dailyAmount <= 0) {
             return 0; // ou throw new Exception("Le montant quotidien doit être positif");
         }
-        
         return ceil($this->targetAmount / $this->dailyAmount);
     }
+
+    public static function getStats($id, $tx_type,$tx_project_id,  $step_saving_project) {
+        $model = Personne::findOne($id);
+        if(sizeof($model->personneInBankSystems) > 0 && sizeof($model->getProjetsEpargne()->all()) > 0){
+            $sa_code = $model->personneInBankSystems[0]['number_saving_account'];
+            try {
+                $txService = new EpargneTransactionService();
+                $stats = $txService->transactionsSavingAccountStats(
+                    $sa_code, 
+                    [
+                        "tx_type" => EpargneTransactionService::BUY_SAVING_PROJECT,
+                        "tx_project_id" => $tx_project_id ?? null,
+                        "step_saving_project" => $step_saving_project ?? null,
+                        "countLockeckTx" => true,
+                    ]
+                );
+                return $stats;
+            } catch (\Exception $e) {
+                // Ici tu peux logger l'erreur ou renvoyer un message personnalisé
+                return null;
+            }
+        }
+        return  null; 
+    }
+    
+    public function getTransactions() {
+
+        // On récupère le body JSON de la requête
+        $bodyParams = Yii::$app->request->get();
+        $stepSavingProject = Yii::$app->request->get('step_saving_project') ?? null;
+        $bodyParams['tx_project_id']       = $this->id ?? null;
+        $bodyParams['id']       = null;
+        $bodyParams['tx_type']       = EpargneTransactionService::BUY_SAVING_PROJECT ?? null;
+
+        // Le numéro du compte épargne
+        $sa_code = $this->member->personneInBankSystems[0]['number_saving_account'];
+
+        // Construire les paramètres à envoyer au service
+        $params = [
+            'step_saving_project'=> $stepSavingProject,
+            'tx_project_id'      => $this->id,
+            'tx_type'      => EpargneTransactionService::BUY_SAVING_PROJECT,
+        ];
+
+        // Appel du service
+        $result = $this->txService->transactionsSavingAccount($sa_code, $bodyParams);
+        return $result;
+    }
+    
 
 
     public function afterSave($insert, $changedAttributes)
@@ -175,7 +271,7 @@ class ProjetEpargne extends ActiveRecord
                     $newStatus = $this->status;
 
                     // Passage du projet à ACTIF
-                    if ($oldStatus != $newStatus && $newStatus == self::STATUS_ACTIVE) {
+                    if ($oldStatus != $newStatus && $newStatus == self::STATUS_PENDING) {
                         $lastStep = $this->getLastStep();
                         if ($lastStep) {
                             $lastStep->status = StepSavingProject::STATUS_ACTIVE;
@@ -184,17 +280,34 @@ class ProjetEpargne extends ActiveRecord
                             $lastStep->save(false);
                         }
                     }
+                    elseif ($oldStatus != $newStatus && $newStatus == self::STATUS_COMPLETED) {
+                        $sa_code;
+                        if(!empty($this->member->personneInBankSystems)){
+                            $sa_code = $this->member->personneInBankSystems[0]['number_saving_account'];
+                        };
+                        $currentStep = $this->getCurrentStep();
+                        $currentStep->status = StepSavingProject::STATUS_INACTIVE;
+                        try {
+                            $dto['tx_project_id'] = $this->id;
+                            $dto['tx_type'] = EpargneTransactionService::BUY_SAVING_PROJECT;
+                            $dto['step_saving_project'] = $this->getLastStep() ? $this->getLastStep()->id : null;
+                            $this->txService->unlockTransactions($sa_code , $dto);
+                        } catch (\Exception $e) {
+                        }
+
+                    }
+
                 }
             }
 
-        /*if ($insert) {
-            // Créer un step par défaut en attente
-            $step = new StepSavingProject();
-            $step->projet_epargne_id = $this->id;
-            $step->status = StepSavingProject::STATUS_INACTIVE;
-            $step->period = 0; // tu peux mettre null ou 0 par défaut
-            $step->save(false);
-        }*/
+        // if ($insert) {
+        //     // Créer un step par défaut en attente
+        //     $step = new StepSavingProject();
+        //     $step->projet_epargne_id = $this->id;
+        //     $step->status = StepSavingProject::STATUS_INACTIVE;
+        //     $step->period = 0; // tu peux mettre null ou 0 par défaut
+        //     $step->save(false);
+        // }
     }
 
     public function getSteps()

@@ -29,7 +29,7 @@ use app\modules\v2\modules\location\models\Country;
 use app\modules\v2\modules\wallet\models\Wallet;
 use app\modules\v2\modules\epargne\models\BankSystem;
 use app\modules\v2\modules\epargne\models\PersonneInBankSystem;
-
+use app\modules\v2\modules\epargne\services\EpargneTransactionService;
 use Yii;
 
 /**
@@ -86,6 +86,15 @@ class Personne extends \yii\db\ActiveRecord
     public static function tableName()
     {
         return 'personne';
+    }
+
+    /** @var EpargneTransactionService */
+    private $txService;
+
+    public function init()
+    {
+        parent::init();
+        $this->txService = new EpargneTransactionService();
     }
 
     /**
@@ -220,6 +229,9 @@ class Personne extends \yii\db\ActiveRecord
                     'Base'=> Yii::getAlias('@PathFilesOutSend'),
                     'PartialLogo' =>Yii::getAlias('@PathLogo')
                 ] ;
+            },
+            'stats_projects' => function ($model) {
+                return ProjetEpargne::getStats($model->id, EpargneTransactionService::BUY_SAVING_PROJECT, null,null) ;
             },
             'bank_systems' => function ($model) {
                 return $model->personneInBankSystems; 
