@@ -8,6 +8,7 @@ use yii\web\ServerErrorHttpException;
 use app\modules\v2\base\BaseAction;
 use app\modules\v2\modules\epargne\models\ProjetEpargne;
 use app\modules\v2\modules\epargne\services\EpargneTransactionService;
+use app\modules\v2\modules\epargne\models\StepSavingProject;
 
 /**
  * ViewProjectAction returns details of a single project.
@@ -16,20 +17,28 @@ class ViewProjectAction extends BaseAction
 {
     public function run($id)
     {
-        $model = $this->modelClass::findOne(['id' => $id]);
+        $model = ProjetEpargne::findOne(['id' => $id]);
+
         if (!$model) {
             throw new NotFoundHttpException("Project not found: $id");
         }
-        if(ProjetEpargne::STATUS_INACTIVE === $model->status && !empty($model->member->personneInBankSystems)){
-            $code =  $model->member->personneInBankSystems[0]['number_saving_account'] ?? null;
-            $service = new EpargneTransactionService();
-            $result = $service->checkInitTransactionProjectEpargne($code , ['tx_project_id' => $id]); 
-            if($result['data'] == true){
-                $model->status = ProjetEpargne::STATUS_ACTIVE;
-                $model->save(false, ['status']);
+
+       try {
+            if(ProjetEpargne::STATUS_INIT === $model->status && !empty($model->member->personneInBankSystems)){
+                $code =  $model->member->personneInBankSystems[0]['number_saving_account'] ?? null;
+                $service = new EpargneTransactionService();
+                $result = $service->checkInitTransactionProjectEpargne($code , ['tx_project_id' => $id]); 
+                // if(true){
+                if($result['data']){
+                    $model->status = ProjetEpargne::STATUS_PENDING;
+                    $model->save(false);
+
+                }
+                // throw new NotFoundHttpException("Project Inactif: $id");
             }
-            // throw new NotFoundHttpException("Project Inactif: $id");
+        } catch (\Throwable $th) {
         }
+        
         return $model;
     }
 }

@@ -263,6 +263,84 @@ class EpargneTransactionService
         return $result;
     }
 
+    /**
+    * ProjectTransactionsAction lists transactions of a project.
+    *
+    * @param int    $id                ID du projet épargne
+    * @param array  $params            Paramètres supplémentaires envoyés dans le body JSON:
+    *                                  - 'step_saving_project' => int, identifiant de l'étape 
+    *                                  - 'tx_project_id'       => int, identifiant de la transaction 
+    *                                  - 'tx_type'       => string, type de la transaction 
+    *
+    * @return mixed                   Résultat du service transactionsSavingAccount
+    * @throws NotFoundHttpException   Si le projet ou le compte épargne n'existe pas
+    */
+
+    public function transactionsSavingAccount($code, array $params){
+
+        $response = $this->callCore('GET', 'savings-accounts/'. $code .'/transactions-v2', [], $params);
+        return $response;
+    }    
+
+    /**
+    * ProjectTransactionsAction lists transactions of a project.
+    *
+    * @param int    $id                ID du projet épargne
+    * @param array  $params            Paramètres supplémentaires envoyés dans le body JSON:
+    *                                  - 'step_saving_project' => int, identifiant de l'étape 
+    *                                  - 'tx_project_id'       => int, identifiant de la transaction 
+    *                                  - 'tx_type'       => string, type de la transaction 
+    *
+    * @return mixed                   Résultat du service transactionsSavingAccount stats
+    * @throws NotFoundHttpException   Si le projet ou le compte épargne n'existe pas
+    */
+
+    public function transactionsSavingAccountStats($code, array $params){
+
+        $response = $this->callCore('GET', 'savings-accounts/'. $code .'/stats-v1', $params, []);
+        return $response;
+    }
+
+        /**
+    * ProjectTransactionsAction lists transactions of a project.
+    *
+    * @param int    $code                COde du compte épargne
+    * @param array  $params            Paramètres supplémentaires envoyés dans le body JSON:
+    *                                  - 'step_saving_project' => int, identifiant de l'étape 
+    *                                  - 'tx_project_id'       => int, identifiant de la transaction 
+    *                                  - 'tx_type'       => string, type de la transaction 
+    *
+    * @return mixed                   Résultat du service transactionsSavingAccount stats
+    * @throws NotFoundHttpException   Si le projet ou le compte épargne n'existe pas
+    */
+    public function availableBalanceSavingAccount($code, array $params){
+
+        $response = $this->callCore('GET', 'savings-accounts/by-code/'. $code .'/avalaible-balance', $params, []);
+        if($response && $response['data'])
+            return $response;
+        return 0;
+    }
+
+        /**
+    * ProjectTransactionsAction lists transactions of a project.
+    *
+    * @param int    $code                ID du projet épargne
+    * @param array  $params            Paramètres supplémentaires envoyés dans le body JSON:
+    *                                  - 'step_saving_project' => int, identifiant de l'étape 
+    *                                  - 'tx_project_id'       => int, identifiant de la transaction 
+    *                                  - 'tx_type'       => string, type de la transaction 
+    *
+    * @return mixed                   Résultat du service transactionsSavingAccount stats
+    * @throws NotFoundHttpException   Si le projet ou le compte épargne n'existe pas
+    */
+    public function unlockTransactions($code, array $params){
+
+        $response = $this->callCore('GET', 'transaction-saving-account/unlock', $params, []);
+        if($response && $response['data'])
+            return $response;
+        return 0;
+    }
+
 
 
 
