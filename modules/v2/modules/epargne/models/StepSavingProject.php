@@ -49,7 +49,7 @@ class StepSavingProject extends ActiveRecord
                 ['status' => StepSavingProject::STATUS_INACTIVE],
                 ['projet_epargne_id' => $this->id]
             );
-            $this->period = $this->eparseEpargne->calculerDureeProjet();
+            $this->period = $this->projetEpargne->calculerDureeProjet();
             $this->status = self::STATUS_INACTIVE;
         }
         return parent::beforeSave($insert);

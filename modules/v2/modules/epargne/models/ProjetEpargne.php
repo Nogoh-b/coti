@@ -17,7 +17,7 @@ use yii\db\ActiveRecord;
  * @property int $memberId
  * @property string|null $name
  * @property int|null $product_market
- * @property string|null $objectif
+ * @property string|null $objective
  * @property string|null $endAt
  * @property int|null $targetAmount
  *

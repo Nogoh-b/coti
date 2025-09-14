@@ -54,17 +54,17 @@ class ProductMarketController extends BaseActiveController
 
         // Disable default actions to use custom ones
         unset(
-            $actions['index'],
+            // $actions['index'],
             $actions['view'],
             $actions['create'],
             $actions['delete']
         );
 
         return array_merge($actions, [
-            'index' => [
+            /*'index' => [
                 'class'      => 'app\modules\v2\modules\epargne\controllers\actions\ListAccountTypesAction',
                 'modelClass' => $this->modelClass,
-            ],
+            ],*/
             'view' => [
                 'class'      => 'app\modules\v2\modules\epargne\controllers\actions\products\ViewProductAction',
                 'modelClass' => $this->modelClass,
