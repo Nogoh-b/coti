@@ -231,7 +231,7 @@ class Personne extends \yii\db\ActiveRecord
                 ] ;
             },
             'stats_projects' => function ($model) {
-                return ProjetEpargne::getStats($model->id, EpargneTransactionService::BUY_SAVING_PROJECT, null,null) ;
+                // return ProjetEpargne::getStats($model->id, EpargneTransactionService::BUY_SAVING_PROJECT, null,null) ;
             },
             'bank_systems' => function ($model) {
                 return $model->personneInBankSystems; 

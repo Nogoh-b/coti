@@ -94,7 +94,7 @@ class ProjetEpargne extends ActiveRecord
         return $fields + [
 
             'stats' => function ($model) {
-                return $model->getStats($model->memberId, EpargneTransactionService::BUY_SAVING_PROJECT ,$model->id, null);
+                // return $model->getStats($model->memberId, EpargneTransactionService::BUY_SAVING_PROJECT ,$model->id, null);
             },
             'currentStep' => function ($model) {
                 return $model->getCurrentStep();

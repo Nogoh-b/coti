@@ -51,7 +51,7 @@ class StepSavingProject extends ActiveRecord
         return $fields + [
 
             'stats' => function ($model) {
-                return ProjetEpargne::getStats($model->getProjetEpargne()->one()->memberId, EpargneTransactionService::BUY_SAVING_PROJECT ,$model->projet_epargne_id, $model->id );
+                // return ProjetEpargne::getStats($model->getProjetEpargne()->one()->memberId, EpargneTransactionService::BUY_SAVING_PROJECT ,$model->projet_epargne_id, $model->id );
             }
         ];
     }
