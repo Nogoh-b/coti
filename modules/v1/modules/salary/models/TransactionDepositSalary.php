@@ -200,9 +200,9 @@ class TransactionDepositSalary extends ActiveRecord
     }
     public function sendSalary()
     {
-        if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
+        /*if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
             return NULL;
-        }
+        }*/
 
         $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
         $this->status = 0;

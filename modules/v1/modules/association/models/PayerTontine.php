@@ -84,6 +84,34 @@ use  app\modules\v1\modules\association\models\Tontines;
  * @property TransactionDepositLoans $depositLoans
  * @property Year $year
  */
+
+class ProjectType
+{
+    const TYPE_PROJET_STANDARD = 0;
+    const TYPE_PROJET_TONTINE  = 1;
+    const TYPE_PROJET_LOANS    = 2;
+    const TYPE_PROJET_DEPOSIT  = 3;
+    const TYPE_PROJET_SALE     = 4;
+
+    private static array $map = [
+        self::TYPE_PROJET_STANDARD => 'PROJECT_STANDARD',
+        self::TYPE_PROJET_TONTINE  => 'PROJECT_TONTINE',
+        self::TYPE_PROJET_LOANS    => 'PROJECT_LOANS',
+        self::TYPE_PROJET_DEPOSIT  => 'PROJECT_DEPOSIT',
+        self::TYPE_PROJET_SALE     => 'PROJECT_SALE',
+    ];
+
+    /**
+     * Récupère le code texte depuis la constante numérique
+     */
+    public static function getCode(int $type): string
+    {
+        if (!isset(self::$map[$type])) {
+            return 'UNKNOWN';
+        }
+        return self::$map[$type];
+    }
+}
 class PayerTontine extends ActiveRecord
 {
     const COMMISSION_501_2899 = 100;
@@ -752,12 +780,14 @@ class PayerTontine extends ActiveRecord
                     ];
 
 
-
+                
                 $data =  [
                     'origin_savings_account_code'=> $numberSa,
                     'amount'=> $model->amount,
                     'tx_project_id'=> $this->tontineId,
                     'token'=> $model->token,
+                    'force_validate'=> true,
+                    'tx_type'=> ProjectType::getCode($model->tontine->type),
                     
                 ] ;
                 if($model->tontine->type != Tontines::TYPE_PROJET_TONTINE){
@@ -820,8 +850,21 @@ class PayerTontine extends ActiveRecord
                     $model->paymentCode = $requestPayment['data']['id'];
                     $model->save(false);
                     if($requestPayment['data']['paymentStatus'] == self::PAYMENT_STATUS_SUCCESS || $requestPayment['data']['paymentStatus'] == 'SUCCESSFUL'){
-                        $amount = $model->amount + $model->commission;
-                        BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount);    
+                        // $amount = $model->amount + $model->commission;
+                        $data =  [
+                            'amount'=> $model->amount,
+                            'token'=> $model->token,
+                            'commission'=> $model->commission,
+                            'provider'=> $model->provider,
+                            'origin'=> $model->number,
+                            'tx_project_id'=> $model->tontineId,
+                            'force_validate'=> true,
+                            'tx_type'=> ProjectType::getCode($model->tontine->type),
+
+                        ] ;
+                        // BankOperator::updateSoldeDataBankOperators( $this->provider , BankOperator::CREDIT_OPERATION ,$amount); 
+                        $tx = $txService->performInternalTransferForTontine($data);
+
                     }
                 }
             }
@@ -915,7 +958,16 @@ class PayerTontine extends ActiveRecord
                         'token'=> $this->token,
                         'provider'=> $this->provider,
                         'origin'=> $this->number,
+                        'tx_project_id'=> $this->tontineId,
+                        'force_validate'=> true,
+                        'tx_type'=> ProjectType::getCode($this->tontine->type),
+
                     ] ;
+                    if($this->tontine->type != Tontines::TYPE_PROJET_TONTINE){
+                        $association = Associations::findOne($this->tontine->associationId);
+                        if(!empty($association->personneInBankSystems))
+                            $data['target_savings_account_code'] = $association->personneInBankSystems[0]['number_saving_account'];
+                    }
                     $txService = new EpargneTransactionService();
                     return $txService->performInternalTransferForTontine($data);
                 }
