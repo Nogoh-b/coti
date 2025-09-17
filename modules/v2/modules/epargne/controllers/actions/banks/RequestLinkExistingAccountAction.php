@@ -28,8 +28,11 @@ class RequestLinkExistingAccountAction extends BaseAction
         $cEservice = new CompteEpargneService();
         $resp =  $cEservice->getAccount($numberSavingAccount);
         // return $resp['type_savings_account']['canCreateOnline'];
-        if($resp['type_savings_account']['canCreateOnline'] != 1){
+        if($resp['type_savings_account']['canCreateOnline'] != 1 && !isset($request['actor'])){
             throw new BadRequestHttpException("Ce compte n'est pas éligible à la création en ligne.");
+        }
+        if($resp['type_savings_account']['canCreateOnline'] == 1 && isset($request['actor'])){
+            throw new BadRequestHttpException("Ce compte n'est pas éligible à la jointure structure.");
         }
         $sa = $this->callCore('GET', 'savings-accounts/'.$numberSavingAccount.'/request-link');
         return $sa;

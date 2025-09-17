@@ -37,7 +37,7 @@ class ValidateLinkedAccountAction extends BaseAction
             $mapping = new PersonneInBankSystem();
             $mapping->personne_id               = $personneId;
             $mapping->bank_system_idbank_system = $bankSystemId;
-            $mapping->actor = $actor;
+            $mapping->actor = $actor ?? "PERSONNE";
             $mapping->status = 1;
             // Suppose que l'API renvoie "customer_code"
             $mapping->code_customer             = $sa['customer']['customer_code'] ?? NULL;
