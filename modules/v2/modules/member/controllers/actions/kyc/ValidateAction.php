@@ -38,7 +38,7 @@ class ValidateAction extends BaseAction
         // ]);
         // return $this->createCustomer($id, 1);
         if ($model->status !== 0) {
-            // throw new ServerErrorHttpException('Only pending documents can be validated.');
+            throw new ServerErrorHttpException('Only pending documents can be validated.');
         }
 
         // passe le document à validé
@@ -57,6 +57,16 @@ class ValidateAction extends BaseAction
             ])
             ->andWhere(['in', 'document_type_name', $totalTypes])
             ->count();
+
+        //  Vérifier unicité de la liaison
+        $existing = PersonneInBankSystem::findOne([
+            'personne_id' => $id,
+            'bank_system_idbank_system' => $model->bank_system_idbank_system,
+        ]);
+
+        if ($existing) {
+            throw new ServerErrorHttpException('Vous avez deja un compte epargne.');
+        }  
 
 
 
