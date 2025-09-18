@@ -172,6 +172,7 @@ class Associations extends \yii\db\ActiveRecord
             'solde'=>function ($model) {
 
                 if($model->user->role == 'entreprise' OR $model->user->role == 'structure'){
+                    
                     return $model->getSoldeLoans() ;
 
                 }
@@ -939,6 +940,11 @@ class Associations extends \yii\db\ActiveRecord
         $saService = new CompteEpargneService();
         return $sa_number != '' ? $saService->stats($sa_number)['data']['global']['balance'] : 0;
         //get all payment loans plus get all deposit 
+                $sa_number = '';
+        if($this && sizeof($this->personneInBankSystems) > 0 )
+            $sa_number = $this->personneInBankSystems[0]['number_saving_account'];
+        $saService = new CompteEpargneService();
+        return $sa_number != '' ? $saService->stats($sa_number)['data']['global']['balance'] : 0;
         $collectionPaymentStandardProject = 0 ;
         $feeTransactionDepositSalaryRequest = 0 ;
         $feeTransactionDepositLoansRequest = 0 ;
@@ -1123,6 +1129,7 @@ class Associations extends \yii\db\ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
             $this->status = 0;
             $this->code = StringManager::setToken();
+            $this->updatedAt = DateManager::dateNowDateTime() ;
 
         }else{
             $this->updatedAt = DateManager::dateNowDateTime();

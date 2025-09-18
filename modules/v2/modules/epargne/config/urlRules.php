@@ -87,10 +87,13 @@ return [
         'controller'  => ['v2/epargne/epargne-projects' => 'v2/epargne/projet-epargne'],
         'pluralize'   => false,
         'extraPatterns' => [
+            // 'OPTIONS,GET {id}/<ressource>' => 'get',
             'PATCH {id}/disable'      => 'disable',      // Désactiver un projet
             'PATCH {id}/enable'       => 'enable',       // Réactiver un projet
+            'POST {id}/buy'           => 'buy',       
             'GET member/<memberId:\d+>'   => 'member',       // Projets d’un membre
             'GET {id}/status'         => 'status',       // Progression du projet
+            'GET {id}/transactions'   => 'transactions', // Historique de transaction projet
             'GET {id}/transactions'   => 'transactions', // Historique de transaction projet
         ],
     ],

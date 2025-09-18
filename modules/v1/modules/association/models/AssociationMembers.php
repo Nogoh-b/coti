@@ -78,9 +78,9 @@ class AssociationMembers extends \yii\db\ActiveRecord
                         ] ;
                 }
             },
-            'association'=>function ($model) {
+            /*'association'=>function ($model) {
                 return $model->association ;
-            },
+            },*/
             'countParrainage'=>function($model){
                 if(Yii::$app->user->identity->role==User::TYPE_ACCOUNT_STRUCTURE OR Yii::$app->user->identity->role=='entreprise'){
                     return $model->member->getMemberParrainByAssociation($model->associationId)->count();

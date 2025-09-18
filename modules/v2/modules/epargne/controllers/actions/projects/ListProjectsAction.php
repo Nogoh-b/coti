@@ -15,8 +15,7 @@ class ListProjectsAction extends \app\modules\v2\base\BaseAction
 {
     public function run()
     {
-        $query = $this->modelClass::find()
-            ->where(['status' => 1]);
+        $query = $this->modelClass::find();
         try{
             return $this->PrepareDataProvider($query);
         } catch (InvalidConfigException $e){

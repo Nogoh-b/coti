@@ -359,13 +359,23 @@ class SignupForm extends \app\modules\v1\base\BaseModel
     
     protected function login()
     {
-        if ($this->_user == null)
+        if ($this->_user == null) 
             return false;
          
         $loginForm = new LoginForm();
         $loginForm->setUser($this->_user);
         
         return $loginForm->login(false);              
+    }
+
+    
+    public function beforeSave($insert)
+    {
+        if ($this->isNewRecord) {
+            $this->updatedAt = date('Y-m-d H:i:s') ;
+        }
+
+        return true;
     }
     
 }

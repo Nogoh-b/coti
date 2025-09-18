@@ -15,10 +15,10 @@ class EnableProjectAction extends BaseAction
     public function run($id)
     {
         $model = $this->modelClass::findOne(['id' => $id]);
-        if (!$model) {
-            throw new NotFoundHttpException("Project not found: $id");
+        if ($model->status != ProjetEpargne::STATUS_COMPLETED) {
+            throw new NotFoundHttpException("Project en cours ou en attente de paiement: $id");
         }
-        $model->status = 1;
+        $model->status = ProjetEpargne::STATUS_INIT;
         if ($model->save(false, ['status'])) {
             return $model;
         }
