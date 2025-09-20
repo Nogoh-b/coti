@@ -65,17 +65,29 @@ class ValidateAction extends BaseAction
         ]);
 
         if ($existing) {
-            throw new ServerErrorHttpException('Vous avez deja un compte epargne.');
+            // throw new ServerErrorHttpException('Vous avez deja un compte epargne.');
         }  
 
 
 
-        if ($validatedCount === count($totalTypes)) {
-            $customer =  $this->createCustomer($id, $model->bank_system_idbank_system );
-            $docs = DocumentKyc::getPersonneDocsValidate($id);
-            foreach ($docs as $key => $doc) {
+        if (true) {
+        // if ($validatedCount === count($totalTypes)) {
+            // $customer =  $this->createCustomer($id, $model->bank_system_idbank_system );
+            // $docs = DocumentKyc::getPersonneDocsValidate($id);
+            // foreach ($docs as $key => $doc) {
+                $personne = Personne::findOne($id);
+                $doc = $model;
+                $params = [
+                    "exact" => true,
+                    "fields" => "email",
+                    "skip" => "email",
+                    "page" => 1,
+                    "limit" => 1,
+                    "term" => $personne->user->email,
+                ];
+                $data = $this->callCore('GET', 'customer/v2', [], $params);
                 $filePath =  Yii::getAlias('@PathFilesOutUpload') . $doc->file;
-                $customer_id  = $customer['id'];
+                $customer_id  = sizeof($data['data']) > 0 ? $data['data'][0]['id'] : null ;
                 $tmpFile =  Filemanager::getFileFromUrl($filePath);
                 $this->callCoreMultipartCurlV1(
                                 'POST',
@@ -87,28 +99,9 @@ class ValidateAction extends BaseAction
                 @unlink($tmpFile['file']['path']);
                 // return $this->callCore('POST', 'customers/'.$customer_id.'/add-document', ['document_type_id' => 2, 'file' => $file['content'] ]);
 
-            }
-            /*$personne = Personne::findOne(21);
-            $pic = '';
-            $image =  $personne->user->getImagesFormat(Image::TYPE_IMAGE_LOGO);
-            if(isset($image['mobile'][0]))
-             $pic = Yii::getAlias('@PathFilesOutSend') . $image['mobile'][0];
-             if($pic != ''){
-                $filePath =  Yii::getAlias('@PathFilesOutSend') . $doc->file;
-                $customer_id  = $customer['id'];
-                $tmpFile =  Filemanager::getFileFromUrl($filePath);
-                $this->callCoreMultipartCurlV1(
-                                'POST',
-                                'customers/'.$customer_id.'/add-document',
-                                ['document_type_id' => Yii::getAlias('@pic'), 'status' => 1],
-                                'file',
-                                $tmpFile['file'] // on injecte directement le fichier externe
-                            );
-                @unlink($tmpFile['file']['path']);
-             }
-            */
+            // }
             
-            return $customer;
+            // return $customer;
         } else {
             // tous les types sont validés => on peut déclencher l'étape CoreBanking
             // TODO: appeler votre service ici
