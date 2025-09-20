@@ -27,7 +27,7 @@ class EpargneTransactionService
     
     use CoreApiHelper;
 
-    public function processDepositCash(array $data , $provider, $txType)
+    public function processDepositCash(array $data , $provider, $txType = null)
     {
 
         // Payment::buy(data)

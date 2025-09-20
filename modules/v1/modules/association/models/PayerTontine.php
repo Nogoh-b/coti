@@ -759,7 +759,6 @@ class PayerTontine extends ActiveRecord
                 return $model->errors;
             }
        }
-       return $model;
         if ($model->validate() and $model->save(false)) {
 
             if($model->provider ==self::PROVIDER_HYBRID_SAVING){
