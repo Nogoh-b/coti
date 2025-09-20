@@ -31,7 +31,7 @@ class CodeCash {
         
         $curl = new curl\Curl();
         $params = [
-            'name' => 'MFINANCE-'. $name,
+            'name' =>Yii::getAlias('@mendoFinanceCodeCash') . '-'. $name,
             'description' => $description,
             'amount' => $totalTarget,
             'applyCommissionClient' => true,
