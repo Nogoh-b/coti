@@ -951,7 +951,6 @@ class PayerTontine extends ActiveRecord
                 }
 
                 if($this->provider != self::PROVIDER_HYBRID_SAVING){
-
                     $data =  [
                         'amount'=> $this->amount,
                         'token'=> $this->token,
