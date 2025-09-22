@@ -18,7 +18,8 @@ class ViewProjectAction extends BaseAction
     public function run($id)
     {
         $model = ProjetEpargne::findOne(['id' => $id]);
-
+        return $model->updateStatus();
+       
         if (!$model) {
             throw new NotFoundHttpException("Project not found: $id");
         }
@@ -36,6 +37,7 @@ class ViewProjectAction extends BaseAction
                 }
                 // throw new NotFoundHttpException("Project Inactif: $id");
             }
+            $model->updateStatus();
         } catch (\Throwable $th) {
         }
         

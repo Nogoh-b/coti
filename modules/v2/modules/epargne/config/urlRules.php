@@ -91,6 +91,7 @@ return [
             'PATCH {id}/disable'      => 'disable',      // Désactiver un projet
             'PATCH {id}/enable'       => 'enable',       // Réactiver un projet
             'POST {id}/buy'           => 'buy',       
+            'GET stats'           => 'stats',       
             'GET member/<memberId:\d+>'   => 'member',       // Projets d’un membre
             'GET {id}/status'         => 'status',       // Progression du projet
             'GET {id}/transactions'   => 'transactions', // Historique de transaction projet

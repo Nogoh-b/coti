@@ -161,8 +161,9 @@ class ProjetEpargne extends ActiveRecord
         $dto['tx_project_id'] = $this->id;
         $dto['step_saving_project'] = $this->getLastStep() ? $this->getLastStep()->id : null;
         $dto['tx_type'] = EpargneTransactionService::BUY_SAVING_PROJECT;
+        $dto['countLockedTx'] = true;
         $availableBalanceSavingAccount =  $this->txService->availableBalanceSavingAccount($sa_code , $dto);
-
+        return $availableBalanceSavingAccount;
         if($availableBalanceSavingAccount['available_balance'] >= $this->targetAmount ) {
             $this->status = self::STATUS_COMPLETED;
         }
@@ -210,9 +211,9 @@ class ProjetEpargne extends ActiveRecord
         return ceil($this->targetAmount / $this->dailyAmount);
     }
 
-    public static function getStats($id, $tx_type,$tx_project_id,  $step_saving_project) {
+    public static function getStats( $tx_type,$id,$tx_project_id,  $step_saving_project) {
         $model = Personne::findOne($id);
-        if(sizeof($model->personneInBankSystems) > 0 && sizeof($model->getProjetsEpargne()->all()) > 0){
+        if($model && sizeof($model->personneInBankSystems) > 0 && sizeof($model->getProjetsEpargne()->all()) > 0){
             $sa_code = $model->personneInBankSystems[0]['number_saving_account'];
             try {
                 $txService = new EpargneTransactionService();
