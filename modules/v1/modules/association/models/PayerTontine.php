@@ -262,7 +262,7 @@ class PayerTontine extends ActiveRecord
             [['payTokenProvider', 'paymentCode'], 'unique'],
             [['token'], 'unique'],
             [['provider'], 'string', 'max' => 100],
-            [['amount','amountLoans'], 'integer'],
+            [['amount','amountLoans', 'status_issue'], 'integer'],
             //[['amount'], 'integer','min' => 100, 'message'=>'Votre montant doit être au moins 100 XAF !'],
             [['tontineId'], 'isClose'],
             [['memberValidatorId'], 'isMemberStructureValidator'],
