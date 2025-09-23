@@ -14,6 +14,10 @@ class UpdateStatusPayerTontineAction extends \app\modules\v1\base\BaseAction
     {
         $token = Yii::$app->request->queryParams['token'] ?? null;
         $model=PayerTontine::findOne(['token'=>$token]) ;
+        if(!$model)
+            return false;
+        $model->status_issue = 1;
+        $model->save(false);
         return $model->updateStatus();
 
     }
