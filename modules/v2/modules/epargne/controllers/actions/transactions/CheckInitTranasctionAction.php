@@ -14,7 +14,7 @@ class CheckInitTranasctionAction extends Action
     public function run($code = null)
     {
         $txService = new EpargneTransactionService();
-        $tx = $txService->checkInitTransaction($code,null);
+        $tx = $txService->checkInitTransaction($code,[]);
         if($tx['data'])
             return $tx['data'];
         return ['success' => false, 'message' => 'Transaction non trouvée'];
