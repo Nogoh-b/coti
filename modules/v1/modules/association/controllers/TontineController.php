@@ -60,6 +60,9 @@ class TontineController extends BaseActiveController
                     'actions' => [
                         'check-status-payment-all',
                         'check-status-disbursement',
+                        'update-status-payment',
+                        'payments',
+                        'get-payment',
                         'transaction-limit',
                         'member-with-data',
                         'commission-projet',
@@ -184,6 +187,16 @@ class TontineController extends BaseActiveController
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],
+            'payments' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\IndexPaymentsAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'get-payment' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\ViewPaymentsAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
             'check-status-payment-all' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\CheckStatusPaymentAllAction',
                 'modelClass' => $this->modelClass,
@@ -196,6 +209,11 @@ class TontineController extends BaseActiveController
             ],
             'transaction-limit' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\GetTransactionLimiteAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'update-status-payment' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateStatusPayerTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

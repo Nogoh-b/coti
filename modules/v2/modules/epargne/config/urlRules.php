@@ -109,6 +109,8 @@ return [
             'PATCH {id}/enable'     => 'enable',    // Réactiver une banque
             'GET inactives'         => 'inactives', // Banques désactivées
             'GET {id}/customers'         => 'list-customers',
+            'GET customer/{id}'         => 'get-customer',
+            'GET {id}/customer/checkEmail'         => 'check-customer-email',
             'POST request-link-existing-account' => 'request-link-existing-account',
             'GET request-list' => 'request-list',
             'POST validate-linked-account/<personneId:\d+>' => 'validate-linked-account',

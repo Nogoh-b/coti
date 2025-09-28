@@ -407,9 +407,9 @@ class TransactionDepositLoans extends  ActiveRecord
     }
     public function sendLoans()
     {
-        if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
+        /*if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
             return NULL;
-        }
+        }*/
         
         $this->provider = $this->dataBankMember->bankOperator->code;
        

@@ -27,7 +27,7 @@ class EpargneTransactionService
     
     use CoreApiHelper;
 
-    public function processDepositCash(array $data , $provider, $txType)
+    public function processDepositCash(array $data , $provider, $txType = null)
     {
 
         // Payment::buy(data)
@@ -114,7 +114,7 @@ class EpargneTransactionService
     }
 
 
-    public function processWithdrawalCash(array $data , $provider, $isCredit = true)
+    public function processWithdrawalCash(array $data , $provider)
     {
 
         // return Payment::sendEmail('ookok');

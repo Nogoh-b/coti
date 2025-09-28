@@ -418,9 +418,9 @@ class TransactionDepositLoans extends  ActiveRecord
     }
     public function sendLoans()
     {
-        if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
+        /*if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
             return NULL;
-        }
+        }*/
         //init loans 
         $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
         $this->status = self::PAYMENT_STATUS_PENDING;
@@ -453,7 +453,7 @@ class TransactionDepositLoans extends  ActiveRecord
         ] ;
         try {
             $tx = $txService->performTransactionProject($data); 
-            $this->status = self::PAYMENT_STATUS_SUCCESS;
+            $this->status = self::PAYMENT_STATUS_SUCCESS;   
             $this->number = $target_savings_account_code;
             $this->payTokenProvider = $tx['data']['payment_token_provider'];
             $this->paymentCode = $tx['data']['payment_code'];
@@ -542,6 +542,7 @@ class TransactionDepositLoans extends  ActiveRecord
             $this->createdAt = DateManager::dateNowDateTime();
             $this->updatedAt = DateManager::dateNowDateTime();
             $this->setFee();
+            // $this->number = $this->number ?? '-' ;
             //$this->generateTokenNumber();
             $this->sendLoans();
         }else{
