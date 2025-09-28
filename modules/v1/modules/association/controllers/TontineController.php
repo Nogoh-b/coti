@@ -44,6 +44,7 @@ class TontineController extends BaseActiveController
                     // If structure is activated  and tontine activated
                     'actions' => [
                         'payer',
+                        'update-payer-tontine',
                         'payer-fiol',
                         'create',
                         'check-status-payment',
@@ -59,6 +60,7 @@ class TontineController extends BaseActiveController
                 [
                     'actions' => [
                         'check-status-payment-all',
+                        'update-status-payment',
                         'check-status-disbursement',
                         'update-status-payment',
                         'transaction-limit',
@@ -152,6 +154,16 @@ class TontineController extends BaseActiveController
         $actions += [
             'validate' => [
                 'class' => 'app\modules\v1\modules\association\controllers\actions\ValidateTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'update-payer-tontine' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdatePayerTontineAction',
+                'modelClass' => $this->modelClass,
+                'checkAccess' => [$this, 'checkAccess'],
+            ],
+            'update-status-payment' => [
+                'class' => 'app\modules\v1\modules\association\controllers\actions\tontine\UpdateStatusPayerTontineAction',
                 'modelClass' => $this->modelClass,
                 'checkAccess' => [$this, 'checkAccess'],
             ],

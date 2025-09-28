@@ -418,9 +418,9 @@ class TransactionDepositLoans extends  ActiveRecord
     }
     public function sendLoans()
     {
-        if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
+        /*if(BankOperator::hasSufisantFundOnProvider($this->dataBankMember->bankOperator->id,$this->amount) ){
             return NULL;
-        }
+        }*/
         //init loans 
         $this->payTokenProvider = StringManager::getSecretCodeHash(StringManager::setToken());
         $this->status = self::PAYMENT_STATUS_PENDING;

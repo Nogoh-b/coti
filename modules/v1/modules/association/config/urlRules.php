@@ -44,6 +44,7 @@ return [
             'OPTIONS,POST validate/{id}' => 'validate' ,
             'OPTIONS,POST close/{id}' => 'close' ,
             'OPTIONS,POST buy' => 'payer' ,
+            'OPTIONS,POST {id}/update-payments' => 'update-payer-tontine' ,
             'OPTIONS,POST buy/fiol/{id}' => 'payer-fiol' ,
             'OPTIONS,GET {id}/<ressource>' => 'get',
             'OPTIONS,POST check/status/payment' => 'check-status-payment',
