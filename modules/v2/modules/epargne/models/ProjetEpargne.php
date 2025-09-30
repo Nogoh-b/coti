@@ -226,7 +226,7 @@ class ProjetEpargne extends ActiveRecord
                         "tx_type" => EpargneTransactionService::BUY_SAVING_PROJECT,
                         "tx_project_id" => $tx_project_id ?? null,
                         "step_saving_project" => $step_saving_project ?? null,
-                        "countLockeckTx" => true,
+                        "countLockedTx" => true,
                     ]
                 );
                 return $stats;
@@ -294,6 +294,7 @@ class ProjetEpargne extends ActiveRecord
                             $dto['tx_project_id'] = $this->id;
                             $dto['commission'] = $this->getLastStep()->status == StepSavingProject::STATUS_COMPLETED ? 0.5 : 20;
                             $dto['tx_type'] = EpargneTransactionService::BUY_SAVING_PROJECT;
+                            $dto['apply_fee'] = $this->getLastStep()->status == StepSavingProject::STATUS_CANCELED;
                             $dto['step_saving_project'] = $this->getLastStep() ? $this->getLastStep()->id : null;
                             $this->txService->unlockTransactions($sa_code , $dto);
                         } catch (\Exception $e) {
