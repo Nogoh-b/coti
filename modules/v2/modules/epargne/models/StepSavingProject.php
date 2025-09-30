@@ -67,13 +67,13 @@ class StepSavingProject extends ActiveRecord
     {
         if ($this->isNewRecord) {
             StepSavingProject::updateAll(
-                ['status' => StepSavingProject::STATUS_INACTIVE],
+                ['status' => StepSavingProject::STATUS_COMPLETED],
                 ['projet_epargne_id' => $this->id]
             );
             $this->period = $this->projetEpargne->calculerDureeProjet();
             $this->status = self::STATUS_INACTIVE;
         }
-        return parent::beforeSave($insert);
+        return true;
     }
 
         public function afterSave($insert, $changedAttributes)
@@ -91,8 +91,9 @@ class StepSavingProject extends ActiveRecord
                     $balanceProject = $this->txService->availableBalanceSavingAccount($sa_code);
                     $dto['tx_project_id'] = $this->id;
                     $dto['tx_type'] = EpargneTransactionService::BUY_SAVING_PROJECT;
-                    $dto['amount'] = intval($balanceProject) * .2;
+                    // $dto['amount'] = intval($balanceProject) * .2;
                     $dto['apply_fee'] = true;
+                    $dto['commission'] = 20;
                     $dto['step_saving_project'] = $this->getLastStep() ? $this->getLastStep()->id : null;
                     
                     $data = [
@@ -100,6 +101,8 @@ class StepSavingProject extends ActiveRecord
                         'origin_savings_account_code' => $sa_code,
                     ];
                     $this->txService->unlockTransactions($sa_code , $dto);
+                    $projeEpargne->status = ProjetEpargne::STATUS_COMPLETED;
+                    $projeEpargne->save(false);
                 };
             }
         }

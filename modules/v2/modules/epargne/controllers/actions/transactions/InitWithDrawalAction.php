@@ -72,6 +72,7 @@ class InitWithDrawalAction extends BaseAction
   
          if(!$avalaibleFundBo && !isset($dto['target_saving_account_code']))
              throw new \yii\web\BadRequestHttpException('L\'argent n\'est pas disponible dans les comptes veuillez ressayer plus tard'. $commission );
+            return  $saAvalaibleBalance['data']; 
 
          if(intval($saAvalaibleBalance['data']) < intval($dto['amount'])  ){
             if($commission > 0)

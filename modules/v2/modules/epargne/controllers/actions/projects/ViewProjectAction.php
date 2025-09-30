@@ -18,7 +18,6 @@ class ViewProjectAction extends BaseAction
     public function run($id)
     {
         $model = ProjetEpargne::findOne(['id' => $id]);
-
         if (!$model) {
             throw new NotFoundHttpException("Project not found: $id");
         }
@@ -27,7 +26,7 @@ class ViewProjectAction extends BaseAction
             if(ProjetEpargne::STATUS_INIT === $model->status && !empty($model->member->personneInBankSystems)){
                 $code =  $model->member->personneInBankSystems[0]['number_saving_account'] ?? null;
                 $service = new EpargneTransactionService();
-                $result = $service->checkInitTransactionProjectEpargne($code , ['tx_project_id' => $id]); 
+                $result = $service->checkInitTransactionProjectEpargne($code , ['tx_project_id' => $id, 'tx_type' => EpargneTransactionService::BUY_SAVING_PROJECT, "step_saving_project" => $model->getLastStep()->id ?? null]); 
                 // if(true){
                 if($result['data']){
                     $model->status = ProjetEpargne::STATUS_PENDING;
@@ -36,6 +35,7 @@ class ViewProjectAction extends BaseAction
                 }
                 // throw new NotFoundHttpException("Project Inactif: $id");
             }
+            $model->updateStatus();
         } catch (\Throwable $th) {
         }
         

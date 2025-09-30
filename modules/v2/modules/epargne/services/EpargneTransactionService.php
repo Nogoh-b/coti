@@ -39,6 +39,7 @@ class EpargneTransactionService
         $dto['target_savings_account_code'] = $dto['target_savings_account_code'] ?? $data['target_savings_account_code'] ?? null  ;
         // $provider = $is_locked  ;
         $dto['tx_project_id'] = Yii::$app->request->getQueryParams()['id'] ?? null  ;
+        $dto['step_saving_projet'] = $data['step_saving_project'] ?? null  ;
         $dto['tx_type'] = $txType ?? null  ;
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \yii\web\BadRequestHttpException('Invalid JSON data');
@@ -315,9 +316,9 @@ class EpargneTransactionService
     */
     public function availableBalanceSavingAccount($code, array $params){
 
-        $response = $this->callCore('GET', 'savings-accounts/by-code/'. $code .'/avalaible-balance', $params, []);
+        $response = $this->callCore('GET', 'savings-accounts/by-code/'. $code .'/avalaible-balance-v2', $params, []);
         if($response && $response['data'])
-            return $response;
+            return $response['data'];
         return 0;
     }
 
@@ -335,7 +336,7 @@ class EpargneTransactionService
     */
     public function unlockTransactions($code, array $params){
 
-        $response = $this->callCore('GET', 'transaction-saving-account/unlock', $params, []);
+        $response = $this->callCore('GET', 'transaction-saving-account/unlock-transactions', $params, []);
         if($response && $response['data'])
             return $response;
         return 0;

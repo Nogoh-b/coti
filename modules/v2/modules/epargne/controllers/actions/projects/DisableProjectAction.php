@@ -25,6 +25,7 @@ class DisableProjectAction extends BaseAction
             throw new NotFoundHttpException("Aucune étape en cours pour ce projet : $id");
         }
         $currentStep->status = StepSavingProject::STATUS_CANCELED;
+        $currentStep->save(false, ['status']);
         if ($model->save(false, ['status'])) {
             return $model;
         }
