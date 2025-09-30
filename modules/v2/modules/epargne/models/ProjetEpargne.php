@@ -163,9 +163,12 @@ class ProjetEpargne extends ActiveRecord
         $dto['tx_type'] = EpargneTransactionService::BUY_SAVING_PROJECT;
         $dto['countLockedTx'] = true;
         $availableBalanceSavingAccount =  $this->txService->availableBalanceSavingAccount($sa_code , $dto);
-        return $availableBalanceSavingAccount;
-        if($availableBalanceSavingAccount['available_balance'] >= $this->targetAmount ) {
+        if($availableBalanceSavingAccount >= $this->targetAmount ) {
+            $currentStep = $this->getCurrentStep();
+            $currentStep->status = StepSavingProject::STATUS_COMPLETED;
+            $currentStep->save(false);
             $this->status = self::STATUS_COMPLETED;
+            $this->save(false);
         }
     }
 
@@ -195,8 +198,8 @@ class ProjetEpargne extends ActiveRecord
             $newStatus = $this->status;
             if ($oldStatus != $newStatus && $newStatus == self::STATUS_INIT) {
                 $modelCurrentStep = new StepSavingProject();
-                $modelCurrentStep->load($params, '');
-                $modelCurrentStep->projet_epargne_id = $model->id;
+                // $modelCurrentStep->load($params, '');
+                $modelCurrentStep->projet_epargne_id = $this->id;
                 $modelCurrentStep->save(false);
             }
         }
@@ -286,10 +289,10 @@ class ProjetEpargne extends ActiveRecord
                         if(!empty($this->member->personneInBankSystems)){
                             $sa_code = $this->member->personneInBankSystems[0]['number_saving_account'];
                         };
-                        $currentStep = $this->getCurrentStep();
-                        $currentStep->status = StepSavingProject::STATUS_INACTIVE;
+
                         try {
                             $dto['tx_project_id'] = $this->id;
+                            $dto['commission'] = $this->getLastStep()->status == StepSavingProject::STATUS_COMPLETED ? 0.5 : 20;
                             $dto['tx_type'] = EpargneTransactionService::BUY_SAVING_PROJECT;
                             $dto['step_saving_project'] = $this->getLastStep() ? $this->getLastStep()->id : null;
                             $this->txService->unlockTransactions($sa_code , $dto);
@@ -318,7 +321,9 @@ class ProjetEpargne extends ActiveRecord
 
     public function getCurrentStep()
     {
-        return $this->getSteps()->andWhere(['status' => StepSavingProject::STATUS_ACTIVE])->one();
+        return $this->getSteps()
+            ->andWhere(['!=', 'status', StepSavingProject::STATUS_COMPLETED])
+            ->one();
     }
     public function getLastStep()
     {

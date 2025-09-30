@@ -317,9 +317,8 @@ class EpargneTransactionService
     public function availableBalanceSavingAccount($code, array $params){
 
         $response = $this->callCore('GET', 'savings-accounts/by-code/'. $code .'/avalaible-balance-v2', $params, []);
-        return $response;
         if($response && $response['data'])
-            return $response;
+            return $response['data'];
         return 0;
     }
 
@@ -337,7 +336,7 @@ class EpargneTransactionService
     */
     public function unlockTransactions($code, array $params){
 
-        $response = $this->callCore('GET', 'transaction-saving-account/unlock', $params, []);
+        $response = $this->callCore('GET', 'transaction-saving-account/unlock-transactions', $params, []);
         if($response && $response['data'])
             return $response;
         return 0;
