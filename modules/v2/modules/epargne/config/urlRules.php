@@ -64,6 +64,7 @@ return [
             'POST credit_interest'     => 'credit-interest',
             'POST e_wallet_deposit'    => 'e-wallet-deposit',
             'POST momo_withdrawal' => 'momo-withdrawal',
+            'POST om_withdrawal' => 'om-withdrawal',
             'POST init-withdrawal' => 'init-withdrawal',
             'POST validate-withdrawal' => 'validate-withdrawal',
             'POST internal_transfer'   => 'internal-transfer',

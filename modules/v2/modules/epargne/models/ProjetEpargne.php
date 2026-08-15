@@ -146,7 +146,7 @@ class ProjetEpargne extends ActiveRecord
         $dto['target_savings_account_code'] = $sa_code;
         $tx =  $this->txService->buyProjectEpargne($dto);
         $this->updateStatus();
-        if($tx['data'] && $this->status == 1){
+        if($tx['data'] && $this->status == 1 && $model->status = ProjetEpargne::STATUS_INIT){
             $model->status = ProjetEpargne::STATUS_PENDING;
             $model->save(false);
         }
